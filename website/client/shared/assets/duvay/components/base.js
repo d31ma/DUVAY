@@ -432,7 +432,8 @@ class WElement extends HTMLElement {
   }
 }
 
-// Make available globally for component modules
+// Make available globally for component modules. The first copy of this file on
+// a page wins, so the core bundle and the SDK runtime share one base class.
 if (typeof window !== 'undefined') {
-  window.WElement = WElement;
+  window.WElement ??= WElement;
 }

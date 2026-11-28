@@ -26,11 +26,13 @@
     "./duvay-wc.js": "./dist/duvay-wc.js",
     "./duvay-wc.min.js": "./dist/duvay-wc.min.js",
     "./duvay-motion.js": "./dist/duvay-motion.js",
-    "./src/*": "./src/*"
+    "./src/*": "./src/*",
+    "./sdk/*": "./sdk/*"
   },
   "files": [
     "src/",
-    "dist/"
+    "dist/",
+    "sdk/"
   ],
   "scripts": {
     "build": "bun scripts/build.mjs",

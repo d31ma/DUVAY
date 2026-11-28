@@ -82,7 +82,9 @@ const DEFAULTS = {
   }
 };
 
-const WIcons = {
+// A second copy of this file (the core bundle plus the SDK runtime) reuses the
+// registry the first one made, so icon sets set once apply everywhere.
+const WIcons = globalThis.WIcons ?? {
   sets: { ...DEFAULTS },
   aliases: {},
   defaultSet: 'text',
