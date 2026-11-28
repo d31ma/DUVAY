@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { basename, join, relative, sep } from 'node:path';
 
 export class Checksum {
   /** @type {string} */
@@ -25,7 +25,7 @@ export class Checksum {
    * @returns {string}
    */
   static ofFiles(paths) {
-    return Checksum.of(paths.map((path) => Checksum.#contentOf(path)));
+    return Checksum.of(paths.flatMap((path) => [basename(path), '\0', Checksum.#contentOf(path), '\0']));
   }
 
   /**
