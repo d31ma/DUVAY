@@ -1,12 +1,13 @@
 import { CheckCommand } from './check-command.js';
 import { CommandLine } from './command-line.js';
+import { CopyCommand } from './copy-command.js';
 import { DuvaySource } from './duvay-source.js';
 import { NewCommand } from './new-command.js';
 import { UsageError } from './usage-error.js';
 
 export class DuvaySdkTool {
   /** @type {Record<string, any>} */
-  static commands = { new: NewCommand, check: CheckCommand };
+  static commands = { new: NewCommand, copy: CopyCommand, check: CheckCommand };
   /** @type {number} */
   static failed = 1;
   /** @type {number} */

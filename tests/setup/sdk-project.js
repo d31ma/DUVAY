@@ -10,7 +10,7 @@ export function createSdkProject() {
   const folder = realpathSync(mkdtempSync(join(tmpdir(), 'duvay-sdk-')));
   const vendor = join(folder, 'vendor', 'duvay');
   mkdirSync(vendor, { recursive: true });
-  for (const part of ['src', 'sdk', 'package.json']) {
+  for (const part of ['src', 'sdk', 'tests', 'package.json']) {
     cpSync(join(repositoryRoot, part), join(vendor, part), { recursive: true });
   }
   symlinkSync(join(repositoryRoot, 'website', 'node_modules'), join(folder, 'node_modules'), 'dir');
