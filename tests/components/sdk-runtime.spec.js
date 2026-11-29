@@ -88,5 +88,6 @@ test('the runtime alone registers no element', async ({ page, componentServer })
   await page.waitForFunction(() => window.__exports);
   expect(await page.evaluate(() => window.__defined)).toEqual([]);
   const names = await page.evaluate(() => window.__exports);
-  expect(names).toEqual(expect.arrayContaining(['WElement', 'WIcons', 'WTransition', 'wSafeUrl', 'wSafeImageUrl', 'wSetValue']));
+  expect(names).toEqual(expect.arrayContaining(['WElement', 'WIcons', 'wSafeUrl', 'wSafeImageUrl', 'wSetValue']));
+  expect(names).not.toContain('WTransition');
 });

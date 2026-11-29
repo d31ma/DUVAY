@@ -29,7 +29,7 @@ export class CopyTexts {
   code(file, entry, all) {
     const folder = this.#folderOf(entry);
     return this.tools.transformer.transform(file, {
-      runtime: ModulePath.between(folder, this.tools.duvay.runtimePath),
+      entry: (target) => ModulePath.between(folder, target),
       part: (other) => ModulePath.between(folder, this.#partPath(other, all)),
     });
   }

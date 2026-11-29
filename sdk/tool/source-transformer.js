@@ -23,14 +23,14 @@ export class SourceTransformer {
 
   /**
    * @param {string} file
-   * @param {{ runtime: string, part: (file: string) => string }} paths
+   * @param {{ entry: (path: string) => string, part: (file: string) => string }} paths
    * @returns {string}
    */
   transform(file, paths) {
     const source = this.catalog.source(file);
     const entries = ModuleImports.parse(new SourceText(source).withoutComments());
     const body = SourceTransformer.#without(source, entries);
-    const lines = [...this.#runtimeLine(entries, body, paths.runtime), ...this.#partLines(entries, paths.part)];
+    const lines = [...this.#entryLines(entries, body, paths.entry), ...this.#partLines(entries, paths.part)];
     return SourceTransformer.#insert(body, SourceTransformer.#position(source, entries), lines);
   }
 
@@ -46,13 +46,14 @@ export class SourceTransformer {
   /**
    * @param {Array<{ names: string[], fallback: string, path: string }>} entries
    * @param {string} body
-   * @param {string} runtime
+   * @param {(path: string) => string} entryPath
    * @returns {string[]}
    */
-  #runtimeLine(entries, body, runtime) {
+  #entryLines(entries, body, entryPath) {
     const imported = entries.filter((entry) => this.rule.kind(entry) === 'runtime').flatMap((entry) => SourceTransformer.#names(entry));
     const names = [...new Set([...SourceTransformer.#baseNames(body), ...imported])];
-    return names.length === 0 ? [] : [SourceTransformer.#format(names, runtime)];
+    const targets = [...new Set(names.map((name) => this.rule.entryOf(name)))];
+    return targets.map((target) => SourceTransformer.#format(names.filter((name) => this.rule.entryOf(name) === target), entryPath(target)));
   }
 
   /**

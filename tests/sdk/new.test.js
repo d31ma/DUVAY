@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createSdkProject, runInProject } from '../setup/sdk-project.js';
 
@@ -48,6 +48,38 @@ describe('duvay-sdk new', () => {
 
     expect(result.code).toBe(0);
     expect(readProject().components).toEqual([{ tag: 'acme-pill', folder: 'parts/ui/acme-pill' }]);
+  });
+
+  test('puts a second component next to the first one', () => {
+    sdk('new', 'pill', '--prefix', 'acme', '--folder', 'widgets', '--commit', commit);
+
+    sdk('new', 'notice');
+
+    expect(readProject().components.map((entry) => entry.folder)).toEqual(['widgets/acme-pill', 'widgets/acme-notice']);
+  });
+
+  test('does not make a ui folder inside a project folder named ui', () => {
+    const app = join(project.folder, 'ui');
+    mkdirSync(app);
+    renameSync(join(project.folder, 'vendor'), join(app, 'vendor'));
+    writeFileSync(join(app, 'package.json'), '{ "private": true, "type": "module" }\n');
+
+    const result = runInProject({ folder: app }, 'bun', ['vendor/duvay/sdk/duvay-sdk.js', 'new', 'pill', '--prefix', 'acme', '--commit', commit]);
+
+    expect(result.code).toBe(0);
+    expect(existsSync(join(app, 'acme-pill', 'acme-pill.js'))).toBe(true);
+    expect(existsSync(join(app, 'ui'))).toBe(false);
+  });
+
+  test('loads the core and the project\'s copies in a new demo page', () => {
+    sdk('copy', 'w-empty', '--prefix', 'acme', '--commit', commit);
+
+    sdk('new', 'notice');
+
+    const demo = readFileSync(join(project.folder, 'ui', 'acme-notice', 'acme-notice.demo.html'), 'utf8');
+    expect(demo).toContain('<script type="module" src="../w-empty/w-empty.js"></script>');
+    expect(demo).toContain('<script type="module" src="../../vendor/duvay/sdk/core.js"></script>');
+    expect(demo).not.toContain('duvay-wc.js');
   });
 
   test.each([

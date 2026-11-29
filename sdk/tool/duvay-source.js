@@ -25,6 +25,16 @@ export class DuvaySource {
   }
 
   /** @returns {string} */
+  get transitionPath() {
+    return join(this.root, 'sdk', 'transition.js');
+  }
+
+  /** @returns {string[]} */
+  get entryPaths() {
+    return [this.runtimePath, this.transitionPath];
+  }
+
+  /** @returns {string} */
   get testingPath() {
     return join(this.root, 'sdk', 'testing.js');
   }

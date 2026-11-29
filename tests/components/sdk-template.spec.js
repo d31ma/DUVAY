@@ -41,6 +41,7 @@ function writeNotice(project) {
     RUNTIME: '../../vendor/duvay/sdk/runtime.js',
     TESTING: '../../vendor/duvay/sdk/testing.js',
     SOURCE: '../../vendor/duvay',
+    SCRIPTS: '    <script type="module" src="acme-notice.js"></script>\n    <script type="module" src="../../vendor/duvay/sdk/core.js"></script>',
   };
   const files = { js: 'component.js.tmpl', css: 'component.css.tmpl', 'spec.md': 'component.spec.md.tmpl', 'test.js': 'component.test.js.tmpl', 'demo.html': 'component.demo.html.tmpl' };
   for (const [extension, template] of Object.entries(files)) {

@@ -8,8 +8,8 @@ Words used:
 - **Tag**: one element name, such as `<w-icon>`.
 - **Part**: another custom tag that a component draws, extends or looks up.
 - **Base helper**: a method that `WElement` already gives every component.
-- **Runtime**: `sdk/runtime.js`. It is the only DuVay code a custom component may
-  import.
+- **Runtime**: `sdk/runtime.js`. It is the DuVay code a custom component may
+  import. `sdk/transition.js` is its one extra entry, for `WTransition`.
 
 ## The list
 
@@ -58,7 +58,9 @@ that picks single components registers the same tags as before.
 
 Beyond Mesail's tags, this covers every one of the 164 leaving tags:
 
-- `WElement`, `WIcons` (the icon registry) and `WTransition`.
+- `WElement` and `WIcons` (the icon registry).
+- `WTransition`, from its own entry `sdk/transition.js`, so that only a
+  component that uses it puts it in a bundle.
 - `WFocusTarget` (focus), `WOfflineText` and `WLiveAnnouncer` (offline states).
 - From `utils.js`: `wBoolAttr`, `wClamp`, `wNumberAttr`, `wNumberList`, `wNumberProperty`,
   `wParseRecords`, `wPrimitiveBoolAttr`, `wPrimitiveValue`, `wRecordValue`,

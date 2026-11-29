@@ -41,12 +41,39 @@ describe('duvay-sdk copy', () => {
   test('keeps a part that is already copied and points at it', () => {
     copy('w-empty', '--folder', 'parts');
 
-    const result = copy('w-empty-state');
+    const result = copy('w-empty-state', '--folder', 'ui');
 
     expect(result.output).toContain('Copied 1 component(s):');
     expect(result.output).toContain('<w-empty> was already copied');
     expect(app.read('ui/w-empty-state/w-empty-state.js')).toContain("import '../../parts/w-empty/w-empty.js';");
     expect(app.sdk('check', '--no-tests').code).toBe(0);
+  });
+
+  test('puts a later copy next to the earlier ones when no folder is given', () => {
+    copy('w-empty', '--folder', 'parts');
+
+    copy('w-empty-state');
+
+    expect(app.data().copied.map((entry) => entry.folder)).toEqual(['parts/w-empty', 'parts/w-empty-state']);
+    expect(app.read('parts/w-empty-state/w-empty-state.js')).toContain("import '../w-empty/w-empty.js';");
+  });
+
+  test('puts a copy next to the project\'s own components when there are no copies yet', () => {
+    app.sdk('new', 'pill', '--prefix', 'acme', '--folder', 'widgets', '--commit', pinnedCommit);
+
+    copy('w-empty');
+
+    expect(app.data().copied.map((entry) => entry.folder)).toEqual(['widgets/w-empty']);
+  });
+
+  test('imports a transition base from its own entry', () => {
+    const result = copy('w-fade-transition');
+
+    expect(result.code).toBe(0);
+    const code = app.read('ui/w-fade-transition/w-fade-transition.js');
+    expect(code).toContain("import { WTransition } from '../../vendor/duvay/sdk/transition.js';");
+    expect(code).not.toContain('sdk/runtime.js');
+    expect(app.sdk('check', '--no-tests').output).toContain('duvay-sdk check: PASS');
   });
 
   test('copies a file that registers several tags once and lists them all', () => {

@@ -11,7 +11,6 @@ const { WElement } = globalThis;
 
 export { WElement };
 export { default as WIcons } from '../src/icons.js';
-export { WTransition } from '../src/components/base-transition.js';
 export { WFocusTarget } from '../src/components/focus-target.js';
 export { WLiveAnnouncer } from '../src/components/live-announcer.js';
 export { WOfflineText } from '../src/components/offline-text.js';

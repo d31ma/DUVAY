@@ -3,16 +3,24 @@ import { ModuleImports } from './module-imports.js';
 export class ImportRule {
   /** @type {import('./duvay-catalog.js').DuvayCatalog} */
   catalog;
-  /** @type {Set<string>} */
-  runtime;
+  /** @type {Map<string, string>} */
+  entries;
 
   /**
    * @param {import('./duvay-catalog.js').DuvayCatalog} catalog
-   * @param {Set<string>} runtime
+   * @param {Map<string, string>} entries
    */
-  constructor(catalog, runtime) {
+  constructor(catalog, entries) {
     this.catalog = catalog;
-    this.runtime = runtime;
+    this.entries = entries;
+  }
+
+  /**
+   * @param {string} name
+   * @returns {string}
+   */
+  entryOf(name) {
+    return this.entries.get(name.split(/\s+/)[0]);
   }
 
   /**
@@ -30,7 +38,7 @@ export class ImportRule {
    */
   #fromRuntime(entry) {
     const registry = ModuleImports.fileOf(entry.path) === 'icons.js' && entry.fallback !== '' && entry.names.length === 0;
-    const named = entry.fallback === '' && entry.names.length > 0 && entry.names.every((name) => this.runtime.has(name.split(/\s+/)[0]));
+    const named = entry.fallback === '' && entry.names.length > 0 && entry.names.every((name) => Boolean(this.entryOf(name)));
     return registry || named;
   }
 

@@ -6,12 +6,20 @@ export class RuntimeExports {
   static block = /export\s*\{([^}]*)\}/g;
 
   /**
-   * @param {string} path
-   * @returns {Set<string>}
+   * @param {string[]} paths
+   * @returns {Map<string, string>}
    */
-  static names(path) {
+  static byName(paths) {
+    return new Map(paths.flatMap((path) => RuntimeExports.#names(path).map((name) => [name, path])));
+  }
+
+  /**
+   * @param {string} path
+   * @returns {string[]}
+   */
+  static #names(path) {
     const code = new SourceText(readFileSync(path, 'utf8')).withoutComments();
-    return new Set([...code.matchAll(RuntimeExports.block)].flatMap((match) => RuntimeExports.#listed(match[1])));
+    return [...code.matchAll(RuntimeExports.block)].flatMap((match) => RuntimeExports.#listed(match[1]));
   }
 
   /**

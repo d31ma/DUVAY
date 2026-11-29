@@ -13,7 +13,8 @@ as `check` means `bun vendor/duvay/sdk/duvay-sdk.js check`.
 | Copy | A DuVay component you copied into your project. It keeps its `w-` name. |
 | Core | The components DuVay itself ships. You may use them; never edit them. |
 | Pin | The exact DuVay commit your project uses. |
-| Runtime | `sdk/runtime.js`: the only DuVay code your component may import. |
+| Runtime | `sdk/runtime.js`: the DuVay code your component may import. |
+| Redraw | DuVay draws your element again after one of its attributes changes. |
 
 ## Before you start
 
@@ -45,19 +46,24 @@ letters, never `w`). If `vendor/duvay` is not a git checkout, also give
 
 | Command | What it does |
 |---|---|
-| `new <name> [--folder ui] [--prefix acme] [--commit <sha>]` | Make a new component from the template. |
+| `new <name> [--folder <folder>] [--prefix acme] [--commit <sha>]` | Make a new component from the template. |
 | `check [--no-tests]` | Check every component. See "When check fails". |
-| `copy <w-name>...` | Copy DuVay components into your project. |
+| `copy <w-name>... [--folder <folder>]` | Copy DuVay components into your project. |
 | `note <w-name> "why"` | Record why you changed a copy. |
 | `pin [--commit <sha>]` | Record the DuVay source after you moved it. |
 | `update [<w-name>...]` | Bring DuVay's newer changes into your copies. |
+
+Without `--folder`, `new` puts the component next to your other components and
+`copy` puts copies next to your other copies. In an empty project both use
+`ui/`, or the project folder itself when its name is already `ui`. Look at the
+folder the command prints.
 
 ## Make a new component
 
 1. First look: is there already a DuVay core tag or a plain HTML element that
    does it? If yes, use that instead.
 2. Run `new <name>`, for example `new file-chip`. You get five files in
-   `ui/<prefix>-<name>/`:
+   `<folder>/<prefix>-<name>/`:
 
 | File | What goes in it |
 |---|---|
@@ -73,9 +79,9 @@ letters, never `w`). If `vendor/duvay` is not a git checkout, also give
    `static attrs` of the class, separated by `;`.
 5. Run `check` until it says **PASS**.
 6. Load it in your app after DuVay: `vendor/duvay/src/duvay.css`, then
-   `vendor/duvay/src/duvay-wc.js` (every DuVay component), then
-   `ui/<tag>/<tag>.js`. If your app uses copies, load `vendor/duvay/sdk/core.js`
-   (core only) instead of `duvay-wc.js`.
+   `<tag>.css`, then `vendor/duvay/src/duvay-wc.js` (every DuVay component), then
+   `<tag>.js`. If your app uses copies, load `vendor/duvay/sdk/core.js` (core
+   only) instead of `duvay-wc.js`.
 
 ## The component
 
@@ -86,7 +92,7 @@ letters, never `w`). If `vendor/duvay` is not a git checkout, also give
  *   name - the file name
  *
  * Events:
- *   remove - the button was pressed. detail: { name }
+ *   remove:file - the button was pressed. detail: { name }
  */
 import { WElement } from '../../vendor/duvay/sdk/runtime.js';
 
@@ -103,7 +109,7 @@ class AcmeFileChip extends WElement {
 
   /** @returns {void} */
   _events() {
-    this._q('button').addEventListener('click', () => this._emit('remove', { name: this._attr('name', '') }));
+    this._q('button').addEventListener('click', () => this._emit('remove:file', { name: this._attr('name', '') }));
   }
 }
 
@@ -113,15 +119,18 @@ customElements.define('acme-file-chip', AcmeFileChip);
 What `WElement` gives you:
 
 - It calls `_template()` to draw (Light DOM, your page's styles reach it), then
-  `_events()` to listen. It draws again when an attribute in `static attrs`
+  `_events()` to listen. The first draw happens just after the element is put
+  in the page, not at once. It draws again when an attribute in `static attrs`
   changes. Keep listeners on elements you draw.
 - `_attr(name, fallback)`, `_bool(name)` read attributes.
 - `_esc(text)` makes text safe for HTML. Put attribute values in **double**
   quotes (`_esc` does not escape `'`).
 - `_q(selector)`, `_qAll(selector)` search inside your element.
-- `_emit(name, detail)` sends an event that bubbles.
+- `_emit(name, detail)` sends an event that bubbles. For a name with `:` it
+  also sends the same name with `-` (`remove:file` and `remove-file`).
 - `_silentSet(name, value)` mirrors state into an attribute without drawing
   again.
+- `this._rendered` is `true` after the first draw.
 - `<slot></slot>` or `<slot name="x"></slot>` in the template receives the
   element's children.
 - For listeners on `window` or `document`, add them in `connectedCallback` and
@@ -137,12 +146,114 @@ The runtime also exports safe helpers (`this` is your component):
 | `wClamp(value, min, max)` | The value kept between `min` and `max`. |
 | `wValueList(value)` | A comma list or JSON array as a list. |
 | `wSetValue(this, value)` | Writes a property to the `value` attribute. |
-| `WIcons.resolve(name, { iconClass })` | HTML for an icon. |
+| `WIcons.resolve(name, { iconClass })` | HTML for an icon. See "Icons". |
 | `WFocusTarget.focus(element)` | Focuses the element or the control inside it. |
+| `WLiveAnnouncer.announce(key, text)` | Says `text` to screen reader users. |
 
-`runtime.js` lists every export.
+`runtime.js` lists every export. `WTransition` (a base class for animations)
+has its own entry, `sdk/transition.js`, so that only a component that uses it
+carries it.
 
-### DuVay core parts you can use
+## When your component draws again
+
+A redraw replaces the elements you drew. DuVay keeps focus when the focused
+element keeps its place in the new drawing.
+
+**Some changes do not run `_events()` again.** When `hint`, `error`, `label`,
+`placeholder`, `messages`, `error-messages`, `counter` or `persistent-hint`
+changes, DuVay first tries to edit the drawn elements instead of drawing them
+again. The elements and their listeners stay, and `_events()` does **not** run.
+(After `disabled` or `readonly` it does run again, and the same elements do not
+get a second listener.) So read attributes inside your listeners, not once in
+`_events()`. Work that must happen after every change goes in
+`attributeChangedCallback`, after `super`.
+
+**Say changes out loud.** A person using a screen reader does not see a text
+change. Do not draw your own `role="status"` or `aria-live`: a redraw makes a
+new one, and the screen reader may say nothing. Use `WLiveAnnouncer`, which
+keeps one hidden message line for the whole page. Calls with the same `key`
+at the same moment say only the last text. For many equal elements, such as
+list rows, use `WLiveAnnouncer.tally(key, '{count} files sent')`: it says one
+message with the number of calls.
+
+**Keep focus when you remove the focused element.** If a change removes the
+button the person is on, focus jumps to the page. Move it yourself, in
+`attributeChangedCallback`. `_events()` is too late: by then the old button is
+gone, so your component cannot tell that it had focus.
+
+This component does both. The element that takes focus needs `tabindex="-1"`:
+
+```js
+/* <acme-upload-status> — the state of an upload.
+ *
+ * Attributes:
+ *   status - failed or sent
+ *
+ * Events:
+ *   retry:upload - the retry button was pressed
+ */
+import { WElement, WFocusTarget, WLiveAnnouncer } from '../../vendor/duvay/sdk/runtime.js';
+
+class AcmeUploadStatus extends WElement {
+  /** @type {string[]} */
+  static attrs = ['status'];
+
+  /**
+   * @param {string} name
+   * @param {string | null} before
+   * @param {string | null} after
+   * @returns {void}
+   */
+  attributeChangedCallback(name, before, after) {
+    const hadFocus = this.contains(document.activeElement);
+    super.attributeChangedCallback(name, before, after);
+    if (name !== 'status' || !this._rendered || before === after) return;
+    WLiveAnnouncer.announce('acme-upload-status', this.#message());
+    this.#keepFocus(hadFocus);
+  }
+
+  /** @returns {string} */
+  _template() {
+    const retry = this._attr('status', '') === 'failed' ? '<button type="button" class="w-btn w-btn-tonal">Retry</button>' : '';
+    return `<p class="acme-upload-status__text" tabindex="-1">${this.#message()}</p>${retry}`;
+  }
+
+  /** @returns {void} */
+  _events() {
+    this._q('button')?.addEventListener('click', () => this._emit('retry:upload'));
+  }
+
+  /** @returns {string} */
+  #message() {
+    return this._attr('status', '') === 'failed' ? 'Upload failed' : 'Upload sent';
+  }
+
+  /** @param {boolean} hadFocus @returns {void} */
+  #keepFocus(hadFocus) {
+    if (hadFocus && !this.contains(document.activeElement)) WFocusTarget.focus(this._q('.acme-upload-status__text'));
+  }
+}
+
+customElements.define('acme-upload-status', AcmeUploadStatus);
+```
+
+## Icons
+
+DuVay ships **no icons**. Until the app registers an icon set,
+`WIcons.resolve('close')` shows the word `close`. So there is no list of icon
+names: the names belong to the set the app loads.
+
+- A component that lets the app pick an icon takes the name as an attribute
+  and passes it to `WIcons.resolve(name)`.
+- A component that must always show one picture draws its own
+  `<svg aria-hidden="true">`.
+- An app registers a set once, for example
+  `WIcons.set('app', { type: 'svg', paths: { close: '<path d="..."/>' } })`,
+  and then uses the name `app:close`.
+- Icons are hidden from screen readers. A button with only an icon needs an
+  `aria-label`.
+
+## DuVay core parts you can use
 
 - Buttons: class `w-btn` with `w-btn-filled`, `w-btn-tonal`, `w-btn-outlined`
   or `w-btn-text` (one dash). Add `w-btn-primary` to `w-btn-filled`.
@@ -150,19 +261,13 @@ The runtime also exports safe helpers (`this` is your component):
   attributes are in the comment at the top of
   `vendor/duvay/src/components/<name>.js` (read it; never edit it).
 
-### Focus after a redraw
-
-DuVay keeps focus when the focused element keeps its place in the new drawing.
-If you add or remove elements before it, focus can move to the page: keep the
-same elements and change their text, or give focus back in `_events()`.
-
 ## Rules
 
 Rules marked **check** make `check` fail.
 
 - Light DOM only, no Shadow DOM. **check**
 - Extend `WElement`. Draw in `_template()`, listen in `_events()`.
-- Import only the runtime from DuVay. **check**
+- From DuVay, import only `sdk/runtime.js` and `sdk/transition.js`. **check**
 - No `eval`, `new Function` or `document.write`. **check**
 - No network calls (`fetch`, `XMLHttpRequest`, `WebSocket`...). Data comes in as
   attributes or properties. **check**
@@ -174,20 +279,34 @@ Rules marked **check** make `check` fail.
   has no role.
 - Everything works by keyboard, focus is visible, and touch targets are at
   least 44 by 44 pixels (DuVay's `w-btn` does this on touch screens).
-- Event names are HTML names (`change`, `input`, `close`) or `verb:noun`.
+- Event names are HTML names (`change`, `input`, `close`) or `verb:noun`
+  (`remove:file`). `check` does not test this.
 - No comments in code except the header block at the top and type notes.
 
 ## Styles
 
+- Your tag is **inline** until you say otherwise, so width, height and top and
+  bottom margins do nothing. The template starts with
+  `acme-name { display: block; }`. Keep it (or use `inline-block`).
 - Colours, space, corners, shadows and text sizes come only from DuVay's
   `--w-*` tokens. No raw colours. **check**
   - Colours: `--w-surface`, `--w-surface-container`, `--w-text`,
     `--w-text-subtle`, `--w-border`, `--w-outline`, `--w-primary`,
-    `--w-on-primary`, `--w-primary-container`, `--w-success`, `--w-warning`,
-    `--w-error`, `--w-error-container`, `--w-on-error-container`, `--w-info`.
+    `--w-on-primary`, `--w-success`, `--w-warning`, `--w-error`, `--w-info`.
+  - Text size: `--w-font-sm` (12px), `--w-font-base` (14px), `--w-font-md`
+    (15px), `--w-font-lg` (17px), `--w-font-xl` (20px), `--w-font-2xl` (24px),
+    `--w-font-3xl` (36px). Weight: `--w-font-weight-normal`, `-medium`,
+    `-semibold`, `-bold`. Code text: `--w-font-family-mono`.
   - Space `--w-space-1` to `--w-space-8`; corners `--w-radius-md`,
     `--w-radius-lg`. All tokens are in `vendor/duvay/src/tokens.css` and
     `themes.css`. `check` does not notice a misspelled token name.
+- Contrast (how easy text is to read; normal text needs 4.5 to 1):
+  - Normal text: `--w-text` or `--w-text-subtle`.
+  - `--w-warning` as text on a light surface is only about 3.3 to 1. Do not use
+    it for text.
+  - For a coloured box, use a pair: `--w-warning-container` behind
+    `--w-on-warning-container` (also `primary`, `success`, `error`, `info`).
+    These pairs pass in light and dark.
 - `px` only for 1px lines. Use `rem` otherwise. **check**
 - Every selector starts with your tag or `.` your tag (`.acme-file-chip`,
   `.acme-file-chip__name`). Animation names too. Never a `.w-` selector.
@@ -203,16 +322,35 @@ Import from the SDK testing file (the template does it for you):
 import { test, expect } from '../../vendor/duvay/sdk/testing.js';
 ```
 
-- `mount(html)` puts HTML on a page with DuVay core and your components.
+- `mount(html)` puts HTML in `#root`, on a page with DuVay core and your
+  components. Scripts inside the HTML do not run.
 - `page` is the Playwright page.
 - `accessibilityErrors()` runs axe (an automatic accessibility checker) in
-  light **and** dark. Expect `[]`.
-- `setTheme('light' | 'dark')` switches the theme.
+  light **and** dark. Expect `[]`. It looks only inside `#root`.
+- The test page starts **dark**. `setTheme('light' | 'dark')` switches.
 - Import `recordEvents` and `readEvents` by name from the testing file:
   `recordEvents(page, selector, ['change'])`, then
   `readEvents(page, selector)` returns `[{ type, detail }]`.
+- To change an attribute in a test:
+  `await page.locator('acme-file-chip').evaluate((el) => el.setAttribute('name', 'b.txt'));`
+- The first draw happens a moment after the element is added. `expect(...)`
+  on a locator waits for it; code inside one `page.evaluate` does not.
+- Messages from `WLiveAnnouncer` appear in `#w-live-announcer`, outside
+  `#root`: `await expect(page.locator('#w-live-announcer')).toHaveText('Upload sent');`
+- Touch screen sizes apply only on a touch device. Put
+  `test.use({ hasTouch: true, isMobile: true });` at the top of a
+  `test.describe` block to test the 44 pixel size.
 - Test output appears while the tests run; `check` runs every component's
   tests.
+
+To run one component's tests while you work:
+
+```bash
+bunx playwright test -c vendor/duvay/sdk/testing/playwright.config.js acme-file-chip
+```
+
+Add `--grep "part of a test name"` to run one test. `check` is still the last
+word.
 
 Test: what it shows; hostile text such as `<img src=x onerror=1>` stays text;
 the events it sends and their detail; Tab, Enter and Space; accessibility.
@@ -224,7 +362,7 @@ the events it sends and their detail; Tab, Enter and Space; accessibility.
 Purpose: show a file name with a remove button.
 HTML inside: <span>, <button>
 Attributes: name (string, empty)
-Events: remove, detail { name }
+Events: remove:file, detail { name }
 Slots: none
 States: default, hover and focus-visible on the button
 Keyboard: Tab reaches the button; Enter or Space presses it
@@ -234,14 +372,16 @@ Tokens: --w-space-2, --w-text
 
 ## The demo page
 
+The demo page loads DuVay's core (`sdk/core.js`), your copies and your
+component. If your component draws another component of yours, add its script.
 Modules do not load from `file://`, so serve your project folder, for example:
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8000/ui/<tag>/<tag>.demo.html`. The server runs until
-you stop it (Ctrl+C); stop it when you are done.
+Then open `http://127.0.0.1:8000/<folder>/<tag>/<tag>.demo.html`. The server runs
+until you stop it (Ctrl+C); stop it when you are done.
 
 ## Copy a DuVay component
 
@@ -277,7 +417,7 @@ bun vendor/duvay/sdk/duvay-sdk.js copy w-empty-state
 |---|---|---|
 | a | Project file wrong, or one of the five files is missing. | Restore the file; fix `duvay.project.json`. |
 | b | A tag name breaks the rules, is used twice, or a component registers another name. | Use `<prefix>-<name>`; register only it. |
-| c | A banned call, or an import of DuVay outside the runtime. | Remove it; import from `runtime.js`. |
+| c | A banned call, or an import of DuVay outside `runtime.js` and `transition.js`. | Remove it; import from the runtime. |
 | d | A raw colour, `px` other than 1px, a `.w-` selector, or a selector that does not start with your tag. | Use tokens and your own selectors. |
 | e | The spec's `Attributes:` differ from `static attrs`. | Make them the same. |
 | f | A copy changed with no note, or its source commit is unknown. | `note <w-name> "why"`. |

@@ -43,8 +43,8 @@ export class CodeCheck {
    * @returns {Problem[]}
    */
   #entry(folder) {
-    const code = folder.codeFiles().flatMap((file) => [...this.#calls(folder, file), ...this.#imports(folder, file, [this.context.duvay.runtimePath])]);
-    const allowed = [this.context.duvay.runtimePath, this.context.duvay.testingPath];
+    const code = folder.codeFiles().flatMap((file) => [...this.#calls(folder, file), ...this.#imports(folder, file, this.context.duvay.entryPaths)]);
+    const allowed = [...this.context.duvay.entryPaths, this.context.duvay.testingPath];
     const tests = folder.files('.test.js').flatMap((file) => this.#imports(folder, file, allowed));
     return [...code, ...tests];
   }

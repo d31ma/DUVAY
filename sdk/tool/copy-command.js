@@ -1,15 +1,13 @@
 import { SourceCheck } from './checks/source-check.js';
 import { CopyTools } from './copy-tools.js';
 import { CopyWriter } from './copy-writer.js';
+import { DefaultFolder } from './default-folder.js';
 import { ProjectOpener } from './project-opener.js';
 import { UsageError } from './usage-error.js';
 
 export class CopyCommand {
   /** @type {string} */
   static usage = 'copy <w-name>... [--prefix <prefix>] [--folder <folder>] [--commit <sha>]';
-  /** @type {string} */
-  static defaultFolder = 'ui';
-
   /** @type {Record<string, any>} */
   context;
 
@@ -25,7 +23,7 @@ export class CopyCommand {
     this.#requirePinned(project);
     const tools = new CopyTools(this.context.duvay);
     const parts = tools.plan(this.context.line.names);
-    const writer = new CopyWriter(project, tools, this.#folder());
+    const writer = new CopyWriter(project, tools, this.#folder(project));
     const entries = writer.write(parts);
     project.save();
     this.#report(parts, entries, writer.notes);
@@ -41,9 +39,12 @@ export class CopyCommand {
     if (problems.length > 0) throw new UsageError(`${problems.join(' ')} Pin it first with "duvay-sdk pin", or restore the pinned source.`);
   }
 
-  /** @returns {string} */
-  #folder() {
-    return this.context.line.options.folder || CopyCommand.defaultFolder;
+  /**
+   * @param {import('./project-file.js').ProjectFile} project
+   * @returns {string}
+   */
+  #folder(project) {
+    return this.context.line.options.folder || DefaultFolder.of(project, project.copied, project.components);
   }
 
   /**

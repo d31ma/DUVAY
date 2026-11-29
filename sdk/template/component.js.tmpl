@@ -5,7 +5,7 @@
  *   action-text - the button label; no button when empty
  *
  * Events:
- *   action      - the button was pressed. detail: { text }
+ *   click:action - the button was pressed. detail: { text }
  */
 import { WElement } from '__RUNTIME__';
 
@@ -37,7 +37,7 @@ class __CLASS__ extends WElement {
 
   /** @param {HTMLButtonElement | null} button @returns {void} */
   #listen(button) {
-    button?.addEventListener('click', () => this._emit('action', { text: this._attr('text', '') }));
+    button?.addEventListener('click', () => this._emit('click:action', { text: this._attr('text', '') }));
   }
 }
 

@@ -18,7 +18,7 @@ export class CopyTools {
   constructor(duvay) {
     this.duvay = duvay;
     this.catalog = new DuvayCatalog(duvay);
-    this.rule = new ImportRule(this.catalog, RuntimeExports.names(duvay.runtimePath));
+    this.rule = new ImportRule(this.catalog, RuntimeExports.byName(duvay.entryPaths));
     this.transformer = new SourceTransformer(this.catalog, this.rule);
   }
 

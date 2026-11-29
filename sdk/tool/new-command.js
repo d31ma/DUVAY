@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { ComponentName } from './component-name.js';
 import { ComponentFiles } from './component-files.js';
+import { DefaultFolder } from './default-folder.js';
 import { ModulePath } from './module-path.js';
 import { ProjectOpener } from './project-opener.js';
 import { TemplateWriter } from './template-writer.js';
@@ -10,9 +11,6 @@ import { UsageError } from './usage-error.js';
 export class NewCommand {
   /** @type {string} */
   static usage = 'new <name> [--prefix <prefix>] [--folder <folder>] [--commit <sha>]';
-  /** @type {string} */
-  static defaultFolder = 'ui';
-
   /** @type {Record<string, any>} */
   context;
 
@@ -41,15 +39,18 @@ export class NewCommand {
    * @returns {{ tag: string, folder: string }}
    */
   #entry(project, name) {
-    const base = resolve(project.folder, this.#baseFolder());
+    const base = resolve(project.folder, this.#baseFolder(project));
     const folder = relative(project.folder, join(base, name.tag)).split(sep).join('/');
     NewCommand.#requireInside(project, this.context.duvay, folder);
     return { tag: name.tag, folder };
   }
 
-  /** @returns {string} */
-  #baseFolder() {
-    return this.context.line.options.folder || NewCommand.defaultFolder;
+  /**
+   * @param {import('./project-file.js').ProjectFile} project
+   * @returns {string}
+   */
+  #baseFolder(project) {
+    return this.context.line.options.folder || DefaultFolder.of(project, project.components, project.copied);
   }
 
   /**
@@ -109,11 +110,24 @@ export class NewCommand {
       RUNTIME: ModulePath.between(folder, this.context.duvay.runtimePath),
       TESTING: ModulePath.between(folder, this.context.duvay.testingPath),
       SOURCE: ModulePath.between(folder, this.context.duvay.root),
+      SCRIPTS: this.#demoScripts(project, entry, folder),
     };
     ComponentFiles.extensions.forEach((extension) => TemplateWriter.save(
       project.fileOf(entry, extension),
       TemplateWriter.render(`component.${extension}.tmpl`, values),
     ));
+  }
+
+  /**
+   * @param {import('./project-file.js').ProjectFile} project
+   * @param {{ tag: string, folder: string }} entry
+   * @param {string} folder
+   * @returns {string}
+   */
+  #demoScripts(project, entry, folder) {
+    const copies = project.copied.map((copy) => ModulePath.between(folder, project.fileOf(copy, 'js')));
+    const modules = [...copies, `${entry.tag}.js`, `${ModulePath.between(folder, this.context.duvay.root)}/sdk/core.js`];
+    return modules.map((path) => `    <script type="module" src="${path}"></script>`).join('\n');
   }
 
   /**
