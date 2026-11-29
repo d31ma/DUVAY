@@ -3,11 +3,14 @@ import { CommandLine } from './command-line.js';
 import { CopyCommand } from './copy-command.js';
 import { DuvaySource } from './duvay-source.js';
 import { NewCommand } from './new-command.js';
+import { NoteCommand } from './note-command.js';
+import { PinCommand } from './pin-command.js';
+import { UpdateCommand } from './update-command.js';
 import { UsageError } from './usage-error.js';
 
 export class DuvaySdkTool {
   /** @type {Record<string, any>} */
-  static commands = { new: NewCommand, copy: CopyCommand, check: CheckCommand };
+  static commands = { new: NewCommand, copy: CopyCommand, check: CheckCommand, update: UpdateCommand, note: NoteCommand, pin: PinCommand };
   /** @type {number} */
   static failed = 1;
   /** @type {number} */

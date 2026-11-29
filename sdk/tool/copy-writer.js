@@ -1,23 +1,22 @@
 import { existsSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { Checksum } from './checksum.js';
 import { ComponentFiles } from './component-files.js';
 import { ComponentLoader } from './component-loader.js';
 import { CopiedDemo } from './copied-demo.js';
-import { CopiedTest } from './copied-test.js';
+import { CopyTexts } from './copy-texts.js';
 import { ModulePath } from './module-path.js';
 import { SpecWriter } from './spec-writer.js';
 import { TemplateWriter } from './template-writer.js';
 import { UsageError } from './usage-error.js';
 
 export class CopyWriter {
-  /** @type {string} */
-  static baseFolder = '.duvay/base';
-
   /** @type {import('./project-file.js').ProjectFile} */
   project;
   /** @type {import('./copy-tools.js').CopyTools} */
   tools;
+  /** @type {CopyTexts} */
+  texts;
   /** @type {string} */
   folder;
   /** @type {string[]} */
@@ -31,6 +30,7 @@ export class CopyWriter {
   constructor(project, tools, folder) {
     this.project = project;
     this.tools = tools;
+    this.texts = new CopyTexts(project, tools);
     this.folder = folder;
   }
 
@@ -111,59 +111,15 @@ export class CopyWriter {
    */
   #writeFiles(part, entry, all) {
     const folder = dirname(this.project.fileOf(entry, 'js'));
-    const code = this.tools.transformer.transform(part.file, this.#paths(folder, all));
-    const test = this.#test(part, folder, all);
+    const code = this.texts.code(part.file, entry, all);
+    const test = this.texts.test(part, entry, all);
     TemplateWriter.save(this.project.fileOf(entry, 'js'), code);
     TemplateWriter.save(this.project.fileOf(entry, 'css'), TemplateWriter.render('copy.css.tmpl', { TAG: entry.tag }));
     TemplateWriter.save(this.project.fileOf(entry, 'test.js'), test.text);
     TemplateWriter.save(this.project.fileOf(entry, 'demo.html'), CopiedDemo.write(entry, all, ModulePath.between(folder, this.tools.duvay.root), this.project));
-    this.#saveBase(entry, 'js', code);
-    this.#saveBase(entry, 'test.js', test.text);
+    TemplateWriter.save(this.texts.basePath(entry, 'js'), code);
+    TemplateWriter.save(this.texts.basePath(entry, 'test.js'), test.text);
     this.notes.push(...[test.note].filter(Boolean));
-  }
-
-  /**
-   * @param {string} folder
-   * @param {Array<Record<string, any>>} all
-   * @returns {{ runtime: string, part: (file: string) => string }}
-   */
-  #paths(folder, all) {
-    return {
-      runtime: ModulePath.between(folder, this.tools.duvay.runtimePath),
-      part: (file) => ModulePath.between(folder, this.#partPath(file, all)),
-    };
-  }
-
-  /**
-   * @param {string} file
-   * @param {Array<Record<string, any>>} all
-   * @returns {string}
-   */
-  #partPath(file, all) {
-    const tag = `w-${this.tools.catalog.primaryTag(file)}`;
-    return this.project.fileOf(all.find((entry) => entry.defines.includes(tag)), 'js');
-  }
-
-  /**
-   * @param {{ file: string, tag: string }} part
-   * @param {string} folder
-   * @param {Array<Record<string, any>>} all
-   * @returns {{ text: string, note: string }}
-   */
-  #test(part, folder, all) {
-    const available = new Set(all.flatMap((entry) => entry.defines));
-    const urls = new Map(all.map((entry) => [entry.source.file.split('/').at(-1), `/${entry.folder}/${entry.tag}.js`]));
-    return new CopiedTest(this.tools.catalog, available, urls).for(part, ModulePath.between(folder, this.tools.duvay.testingPath));
-  }
-
-  /**
-   * @param {{ tag: string }} entry
-   * @param {string} extension
-   * @param {string} text
-   * @returns {void}
-   */
-  #saveBase(entry, extension, text) {
-    TemplateWriter.save(join(this.project.folder, CopyWriter.baseFolder, entry.tag, `${entry.tag}.${extension}`), text);
   }
 
   /**

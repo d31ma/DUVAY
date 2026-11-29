@@ -19,7 +19,8 @@ export class CopiesCheck {
 
   /** @returns {Problem[]} */
   run() {
-    return this.context.project.copied.flatMap((entry) => [...CopiesCheck.#source(entry), ...this.#changes(entry)]);
+    const { project } = this.context;
+    return project.copied.flatMap((entry) => [...CopiesCheck.#source(entry), ...CopiesCheck.changes(project, entry)]);
   }
 
   /**
@@ -32,11 +33,12 @@ export class CopiesCheck {
   }
 
   /**
+   * @param {import('../project-file.js').ProjectFile} project
    * @param {Record<string, any>} entry
    * @returns {Problem[]}
    */
-  #changes(entry) {
-    const current = Checksum.ofFiles(ComponentFiles.tracked(this.context.project, entry));
+  static changes(project, entry) {
+    const current = Checksum.ofFiles(ComponentFiles.tracked(project, entry));
     const known = [entry.checksum, CopiesCheck.#lastNoted(entry)];
     return Problem.when(!known.includes(current), `${entry.tag} changed since it was copied or noted. Run: duvay-sdk note ${entry.tag} "why"`, entry.folder);
   }

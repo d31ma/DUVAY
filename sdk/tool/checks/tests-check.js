@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { ModuleType } from '../module-type.js';
 import { Problem } from '../problem.js';
 import { ProjectFile } from '../project-file.js';
 
@@ -20,7 +21,20 @@ export class TestsCheck {
 
   /** @returns {Problem[]} */
   run() {
+    const problems = this.#moduleProblems();
+    return problems.length > 0 ? problems : this.#whenPresent();
+  }
+
+  /** @returns {Problem[]} */
+  #whenPresent() {
     return this.context.project.entries().length === 0 ? [] : this.#withRunner();
+  }
+
+  /** @returns {Problem[]} */
+  #moduleProblems() {
+    const { project } = this.context;
+    const wrong = project.entries().filter((entry) => !ModuleType.isModule(resolve(project.folder, entry.folder)));
+    return Problem.when(wrong.length > 0, 'The tests need "type": "module" in your package.json (add it, then run check again).', 'package.json');
   }
 
   /** @returns {Problem[]} */

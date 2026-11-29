@@ -251,3 +251,15 @@ describe('g: the DuVay source', () => {
     expect(result.output).toContain('Files in the DuVay checkout were changed: ?? extra.txt');
   });
 });
+
+describe('h: component tests', () => {
+  test('a project without "type": "module" is told what to add, before any browser starts', () => {
+    app.write('package.json', '{ "name": "sdk-app", "private": true }\n');
+
+    const result = app.sdk('check');
+
+    expect(result.code).toBe(1);
+    expect(result.output).toContain('FAIL (h)');
+    expect(result.output).toContain('The tests need "type": "module" in your package.json');
+  });
+});
