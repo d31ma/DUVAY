@@ -37,12 +37,12 @@ export class AccessibilityScan {
    */
   static async #load(page) {
     const loaded = await page.evaluate(() => Boolean(window.axe));
-    if (!loaded) await page.addScriptTag({ content: AccessibilityScan.#source() });
+    if (!loaded) await page.addScriptTag({ content: AccessibilityScan.source() });
     await page.addStyleTag({ content: AccessibilityScan.stillStyle });
   }
 
   /** @returns {string} */
-  static #source() {
+  static source() {
     return readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   }
 

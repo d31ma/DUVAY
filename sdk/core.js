@@ -73,6 +73,7 @@ import '../src/components/data-table-rows.js';
 import '../src/components/date-picker-header.js';
 import '../src/components/list-group-activator.js';
 import '../src/components/progress.js';
+import '../src/components/storage-meter.js';
 import '../src/components/highlight.js';
 import '../src/components/mask-input.js';
 import '../src/components/video.js';

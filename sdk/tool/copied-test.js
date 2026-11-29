@@ -7,6 +7,10 @@ export class CopiedTest {
   /** @type {RegExp} */
   static outside = /import\.meta|__wTags|readFileSync|from\s+['"](?!\.\.\/setup\/component-test\.js)|['"`]\/(?:src|tests)\//;
   /** @type {RegExp} */
+  static axeLoad = /readFileSync\(\s*new URL\(\s*'\.\.\/\.\.\/website\/node_modules\/axe-core\/axe\.min\.js'\s*,\s*import\.meta\.url\s*\)\s*,\s*'utf8'\s*,?\s*\)/g;
+  /** @type {RegExp} */
+  static fileImport = /^import \{ readFileSync \} from 'node:fs';\n/m;
+  /** @type {RegExp} */
   static mentioned = /<w-([a-z0-9-]+)|customElements\.get\(\s*['"]w-([a-z0-9-]+)/g;
 
   /** @type {import('./duvay-catalog.js').DuvayCatalog} */
@@ -42,9 +46,18 @@ export class CopiedTest {
    * @returns {{ text: string, note: string }}
    */
   #fromDuvay(part, testing) {
-    const source = this.#pointAtCopies(this.catalog.testSource(part.file));
+    const source = CopiedTest.#useSdkAxe(this.#pointAtCopies(this.catalog.testSource(part.file)));
     const reason = this.#unusable(source);
     return reason ? CopiedTest.#smoke(part, testing, reason) : CopiedTest.#rewrite(source, testing);
+  }
+
+  /**
+   * @param {string} source
+   * @returns {string}
+   */
+  static #useSdkAxe(source) {
+    const replaced = source.replace(CopiedTest.axeLoad, 'axeSource');
+    return replaced === source ? source : replaced.replace(CopiedTest.fileImport, '');
   }
 
   /**
@@ -87,7 +100,8 @@ export class CopiedTest {
    * @returns {{ text: string, note: string }}
    */
   static #rewrite(source, testing) {
-    return { text: source.replaceAll(CopiedTest.harness, `'${testing}'`), note: '' };
+    const imports = /\baxeSource\b/.test(source) ? `import { axeSource } from '${testing}';\n` : '';
+    return { text: `${imports}${source.replaceAll(CopiedTest.harness, `'${testing}'`)}`, note: '' };
   }
 
   /**

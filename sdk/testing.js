@@ -5,6 +5,7 @@ import { TestServer } from './testing/test-server.js';
 import { ProjectFile } from './tool/project-file.js';
 
 export { expect };
+export const axeSource = AccessibilityScan.source();
 
 export const test = base.extend({
   duvayOs: ['', { option: true }],

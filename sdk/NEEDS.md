@@ -24,12 +24,12 @@ Words used:
 | `w-empty` | `WIcons` | none | `_attr` `_emit` `_esc` `_q` | `components/empty-states.css` |
 | `w-empty-state` | none | `w-empty` (extends it) | none of its own | `components/empty-states.css` |
 | `w-icon` | `WIcons` | none | `_attr` `_bool` `_esc` | `typography.css` |
-| `w-menu` | none | none | `_attr` `_bool` `_cls` `_emit` `_esc` `_q` `_render` `_silentSet` | `components/menus.css` |
+| `w-menu` | `WFocusTarget` (`focus-target.js`) | none | `_attr` `_bool` `_cls` `_emit` `_esc` `_q` `_render` `_silentSet` | `components/menus.css` |
 | `w-skeleton` | none | none | `_attr` `_bool` `_q` | `components/skeleton-loaders.css` |
 | `w-skeleton-loader` | none | `w-skeleton` (extends it) | none of its own | `components/skeleton-loaders.css` |
 | `w-snackbar` | `WIcons`; 9 functions from `overlay.js`: `wBindActivation`, `wBindCloseOnBack`, `wConnectedStyles`, `wOriginPercent`, `wOverlayFlag`, `wOverlayLength`, `wPushBackState`, `wTransitionClass`, `wUnbindCloseOnBack` | none | `_attr` `_bool` `_cls` `_emit` `_esc` `_q` `_silentSet` | `components/snackbars.css` |
 | `w-tab` | `WIcons`; `wSetValue` (`utils.js`) | `w-tabs` (looked up) | `_ariaAttrs` `_attachRipple` `_attr` `_attrs` `_bool` `_cls` `_esc` `_q` | `components/tabs.css` |
-| `w-tabs` | `wNumberAttr`, `wParseRecords`, `wValueList` (`utils.js`) | `w-tab` (draws it) | `_ariaAttrs` `_attr` `_attrs` `_cls` `_emit` `_esc` `_q` `_qAll` `_render` | `components/tabs.css` |
+| `w-tabs` | `wNumberAttr`, `wParseRecords`, `wValueList` (`utils.js`) | `w-tab` (draws it) | `_ariaAttrs` `_attr` `_attrs` `_cls` `_dataAttr` `_emit` `_esc` `_q` `_qAll` `_render` `_setData` | `components/tabs.css` |
 
 All of them also use the global `WElement` (the base class). Their styles come
 from `duvay.css`, which keeps the CSS of leaving components (plan question 4),
@@ -59,7 +59,8 @@ that picks single components registers the same tags as before.
 Beyond Mesail's tags, this covers every one of the 164 leaving tags:
 
 - `WElement`, `WIcons` (the icon registry) and `WTransition`.
-- From `utils.js`: `wBoolAttr`, `wClamp`, `wNumberAttr`, `wNumberList`,
+- `WFocusTarget` (focus), `WOfflineText` and `WLiveAnnouncer` (offline states).
+- From `utils.js`: `wBoolAttr`, `wClamp`, `wNumberAttr`, `wNumberList`, `wNumberProperty`,
   `wParseRecords`, `wPrimitiveBoolAttr`, `wPrimitiveValue`, `wRecordValue`,
   `wRows`, `wSafeImageUrl`, `wSafeUrl`, `wSetValue`, `wValue`, `wValueList`.
 - From `overlay-utils.js`: the 13 shared overlay functions.
