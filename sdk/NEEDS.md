@@ -51,8 +51,10 @@ tags. A copy must not import them. Their shared functions move to helper files:
 | `file-input.js` (registers `w-file-input`) | `field-utils.js` | `field`, `heatmap`, `pie` |
 
 The old files import the functions back and re-export them, so old import lines
-keep working. The component files themselves keep their import lines, so a build
-that picks single components registers the same tags as before.
+keep working. The component files keep their import lines, so a build that picks
+single components registers the same tags as before. The one exception came
+later: `progress.js` (a core component) now takes `wSafeColor` and `wCssLength`
+from `field-utils.js`, so it no longer loads `w-file-input`.
 
 ## The whole set the runtime exports
 

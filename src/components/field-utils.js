@@ -1,6 +1,6 @@
-/* DuVay shared field helpers: field modifier classes, safe token colours and
- * icon markup. This file registers no element, so the SDK runtime can export
- * these functions on their own.
+/* DuVay shared field helpers: field modifier classes, safe token colours, CSS
+ * lengths and icon markup. This file registers no element, so a component, or
+ * the SDK runtime, can import these functions on their own.
  */
 
 import WIcons from '../icons.js';
@@ -40,4 +40,14 @@ export function wIconHtml(host, attr, cls) {
   if (!name || name === 'false') return '';
   const set = host.getAttribute('icon-set');
   return WIcons.resolve(set ? `${set}:${name}` : name, { iconClass: 'w-icon ' + cls });
+}
+
+// `length` / `thickness` style values default to pixels, as they do in Vuetify.
+export function wCssLength(value) {
+  const text = String(value == null ? '' : value).trim();
+  if (!text) return '';
+  if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(text)) return `${text}px`;
+  return /^-?(?:\d+\.?\d*|\.\d+)(?:%|ch|cm|dvh|dvw|em|ex|in|lh|lvh|lvw|mm|pc|pt|px|rem|rlh|svh|svw|vh|vmax|vmin|vw)$/i.test(text)
+    ? text
+    : '';
 }

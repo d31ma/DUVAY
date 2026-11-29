@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Breaking
+
+- `progress.js` (and so `progress-linear.js` and `progress-circular.js`) no
+  longer loads `file-input.js`. A build that imports single component files and
+  uses `<w-file-input>` without importing `file-input.js` must add that import.
+  `duvay-wc.js` and `sdk/core.js` register the same tags as before.
+
 ### Added
 
 - An SDK for custom components in `sdk/`: the public runtime `sdk/runtime.js`
@@ -100,6 +107,10 @@
 
 ### Changed
 
+- The progress bar and circle are smaller to load on their own: a bundle with
+  only `progress-linear.js` and `progress-circular.js` went from 23.3 KB to
+  11.4 KB minified. `wCssLength` moved to `field-utils.js`; `file-input.js`
+  still re-exports it.
 - Docs site: moved to the Tac contract of current TACHYON (ADR 0052). The
   site no longer builds with `tac.config.js`, `tachyon.json` or a page script
   that builds the page head; current TACHYON refuses all three (`TY1364`).

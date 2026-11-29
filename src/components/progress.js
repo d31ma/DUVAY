@@ -47,7 +47,7 @@
  */
 
 import { wBoolAttr, wClamp, wSetValue } from './utils.js';
-import { wCssLength, wSafeColor } from './file-input.js';
+import { wCssLength, wSafeColor } from './field-utils.js';
 
 export class WProgress extends WElement {
 

@@ -215,3 +215,23 @@ test('w-progress names the progressbar element from the host in both variants', 
   await expect(bar).toHaveAttribute('aria-describedby', 'hint');
   await expect(bar).toHaveAttribute('aria-valuenow', '40');
 });
+
+test('the progress files work on their own and do not load w-file-input', async ({ page, componentServer }) => {
+  await page.route('**/__progress__/page.html', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>progress</title></head><body>
+      <w-progress-linear value="40" color="#c00" chunk-width="12" chunk-gap="4" aria-label="Upload"></w-progress-linear>
+      <w-progress-circular value="40" color="success" aria-label="Sync"></w-progress-circular>
+      <script type="module" src="/src/components/base.js"></script>
+      <script type="module" src="/src/components/progress-linear.js"></script>
+      <script type="module" src="/src/components/progress-circular.js"></script></body></html>`,
+  }));
+  await page.goto(componentServer.url('/__progress__/page.html'));
+
+  const bar = page.locator('w-progress-linear .w-progress');
+  await expect(bar).toHaveAttribute('style', /--w-progress-color: #c00/);
+  await expect(bar).toHaveAttribute('style', /--w-progress-chunk-size: 12px/);
+  await expect(bar).toHaveAttribute('style', /--w-progress-chunk-gap: 4px/);
+  await expect(page.locator('w-progress-circular .w-progress-circular')).toHaveAttribute('style', /--w-progress-color: var\(--w-success\)/);
+  expect(await page.evaluate(() => Boolean(customElements.get('w-file-input')))).toBe(false);
+});

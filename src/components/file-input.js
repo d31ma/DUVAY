@@ -179,16 +179,6 @@ export function wFileDetail(file) {
   return { name: file.name, size: file.size, type: file.type };
 }
 
-// `length` / `thickness` style values default to pixels, as they do in Vuetify.
-export function wCssLength(value) {
-  const text = String(value == null ? '' : value).trim();
-  if (!text) return '';
-  if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(text)) return `${text}px`;
-  return /^-?(?:\d+\.?\d*|\.\d+)(?:%|ch|cm|dvh|dvw|em|ex|in|lh|lvh|lvw|mm|pc|pt|px|rem|rlh|svh|svw|vh|vmax|vmin|vw)$/i.test(text)
-    ? text
-    : '';
-}
-
 export class WFileInput extends WElement {
   static attrs = [
     'label', 'accept', 'multiple', 'disabled', 'readonly',
