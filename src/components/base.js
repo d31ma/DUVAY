@@ -10,7 +10,19 @@
  *   static props        — { attrName: propertyName } for camelCase reflection
  *   _template()         — must return an HTML string (use `<slot>` for children)
  *   _events()           — optional, bind event listeners after render
+ *
+ * A re-render keeps what the user is doing (DUVAY-8). A text attribute
+ * (hint, error, label, ...), `disabled` or `readonly` is patched in place by
+ * WRenderPatch, keeping the same inner nodes; after `disabled` / `readonly`
+ * `_events()` runs again through WListenerLedger. Any other re-render
+ * restores focus, caret, selection, typed values and the active option
+ * through WRenderState. A component with an active option model exposes
+ * `_activate(option)`.
  */
+
+import { WListenerLedger } from './listener-ledger.js';
+import { WRenderPatch } from './render-patch.js';
+import { WRenderState } from './render-state.js';
 
 class WElement extends HTMLElement {
   static attrs = [
@@ -93,7 +105,7 @@ class WElement extends HTMLElement {
 
       this._render();
       this._rendered = true;
-      if (typeof this._events === 'function') this._events();
+      this._bindEvents(false);
       this._applyCommonProps();
       this._bindShorthandEvents();
     });
@@ -103,11 +115,23 @@ class WElement extends HTMLElement {
   // bound once on the host so they survive re-renders (events bubble up from
   // inner controls). Two equivalent forms are supported:
   //   @event="…"   — always wired here (e.g. @input, @save, @update:selected)
-  //   onevent="…"  — wired here ONLY for the framework's custom events. Standard
-  //                  events (onclick, oninput, onload, … all GlobalEventHandlers)
-  //                  are already wired by the browser and fire on dispatched
-  //                  CustomEvents, so we skip them to avoid double execution.
-  // ponytail: inline-handler eval, identical trust model to native on* attributes.
+  //   onevent="…"  — wired here ONLY when `event` is one of the framework's own
+  //                  event names (inlineEvents below) that the browser does not
+  //                  handle natively. Standard events (onclick, oninput, onload,
+  //                  … all GlobalEventHandlers) are already wired by the browser
+  //                  and fire on dispatched CustomEvents, so we skip them to
+  //                  avoid double execution.
+  // Every other attribute that starts with "on" is plain data and is never run
+  // as code: `online-text`, `on-call`, `onfoo-bar`, `once`. A handler that
+  // cannot be compiled (a Content Security Policy without 'unsafe-eval', or a
+  // syntax error) is skipped with a console warning and never breaks render.
+  static inlineEvents = new Set([
+    'blur', 'cancel', 'change', 'clear', 'click', 'close', 'error', 'first',
+    'focus', 'input', 'invalid', 'last', 'load', 'moved', 'next', 'prev',
+    'rejected', 'remove', 'save', 'scroll', 'submit', 'timeupdate', 'toggle',
+    'update',
+  ]);
+
   _bindShorthandEvents() {
     // Yield `@event` to a host template framework that owns that syntax and
     // leaves the attribute on the live DOM (e.g. Tac). It binds the handler
@@ -117,20 +141,28 @@ class WElement extends HTMLElement {
     // `on<event>` is never claimed by these frameworks, so it stays universal.
     const frameworkOwnsAt = typeof window !== 'undefined' && !!window.Tac;
     Array.from(this.attributes).forEach((attr) => {
-      const name = attr.name;
-      let type;
-      if (name[0] === '@') {
-        if (frameworkOwnsAt) return;
-        type = name.slice(1);
-      } else if (name.length > 2 && name.startsWith('on') && !(name in this)) {
-        // `on<custom>` for an event the browser doesn't natively handle.
-        type = name.slice(2);
-      } else {
-        return;
-      }
-      const handler = new Function('event', attr.value);
+      const type = this._inlineEventType(attr.name, frameworkOwnsAt);
+      if (!type) return;
+      const handler = this._compileInlineHandler(attr);
+      if (!handler) return;
       this.addEventListener(type, (event) => handler.call(this, event));
     });
+  }
+
+  _inlineEventType(name, frameworkOwnsAt) {
+    if (name[0] === '@') return frameworkOwnsAt ? null : name.slice(1);
+    if (!name.startsWith('on') || name in this) return null;
+    const type = name.slice(2);
+    return WElement.inlineEvents.has(type) ? type : null;
+  }
+
+  _compileInlineHandler(attr) {
+    try {
+      return new Function('event', attr.value);
+    } catch (error) {
+      console.warn(`DuVay: <${this.localName}> ${attr.name} handler was not run: ${error.message}`);
+      return null;
+    }
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -150,28 +182,82 @@ class WElement extends HTMLElement {
       this[prop] = newVal;
     }
 
-    this._render();
-    if (typeof this._events === 'function') this._events();
+    this._rerenderFor(name);
+  }
+
+  // Re-render after an attribute or data property changed, unless the change
+  // could be patched in place (text around the control, disabled, readonly).
+  _rerenderFor(name) {
+    if (!this._patchInPlace(name)) {
+      this._renderKeepingValues();
+      this._bindEvents(false);
+    }
     this._applyCommonProps();
+  }
+
+  // `_events()` after a render. After an in-place patch of a state attribute
+  // (disabled, readonly) it runs again on the same nodes, and WListenerLedger
+  // skips the listeners those nodes already have.
+  _bindEvents(skipRepeats) {
+    if (typeof this._events !== 'function') return;
+    WListenerLedger.run(this, skipRepeats, () => this._events());
+  }
+
+  _patchInPlace(name) {
+    if (!WRenderPatch.applies(name) || this._wTemplate === undefined) return false;
+    const html = this._template();
+    const state = new WRenderState(this, true);
+    try {
+      if (!WRenderPatch.apply(this, this._wTemplate, html)) return false;
+      this._wTemplate = html;
+      if (WRenderPatch.changesState(name)) this._bindEvents(true);
+      state.restore();
+    } finally {
+      state.release();
+    }
+    return true;
+  }
+
+  // Typed values come back only after a re-render caused from outside (an
+  // attribute or data property). A component's own `_render()` call may be
+  // meant to reset a control to its committed value.
+  _renderKeepingValues() {
+    this._wKeepValues = true;
+    try {
+      this._render();
+    } finally {
+      this._wKeepValues = false;
+    }
   }
 
   _render() {
     if (typeof this._template !== 'function') return;
+    const state = new WRenderState(this, !!this._wKeepValues);
+    try {
+      this._replaceContent();
+      state.restore();
+    } finally {
+      state.release();
+    }
+  }
 
+  _replaceContent() {
     const defaultChildren = [];
     const namedChildren = {};
 
     // Save original children for Light-DOM slot distribution. On re-render,
     // the host's top-level children are generated wrappers; the authored
-    // children live inside the current <slot> nodes.
-    const currentSlots = this._rendered ? Array.from(this.querySelectorAll('slot')).filter((slot) => {
+    // children live inside the current <slot> nodes. A copy of an already
+    // rendered element (cloneNode, saved outerHTML) has the same shape on its
+    // first render, so its slots are read too and the old wrapper is dropped.
+    const currentSlots = Array.from(this.querySelectorAll('slot')).filter((slot) => {
       var parent = slot.parentElement;
       while (parent && parent !== this) {
         if (parent.tagName && parent.tagName.toLowerCase().indexOf('w-') === 0) return false;
         parent = parent.parentElement;
       }
       return true;
-    }) : [];
+    });
     if (currentSlots.length) {
       currentSlots.forEach(function (slot) {
         var name = slot.getAttribute('name');
@@ -190,7 +276,8 @@ class WElement extends HTMLElement {
       });
     }
 
-    this.innerHTML = this._template();
+    this._wTemplate = this._template();
+    this.innerHTML = this._wTemplate;
 
     // Distribute saved children into <slot> elements
     var slots = this.querySelectorAll('slot');
@@ -226,13 +313,45 @@ class WElement extends HTMLElement {
     return false;
   }
 
+  /* Data properties. List or object data can be given as an attribute (a
+   * string: `values="1,2,3"` or JSON) or as a property (`el.values = [1, 2, 3]`),
+   * which is what Tac's `:values` binding and other frameworks do.
+   *
+   * Rule: the property wins. Once a property is set, the attribute of the same
+   * name is ignored until the property is set to null or undefined, which
+   * clears it and makes the attribute count again. Each assignment re-renders,
+   * so a page updates by giving a NEW array; changes made inside an array that
+   * was already given are not observed.
+   */
+  _hasDataProperty(name) {
+    return !!this._dataValues?.has(name);
+  }
+
+  _hasData(name) {
+    return this._hasDataProperty(name) || this.hasAttribute(name);
+  }
+
+  _dataAttr(name, fallback) {
+    if (this._dataValues?.has(name)) return this._dataValues.get(name);
+    return this._attr(name, fallback);
+  }
+
+  _setData(name, value) {
+    if (!this._dataValues) this._dataValues = new Map();
+    if (value == null) this._dataValues.delete(name);
+    else this._dataValues.set(name, value);
+    if (!this._rendered) return;
+    this._rerenderFor(name);
+  }
+
   // Emit a standards-named DOM event with optional component metadata.
   // `bubbles: true, composed: true` is the cross-framework contract — Vue
   // (@evt), Angular ((evt)), Svelte (on:evt), Solid/Lit/React 19 (onEvt) and
   // vanilla addEventListener all bind to it. For Vue-style colon names
   // (update:selected) we ALSO dispatch a colon-free alias (update-selected) so
-  // Angular / Svelte / plain `on*` — which can't bind a name with a colon — work
-  // too.
+  // Angular / Svelte — which can't bind a name with a colon — work too. Plain
+  // HTML binds either name with `@update:selected` / `@update-selected`; an
+  // `on…` attribute with a colon or hyphen is never treated as a handler.
   _emit(name, detail) {
     const fire = (n) => this.dispatchEvent(new CustomEvent(n, { detail, bubbles: true, composed: true }));
     fire(name);

@@ -19,6 +19,7 @@
  *   update:expanded  - { index, expanded }
  */
 import { wFields, wNumberAttr, wRecordValue, wValueList } from './utils.js';
+import { WTableContext } from './table-context.js';
 import './grid.js';
 import { wMobileMode, wWatchMobile } from './mobile-utils.js';
 
@@ -28,7 +29,9 @@ export class WDataTableRow extends WElement {
   static attrs = ['headers', 'item', 'active', 'index', 'show-select', 'select-row-label',
     'show-expand', 'expanded', 'expand-icon', 'collapse-icon', 'mobile', 'mobile-breakpoint'];
 
-  get headers() { return wValueList(this._attr('headers', '')); }
+  get headers() { return wValueList(this._dataAttr('headers', '')); }
+
+  set headers(value) { this._setData('headers', value); }
   get item() {
     const raw = this._attr('item', '');
     if (!raw) return [];
@@ -59,7 +62,7 @@ export class WDataTableRow extends WElement {
     const rowAttrs = this._rowAttrs();
     if (!this.headers.length) return `<w-row no-gutters${rowAttrs}><slot></slot></w-row>`;
     const cols = Math.max(1, Math.floor(12 / this.headers.length));
-    return `<w-row no-gutters${rowAttrs}>${this._leadHtml()}`
+    return `<w-row no-gutters role="row"${rowAttrs}>${this._leadHtml()}`
       + this.headers.map((header, index) => this._cellHtml(header, index, cols)).join('')
       + `</w-row>`;
   }
@@ -93,6 +96,7 @@ export class WDataTableRow extends WElement {
 
   _events() {
     wWatchMobile(this);
+    this._ensureTable();
     this._q('[data-select]')?.addEventListener('change', (event) => {
       event.stopPropagation();
       this._setSelected(event.target.checked);
@@ -101,6 +105,10 @@ export class WDataTableRow extends WElement {
   }
 
   _rerender() { this._render(); this._events(); }
+
+  _ensureTable() {
+    if (this.headers.length) WTableContext.ensure(this);
+  }
 
   _setSelected(selected) {
     this._silentSet('active', selected);

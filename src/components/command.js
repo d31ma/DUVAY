@@ -29,6 +29,8 @@
  *   change - an item was chosen (detail: { value })
  */
 
+import { WFocusTarget } from './focus-target.js';
+
 let commandUid = 0;
 
 export class WCommand extends WElement {
@@ -44,8 +46,12 @@ export class WCommand extends WElement {
     return this.__listId;
   }
 
+  get items() { return this._items() || []; }
+  set items(value) { this._setData('items', value); }
+
   _items() {
-    const raw = this.getAttribute('items');
+    const raw = this._dataAttr('items', null);
+    if (Array.isArray(raw)) return raw;
     if (!raw) return null;
     try { const parsed = JSON.parse(raw); return Array.isArray(parsed) ? parsed : null; }
     catch (_) { return null; }
@@ -267,8 +273,8 @@ export class WCommand extends WElement {
     if (open) {
       this._lastFocus = document.activeElement;
       if (input) { input.value = ''; this._filter(); input.focus(); }
-    } else if (this._lastFocus && typeof this._lastFocus.focus === 'function') {
-      this._lastFocus.focus();
+    } else {
+      WFocusTarget.focus(this._lastFocus);
     }
   }
 

@@ -1,5 +1,400 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Offline states (Mesail request D1): the spec `docs/offline-states.md` for
+  `w-sync-status`, `w-send-status`, `w-storage-meter` and the "Needs your
+  attention" list pattern on the web and all four native platforms. This
+  first slice adds the two helpers they share: `WOfflineText`
+  (`src/components/offline-text.js`: time style, byte units, text
+  templates) and `WLiveAnnouncer` (`src/components/live-announcer.js`: one
+  polite message line per page that groups a burst of changes into one
+  announcement), and the conformance suite `spec/fixtures/offline.json`.
+- `w-storage-meter` (offline states, slice S3): the space an offline copy
+  uses on the device. `value` and `max` in bytes, `label`, `warn-at`
+  (default 0.8) and `full-at` (default 0.95). "Almost full" and "Full" are
+  shown in words with an icon, not only in colour. It renders
+  `role="meter"` with `aria-valuetext` such as "850 MB of 1 GB used,
+  Almost full", is not live and takes no focus. Every text can be replaced
+  (`value-text`, `warn-text`, `full-text`). Styles in
+  `components/storage-meters.css`; docs page `/docs/storage-meter`.
+  Each OS skin lays it out like the platform's own storage row: iOS and
+  macOS put "X of Y used" beside the label over a taller bar, Android puts
+  it under the label over a thin bar, Windows draws a thin bar on a 1px
+  rail, and Linux uses a regular-weight row title.
+- `w-send-status` (offline states, slice S2): the send state of one message
+  or row written on the device, `waiting`, `sending`, `failed` or `sent`,
+  with an icon and words, the failure `reason` and an `actions` slot. Rows
+  that change to `failed` are announced politely through `WLiveAnnouncer`,
+  grouped over 1 second ("20 not sent. Needs your attention.");
+  `announce="off"` stops it. Docs page `/docs/send-status` with the "Needs
+  your attention" list pattern and a working demo.
+- `w-list-item item-role="none"` with a title shows its default content under
+  the subtitle, and a list item with an `id` gives its title the id
+  `<id>-title`, so a row's buttons can use `aria-describedby` to say what
+  they act on.
+- `w-sync-status` (offline states, slice S1): a bar or chip that shows
+  whether the app is online, syncing, offline or locked, with the time of
+  the last sync and the waiting and attention counts. It is hidden when
+  online with nothing waiting (`show-online` keeps it), every text can be
+  replaced, and its own hidden polite status line announces only state
+  changes, one message per 2 seconds. Docs: `/docs/sync-status`.
+  Each OS skin follows the platform's own status surface: iOS and Linux
+  centre the text like a toolbar status line and an AdwBanner, Android is
+  an M3 banner, macOS a lighter status line, Windows a bordered InfoBar.
+- Offline states, follow-up from Mesail's trial of `develop` (all new
+  attributes are optional; nothing changes for an app that sets none):
+  - `w-sync-status` `state="sending"`: "Sending… · 3 of 4" from the new
+    `sent` count and `pending` (`sending-text`, `queue-text` with
+    `{current}` and `{total}`).
+  - `w-sync-status` `state="sent"`: "Up to date · 4 sent", announced once
+    ("Up to date. 4 sent.", `sent-announce-text`), hidden after
+    `sent-timeout` ms (default 4000; 0 keeps it). With `attention` it shows
+    "Needs your attention: 1 · 3 others sent" (`others-sent-text`) and
+    stays. An empty state text such as `online-text=""` leaves the state
+    words out.
+  - Plural forms for every count text: `<name>-text-zero`, `-one`, `-two`,
+    `-few`, `-many`, `-other`, chosen with `Intl.PluralRules` for the
+    closest `lang` (then `-other`, then the plain text). On
+    `w-sync-status`: pending, attention, queue, sent, others-sent and
+    sent-announce; on `w-send-status`: failed-announce. `w-storage-meter`
+    has no count texts. `WLiveAnnouncer.tally()` takes a template function.
+  - `w-sync-status` `syncing-updated-text` ("Getting changes since
+    {time}") and `progress` (0 to 1): a 2 px line along the bottom while
+    syncing or sending, still with reduced motion.
+  - `w-sync-status` `offline-announce-text` and `locked-announce-text` with
+    `{time}`: what is heard can differ from what is seen.
+  - `hour-cycle` (`h11`, `h12`, `h23`, `h24`) on `w-sync-status` and
+    `w-send-status`; without it the closest `lang` decides.
+  - `w-sync-status` keeps one button in `actions` on the line of the text
+    on a phone (375 px), on every OS skin; wider actions move under it.
+    The bar stays non-interactive: the docs show a "Details" button in
+    `actions` for apps that open a sync panel.
+  - `WOfflineText`: `textNames`, `queueParts`, `hourCycle` (with vectors in
+    `spec/fixtures/offline.json`), `number`, `countText`,
+    `pluralAttributes`, and an `hourCycle` argument to `time`.
+
+- `w-bottom-navigation` takes its landmark name from `label`, `aria-label` or
+  `aria-labelledby` on the host and puts it on the rendered `<nav>`. The
+  default stays "Bottom navigation".
+- `w-btn` and `w-icon-btn` forward `aria-keyshortcuts` to the rendered
+  `<button>` (or link).
+- `w-list` passes a host `aria-label` and `aria-labelledby` to the element
+  with role="list" (or role="listbox"), so a list can have an accessible name.
+- `return-focus="<id>"` on `w-dialog`, `w-overlay` and `w-bottom-sheet`: the
+  element that gets focus on close. Without it, or when no element has that
+  id, focus returns to the control that held it on open. (#18)
+
+### Changed
+
+- Docs site: moved to the Tac contract of current TACHYON (ADR 0052). The
+  site no longer builds with `tac.config.js`, `tachyon.json` or a page script
+  that builds the page head; current TACHYON refuses all three (`TY1364`).
+  - `client/manifest.json` is the only Tac configuration. It is build output:
+    `website/scripts/SiteAssets.mjs` writes it from `website/site/manifest.json`
+    before every `serve`, `bundle` and `preview`. Page titles and the site
+    description are `tac.metadata`; the icon is a manifest icon.
+  - The framework and the site's own code ship as five pinned files in
+    `/shared/assets/duvay/` (`duvay.min.js`, `duvay-wc.min.js`,
+    `duvay-directives.min.js`, `duvay-docs.min.js`, `duvay-docs.min.css`),
+    declared in `tac.scripts`/`tac.styles` with their SHA-256 in
+    `tac.scriptSources`/`tac.styleSources`. The raw copy of `src/` under
+    `client/shared/assets/duvay/` is gone, and `bun run build` no longer
+    mirrors `src/` or `dist/` into the website.
+  - The site's scripts and stylesheet moved to `website/site/`. The saved theme
+    and skin are applied before the first paint by the blocking script
+    `client/shared/scripts/SiteDefaults.js` (`tac.blockingScripts`).
+  - A Tac page now holds only component tags, so each page's markup moved to
+    `client/components/docs/<page>/` (the home page to `site/home`). Page demo
+    scripts moved into `website/site/scripts/page-demos.js` and are wired by
+    data attributes.
+  - Current Tac renders every component on the page, twice at start-up, and
+    each render drops what `docs.js` added inside components (demo blocks,
+    sidebar, catalog). `docs.js` now runs again after each Tac render
+    (`<html data-tachyon-rendered>`) and checks for its own output instead of
+    marks on elements that Tac keeps.
+  - The `/docs/v-model` redirect page is written after the build by
+    `website/scripts/SiteRedirects.mjs` (the `postBundle` hook is gone).
+  - `DUVAY_TY=/path/to/ty` runs the site with a local TACHYON binary.
+  - The route script budget is 320 KB (Brotli); every route loads 271 KB today.
+  - Accessibility findings that the new build checks (`TY1336`) are fixed in
+    the demo markup: names for unlabeled inputs, sliders, carousel and window
+    dots and calendar time slots, and `role="presentation"` on decorative
+    images.
+  - The CSS-only gradient sparkline example shows one color: TACHYON does not
+    accept SVG `<stop>` in Tac markup yet (`TY1402`).
+
+### Fixed
+
+- Focus goes back to a control, not to the page (DUVAY-12): when a
+  component gave focus back to a DuVay wrapper such as `<w-btn>` or
+  `<w-icon-btn>`, it focused the wrapper host. The host cannot take focus,
+  so focus fell to `<body>` and a keyboard user lost their place (WCAG
+  2.4.3). This hit a `w-menu` whose `activator` names a wrapper (Escape,
+  Shift+Tab, an item click), and a `return-focus` that names one. Now one
+  shared helper, `WFocusTarget` (`src/components/focus-target.js`), picks
+  the element itself when it can take focus, else its first tabbable
+  descendant, else its nearest tabbable ancestor (a click on the icon
+  inside a button). `w-menu`, `w-dialog`, `w-overlay`, `w-bottom-sheet`,
+  `w-hover-card`, `w-command` and `w-command-palette` use it.
+  `w-hover-card` now wires its trigger after the slotted children are
+  ready, so a `<w-btn>` trigger gets the ARIA and the focus, and the
+  wrapper span leaves the Tab order.
+- Closed menus leave the Tab order (DUVAY-11): a closed `w-menu`,
+  `w-dropdown-menu`, `w-menubar-item` or `w-context-menu` kept its items in
+  the Tab order and in the accessibility tree, only made see-through
+  (WCAG 2.4.3, 2.4.7). Now:
+  - closed `.w-menu-content` has `visibility: hidden`. The change waits for
+    the fade-out, so the close animation stays. This also covers menus built
+    with CSS classes only (`.w-menu.open > .w-menu-content`).
+  - the components also set `inert` on the closed surface, so the items
+    leave at once, before the fade-out ends.
+  - the open rules now match only the menu's own surface (`>`), so a closed
+    submenu inside an open menu stays hidden.
+  - Tab from an open `w-menu` or `w-dropdown-menu` closes it and goes to the
+    next control after the activator; Shift+Tab closes it and returns to
+    the activator.
+  - Escape inside a `w-menubar-item` menu returns focus to its trigger.
+- Accessibility fixes (DUVAY-9):
+  - `--w-text-very-subtle` in the light theme is now `#5d6a70` (was
+    `#7b878c`, about 3.1:1). It reaches at least 4.65:1 on every surface
+    token (surface, containers, sidebar, toolbar, hover, selected). Dark
+    (5.37:1) and high-contrast (7.56:1) were already AA and are unchanged.
+    The native token files were regenerated.
+  - `w-avatar`: a badge with no text (a dot) has `role="img"`, so its
+    `aria-label` is allowed (axe aria-prohibited-attr).
+  - `w-data-table-headers`, `w-data-table-rows` and `w-data-table-row`:
+    their rows have `role="row"`, and when they are not already inside a
+    table, the nearest `.w-table-grid` (or the element itself) gets
+    `role="table"` (axe aria-required-parent). New helper
+    `WTableContext` (`src/components/table-context.js`).
+  - `w-table`, `w-data-table` and the docs API tables: a table wrapper that
+    scrolls is a focusable, named region (`tabindex="0"`, `role="region"`,
+    `aria-label`) while it scrolls, and has no tab stop when the table fits
+    (axe scrollable-region-focusable). New helper `WScrollRegion`
+    (`src/components/scroll-region.js`).
+  - `w-autocomplete` adds its chip `close` listener once, not on every
+    render.
+  - `w-select`: options have ids, and the combobox points
+    `aria-activedescendant` at the active option (WAI-ARIA combobox
+    pattern), so screen readers announce the option the arrow keys reach.
+  - Docs: the app-bars, aspect-ratios, carousels, images and parallax pages
+    use local sample images (`/shared/assets/samples/`) that the site CSP
+    allows; no docs page loads images from another host now.
+- Focus, caret and typed text are kept when an attribute changes (DUVAY-8).
+  Before, every observed attribute re-rendered the element and rebuilt its
+  inner control. So when live form validation set `error` (or `hint`,
+  `label`, `placeholder`) while the user typed, focus fell to the page, the
+  caret was lost, `w-input` dropped the typed text, and an open `w-select`
+  lost its focus. This was also in 26.46.03. The fix is in the base class
+  (`src/components/base.js`), so it holds for every component:
+  - **These attributes are patched in place, keeping the same nodes:**
+    `hint`, `error`, `label`, `placeholder`, `messages`, `error-messages`,
+    `counter`, `persistent-hint`, `disabled` and `readonly` (as attributes,
+    or `messages` / `errorMessages` as properties). The old and new
+    templates are compared and only the text, attributes and classes that
+    differ are changed on the live nodes (`src/components/render-patch.js`).
+    When a row is added or removed (a message line), only that plain-text
+    row is inserted or removed. When the control gets a new wrapper (a bare
+    `w-input` that gets its first label or error), the new wrapper is built
+    and the same control node is moved into it. The element and its inner
+    control stay the same nodes, so focus, caret, selection, value, an open
+    list and its active option all stay.
+  - After a patched `disabled` or `readonly`, `_events()` runs again, because
+    many components bind no listeners while disabled. A new helper,
+    `src/components/listener-ledger.js`, notes the listeners `_events()`
+    adds to inner nodes and skips the ones a node already has, so nothing
+    fires twice.
+  - **Every other re-render restores the user's state**
+    (`src/components/render-state.js`): focus, the caret and selection
+    (with its direction), the scroll position, typed values and checked
+    states of inputs and textareas, and the active option. A typed value
+    is kept only when the new template has the same default value, so a new
+    `value` attribute still replaces it. The blur and focus events caused by
+    the swap are stopped at the element, so `validate-on="blur"` and page
+    listeners do not see a fake blur.
+  - A control that becomes `disabled` loses focus, as a native control
+    does, and does not get it back when it is enabled again; it stays the
+    same node and keeps its value and checked state.
+  - `w-list-group-activator` no longer nests its old button inside itself
+    when it re-renders, and `w-slide-group` renders `aria-disabled` on its
+    group when disabled (both showed up once these elements were patched).
+  - No `eval` or inline handlers are added; it works under a strict
+    Content Security Policy.
+  - Tests: `tests/components/keep-focus.spec.js` covers `w-input`,
+    `w-text-field`, `w-textarea`, `w-select`, `w-autocomplete`,
+    `w-number-input`, `w-switch` and `w-checkbox` on all six skins in light
+    and dark mode, checking after each of three updates that the element and
+    its inner control are the same nodes, with the DUVAY-7 repro as a
+    regression test and an axe scan after the changes. A second test checks,
+    for every registered element, that the patched markup equals a fresh
+    render. When Tac replaces the element itself, that part is fixed in
+    TACHYON (TAC-RND2).
+- Data properties (DUVAY-6): list and object data can now be set as a
+  property as well as an attribute. Before, `w-sparkline` and `w-chart` had a
+  `values` getter with no setter, so `el.values = [...]` (what Tac's `:values`
+  binding does) threw a TypeError and the chart never updated.
+  - **Rule:** the property wins over the attribute of the same name. Setting
+    the property to `null` or `undefined` clears it, and the attribute counts
+    again. Each assignment re-renders, so give a NEW array to update; changes
+    made inside an array that was already given are not observed.
+  - **`w-sparkline` `values` and `w-chart` `values`:** take an array of
+    numbers. Items that are not numbers are ignored with one console warning,
+    a value that is not an array or a string shows no data with one warning,
+    and nothing throws. An empty array now draws an empty chart instead of
+    the sample data. `w-chart`'s `values` getter now returns the numbers
+    (an array), like `w-sparkline`'s, instead of the raw attribute string.
+  - **Also settable now:** `w-sparkline` `labels`, `gradient`; `items` on
+    `w-tabs`, `w-stepper`, `w-breadcrumbs`, `w-command`, `w-select`,
+    `w-autocomplete`, `w-virtual-scroll`, `w-file-upload-list` (and its
+    `files`), `w-data-table-rows`; `messages` and `errorMessages` on
+    `w-input`, `w-text-field`, `w-number-input`, `w-switch`, `w-checkbox`,
+    `w-radio-group`, `w-slider`, `w-autocomplete`; `w-messages` `messages`;
+    `w-validation` `errorMessages`; `w-snackbar-queue` `messages`;
+    `w-locale-provider` `messages` (an object); `filterKeys` on `w-data-table`,
+    `w-autocomplete`, `w-treeview`; `opened` on `w-data-table`, `w-list`,
+    `w-data-table-rows`; `w-data-table` `expanded`; `headers` on
+    `w-data-table-headers`, `w-data-table-row`, `w-data-table-rows`;
+    `w-color-picker` `modes`; `w-time-picker-clock` `allowedValues`;
+    `w-date-picker` `weekdays`; `w-slider` `tickLabels`.
+  - `w-breadcrumbs` no longer fails to render when an item is a string or
+    `null`; the item is shown as text.
+  - The shared helpers are `_setData`, `_dataAttr` and `_hasData` in
+    `WElement` (`src/components/base.js`) and `wNumberProperty` in
+    `src/components/utils.js`. Each docs page's API reference has a new
+    "Properties" table, generated from the component source
+    (`GENERATED_DATA_PROPERTIES`). Tests: `tests/components/data-properties.spec.js`.
+- `w-table` stack mode on phones (DUVAY-6): a `<w-table responsive="stack">`,
+  or `responsive="auto"` at a narrow width, around a native `<table>` kept
+  the wrapper's 560px minimum width, so the stacked rows still scrolled
+  sideways on a phone. The wrapper now gets its responsive class around a
+  native table too, so stacked rows fit the screen. `responsive="scroll"`
+  keeps the 560px minimum width and scrolls inside its wrapper. Tests:
+  `tests/components/table-stack.spec.js` (375px and 400px, all 6 skins, axe
+  on the tables docs page).
+- Accessibility (DUVAY-4a): a `w-fab` no longer puts a second button inside
+  its button. When a copy of an already rendered element connects (a saved
+  `outerHTML`, `cloneNode`, a server snapshot), every DuVay element now
+  takes its authored content from the copy's slots and drops the old render.
+  Before, the old `<button>` went into the new one's slot, and axe reported
+  `nested-interactive` on every fab of `/docs/floating-action-buttons`. The
+  docs "Show code" view also showed rendered internals for 298 of the 567
+  web-component demos whose slots are empty; it now shows the authored tag.
+- Accessibility (DUVAY-4b): `w-timeline-item`'s time label now passes WCAG
+  AA contrast. It used `--w-text-very-subtle` (about 3.5:1 in the light
+  theme); the new token `--w-timeline-opposite-color` defaults to
+  `--w-text-subtle`, which `tokens-check` gates at 4.5:1 in every theme.
+  The nested listitems axe found on `/docs/timelines` came from the copied
+  render fixed in DUVAY-4a; a copied timeline now keeps one listitem per item.
+- Docs site (DUVAY-4c): the sidebar subheads and notes, the API table
+  headers, the "On this page" title, the pager labels, the demo code labels
+  and the search group labels now pass WCAG AA contrast. They share the new
+  site token `--docs-label-text` (`--w-text-subtle`) instead of
+  `--w-text-very-subtle`. No skin changes a colour.
+- Docs site (DUVAY-4d): `/docs/chips` and `/docs/avatars` showed broken
+  images, because they loaded photos from pravatar.cc and the site Content
+  Security Policy allows only `img-src 'self' data:`. They now use five
+  local sample portraits in `/shared/assets/avatars/`; the policy is
+  unchanged. A test lists the pages that still load outside images
+  (`app-bars`, `aspect-ratios`, `components-carousels`, `images`,
+  `parallax`) and fails if a new one appears.
+- Security (item 10): DuVay no longer runs text attributes that start with
+  "on" as code. Before, `online-text` on `w-sync-status`, and any other
+  `on...` attribute the browser did not know, was compiled with
+  `new Function`. Under a strict Content Security Policy this threw and broke
+  the page (`/docs/sync-status`), and a plain text value could run as script.
+  Now only `@event` and `on<event>` for DuVay's own event names (such as
+  `onsave`, listed in `WElement.inlineEvents`) are handlers. A handler the
+  policy blocks is skipped with a console warning and never breaks render.
+  `onupdate-selected` is no longer a handler; use `@update-selected` or
+  `@update:selected`.
+- `w-table` (Platform's job queue page, item 9): rows added after the first
+  render, for example by live updates, now get their `data-label`, so a
+  stacked table (`responsive="stack"`, or `auto` on a narrow screen) no
+  longer shows empty labels. This works for a native `<table>` and for
+  `w-row` / `w-col` grids. Labels also follow later changes to the header
+  text, and a `data-label` you set yourself is always kept. `w-data-table`
+  was not affected: it writes the label into every row it renders.
+- Info colour (Platform's job queue page, items 1 to 6). `color="info"`
+  drew black in `w-sparkline`, because DuVay had no info colour. Every
+  theme (light, dark, auto, high-contrast) now has `--w-info`,
+  `--w-on-info`, `--w-info-container` and `--w-on-info-container`, also in
+  the native token files. They pass WCAG AA: 4.5:1 for info text on the
+  surfaces and for each label pair, which also covers the 3:1 needed by the
+  sparkline line. "info" is now its own colour, not primary, in
+  `w-alert` (`type`, `color`, `border-color`), `w-avatar` (`color`,
+  `badge-color`), `w-badge`, `w-banner`, `w-btn`, `w-card`, `w-checkbox`,
+  `w-radio`, `w-switch`, `w-chip`, `w-empty`, `w-fab`, `w-footer`,
+  `w-system-bar`, `w-icon`, `w-img`, `w-pagination`, `w-progress-linear`,
+  `w-progress-circular`, `w-rating`, `w-skeleton`, `w-snackbar`,
+  `w-timeline` and `w-sparkline`. New classes: `.text-info`, `.bg-info`,
+  `.w-btn-info`, `.w-chip-info`, `.w-badge-text-info`, `.w-alert--color-info`,
+  `.w-card--color-info`, `.w-avatar--color-info`, `.w-fab--color-info`,
+  `.w-footer--color-info`, `.w-system-bar--color-info`, `.w-message-info`,
+  `.w-panel-box-info`, `.w-checkbox--info`, `.w-switch--info` and the
+  pagination and loader variants. Visible change: an info alert, badge or
+  snackbar is now blue instead of the primary colour. The native components
+  still draw their info status with primary; they can switch to the new
+  native tokens later.
+- The docs site bundle job now uses TACHYON 26.46.02 (it pinned 26.33.02).
+  The old release could not build the site's new layout (the Tac contract
+  of TACHYON ADR 0052), so the release bundle would have failed. The five
+  pinned `ty` checksums match the release's `SHA256SUMS`.
+- Offline states follow-up (Mesail trial of `develop` d68028d, items 10 to
+  14). No breaking change; every new attribute is optional.
+  - `w-send-status`: on a narrow row the "·" separator stays at the end of
+    the "Not sent" line when the reason wraps, instead of starting the new
+    line. The separator now sits in a new `w-send-status-lead` wrapper with
+    the state words; old CSS-class markup (separator inside
+    `w-send-status-detail`) still renders as before.
+  - `w-list-item wrap` (class `w-list-item--wrap`): the title and subtitle
+    wrap onto more lines instead of being cut with an ellipsis. One line
+    stays the default.
+  - `w-list-item no-prepend-space` (class `w-list-item--no-prepend-space`):
+    a row with no prepend content drops the empty leading column, so the
+    text starts at the row padding. The column stays by default, because
+    lists and list groups use it to line up rows with and without icons.
+    The "Needs your attention" pattern and its demo use both attributes.
+  - `w-empty-state` / `w-empty`: the `title` attribute (and a slotted title
+    that is not a heading) renders a real heading element, `<h2>` by
+    default or `<h1>` to `<h6>` from `heading-level`, instead of a `<p>`
+    with `role="heading"`. It looks the same. `heading-level="none"` still
+    gives a paragraph.
+  - `w-storage-meter`: `aria-valuetext` reads the state words in lower case
+    after the comma, as the spec says ("850 MB of 1 GB used, almost full").
+    A first word in all capitals (such as "SSD") is kept. The visible words
+    are unchanged.
+
+- `w-dialog` returns focus however it opened. A dialog opened by setting
+  `open`, or inserted with `open` already set, now remembers the control that
+  held focus, and gives focus back on Escape, the X, a `w-dialog-close`
+  control and `close()`. Removing `open` or removing an open dialog also gives
+  focus back, unless the app already moved focus elsewhere. Removing `open`
+  now also releases the page scroll lock. (#18)
+- `w-dialog` first focus goes to an `autofocus` element (or the input of an
+  `autofocus` component such as `w-text-field`), then the first control in the
+  body, and only then the close button. (#18)
+- `w-bottom-sheet` and `w-overlay` return focus to their built-in activator,
+  which is re-rendered on open and close, instead of to `<body>`. Opening
+  through the `open` attribute, or inserting the element open, now moves focus
+  into the content and back out on close, removal of `open`, or removal of the
+  element. An `autofocus` control in the content takes first focus. (#18)
+- `.w-dialog-body` no longer cuts off the floating label of an outlined field
+  that is the first thing in the body. The gap under the dialog header is now
+  the body's top padding (`--w-space-md`) instead of the header's bottom
+  padding, so the scrolling body has room for the half of the label that sits
+  above the field. On wide screens text sits where it did before; below 760px
+  the gap under the header grows from `--w-space-sm` to `--w-space-md`
+  (8px to 12px). A dialog written with the CSS classes that has a header and
+  a footer but no `.w-dialog-body` loses the header's bottom padding.
+
+### Tests
+
+- `w-card` regression tests: plain children, and a `w-divider` child between
+  them, stay visible after a re-render (the fix shipped in 26.46.03).
+
 ## 26.46.03 - 2026-11-11
 
 ### Added

@@ -30,8 +30,8 @@ const vuetifyComponentTitles = [
   'Selection', 'Button toggles', 'Carousels', 'Chip groups', 'Item groups',
   'Slide groups', 'Steppers', 'Steppers Vertical', 'Windows',
   'Feedback', 'Alerts', 'Badges', 'Banners', 'Empty states', 'Hover',
-  'Progress circular', 'Progress linear', 'Progress', 'Ratings', 'Skeleton loaders',
-  'Snackbars', 'Snackbar Queue', 'Timelines',
+  'Progress circular', 'Progress linear', 'Progress', 'Ratings', 'Send status', 'Skeleton loaders',
+  'Snackbars', 'Snackbar Queue', 'Storage meter', 'Sync status', 'Timelines',
   'Images & icons', 'Aspect ratios', 'Avatars', 'Avatar groups', 'Icons', 'Images', 'Parallax', 'Videos',
   'Pickers', 'Color pickers', 'Date pickers', 'Date range pickers', 'Month pickers', 'Time pickers',
   'Providers', 'Defaults providers', 'Locale providers', 'Theme providers',
@@ -39,7 +39,7 @@ const vuetifyComponentTitles = [
 ];
 
 test('Components sidebar matches Vuetify labels, groups, and ordering', async () => {
-  const source = await readFile(projectFile('website/client/shared/scripts/docs.js'), 'utf8');
+  const source = await readFile(projectFile('website/site/scripts/docs.js'), 'utf8');
   const start = source.indexOf("type: 'group',\n    title: 'Components',\n    items: [");
   const end = source.indexOf("title: 'Directives'", start);
   const components = source.slice(start, end);

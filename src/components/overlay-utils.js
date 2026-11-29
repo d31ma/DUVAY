@@ -176,6 +176,14 @@ export function wFocusable(root) {
   return Array.from(root.querySelectorAll(selector)).filter((element) => !element.hidden);
 }
 
+/* The control an `autofocus` attribute points at: the marked element itself,
+   or the first control inside a marked component host (w-text-field). */
+export function wAutofocusTarget(root) {
+  const marked = root?.querySelector('[autofocus]');
+  if (!marked) return null;
+  return wFocusable(root).find((element) => marked.contains(element)) || null;
+}
+
 /* Keep Tab and Shift+Tab inside `root`. */
 export function wTrapFocus(event, root) {
   if (event.key !== 'Tab') return;

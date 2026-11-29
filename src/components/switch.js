@@ -20,7 +20,7 @@
  *   true-value / false-value - values for the on / off states
  *   true-icon / false-icon / indeterminate-icon - icon shown inside the thumb
  *   label          - label text (alternative to default slot)
- *   color          - 'primary' | 'error' | 'success' | 'warning'
+ *   color          - 'primary' | 'error' | 'success' | 'warning' | 'info'
  *   thumb-color    - token colour (or CSS colour) for the thumb
  *   size           - 'xs' | 'sm' | 'md' | 'lg'
  *   direction      - 'horizontal' (default) | 'vertical'
@@ -84,8 +84,10 @@ class WSwitch extends WSelectionControlBase {
   get hideSpinButtons() { return this._bool('hide-spin-buttons'); }
   get prependIcon() { return this._attr('prepend-icon', ''); }
   get appendIcon()  { return this._attr('append-icon', ''); }
-  get messages()    { return wValueList(this._attr('messages', '')); }
-  get errorMessages() { return wValueList(this._attr('error-messages', '')); }
+  get messages()    { return wValueList(this._dataAttr('messages', '')); }
+  set messages(value) { this._setData('messages', value); }
+  get errorMessages() { return wValueList(this._dataAttr('error-messages', '')); }
+  set errorMessages(value) { this._setData('error-messages', value); }
   get maxErrors()   { return Number(this._attr('max-errors', '1')) || 1; }
   get validateOn()  { return this._attr('validate-on', 'eager'); }
   get blocked()     { return this.readonly || this.disabled || this.loading; }

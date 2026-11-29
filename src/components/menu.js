@@ -30,6 +30,8 @@
  *                          trigger (`label` or slot="activator") as before.
  */
 
+import { WFocusTarget } from './focus-target.js';
+
 export class WMenu extends WElement {
   static attrs = [
     'id',
@@ -127,7 +129,7 @@ export class WMenu extends WElement {
     return `<div class="${this._rootClasses()}"${this._rootStyle()}>
       ${this._activatorMarkup()}
       ${this._scrimMarkup()}
-      <div id="${this._esc(this.menuId)}" class="${this._esc(this._contentClasses())}" role="menu"${this._contentStyle()}><slot></slot></div>
+      <div id="${this._esc(this.menuId)}" class="${this._esc(this._contentClasses())}" role="menu"${this.open ? '' : ' inert'}${this._contentStyle()}><slot></slot></div>
     </div>`;
   }
 
@@ -296,7 +298,7 @@ export class WMenu extends WElement {
     const item = event.target instanceof Element ? event.target.closest('button, a, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]') : null;
     if (!item || !this.closeOnContentClick) return;
     this._setOpen(false);
-    this._activatorEl()?.focus();
+    WFocusTarget.focus(this._activatorEl());
   }
 
   // Persistent menus refuse dismissal and bounce instead, unless the bounce is
@@ -337,7 +339,7 @@ export class WMenu extends WElement {
     if (event.key === 'Escape') {
       event.preventDefault();
       this._setOpen(false);
-      this._activatorEl()?.focus();
+      WFocusTarget.focus(this._activatorEl());
       return;
     }
     if (event.key === 'Tab') {
@@ -347,7 +349,7 @@ export class WMenu extends WElement {
     if (this.submenu && event.key === 'ArrowLeft') {
       event.preventDefault();
       this._setOpen(false);
-      this._activatorEl()?.focus();
+      WFocusTarget.focus(this._activatorEl());
       return;
     }
     const direction = event.key === 'ArrowDown' ? 'next' : event.key === 'ArrowUp' ? 'prev' : event.key === 'Home' ? 'first' : event.key === 'End' ? 'last' : '';
@@ -360,7 +362,7 @@ export class WMenu extends WElement {
   // With it, Tab cycles inside the surface.
   _onTab(event) {
     if (!this.retainFocus) {
-      this._setOpen(false);
+      this._leaveOnTab(event);
       return;
     }
     const items = this._items();
@@ -369,6 +371,12 @@ export class WMenu extends WElement {
     if (document.activeElement !== edge) return;
     event.preventDefault();
     this._focusItem(event.shiftKey ? 'last' : 'first');
+  }
+
+  _leaveOnTab(event) {
+    this._setOpen(false);
+    WFocusTarget.focus(this._activatorEl());
+    if (event.shiftKey) event.preventDefault();
   }
 
   _focusItem(direction) {

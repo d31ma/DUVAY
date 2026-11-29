@@ -92,6 +92,12 @@
   color: var(--w-on-success);
   border-color: var(--w-success);
 }
+
+.w-footer--color-info {
+  background: var(--w-info);
+  color: var(--w-on-info);
+  border-color: var(--w-info);
+}
 .w-footer--color-warning {
   background: var(--w-warning);
   color: var(--w-on-warning);
@@ -120,8 +126,8 @@
     padding: var(--w-space-lg);
   }
 
-  .w-dialog-header { padding: var(--w-space-lg) var(--w-space-lg) var(--w-space-sm); }
-  .w-dialog-body { padding: 0 var(--w-space-lg) var(--w-space-md); }
+  .w-dialog-header { padding: var(--w-space-lg) var(--w-space-lg) 0; }
+  .w-dialog-body { padding: var(--w-space-md) var(--w-space-lg); }
   .w-dialog-footer { padding: var(--w-space-sm) var(--w-space-lg) var(--w-space-lg); }
 
   .w-sheet-bottom {
