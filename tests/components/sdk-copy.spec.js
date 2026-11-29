@@ -1,7 +1,13 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '../setup/component-test.js';
 import { startComponentTestServer } from '../setup/component-test-server.js';
 import { createSdkApp, pinnedCommit } from '../setup/sdk-app.js';
+import { repositoryRoot } from '../setup/sdk-project.js';
+
+const duvayTests = readFileSync(join(repositoryRoot, 'tests', 'components', 'empty-state.spec.js'), 'utf8').match(/^test\(/gm).length;
+const smokeTests = 1;
 
 test.skip(({ duvayOs }) => Boolean(duvayOs), 'the SDK tool does not depend on the skin');
 
@@ -36,7 +42,7 @@ test('a copied w-empty-state builds, passes its copied tests and check, and look
     expect(copied.output).toContain('Copied 2 component(s)');
 
     const checked = app.sdk('check');
-    expect(checked.output).toContain('6 passed');
+    expect(checked.output).toContain(`${duvayTests + smokeTests} passed`);
     expect(checked.output).toContain('duvay-sdk check: PASS');
     expect(checked.code).toBe(0);
 
