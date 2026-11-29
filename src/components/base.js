@@ -206,10 +206,12 @@ class WElement extends HTMLElement {
   _patchInPlace(name) {
     if (!WRenderPatch.applies(name) || this._wTemplate === undefined) return false;
     const html = this._template();
+    const appended = Array.from(this.childNodes).filter((node) => this._wDrawn && !this._wDrawn.includes(node));
     const state = new WRenderState(this, true);
     try {
       if (!WRenderPatch.apply(this, this._wTemplate, html)) return false;
       this._wTemplate = html;
+      this._wDrawn = Array.from(this.childNodes).filter((node) => !appended.includes(node));
       if (WRenderPatch.changesState(name)) this._bindEvents(true);
       state.restore();
     } finally {
@@ -242,54 +244,97 @@ class WElement extends HTMLElement {
   }
 
   _replaceContent() {
-    const defaultChildren = [];
-    const namedChildren = {};
-
-    // Save original children for Light-DOM slot distribution. On re-render,
-    // the host's top-level children are generated wrappers; the authored
-    // children live inside the current <slot> nodes. A copy of an already
-    // rendered element (cloneNode, saved outerHTML) has the same shape on its
-    // first render, so its slots are read too and the old wrapper is dropped.
-    const currentSlots = Array.from(this.querySelectorAll('slot')).filter((slot) => {
-      var parent = slot.parentElement;
-      while (parent && parent !== this) {
-        if (parent.tagName && parent.tagName.toLowerCase().indexOf('w-') === 0) return false;
-        parent = parent.parentElement;
-      }
-      return true;
-    });
-    if (currentSlots.length) {
-      currentSlots.forEach(function (slot) {
-        var name = slot.getAttribute('name');
-        var source = Array.from(slot.childNodes);
-        if (name) (namedChildren[name] || (namedChildren[name] = [])).push(...source);
-        else defaultChildren.push(...source);
-      });
-    } else {
-      Array.from(this.childNodes).forEach(function (node) {
-        if (node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('slot')) {
-          var name = node.getAttribute('slot');
-          (namedChildren[name] || (namedChildren[name] = [])).push(node);
-        } else {
-          defaultChildren.push(node);
-        }
-      });
-    }
+    const { defaultChildren, namedChildren } = this._authoredNodes();
 
     this._wTemplate = this._template();
     this.innerHTML = this._wTemplate;
+    this._wDrawn = Array.from(this.childNodes);
 
-    // Distribute saved children into <slot> elements
-    var slots = this.querySelectorAll('slot');
-    if (slots.length > 0) {
-      slots.forEach(function (slot) {
-        var name = slot.getAttribute('name');
-        var source = name ? (namedChildren[name] || []) : defaultChildren;
-        source.forEach(function (node) {
-          slot.appendChild(node);
-        });
+    // Distribute saved children into <slot> elements, and keep aside any that
+    // this drawing has no slot for, so a later drawing can show them again.
+    const slots = Array.from(this.querySelectorAll('slot'));
+    slots.forEach((slot) => { slot._wOwner = this; });
+    const placed = new Set();
+    slots.forEach(function (slot) {
+      var name = slot.getAttribute('name') || '';
+      var source = name ? (namedChildren[name] || []) : defaultChildren;
+      placed.add(name);
+      source.forEach(function (node) {
+        slot.appendChild(node);
       });
+    });
+    this._wSlots = slots;
+    this._wAside = {
+      defaultChildren: placed.has('') ? [] : defaultChildren,
+      namedChildren: Object.fromEntries(Object.entries(namedChildren).filter(([name]) => !placed.has(name))),
+    };
+  }
+
+  // The author's own children, never the element's drawn output. Before the
+  // first drawing, and after the app replaced the drawing, they are read from
+  // the element itself; otherwise from the slots this element drew, from what
+  // it kept aside, and (when it drew no slot) from what the app appended.
+  _authoredNodes() {
+    return this._drawingIsIntact() ? this._keptNodes() : this._freshNodes();
+  }
+
+  _drawingIsIntact() {
+    if (!this._wSlots || !this._wSlots.every((slot) => this.contains(slot))) return false;
+    return !this._wDrawn.length || this._wDrawn.some((node) => node.parentNode === this);
+  }
+
+  _keptNodes() {
+    // Kept-aside content the app has since put into the page is the app's now.
+    const stillAside = (list) => list.filter((node) => !node.isConnected);
+    const aside = this._wAside;
+    const nodes = { defaultChildren: stillAside(aside.defaultChildren), namedChildren: {} };
+    Object.entries(aside.namedChildren).forEach(([name, list]) => { nodes.namedChildren[name] = stillAside(list); });
+    this._wSlots.forEach((slot) => this._collectNamed(nodes, slot.getAttribute('name'), Array.from(slot.childNodes)));
+    if (!this._wSlots.length) {
+      this._collectByAttribute(nodes, Array.from(this.childNodes).filter((node) => !this._wDrawn.includes(node)));
     }
+    return nodes;
+  }
+
+  // A copy of an already rendered element (cloneNode, saved outerHTML) has the
+  // same shape as a drawn one, so its slots are read and the old wrapper is
+  // dropped.
+  _freshNodes() {
+    const nodes = { defaultChildren: [], namedChildren: {} };
+    const slots = Array.from(this.querySelectorAll('slot')).filter((slot) => this._isOwnSlot(slot));
+    if (slots.length) slots.forEach((slot) => this._collectNamed(nodes, slot.getAttribute('name'), Array.from(slot.childNodes)));
+    else this._collectByAttribute(nodes, Array.from(this.childNodes));
+    return nodes;
+  }
+
+  // A slot another element drew (a nested <w-row> inside a table row) is not
+  // this element's content, even though it sits inside it.
+  _isOwnSlot(slot) {
+    if (slot._wOwner && slot._wOwner !== this) return false;
+    for (let parent = slot.parentElement; parent && parent !== this; parent = parent.parentElement) {
+      if (parent.tagName.toLowerCase().indexOf('w-') === 0) return false;
+    }
+    return true;
+  }
+
+  _collectNamed(nodes, name, list) {
+    if (name) (nodes.namedChildren[name] || (nodes.namedChildren[name] = [])).push(...list);
+    else nodes.defaultChildren.push(...list);
+  }
+
+  _collectByAttribute(nodes, list) {
+    list.forEach((node) => {
+      const element = node.nodeType === Node.ELEMENT_NODE;
+      this._collectNamed(nodes, element ? node.getAttribute('slot') : null, [node]);
+    });
+  }
+
+  // True when the author gave default content (text or an unnamed element).
+  _hasAuthoredContent() {
+    return this._authoredNodes().defaultChildren.some((node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) return !node.hasAttribute('slot');
+      return node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0;
+    });
   }
 
   /* Helpers */

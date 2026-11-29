@@ -138,6 +138,13 @@
 
 ### Fixed
 
+- A redraw no longer takes a component's own old output for the author's
+  content. `w-empty`, `w-empty-state`, `w-skeleton`, `w-skeleton-loader`,
+  `w-progress`, `w-progress-linear`, `w-progress-circular`,
+  `w-data-table-row`, `w-data-table-headers`, `w-data-iterator`,
+  `w-svg-icon`, `w-stepper-actions` and `w-stepper-vertical-actions` drew the
+  old output inside the new one: progress bars kept the first percentage and
+  doubled, and content inside a loading skeleton was lost.
 - Focus goes back to a control, not to the page (DUVAY-12): when a
   component gave focus back to a DuVay wrapper such as `<w-btn>` or
   `<w-icon-btn>`, it focused the wrapper host. The host cannot take focus,

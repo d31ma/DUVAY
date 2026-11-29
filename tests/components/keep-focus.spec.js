@@ -591,10 +591,7 @@ test('a w-list-group that starts disabled opens on click once it is enabled', as
  * KNOWN lists elements whose markup after an attribute change already
  * differed from a fresh render before DUVAY-8 (their own re-render problems,
  * such as rendering into their own slot); it may only shrink. */
-const KNOWN_RERENDER_DIFFERENCES = new Set([
-  'w-empty', 'w-empty-state', 'w-infinite-scroll', 'w-picker', 'w-progress', 'w-progress-linear',
-  'w-progress-circular', 'w-skeleton', 'w-skeleton-loader', 'w-stepper-actions', 'w-stepper-vertical-actions',
-]);
+const KNOWN_RERENDER_DIFFERENCES = new Set(['w-infinite-scroll', 'w-picker']);
 
 const PATCHED_CHANGES = [['label', 'Label 9'], ['hint', 'Hint 9'], ['error', 'Error 9'], ['placeholder', 'Type 9'], ['disabled', ''], ['readonly', '']];
 
