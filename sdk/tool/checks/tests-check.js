@@ -61,8 +61,7 @@ export class TestsCheck {
   #execute(runner) {
     const config = join(this.context.duvay.root, 'sdk', 'testing', 'playwright.config.js');
     const environment = { ...process.env, [ProjectFile.locationVariable]: this.context.project.folder };
-    const result = spawnSync(TestsCheck.#node(), [runner, 'test', '-c', config], { cwd: this.context.project.folder, env: environment, encoding: 'utf8' });
-    this.context.print(`${result.stdout || ''}${result.stderr || ''}`.trim());
+    const result = spawnSync(TestsCheck.#node(), [runner, 'test', '-c', config], { cwd: this.context.project.folder, env: environment, stdio: 'inherit' });
     return Problem.when(result.status !== 0, 'The component tests failed (output above).');
   }
 

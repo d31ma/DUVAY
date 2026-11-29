@@ -1,7 +1,8 @@
 # Building a component with the DuVay SDK
 
 This guide is for AI agents and developers. It is all you need. Follow it in
-order. Your work is done only when `duvay-sdk check` says **PASS**.
+order. Your work is done only when `check` says **PASS**. Below, a command such
+as `check` means `bun vendor/duvay/sdk/duvay-sdk.js check`.
 
 ## Words
 
@@ -44,7 +45,7 @@ letters, never `w`). If `vendor/duvay` is not a git checkout, also give
 
 | Command | What it does |
 |---|---|
-| `new <name> [--folder ui]` | Make a new component from the template. |
+| `new <name> [--folder ui] [--prefix acme] [--commit <sha>]` | Make a new component from the template. |
 | `check [--no-tests]` | Check every component. See "When check fails". |
 | `copy <w-name>...` | Copy DuVay components into your project. |
 | `note <w-name> "why"` | Record why you changed a copy. |
@@ -71,8 +72,10 @@ letters, never `w`). If `vendor/duvay` is not a git checkout, also give
 4. Keep the spec file true. Its `Attributes:` line must list exactly the
    `static attrs` of the class, separated by `;`.
 5. Run `check` until it says **PASS**.
-6. Import the module in your app, after DuVay:
-   `import './ui/<tag>/<tag>.js';`
+6. Load it in your app after DuVay: `vendor/duvay/src/duvay.css`, then
+   `vendor/duvay/src/duvay-wc.js` (every DuVay component), then
+   `ui/<tag>/<tag>.js`. If your app uses copies, load `vendor/duvay/sdk/core.js`
+   (core only) instead of `duvay-wc.js`.
 
 ## The component
 
@@ -95,7 +98,7 @@ class AcmeFileChip extends WElement {
   _template() {
     const name = this._esc(this._attr('name', ''));
     return `<span class="acme-file-chip__name">${name}</span>
-      <button type="button" class="w-btn w-btn--tonal" aria-label="Remove ${name}">Remove</button>`;
+      <button type="button" class="w-btn w-btn-tonal" aria-label="Remove ${name}">Remove</button>`;
   }
 
   /** @returns {void} */
@@ -124,9 +127,34 @@ What `WElement` gives you:
 - For listeners on `window` or `document`, add them in `connectedCallback` and
   remove them in `disconnectedCallback`, calling `super` first.
 
-The runtime also exports safe helpers: `wSafeUrl` (links), `wSafeImageUrl`
-(images), `wSetValue`, `wBoolAttr`, `wNumberAttr`, `wValueList`, `WIcons`
-(icons) and more. Read `runtime.js` for the full list.
+The runtime also exports safe helpers (`this` is your component):
+
+| Helper | Returns or does |
+|---|---|
+| `wSafeUrl(value)`, `wSafeImageUrl(value)` | A safe link or image address, or `''`. |
+| `wBoolAttr(this, name, fallback)` | `true` unless the attribute is `"false"` or `"0"`. |
+| `wNumberAttr(this, name, fallback)` | The attribute as a number. |
+| `wClamp(value, min, max)` | The value kept between `min` and `max`. |
+| `wValueList(value)` | A comma list or JSON array as a list. |
+| `wSetValue(this, value)` | Writes a property to the `value` attribute. |
+| `WIcons.resolve(name, { iconClass })` | HTML for an icon. |
+| `WFocusTarget.focus(element)` | Focuses the element or the control inside it. |
+
+`runtime.js` lists every export.
+
+### DuVay core parts you can use
+
+- Buttons: class `w-btn` with `w-btn-filled`, `w-btn-tonal`, `w-btn-outlined`
+  or `w-btn-text` (one dash). Add `w-btn-primary` to `w-btn-filled`.
+- Core tags are listed (without `w-`) in `core-tags.json`. Each one's
+  attributes are in the comment at the top of
+  `vendor/duvay/src/components/<name>.js` (read it; never edit it).
+
+### Focus after a redraw
+
+DuVay keeps focus when the focused element keeps its place in the new drawing.
+If you add or remove elements before it, focus can move to the page: keep the
+same elements and change their text, or give focus back in `_events()`.
 
 ## Rules
 
@@ -152,8 +180,14 @@ Rules marked **check** make `check` fail.
 ## Styles
 
 - Colours, space, corners, shadows and text sizes come only from DuVay's
-  `--w-*` tokens, such as `var(--w-surface)`, `var(--w-text)`,
-  `var(--w-space-3)`, `var(--w-radius-lg)`. No raw colours. **check**
+  `--w-*` tokens. No raw colours. **check**
+  - Colours: `--w-surface`, `--w-surface-container`, `--w-text`,
+    `--w-text-subtle`, `--w-border`, `--w-outline`, `--w-primary`,
+    `--w-on-primary`, `--w-primary-container`, `--w-success`, `--w-warning`,
+    `--w-error`, `--w-error-container`, `--w-on-error-container`, `--w-info`.
+  - Space `--w-space-1` to `--w-space-8`; corners `--w-radius-md`,
+    `--w-radius-lg`. All tokens are in `vendor/duvay/src/tokens.css` and
+    `themes.css`. `check` does not notice a misspelled token name.
 - `px` only for 1px lines. Use `rem` otherwise. **check**
 - Every selector starts with your tag or `.` your tag (`.acme-file-chip`,
   `.acme-file-chip__name`). Animation names too. Never a `.w-` selector.
@@ -174,8 +208,11 @@ import { test, expect } from '../../vendor/duvay/sdk/testing.js';
 - `accessibilityErrors()` runs axe (an automatic accessibility checker) in
   light **and** dark. Expect `[]`.
 - `setTheme('light' | 'dark')` switches the theme.
-- `recordEvents(page, selector, names)` and `readEvents(page, selector)` record
-  events.
+- Import `recordEvents` and `readEvents` by name from the testing file:
+  `recordEvents(page, selector, ['change'])`, then
+  `readEvents(page, selector)` returns `[{ type, detail }]`.
+- Test output appears while the tests run; `check` runs every component's
+  tests.
 
 Test: what it shows; hostile text such as `<img src=x onerror=1>` stays text;
 the events it sends and their detail; Tab, Enter and Space; accessibility.
@@ -197,9 +234,14 @@ Tokens: --w-space-2, --w-text
 
 ## The demo page
 
-Open it through a local web server from your project folder (modules do not load
-from `file://`), for example `bunx serve .`, then go to
-`/ui/<tag>/<tag>.demo.html`.
+Modules do not load from `file://`, so serve your project folder, for example:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Then open `http://127.0.0.1:8000/ui/<tag>/<tag>.demo.html`. The server runs until
+you stop it (Ctrl+C); stop it when you are done.
 
 ## Copy a DuVay component
 
