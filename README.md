@@ -249,6 +249,20 @@ styling and Tailwind's radius, regardless of source order. DuVay's few
 `!important` rules (`[hidden]`, reduced-motion) still hold, since `!important`
 inverts layer precedence.
 
+## Build your own components (SDK)
+
+DuVay's core copies native HTML tags. For anything else, build a component in
+your own project with the SDK, or copy one of DuVay's into your project and keep
+its `w-` name:
+
+```sh
+bun vendor/duvay/sdk/duvay-sdk.js new file-chip --prefix acme
+bun vendor/duvay/sdk/duvay-sdk.js check
+```
+
+Keep the DuVay source inside your project, at one pinned commit. Read
+[sdk/AGENTS.md](sdk/AGENTS.md) (written for developers and AI agents).
+
 ## Project layout
 
 ```
@@ -283,6 +297,7 @@ src/
     cards.css
     tooltips.css
     ...
+sdk/                runtime, template, test helper and duvay-sdk tool for custom components
 website/            docs site (Tachyon, runs at `bun run docs:dev`)
 scripts/build.mjs   resolves CSS imports into dist/duvay.css and syncs the
                     docs site's local copy of the framework

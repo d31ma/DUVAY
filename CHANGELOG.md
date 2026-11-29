@@ -4,6 +4,16 @@
 
 ### Added
 
+- An SDK for custom components in `sdk/`: the public runtime `sdk/runtime.js`
+  (the only DuVay file a custom component imports), a component template, a
+  test helper (mount, accessibility check in light and dark, theme switch) and
+  the `duvay-sdk` tool (`new`, `check`, `copy`, `update`, `note`, `pin`). The
+  guide for developers and AI agents is `sdk/AGENTS.md`. No component leaves
+  DuVay with this.
+- Shared overlay, mobile and field helpers moved into `overlay-utils.js`,
+  `mobile-utils.js` and `field-utils.js`; the old files re-export them. The
+  first copy of `base.js` and `icons.js` on a page now wins, so one page has
+  one `WElement` and one icon set.
 - Offline states (Mesail request D1): the spec `docs/offline-states.md` for
   `w-sync-status`, `w-send-status`, `w-storage-meter` and the "Needs your
   attention" list pattern on the web and all four native platforms. This
