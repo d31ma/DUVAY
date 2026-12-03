@@ -154,6 +154,92 @@ The runtime also exports safe helpers (`this` is your component):
 has its own entry, `sdk/transition.js`, so that only a component that uses it
 carries it.
 
+## Lists and objects from the page
+
+An attribute is text. A page framework such as Tac does not turn a list or an
+object into text. For `:items="tags"` it sets a **property** on your element:
+`element.items = tags`. The property name is the attribute name in camel case
+(`chart-data` becomes `chartData`). Text, numbers and true or false still
+arrive as attributes.
+
+A component that reads only the attribute **ignores** the list, and nothing
+warns you. So when a component takes a list or an object, write a getter and a
+setter with the same name, and keep the value with `_setData`:
+
+```js
+/* <acme-tag-list> — a row of tags.
+ *
+ * Attributes:
+ *   items - the tag names, as a comma list or a JSON list
+ *
+ * Properties:
+ *   items - the same names, as an array. A page framework sets this one.
+ */
+import { WElement, wValueList } from '../../vendor/duvay/sdk/runtime.js';
+
+class AcmeTagList extends WElement {
+  /** @type {string[]} */
+  static attrs = ['items'];
+
+  /** @returns {string[]} */
+  get items() {
+    return wValueList(this._dataAttr('items', ''));
+  }
+
+  /** @param {string[] | string | null} value @returns {void} */
+  set items(value) {
+    this._setData('items', value);
+  }
+
+  /** @returns {string} */
+  _template() {
+    const tags = this.items.map((tag) => `<li class="acme-tag-list__tag">${this._esc(tag)}</li>`);
+    return `<ul class="acme-tag-list__list">${tags.join('')}</ul>`;
+  }
+}
+
+customElements.define('acme-tag-list', AcmeTagList);
+```
+
+The test sets the property the way a page framework does:
+
+```js
+import { test, expect } from '../../vendor/duvay/sdk/testing.js';
+
+test('a list set as a property draws one tag for each name', async ({ mount, page }) => {
+  await mount('<acme-tag-list></acme-tag-list>');
+  await page.locator('acme-tag-list').evaluate((el) => { el.items = ['red', 'blue']; });
+  await expect(page.locator('acme-tag-list li')).toHaveText(['red', 'blue']);
+});
+
+test('the attribute still works as a comma list', async ({ mount, page }) => {
+  await mount('<acme-tag-list items="red, blue"></acme-tag-list>');
+  await expect(page.locator('acme-tag-list li')).toHaveText(['red', 'blue']);
+});
+```
+
+How it works:
+
+- `_setData(name, value)` keeps the value and draws again, once the element
+  has been drawn. `null` or `undefined` clears it.
+- `_dataAttr(name, fallback)` returns the kept value. When there is none, it
+  returns the attribute, so plain HTML still works.
+- Once a property is set, the attribute of the same name is ignored until the
+  property is cleared.
+- A page framework may set the property **before** your component is defined.
+  When the element starts, DuVay gives that value to your setter. So write
+  the getter and the setter, as above.
+- Give a **new** list each time. A change inside a list that DuVay already
+  holds is not seen.
+- A page can give any value, so clean it. `wValueList` makes a list of text
+  from an array, a comma text or a JSON text. `wNumberList` and
+  `wNumberProperty` do the same for numbers, and `wParseRecords` for a list of
+  objects.
+- A property with a getter and no setter cannot take the list. The page
+  framework skips that binding and draws the rest of the page.
+- Put the name in `static attrs` and in the spec file's `Attributes:` line, as
+  for any attribute.
+
 ## When your component draws again
 
 A redraw replaces the elements you drew. DuVay keeps focus when the focused
@@ -333,6 +419,9 @@ import { test, expect } from '../../vendor/duvay/sdk/testing.js';
   `readEvents(page, selector)` returns `[{ type, detail }]`.
 - To change an attribute in a test:
   `await page.locator('acme-file-chip').evaluate((el) => el.setAttribute('name', 'b.txt'));`
+- To give a list or an object, set the property in `evaluate`, as a page
+  framework does: `el.items = ['a', 'b']`. See "Lists and objects from the
+  page".
 - The first draw happens a moment after the element is added. `expect(...)`
   on a locator waits for it; code inside one `page.evaluate` does not.
 - Messages from `WLiveAnnouncer` appear in `#w-live-announcer`, outside

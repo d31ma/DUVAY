@@ -18,6 +18,8 @@
   tool (`new`, `check`, `copy`, `update`, `note`, `pin`). The guide for
   developers and AI agents is `sdk/AGENTS.md`. No component leaves DuVay with
   this.
+  The guide also explains how a component takes a list or an object that a
+  page framework such as Tac sets as a property, with a tested example.
 - Shared overlay, mobile and field helpers moved into `overlay-utils.js`,
   `mobile-utils.js` and `field-utils.js`; the old files re-export them. The
   first copy of `base.js` and `icons.js` on a page now wins, so one page has
