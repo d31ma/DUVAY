@@ -1,11 +1,5 @@
 import { expect, test } from '../setup/component-test.js';
 
-/* A menu item that opens a dialog, as Mesail's account menus do (web-admin
- * People screen). The app draws the dialog already open, inside the item's own
- * click handler, and removes it again when it closes. The menu closes right
- * after, so the item the dialog saw as the focused control is gone. When the
- * dialog closes, focus must go back to the button that opened the menu. */
-
 const PAGE = `<button id="before">Before</button>
   <w-icon-btn id="person-menu" icon="more" aria-label="Actions for Ana" aria-haspopup="menu"></w-icon-btn>
   <w-menu id="menu" location="bottom-end" activator="person-menu">

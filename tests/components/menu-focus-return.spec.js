@@ -1,9 +1,5 @@
 import { expect, test } from '../setup/component-test.js';
 
-/* Where focus goes when something that a menu item opened closes again. The
- * item is inert by then, so the menu's own button takes focus, unless the app
- * has moved focus somewhere else on its own. */
-
 const ROW_MENU = `<button id="before">Before</button>
   <w-icon-btn id="person-menu" icon="more" aria-label="Actions for Ana" aria-haspopup="menu"></w-icon-btn>
   <w-menu id="menu" location="bottom-end" activator="person-menu">
