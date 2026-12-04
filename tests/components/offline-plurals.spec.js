@@ -1,4 +1,5 @@
 import { expect, test } from '../setup/component-test.js';
+import { expectAnnouncements } from '../setup/announcements.js';
 
 const ANNOUNCE_WAIT_MS = 1400;
 
@@ -175,8 +176,7 @@ test('WLiveAnnouncer.tally takes a template function of the count', async ({ mou
     WLiveAnnouncer.tally('things', template, 100);
     WLiveAnnouncer.tally('things', template, 100);
   });
-  await page.waitForTimeout(400);
-  expect(await page.evaluate(() => window.__announcements)).toEqual(['2 things']);
+  await expectAnnouncements(page, ['2 things'], 400);
 });
 
 test('w-storage-meter has no count texts: byte units are plural through Intl', async ({ mount, page }) => {
