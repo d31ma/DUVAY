@@ -119,3 +119,46 @@ test('WLiveAnnouncer makes a new region when the old one was removed', async ({ 
   });
   expect(count).toBe(1);
 });
+
+async function heard(page) {
+  return page.evaluate(() => window.__announcements);
+}
+
+async function stopTheClock(page) {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+}
+
+test('WLiveAnnouncer.announce speaks after its delay, not before and not much later', async ({ mount, page }) => {
+  await mount('<p>page</p>');
+  await recordAnnouncements(page);
+  await stopTheClock(page);
+  await page.evaluate(async () => {
+    const { WLiveAnnouncer } = await import('/src/components/live-announcer.js');
+    WLiveAnnouncer.announce('network', 'Offline', 200);
+  });
+
+  await page.clock.runFor(199);
+  expect(await heard(page), 'spoke before its 200 ms delay').toEqual([]);
+
+  await page.clock.runFor(301);
+  expect(await heard(page), 'did not speak within 500 ms of a 200 ms delay').toEqual(['Offline']);
+});
+
+test('WLiveAnnouncer.tally speaks after the delay it was given, not after the default one', async ({ mount, page }) => {
+  await mount('<p>page</p>');
+  await recordAnnouncements(page);
+  await stopTheClock(page);
+  await page.evaluate(async () => {
+    const { WLiveAnnouncer } = await import('/src/components/live-announcer.js');
+    Array.from({ length: 3 }).forEach(() => {
+      WLiveAnnouncer.tally('failed', '{count} not sent.', 200);
+    });
+  });
+
+  await page.clock.runFor(199);
+  expect(await heard(page), 'spoke before its 200 ms delay').toEqual([]);
+
+  await page.clock.runFor(301);
+  expect(await heard(page), 'did not speak within 500 ms of a 200 ms delay').toEqual(['3 not sent.']);
+});
