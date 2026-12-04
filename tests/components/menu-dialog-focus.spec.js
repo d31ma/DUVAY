@@ -97,3 +97,37 @@ test('a dialog that names its own return-focus keeps it, even when it opened fro
   await page.keyboard.press('Escape');
   await expect(page.locator('#after')).toBeFocused();
 });
+
+const MENUS = [
+  { name: 'w-dropdown-menu', trigger: '#menu .w-dropdown-menu-trigger', markup: '<w-dropdown-menu id="menu" label="Actions"><button role="menuitem" id="item">Rename</button></w-dropdown-menu>' },
+  { name: 'w-menubar-item', trigger: '#menu .w-menubar-trigger', markup: '<w-menubar><w-menubar-item id="menu" label="File"><button role="menuitem" id="item">Rename</button></w-menubar-item></w-menubar>' },
+];
+
+for (const menu of MENUS) {
+  test(`${menu.name}: focus goes to the menu button for an item of the closed menu`, async ({ mount, page }) => {
+    await mount(menu.markup);
+
+    const picked = await page.evaluate(async () => {
+      const { WFocusTarget } = await import('/src/components/focus-target.js');
+      return WFocusTarget.of(document.getElementById('item'))?.className ?? null;
+    });
+    expect(picked).toContain(menu.trigger.split('.').pop());
+
+    await page.evaluate(async () => {
+      const { WFocusTarget } = await import('/src/components/focus-target.js');
+      WFocusTarget.focus(document.getElementById('item'));
+    });
+    await expect(page.locator(menu.trigger)).toBeFocused();
+  });
+}
+
+test('an item of an open menu keeps focus: the menu button is only a fallback', async ({ mount, page }) => {
+  await mount(PAGE);
+  await openMenuWithKeyboard(page);
+
+  const picked = await page.evaluate(async () => {
+    const { WFocusTarget } = await import('/src/components/focus-target.js');
+    return WFocusTarget.of(document.getElementById('reset'))?.id ?? null;
+  });
+  expect(picked).toBe('reset');
+});

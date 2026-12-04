@@ -288,6 +288,10 @@ export class WMenu extends WElement {
     return this._q('.w-menu-activator');
   }
 
+  focusReturnTarget() {
+    return this._activatorEl();
+  }
+
   _onActivatorClick(event) {
     event.stopPropagation();
     if (!this.openOnClick) return;

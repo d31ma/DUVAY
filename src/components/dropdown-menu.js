@@ -129,6 +129,10 @@ export class WDropdownMenu extends WElement {
     if (event.shiftKey) event.preventDefault();
   }
 
+  focusReturnTarget() {
+    return this._q('.w-dropdown-menu-trigger');
+  }
+
   _focusItem(direction) {
     const items = this._items();
     if (!items.length) return;

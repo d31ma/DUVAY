@@ -150,6 +150,14 @@
 
 ### Fixed
 
+- A dialog opened by a menu item gives focus back to the menu's button, not to
+  the page. The app's click handler drew the dialog while the item still held
+  focus, so the dialog remembered the item; the menu then closed and made the
+  item inert, and on close focus fell to `<body>` (Mesail's web-admin People
+  menu). `WFocusTarget` now falls back to the button of the menu that holds
+  the control, when the control cannot take focus. `w-menu`,
+  `w-dropdown-menu` and `w-menubar-item` offer it through the new method
+  `focusReturnTarget()`. A dialog with `return-focus` still goes where it names.
 - A redraw no longer takes a component's own old output for the author's
   content. `w-empty`, `w-empty-state`, `w-skeleton`, `w-skeleton-loader`,
   `w-progress`, `w-progress-linear`, `w-progress-circular`,

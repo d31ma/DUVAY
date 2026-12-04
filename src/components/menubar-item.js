@@ -93,6 +93,10 @@ export class WMenubarItem extends WElement {
     trigger.focus();
   }
 
+  focusReturnTarget() {
+    return this._q('.w-menubar-trigger');
+  }
+
   _keyMove(event) {
     event.preventDefault();
     const items = this._items();

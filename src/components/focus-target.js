@@ -11,7 +11,10 @@
  *   - otherwise its first tabbable descendant (button, a[href], input,
  *     select, textarea, summary, or a tabindex other than -1);
  *   - otherwise its nearest tabbable ancestor (a click on the icon or label
- *     inside a button).
+ *     inside a button);
+ *   - otherwise, for a control inside a menu (w-menu, w-dropdown-menu,
+ *     w-menubar-item), the control of that menu's own button. The menu is
+ *     closed and inert by then, and the button is where the user came from.
  *
  * Disabled, hidden and inert controls are skipped. <body>, <html>, a
  * detached element and anything that is not an element give null, so a
@@ -24,14 +27,33 @@ export class WFocusTarget {
   static FOCUSABLE = 'button, a[href], input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
 
   static of(element) {
-    const candidates = WFocusTarget._candidates(element);
-    return candidates.find(WFocusTarget._canTakeFocus) || null;
+    return WFocusTarget._within(element) || WFocusTarget._menuButton(element);
   }
 
   static focus(element, options) {
     const target = WFocusTarget.of(element);
     target?.focus(options);
     return target;
+  }
+
+  static _within(element) {
+    return WFocusTarget._candidates(element).find(WFocusTarget._canTakeFocus) || null;
+  }
+
+  // A control inside a menu cannot take focus once the menu closes, because
+  // the closed menu is inert. A dialog opened by a menu item remembers that
+  // item, so focus goes to the menu's own button instead. A menu offers its
+  // button through focusReturnTarget().
+  static _menuButton(element) {
+    const owner = WFocusTarget._menuOwner(element);
+    return owner ? WFocusTarget._within(owner.focusReturnTarget()) : null;
+  }
+
+  static _menuOwner(element) {
+    if (!WFocusTarget._isReturnPoint(element)) return null;
+    let node = element.parentElement;
+    while (node && typeof node.focusReturnTarget !== 'function') node = node.parentElement;
+    return node;
   }
 
   static _candidates(element) {
