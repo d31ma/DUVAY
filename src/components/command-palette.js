@@ -1,7 +1,6 @@
 /* <w-command-palette> — Vuetify-compatible command palette facade. */
 
 import { WCommand } from './command.js';
-import { WFocusTarget } from './focus-target.js';
 
 export class WCommandPalette extends WCommand {
   static attrs = [
@@ -47,7 +46,7 @@ export class WCommandPalette extends WCommand {
       this._lastFocus = document.activeElement;
       input?.focus();
     } else {
-      WFocusTarget.focus(this._lastFocus);
+      this._returnFocus();
     }
   }
 

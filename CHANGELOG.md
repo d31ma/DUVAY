@@ -158,8 +158,20 @@
   item inert, and on close focus fell to `<body>` (Mesail's web-admin People
   menu). `WFocusTarget` now falls back to the button of the menu that holds
   the control, when the control cannot take focus. `w-menu`,
-  `w-dropdown-menu` and `w-menubar-item` offer it through the new method
-  `focusReturnTarget()`. A dialog with `return-focus` still goes where it names.
+  `w-dropdown-menu` and `w-menubar-item` offer that button through the new
+  method `focusReturnTarget()`. The fallback reaches every component that gives
+  focus back through `WFocusTarget`: `w-dialog`, `w-overlay` and
+  `w-bottom-sheet`, `w-command`, `w-command-palette`, `w-hover-card` and
+  `w-menu` itself. A dialog with `return-focus` still goes where it names.
+  `w-context-menu` gets no such fallback, because it has no button to go back
+  to. A submenu button inside a parent menu that has also closed is not
+  handled yet.
+- `w-command` and `w-command-palette` leave focus where the app put it. When
+  they closed they always sent focus back to the control that held it on open,
+  even after the app had moved focus somewhere else; `w-overlay` (and `w-dialog`
+  when the open dialog is removed) already left it alone. They now give focus
+  back only when it is on `<body>` or still inside the component. This holds
+  for every opener, not only menu items.
 - A redraw no longer takes a component's own old output for the author's
   content. `w-empty`, `w-empty-state`, `w-skeleton`, `w-skeleton-loader`,
   `w-progress`, `w-progress-linear`, `w-progress-circular`,

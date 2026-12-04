@@ -274,8 +274,19 @@ export class WCommand extends WElement {
       this._lastFocus = document.activeElement;
       if (input) { input.value = ''; this._filter(); input.focus(); }
     } else {
-      WFocusTarget.focus(this._lastFocus);
+      this._returnFocus();
     }
+  }
+
+  _returnFocus() {
+    if (this._focusWasLost()) WFocusTarget.focus(this._lastFocus);
+  }
+
+  // Lost means on <body>, or still inside this component; focus the app moved
+  // somewhere else is left there.
+  _focusWasLost() {
+    const active = document.activeElement;
+    return !(active instanceof HTMLElement) || active === document.body || this.contains(active);
   }
 
   /* Hotkey parsing */
