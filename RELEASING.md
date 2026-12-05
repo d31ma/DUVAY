@@ -42,7 +42,7 @@ to prevent an accidental publish.
 ## Documentation site
 
 Production (`duvay.dev`) is an Amplify Hosting app managed in `d31ma/PaaS`
-(`infra/duvay/amplify`); `duvay.del.ma` serves the same app. Staging (`staging.duvay.del.ma`) is hosted in the K3s pilot on
+(`infra/duvay/amplify`); `duvay.del.ma` keeps serving the same app until it is retired. Staging (`staging.duvay.del.ma`) is hosted in the K3s pilot on
 kestrel and is reachable only on the tailnet and the CITADEL LAN.
 
 `Publish` builds the site once. It attaches `duvay-site-<version>.zip` (with
