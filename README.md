@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="https://duvay.del.ma">Website</a>
+  <a href="https://duvay.dev">Website</a>
   ·
-  <a href="https://duvay.del.ma/docs/getting-started">Docs</a>
+  <a href="https://duvay.dev/docs/getting-started">Docs</a>
   ·
   <a href="https://github.com/d31ma/DUVAY/issues">Issues</a>
   ·
@@ -156,7 +156,7 @@ control geometry, orthogonal to `w-theme` and `w-os`, and works on any subtree:
 `--w-touch-min` to 28px — deliberate for pointer input, still clear of the 24px
 WCAG 2.5.8 AA minimum that `tokens:check` enforces. Don't use it on touch.
 
-See [Platform skins](https://duvay.del.ma/docs/platform-skins) for the live switcher.
+See [Platform skins](https://duvay.dev/docs/platform-skins) for the live switcher.
 
 ## Design tokens
 
@@ -197,7 +197,7 @@ All five platforms now implement the whole Core contract — **46/46** each. Tha
 is *implemented*, not *shipped*: a platform is only advertised as supported once
 someone has signed the manual screen-reader pass, and `platform-parity` refuses a
 publishable claim without that record. The live matrix is at
-[/docs/platform-parity](https://duvay.del.ma/docs/platform-parity).
+[/docs/platform-parity](https://duvay.dev/docs/platform-parity).
 
 ## Accessibility
 
@@ -213,7 +213,7 @@ bun run test:skins      # the full component suite once per w-os value
 All six skin runs produce identical axe results — a skin may not declare colour
 or control size, so the guarantees verified once carry to every skin by
 construction. Full detail at
-[/docs/features/accessibility](https://duvay.del.ma/docs/features/accessibility).
+[/docs/features/accessibility](https://duvay.dev/docs/features/accessibility).
 
 ## Using with Tailwind
 
