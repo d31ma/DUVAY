@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const TACHYON_VERSION = '26.46.02';
-export const TACHYON_RELEASE = `https://github.com/d31ma/TACHYON/releases/download/v${TACHYON_VERSION}`;
+export const TACHYON_RELEASE = `https://github.com/d31ma/KWYCKR/releases/download/v${TACHYON_VERSION}`;
 
 export const TACHYON_ASSETS = Object.freeze({
   'darwin-arm64': {
