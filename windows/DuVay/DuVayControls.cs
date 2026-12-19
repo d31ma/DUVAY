@@ -9,9 +9,9 @@
 //
 // The accent is a system value on Windows by default: the user picks it in
 // Settings and the framework exposes it as SystemAccentColor. Controls here
-// bind to Fluent's theme resources rather than hard-coding DuVay's teal. An app
-// may choose the brand accent instead through DuVayAccentResources.Apply, which
-// replaces SystemAccentColor with the palette's accent fill.
+// bind to Fluent's theme resources rather than hard-coding DuVay's teal. The brand
+// option is decided in DuVay.Core (DuVayAccent.Override); applying it to the app
+// resources is still to be done on a Windows build.
 
 using DuVay.Core;
 using Microsoft.UI.Xaml;

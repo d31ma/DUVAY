@@ -26,8 +26,9 @@ The same on all five platforms: the accent is the system accent by default. An a
 brand accent instead.
 
 - Apple and Android already follow the system.
-- Windows: `DuVayAccentSource.System` (default) or `.Brand`. `DuVayAccentResources.Apply` puts the
-  choice into `SystemAccentColor`, which Fluent styles read.
+- Windows: `DuVayAccentSource.System` (default) or `.Brand`. `DuVayAccent.Override` (in `DuVay.Core`)
+  returns the brand fill for Brand and nothing for System. Wiring it into the WinUI resources
+  (`SystemAccentColor`, which Fluent styles read) is the DUVAY-WIN-MATERIALS slice, because it needs a Windows build.
 - Linux (Avalonia): same rule, built in the Avalonia package slice.
 
 ## Web skins
