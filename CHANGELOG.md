@@ -24,6 +24,10 @@
   high contrast, battery saver, transparency off, and where the material is missing
   (`DuVayMaterialBackdrop`, `DuVayMaterials`). `DuVayAccentResources.Apply` applies the accent source
   to the WinUI resources.
+- `linux-avalonia/`: the new Linux package on Avalonia 12.2 with the Fluent theme and Inter.
+  `bun run tokens:native` writes `Tokens.axaml` (light, dark, high contrast). `DuVayTheme.Apply`
+  adds the theme, the tokens and the styles, and sets the accent (system by default, brand optional).
+  First controls: filled and outline Button, TextBox. The GTK `linux/` crate stays for now.
 - Native style decision (SwiftUI, WinUI, Jetpack Compose, and Avalonia with the Fluent
   theme and Inter on Linux), written in `docs/native-style.md`. Native token files
   now carry the per-skin values in a `DuVaySkin` type. `DuVay.Core` has an explicit

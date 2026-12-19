@@ -310,6 +310,21 @@ for (const skin of NATIVE_SKINS) {
   }
 }
 
+// The Avalonia resource file must carry every theme variant and the accent keys
+// that the package reads by name.
+const AVALONIA_KEYS = ['DuVayAccentBgBrush', 'DuVayOnAccentBrush', 'DuVayBorderBrush', 'DuVaySizeMd'];
+const axaml = await readFile(join(ROOT, 'linux-avalonia/DuVay.Avalonia/Tokens.axaml'), 'utf8').catch(() => '');
+for (const variant of ['"Light"', '"Dark"', '{x:Static duvay:DuVayTheme.HighContrast}']) {
+  if (!axaml.includes(`x:Key=${variant.startsWith('{') ? `"${variant}"` : variant}`)) {
+    console.error(`✗ [avalonia] Tokens.axaml has no ${variant} theme dictionary`);
+    failures++;
+  }
+}
+for (const key of AVALONIA_KEYS.filter((k) => !axaml.includes(`x:Key="${k}"`))) {
+  console.error(`✗ [avalonia] Tokens.axaml is missing ${key}`);
+  failures++;
+}
+
 if (failures) {
   console.error(`\n✗ tokens:check — ${failures} failure(s) across ${themes.length} themes`);
   process.exit(1);

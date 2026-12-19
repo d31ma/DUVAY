@@ -1,0 +1,53 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Platform;
+using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
+using DuVay.Core;
+
+namespace DuVay.Avalonia;
+
+public sealed class DuVayTheme : Styles
+{
+    private const string FontFamilyName = "fonts:Inter#Inter";
+    private const string TokensUri = "avares://DuVay.Avalonia/Tokens.axaml";
+    private const string StylesUri = "avares://DuVay.Avalonia/DuVayStyles.axaml";
+
+    public static readonly ThemeVariant HighContrast = new("HighContrast", ThemeVariant.Dark);
+
+    public static void Apply(Application application, DuVayAccentSource source)
+    {
+        application.Styles.Add(new FluentTheme());
+        application.Resources.MergedDictionaries.Add(LoadTokens());
+        application.Styles.Add(LoadStyles());
+        ApplyAccent(application, source);
+    }
+
+    public static FontFamily InterFont() => new(FontFamilyName);
+
+    public static void ApplyAccent(Application application, DuVayAccentSource source)
+    {
+        DuVayColor color = DuVayAccentChoice.Resolve(source, ReadSystemAccent(application), PaletteFor(application));
+        application.Resources["SystemAccentColor"] = ToColor(color);
+    }
+
+    private static ResourceDictionary LoadTokens() => (ResourceDictionary)AvaloniaXamlLoaderLoad(TokensUri);
+
+    private static Styles LoadStyles() => (Styles)AvaloniaXamlLoaderLoad(StylesUri);
+
+    private static object AvaloniaXamlLoaderLoad(string uri) => global::Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(new Uri(uri));
+
+    private static DuVayColor? ReadSystemAccent(Application application)
+    {
+        IPlatformSettings? settings = application.PlatformSettings;
+        return settings is null ? null : FromColor(settings.GetColorValues().AccentColor1);
+    }
+
+    private static DuVayPalette PaletteFor(Application application) =>
+        application.ActualThemeVariant == ThemeVariant.Dark ? DuVayPalette.Dark : DuVayPalette.Light;
+
+    private static DuVayColor FromColor(Color color) => new(color.R, color.G, color.B, color.A / 255.0);
+
+    private static Color ToColor(DuVayColor color) => Color.FromArgb((byte)Math.Round(color.A * 255), color.R, color.G, color.B);
+}

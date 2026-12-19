@@ -34,7 +34,9 @@ brand accent instead.
   transient surfaces (`DuVayFlyout`, `DuVayMenuFlyout`). It returns Solid on older Windows, in high
   contrast, in battery saver, or when transparency is off. `DuVayMaterialBackdrop` applies the choice;
   call `DuVayMaterialBackdrop.ApplyToWindow(window)` for each window.
-- Linux (Avalonia): same rule, built in the Avalonia package slice.
+- Linux (Avalonia): same rule, in `linux-avalonia/`. `DuVayAccentSource.System` reads the system accent
+  (`PlatformSettings`) and falls back to the brand fill; `Brand` always uses `accent-bg`. The result is
+  written to `SystemAccentColor`, which the Fluent theme reads.
 
 ## Android (Jetpack Compose)
 
@@ -74,3 +76,9 @@ longer GNOME style, so its web look needs its own decision.
 ## Linux packages
 
 The GTK4 + libadwaita crate in `linux/` is the old Linux package. Avalonia is the decided one. The GTK code stays until the Avalonia package passes its gates, then it is retired in its own slice.
+
+## Avalonia package (`linux-avalonia/`)
+
+- `DuVay.Avalonia.Core`: tokens (the generated `DuVayTokens.cs`, linked) and the accent choice. No UI.
+- `DuVay.Avalonia`: `Tokens.axaml` (generated), `DuVayStyles.axaml` and `DuVayTheme.Apply(app, source)`.
+- Test with `dotnet test linux-avalonia/DuVay.Avalonia.Core.Tests` and `dotnet test linux-avalonia/DuVay.Avalonia.Tests` (headless render, .NET 10).

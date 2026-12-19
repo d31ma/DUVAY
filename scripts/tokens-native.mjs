@@ -494,6 +494,50 @@ function emitXaml({ scalars, themes, skins }) {
   return L.join('\n') + '\n';
 }
 
+/* ── Linux / Avalonia ────────────────────────────────────────────────── */
+
+/**
+ * An Avalonia ResourceDictionary of colours, brushes and scalars.
+ * Light and Dark are Avalonia's own theme variants; high contrast is the
+ * custom variant "HighContrast", which falls back to Dark.
+ */
+function emitAxaml({ scalars, themes }) {
+  const hex = (c) => '#'
+    + [c.a >= 1 ? 255 : Math.round(c.a * 255), c.r, c.g, c.b]
+      .map((x) => Math.round(x).toString(16).padStart(2, '0').toUpperCase())
+      .join('');
+  const VARIANTS = { light: 'Light', dark: 'Dark', 'high-contrast': 'HighContrast' };
+  const L = [
+    '<!--',
+    '    DuVay design tokens — GENERATED, do not edit.',
+    '    Source of truth: tokens/**/*.json. Regenerate with `bun run tokens:native`.',
+    '-->',
+    '<ResourceDictionary',
+    '    xmlns="https://github.com/avaloniaui"',
+    '    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"',
+    '    xmlns:duvay="using:DuVay.Avalonia">',
+    '',
+    '    <ResourceDictionary.ThemeDictionaries>',
+  ];
+  for (const [theme, key] of Object.entries(VARIANTS)) {
+    const colors = themes[theme];
+    if (!colors) continue;
+    const xKey = theme === "high-contrast" ? "{x:Static duvay:DuVayTheme.HighContrast}" : key;
+    L.push(`        <ResourceDictionary x:Key="${xKey}">`);
+    for (const [n, c] of Object.entries(colors)) {
+      const base = `DuVay${pascal(n)}`;
+      const colorKey = base.endsWith('Color') ? base : `${base}Color`;
+      L.push(`            <Color x:Key="${colorKey}">${hex(c)}</Color>`);
+      L.push(`            <SolidColorBrush x:Key="${base}Brush" Color="{StaticResource ${colorKey}}" />`);
+    }
+    L.push('        </ResourceDictionary>');
+  }
+  L.push('    </ResourceDictionary.ThemeDictionaries>', '');
+  for (const [n, v] of [...scalars.dimensions, ...scalars.numbers]) L.push(`    <x:Double x:Key="DuVay${pascal(n)}">${v}</x:Double>`);
+  L.push('</ResourceDictionary>');
+  return L.join('\n') + '\n';
+}
+
 /* ── Run ─────────────────────────────────────────────────────────────── */
 
 const data = await model();
@@ -522,6 +566,7 @@ const OUTPUTS = [
   ['linux/src/tokens.rs', emitRust(data)],
   ['linux/resources/tokens.css', emitGtkCss(data)],
   ['windows/DuVay/Tokens.xaml', emitXaml(data)],
+  ['linux-avalonia/DuVay.Avalonia/Tokens.axaml', emitAxaml(data)],
 ];
 
 const check = process.argv.includes('--check');
