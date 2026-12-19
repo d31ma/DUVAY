@@ -288,6 +288,7 @@ public partial class DuVayFlyout
     public DuVayFlyout()
     {
         _inner.Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Bottom;
+        DuVayMaterialBackdrop.ApplyToFlyout(_inner);
     }
 
     public Flyout Inner => _inner;

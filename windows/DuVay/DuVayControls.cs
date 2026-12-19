@@ -10,8 +10,8 @@
 // The accent is a system value on Windows by default: the user picks it in
 // Settings and the framework exposes it as SystemAccentColor. Controls here
 // bind to Fluent's theme resources rather than hard-coding DuVay's teal. The brand
-// option is decided in DuVay.Core (DuVayAccent.Override); applying it to the app
-// resources is still to be done on a Windows build.
+// option is decided in DuVay.Core (DuVayAccent.Override) and applied to the app
+// resources by DuVayAccentResources.
 
 using DuVay.Core;
 using Microsoft.UI.Xaml;
@@ -291,4 +291,8 @@ public partial class DuVayToolTip : ToolTip
 /// <summary>A contextual action menu.</summary>
 public partial class DuVayMenuFlyout : MenuFlyout
 {
+    public DuVayMenuFlyout()
+    {
+        DuVayMaterialBackdrop.ApplyToFlyout(this);
+    }
 }
