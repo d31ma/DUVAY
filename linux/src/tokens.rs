@@ -414,3 +414,24 @@ pub fn palette(theme: Theme) -> Palette {
         Theme::HighContrast => HIGH_CONTRAST,
     }
 }
+
+/// Per-skin values: the part of a platform that is not shared.
+pub mod skin {
+    pub mod adwaita {
+        pub const FONT_FAMILY: &str = "Adwaita Sans";
+        pub const FONT_FAMILY_HEADING: &str = "Adwaita Sans";
+        pub const FONT_FAMILY_MONO: &str = "Adwaita Mono";
+        pub const SKIN_SWITCH_TRACK_W: f64 = 44.0;
+        pub const SKIN_SWITCH_TRACK_H: f64 = 26.0;
+        pub const SKIN_SWITCH_THUMB: f64 = 22.0;
+        pub const SKIN_SWITCH_PAD: f64 = 2.0;
+        pub const TOPBAR_HEIGHT: f64 = 47.0;
+        pub const SIDEBAR_WIDTH: f64 = 240.0;
+        pub const FOCUS_RING_OFFSET: f64 = -1.0;
+        pub const MOTION_DURATION_FAST: u32 = 100;
+        pub const MOTION_DURATION: u32 = 200;
+        pub const MOTION_DURATION_SLOW: u32 = 300;
+        pub const LETTER_SPACING_NORMAL: f64 = 0.0;
+        pub const LINE_HEIGHT_NORMAL: f64 = 1.5;
+    }
+}

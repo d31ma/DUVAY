@@ -409,3 +409,23 @@ object DuVayTokens {
         Theme.HIGH_CONTRAST -> HIGH_CONTRAST_PALETTE
     }
 }
+
+/** Per-skin values: the part of a platform that is not shared. */
+object DuVaySkin {
+    object Material {
+        const val fontFamily: String = "Roboto"
+        const val fontFamilyHeading: String = "Roboto"
+        const val fontFamilyMono: String = "Roboto Mono"
+        const val skinSwitchTrackW: Double = 52.0
+        const val skinSwitchTrackH: Double = 32.0
+        const val skinSwitchThumb: Double = 24.0
+        const val skinSwitchPad: Double = 4.0
+        const val topbarHeight: Double = 64.0
+        const val mobileNavHeight: Double = 80.0
+        const val focusRingWidth: Double = 3.0
+        const val motionDurationFastMs: Int = 200
+        const val motionDurationMs: Int = 300
+        const val motionDurationSlowMs: Int = 500
+        const val lineHeightNormal: Double = 1.43
+    }
+}

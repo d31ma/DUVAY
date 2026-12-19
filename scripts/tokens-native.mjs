@@ -130,15 +130,55 @@ async function model() {
     themes[meta(doc).theme] = colors;
   }
 
-  return { scalars, themes };
+  return { scalars, themes, skins: skinModel(docs, base) };
 }
+
+/** Skin file name → the native package that follows it. */
+const SKIN_TARGETS = { ios: 'apple', macos: 'apple', material: 'android', fluent: 'windows', adwaita: 'linux' };
+
+/** First family of a CSS font stack: `'Segoe UI', sans-serif` → `Segoe UI`. */
+function firstFamily(stack) {
+  const first = String(stack).split(',')[0].trim();
+  return first.replace(/^['"]|['"]$/g, '');
+}
+
+/** One skin's values, split by kind so each emitter picks its own idiom. */
+function skinValues(doc, base) {
+  const map = new Map(base);
+  for (const [name, token] of tokenEntries(doc)) map.set(name, token.$value);
+  const skin = { dimensions: [], durations: [], numbers: [], fonts: [] };
+  for (const [name, token] of tokenEntries(doc)) {
+    const value = String(resolveValue(token.$value, map) ?? token.$value);
+    if (/^font-family/.test(name)) { skin.fonts.push([name, firstFamily(value)]); continue; }
+    if (/^(shadow-|transition-|motion-ease-|focus-ring-(color|shadow))/.test(name) || value.includes('var(')) continue;
+    const ms = toMillis(value);
+    if (ms !== null) { skin.durations.push([name, ms]); continue; }
+    const n = toNumber(value);
+    if (n === null) continue;
+    (/(rem|px)$/.test(value) ? skin.dimensions : skin.numbers).push([name, n]);
+  }
+  return skin;
+}
+
+/** { skinName → { target, ...values } } for every platform skin that has a native package. */
+function skinModel(docs, base) {
+  const skins = {};
+  for (const doc of docs.filter((d) => /^src\/platforms\//.test(meta(d).target ?? ''))) {
+    const name = meta(doc).target.replace(/^src\/platforms\/|\.css$/g, '');
+    if (SKIN_TARGETS[name]) skins[name] = { target: SKIN_TARGETS[name], ...skinValues(doc, base) };
+  }
+  return skins;
+}
+
+/** The skins one native package carries, in file order. */
+const skinsFor = (skins, target) => Object.entries(skins).filter(([, s]) => s.target === target);
 
 const BANNER = (lang) => `${lang} DuVay design tokens — GENERATED, do not edit.
 ${lang} Source of truth: tokens/**/*.json. Regenerate with \`bun run tokens:native\`.`;
 
 /* ── Apple / Swift ───────────────────────────────────────────────────── */
 
-function emitSwift({ scalars, themes }) {
+function emitSwift({ scalars, themes, skins }) {
   const L = [];
   L.push(BANNER('//'), '', 'import SwiftUI', '', 'public enum DuVayTokens {', '');
 
@@ -172,8 +212,22 @@ function emitSwift({ scalars, themes }) {
   L.push('        switch theme {');
   for (const t of Object.keys(themes)) L.push(`        case .${camel(t)}: return ${camel(t)}Palette`);
   L.push('        }', '    }', '}', '');
+
+  L.push('/// Per-skin values: the part of a platform that is not shared.', 'public enum DuVaySkin {');
+  for (const [name, skin] of skinsFor(skins, 'apple')) {
+    L.push(`    public enum ${pascal(name)} {`);
+    for (const [n, v] of skin.fonts) L.push(`        public static let ${camel(n)}: String = "${v}"`);
+    for (const [n, v] of skin.dimensions) L.push(`        public static let ${camel(n)}: CGFloat = ${v}`);
+    for (const [n, v] of skin.durations) L.push(`        public static let ${camel(n)}: TimeInterval = ${+(v / 1000).toFixed(4)}`);
+    for (const [n, v] of skin.numbers) L.push(`        public static let ${camel(n)}: Double = ${v}`);
+    L.push('    }');
+  }
+  L.push('}', '');
   return L.join('\n');
 }
+
+// Kotlin Double literals need an explicit decimal: `4` is an Int.
+const dbl = (v) => (Number.isInteger(v) ? `${v}.0` : `${v}`);
 
 /* ── Android / Kotlin ────────────────────────────────────────────────── */
 
@@ -185,12 +239,10 @@ function emitSwift({ scalars, themes }) {
  * the conformance suite without the Android SDK or an emulator; the Compose
  * layer adds `Color(...)` / `.dp` wrappers on top.
  */
-function emitKotlin({ scalars, themes }) {
+function emitKotlin({ scalars, themes, skins }) {
   const L = [];
   L.push(BANNER('//'), '', 'package ma.del.duvay', '', 'object DuVayTokens {', '');
 
-  // Kotlin Double literals need an explicit decimal: `4` is an Int.
-  const dbl = (v) => (Number.isInteger(v) ? `${v}.0` : `${v}`);
   L.push('    // Dimensions (dp)');
   for (const [n, v] of scalars.dimensions) L.push(`    const val ${camel(n)}: Double = ${dbl(v)}`);
   L.push('', '    // Durations (milliseconds)');
@@ -221,12 +273,23 @@ function emitKotlin({ scalars, themes }) {
   L.push('    fun palette(theme: Theme): Palette = when (theme) {');
   for (const t of Object.keys(themes)) L.push(`        Theme.${screaming(t)} -> ${screaming(t)}_PALETTE`);
   L.push('    }', '}', '');
+
+  L.push('/** Per-skin values: the part of a platform that is not shared. */', 'object DuVaySkin {');
+  for (const [name, skin] of skinsFor(skins, 'android')) {
+    L.push(`    object ${pascal(name)} {`);
+    for (const [n, v] of skin.fonts) L.push(`        const val ${camel(n)}: String = "${v}"`);
+    for (const [n, v] of skin.dimensions) L.push(`        const val ${camel(n)}: Double = ${dbl(v)}`);
+    for (const [n, v] of skin.durations) L.push(`        const val ${camel(n)}Ms: Int = ${Math.round(v)}`);
+    for (const [n, v] of skin.numbers) L.push(`        const val ${camel(n)}: Double = ${dbl(v)}`);
+    L.push('    }');
+  }
+  L.push('}', '');
   return L.join('\n');
 }
 
 /* ── Windows / C# ────────────────────────────────────────────────────── */
 
-function emitCSharp({ scalars, themes }) {
+function emitCSharp({ scalars, themes, skins }) {
   const L = [];
   L.push(BANNER('//'), '', 'namespace DuVay.Core;', '',
     '/// <summary>DuVay design tokens, resolved per theme.</summary>',
@@ -263,12 +326,23 @@ function emitCSharp({ scalars, themes }) {
   L.push('    public static DuVayPalette For(DuVayTheme theme) => theme switch', '    {');
   for (const t of Object.keys(themes)) L.push(`        DuVayTheme.${pascal(t)} => ${pascal(t)},`);
   L.push('        _ => throw new ArgumentOutOfRangeException(nameof(theme)),', '    };', '}', '');
+
+  L.push('/// <summary>Per-skin values: the part of a platform that is not shared.</summary>', 'public static class DuVaySkin', '{');
+  for (const [name, skin] of skinsFor(skins, 'windows')) {
+    L.push(`    public static class ${pascal(name)}`, '    {');
+    for (const [n, v] of skin.fonts) L.push(`        public const string ${pascal(n)} = "${v}";`);
+    for (const [n, v] of skin.dimensions) L.push(`        public const double ${pascal(n)} = ${v};`);
+    for (const [n, v] of skin.durations) L.push(`        public const int ${pascal(n)}Duration = ${Math.round(v)};`);
+    for (const [n, v] of skin.numbers) L.push(`        public const double ${pascal(n)} = ${v};`);
+    L.push('    }');
+  }
+  L.push('}', '');
   return L.join('\n');
 }
 
 /* ── Linux / Rust ────────────────────────────────────────────────────── */
 
-function emitRust({ scalars, themes }) {
+function emitRust({ scalars, themes, skins }) {
   const L = [];
   L.push(BANNER('//'), '', '#![allow(dead_code)]', '');
 
@@ -313,6 +387,17 @@ function emitRust({ scalars, themes }) {
   L.push('    match theme {');
   for (const t of Object.keys(themes)) L.push(`        Theme::${pascal(t)} => ${screaming(t)},`);
   L.push('    }', '}', '');
+
+  L.push('/// Per-skin values: the part of a platform that is not shared.', 'pub mod skin {');
+  for (const [name, skin] of skinsFor(skins, 'linux')) {
+    L.push(`    pub mod ${name} {`);
+    for (const [n, v] of skin.fonts) L.push(`        pub const ${screaming(n)}: &str = "${v}";`);
+    for (const [n, v] of skin.dimensions) L.push(`        pub const ${screaming(n)}: f64 = ${v.toFixed(1)};`);
+    for (const [n, v] of skin.durations) L.push(`        pub const ${screaming(n)}: u32 = ${Math.round(v)};`);
+    for (const [n, v] of skin.numbers) L.push(`        pub const ${screaming(n)}: f64 = ${v.toFixed(1)};`);
+    L.push('    }');
+  }
+  L.push('}', '');
   return L.join('\n');
 }
 
@@ -348,7 +433,7 @@ function emitGtkCss({ themes }) {
  * key too, so it is emitted where the platform expects it. `auto` is deliberately
  * absent: on Windows that decision belongs to the framework, not to us.
  */
-function emitXaml({ scalars, themes }) {
+function emitXaml({ scalars, themes, skins }) {
   const hex = (c) => '#'
     + [c.a >= 1 ? 255 : Math.round(c.a * 255), c.r, c.g, c.b]
       .map((x) => Math.round(x).toString(16).padStart(2, '0').toUpperCase())
@@ -397,6 +482,13 @@ function emitXaml({ scalars, themes }) {
     const ms = Math.round(v);
     const seconds = (ms / 1000).toFixed(3);
     L.push(`    <Duration x:Key="DuVay${pascal(n)}Duration">0:0:${seconds}</Duration>`);
+  }
+  for (const [, skin] of skinsFor(skins, 'windows')) {
+    L.push('');
+    L.push('    <!-- Fluent skin values. -->');
+    for (const [n, v] of skin.fonts) L.push(`    <x:String x:Key="DuVaySkin${pascal(n)}">${v}</x:String>`);
+    for (const [n, v] of [...skin.dimensions, ...skin.numbers]) L.push(`    <x:Double x:Key="DuVaySkin${pascal(n)}">${v}</x:Double>`);
+    for (const [n, v] of skin.durations) L.push(`    <Duration x:Key="DuVaySkin${pascal(n)}Duration">0:0:${(Math.round(v) / 1000).toFixed(3)}</Duration>`);
   }
   L.push('</ResourceDictionary>');
   return L.join('\n') + '\n';

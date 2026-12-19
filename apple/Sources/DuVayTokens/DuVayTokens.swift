@@ -412,3 +412,42 @@ public enum DuVayTokens {
         }
     }
 }
+
+/// Per-skin values: the part of a platform that is not shared.
+public enum DuVaySkin {
+    public enum Ios {
+        public static let fontFamily: String = "-apple-system"
+        public static let fontFamilyHeading: String = "-apple-system"
+        public static let fontFamilyMono: String = "ui-monospace"
+        public static let skinSwitchTrackW: CGFloat = 51
+        public static let skinSwitchTrackH: CGFloat = 31
+        public static let skinSwitchThumb: CGFloat = 27
+        public static let skinSwitchPad: CGFloat = 2
+        public static let topbarHeight: CGFloat = 44
+        public static let mobileNavHeight: CGFloat = 49
+        public static let appBarBackdropBlur: CGFloat = 20
+        public static let focusRingOffset: CGFloat = 3
+        public static let motionDurationFast: TimeInterval = 0.2
+        public static let motionDuration: TimeInterval = 0.35
+        public static let motionDurationSlow: TimeInterval = 0.5
+        public static let lineHeightNormal: Double = 1.29
+    }
+    public enum Macos {
+        public static let fontFamily: String = "-apple-system"
+        public static let fontFamilyHeading: String = "-apple-system"
+        public static let fontFamilyMono: String = "ui-monospace"
+        public static let skinSwitchTrackW: CGFloat = 38
+        public static let skinSwitchTrackH: CGFloat = 22
+        public static let skinSwitchThumb: CGFloat = 20
+        public static let skinSwitchPad: CGFloat = 1
+        public static let topbarHeight: CGFloat = 38
+        public static let sidebarWidth: CGFloat = 220
+        public static let appBarBackdropBlur: CGFloat = 24
+        public static let focusRingWidth: CGFloat = 3
+        public static let focusRingOffset: CGFloat = 1
+        public static let motionDurationFast: TimeInterval = 0.1
+        public static let motionDuration: TimeInterval = 0.18
+        public static let motionDurationSlow: TimeInterval = 0.25
+        public static let lineHeightNormal: Double = 1.35
+    }
+}

@@ -442,4 +442,21 @@
     <Duration x:Key="DuVayMotionDurationFastDuration">0:0:0.120</Duration>
     <Duration x:Key="DuVayMotionDurationDuration">0:0:0.180</Duration>
     <Duration x:Key="DuVayMotionDurationSlowDuration">0:0:0.260</Duration>
+
+    <!-- Fluent skin values. -->
+    <x:String x:Key="DuVaySkinFontFamily">Segoe UI Variable Text</x:String>
+    <x:String x:Key="DuVaySkinFontFamilyHeading">Segoe UI Variable Display</x:String>
+    <x:String x:Key="DuVaySkinFontFamilyMono">Cascadia Code</x:String>
+    <x:Double x:Key="DuVaySkinSkinSwitchTrackW">40</x:Double>
+    <x:Double x:Key="DuVaySkinSkinSwitchTrackH">20</x:Double>
+    <x:Double x:Key="DuVaySkinSkinSwitchThumb">12</x:Double>
+    <x:Double x:Key="DuVaySkinSkinSwitchPad">4</x:Double>
+    <x:Double x:Key="DuVaySkinTopbarHeight">48</x:Double>
+    <x:Double x:Key="DuVaySkinMobileNavHeight">56</x:Double>
+    <x:Double x:Key="DuVaySkinFocusRingOffset">1</x:Double>
+    <x:Double x:Key="DuVaySkinLetterSpacingNormal">0</x:Double>
+    <x:Double x:Key="DuVaySkinLineHeightNormal">1.43</x:Double>
+    <Duration x:Key="DuVaySkinMotionDurationFastDuration">0:0:0.150</Duration>
+    <Duration x:Key="DuVaySkinMotionDurationDuration">0:0:0.250</Duration>
+    <Duration x:Key="DuVaySkinMotionDurationSlowDuration">0:0:0.350</Duration>
 </ResourceDictionary>

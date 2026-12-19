@@ -10,9 +10,9 @@
 //! semantics come from the widget; DuVay contributes naming, the token
 //! stylesheet, and the accessibility defaults the contract requires.
 //!
-//! The accent is a system value here, not ours: libadwaita exposes the user's
-//! choice through `AdwStyleManager:accent-color`, and `duvay_init` opts into it
-//! rather than hard-coding DuVay's teal. Never assume the accent is blue.
+//! `duvay_init` loads DuVay's colour stylesheet only. It does not read the
+//! system accent. This GTK code is kept until the Avalonia package replaces it
+//! (see DUVAY-NATIVE1 slices); the accent rule for Linux is written there.
 
 // The crate is published as `libadwaita`; `adw` is the conventional alias and
 // matches the C library's namespace.

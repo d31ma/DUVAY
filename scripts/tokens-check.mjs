@@ -294,6 +294,22 @@ for (const doc of densities) {
   }
 }
 
+// Native packages read these skin values from generated code, so a skin that
+// drops one would leave a native platform with nothing to read.
+const NATIVE_SKIN_KEYS = [
+  'font-family', 'topbar-height', 'motion-duration',
+  'skin-switch-track-w', 'skin-switch-track-h', 'skin-switch-thumb', 'skin-switch-pad',
+];
+const NATIVE_SKINS = ['ios', 'macos', 'material', 'fluent', 'adwaita'];
+for (const skin of NATIVE_SKINS) {
+  const doc = docs.find((d) => meta(d).target === `src/platforms/${skin}.css`);
+  const names = new Set(doc ? tokenEntries(doc).map(([k]) => k) : []);
+  for (const key of NATIVE_SKIN_KEYS.filter((k) => !names.has(k))) {
+    console.error(`✗ [skin:${skin}] missing --w-${key}, which the native token files need`);
+    failures++;
+  }
+}
+
 if (failures) {
   console.error(`\n✗ tokens:check — ${failures} failure(s) across ${themes.length} themes`);
   process.exit(1);

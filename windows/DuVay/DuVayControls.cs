@@ -7,9 +7,11 @@
 // transitions and Narrator semantics, which is the whole reason the plan chose
 // WinUI 3 over MAUI or Avalonia.
 //
-// The accent is a system value on Windows, not ours: the user picks it in
+// The accent is a system value on Windows by default: the user picks it in
 // Settings and the framework exposes it as SystemAccentColor. Controls here
-// bind to Fluent's theme resources rather than hard-coding DuVay's teal.
+// bind to Fluent's theme resources rather than hard-coding DuVay's teal. An app
+// may choose the brand accent instead through DuVayAccentResources.Apply, which
+// replaces SystemAccentColor with the palette's accent fill.
 
 using DuVay.Core;
 using Microsoft.UI.Xaml;

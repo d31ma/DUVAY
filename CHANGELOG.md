@@ -11,6 +11,10 @@
 
 ### Added
 
+- Native style decision (SwiftUI, WinUI, Jetpack Compose, and Avalonia with the Fluent
+  theme and Inter on Linux), written in `docs/native-style.md`. Native token files
+  now carry the per-skin values in a `DuVaySkin` type. Windows has an explicit accent
+  source (`DuVayAccentSource`: System by default, or Brand).
 - An SDK for custom components in `sdk/`: the public runtime `sdk/runtime.js`
   (the DuVay file a custom component imports; `WTransition` has its own entry,
   `sdk/transition.js`), a component template, a test helper (mount,

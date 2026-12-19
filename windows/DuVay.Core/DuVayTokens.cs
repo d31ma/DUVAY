@@ -423,3 +423,26 @@ public sealed class DuVayPalette
         _ => throw new ArgumentOutOfRangeException(nameof(theme)),
     };
 }
+
+/// <summary>Per-skin values: the part of a platform that is not shared.</summary>
+public static class DuVaySkin
+{
+    public static class Fluent
+    {
+        public const string FontFamily = "Segoe UI Variable Text";
+        public const string FontFamilyHeading = "Segoe UI Variable Display";
+        public const string FontFamilyMono = "Cascadia Code";
+        public const double SkinSwitchTrackW = 40;
+        public const double SkinSwitchTrackH = 20;
+        public const double SkinSwitchThumb = 12;
+        public const double SkinSwitchPad = 4;
+        public const double TopbarHeight = 48;
+        public const double MobileNavHeight = 56;
+        public const double FocusRingOffset = 1;
+        public const int MotionDurationFastDuration = 150;
+        public const int MotionDurationDuration = 250;
+        public const int MotionDurationSlowDuration = 350;
+        public const double LetterSpacingNormal = 0;
+        public const double LineHeightNormal = 1.43;
+    }
+}
