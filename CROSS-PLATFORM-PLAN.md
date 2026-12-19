@@ -343,6 +343,14 @@
 > same as a VoiceOver/TalkBack audit, and that remains what separates
 > `tier-1-code-complete` from `tier-1-complete`.
 
+## Style option (decided 2026-12-19)
+
+Every platform gets one developer option named **style** with two values, `native` (default) and
+`brand`. `native` is the platform's own look with the system accent. `brand` is the DuVay look,
+the same on every system, with the brand accent. Colours of the roles, sizes, spacing, the type
+scale and accessibility never change. On Linux the toolkit (Avalonia default, GTK option) is a
+separate second option. Details, per-platform setting and state: `docs/style-option.md`.
+
 ## Context
 
 DuVay today is a web-only design system: `src/*.css` (738 KB unminified bundle, 109 partials) plus

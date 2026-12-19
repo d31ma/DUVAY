@@ -11,6 +11,12 @@
 
 ### Added
 
+- Style option for the developer: `native` (default, the platform's own look) or `brand` (the DuVay
+  look, the same on every system, brand accent). Web: attribute `w-style` on `<html>`, `WStyle.get/set`
+  in `duvay.js`, and the brand-only stylesheet `duvay-brand.css`. Android: `DuVayTheme(style = DuVayStyle.Brand)`
+  and `DuVayAccentPolicy.effectiveAccent` (brand forces the brand accent). Brand fonts and motion on native
+  packages wait for a small emitter change (`DuVaySkin.Brand`). The rules, the setting on every platform and
+  the state are in `docs/style-option.md`.
 - Android: `DuVayTheme` now reads fonts from `DuVaySkin.Material` (`DuVayTypography`), the top and
   navigation bar heights and motion times from the skin, and uses the DuVay palette in high
   contrast even with the System accent (before, dynamic colour hid high contrast). New

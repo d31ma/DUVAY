@@ -89,6 +89,46 @@
     }
   }
 
+  /* ── Style option ─────────────────────────────────────────────────────── */
+
+  /* `w-style` is the developer's choice between the platform's own look and
+   * the DuVay look. It is orthogonal to `w-theme` and `w-os`.
+   *
+   *   native (default)  the OS skin chosen by `w-os`
+   *   brand             the DuVay look, the same on every system: no OS skin
+   *
+   * Brand is the unskinned baseline (`w-os=""`). The system the page runs on is
+   * kept in `w-os-system`, so switching back to native restores its skin. Colour,
+   * sizes, spacing, the type scale and accessibility never change with style. */
+
+  const STYLE_ATTR = 'w-style';
+  const SYSTEM_OS_ATTR = 'w-os-system';
+  const STYLES = ['native', 'brand'];
+
+  function normalizeStyle(value) {
+    return STYLES.indexOf(value) === -1 ? 'native' : value;
+  }
+
+  function applyStyle(style) {
+    const root = document.documentElement;
+    const next = normalizeStyle(style);
+    root.setAttribute(STYLE_ATTR, next);
+    if (next === 'brand') {
+      if (!root.hasAttribute(SYSTEM_OS_ATTR)) root.setAttribute(SYSTEM_OS_ATTR, root.getAttribute(OS_ATTR) || '');
+      root.setAttribute(OS_ATTR, '');
+      return next;
+    }
+    if (root.hasAttribute(SYSTEM_OS_ATTR)) {
+      const system = root.getAttribute(SYSTEM_OS_ATTR);
+      root.removeAttribute(SYSTEM_OS_ATTR);
+      if (system) root.setAttribute(OS_ATTR, system);
+      else root.removeAttribute(OS_ATTR);
+    }
+    return next;
+  }
+
+  applyStyle(document.documentElement.getAttribute(STYLE_ATTR));
+
   // Auto-theme: listen for system preference changes
   if (window.matchMedia) {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
@@ -404,6 +444,15 @@
     },
     cycle: function () {
       return cycleTheme(this.get());
+    }
+  };
+
+  window.WStyle = {
+    get: function () {
+      return normalizeStyle(document.documentElement.getAttribute(STYLE_ATTR));
+    },
+    set: function (style) {
+      return applyStyle(style);
     }
   };
 

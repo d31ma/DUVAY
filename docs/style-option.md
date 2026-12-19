@@ -1,0 +1,87 @@
+# Style option: native or brand
+
+Decision of 2026-12-19 (the President: "yes i want it"). Every DuVay platform has one option
+for the developer. It has the same name and the same two values everywhere.
+
+| Name | Values | Default |
+|---|---|---|
+| **style** | `native`, `brand` | `native` |
+
+- `native`: the platform's own look. System accent, system fonts, system materials. DuVay tokens
+  still feed the colours, spacing, sizes and type scale.
+- `brand`: the DuVay look. The same on every system: the brand accent, the DuVay fonts, shapes,
+  motion and elevation, and no system material.
+
+## How style and accent relate
+
+The accent option (`DuVayAccentSource.System` or `.Brand`) stays. Style is the bigger switch.
+
+| style | accent option | accent used |
+|---|---|---|
+| `native` | `system` (default) | the system accent |
+| `native` | `brand` | the brand accent (the developer asks for it) |
+| `brand` | any | the brand accent. The accent option is ignored. |
+
+So `brand` always means the brand accent. `native` keeps the developer's accent choice.
+Web has no system accent, so on web the accent is always the brand accent.
+
+## What changes
+
+| Part | `native` | `brand` |
+|---|---|---|
+| Accent | the system accent (see above) | brand teal |
+| Fonts | the platform font (SF, Segoe UI Variable, Roboto, Inter) | DuVay fonts (IBM Plex Sans and Mono) |
+| Corner shape of controls | the platform's own control shape | the DuVay control shape |
+| Materials | system materials (Liquid Glass, Mica, Acrylic, Material surfaces) | flat DuVay surfaces, no system material |
+| Motion | the platform's times and curves | DuVay times and curves |
+| Elevation, focus ring, switch shape, bar heights | the platform's | DuVay's |
+
+## What never changes
+
+- Colours of the palette roles (surface, text, error and so on) and the themes
+- Spacing, control sizes, the radius scale and the type scale
+- Accessibility: contrast, focus order, labels, touch target size, high contrast, reduced motion,
+  screen readers. A style never turns an accessibility feature off.
+- The component list and its behaviour
+
+## How a developer sets it
+
+| Platform | How | Default |
+|---|---|---|
+| Web | attribute `w-style="native"` or `"brand"` on `<html>`, beside `w-os` and `w-theme`; script `WStyle.set('brand')`; or load the brand-only stylesheet `duvay-brand.css` | `native` |
+| Apple (SwiftUI) | view modifier `.duvayStyle(.brand)` on the root view; it sets an environment value `\.duvayStyle` | `.native` |
+| Windows (WinUI) | property `DuVayStyle` (`Native` or `Brand`) on the `DuVayTheme` resource dictionary | `Native` |
+| Android (Compose) | argument `style = DuVayStyle.Brand` of `DuVayTheme` | `DuVayStyle.Native` |
+| Linux, Avalonia | `DuVayStyle` property of the `DuVayTheme` style, set in `App.axaml` or in code | `Native` |
+| Linux, GTK | `duvay::set_style(Style::Brand)` once at start | `Native` |
+
+### Web details
+
+`brand` is the unskinned baseline (`w-os=""`). `duvay.js` keeps the system name in `w-os-system`,
+so setting `native` again restores the skin. `w-style="brand"` written in the page source works the
+same way at load. A page that always uses `brand` loads `duvay-brand.css` (the framework and the
+baseline, with no OS skin file) and sets `w-style="brand"` itself.
+Density (`w-density`) is a size choice, so style does not change it.
+
+## The Linux toolkit is a second option
+
+Style (`native` or `brand`) is not the toolkit. On Linux a developer also chooses the toolkit:
+**Avalonia (default)** or **GTK (developer option)**. This is a build choice (which package the
+app references), not a runtime value, and it is separate from style. Both toolkits take both styles.
+
+## Token data
+
+`brand` needs a skin with the brand values in every native package. The values already exist:
+`tokens/platform/01-web.json` is the brand baseline (fonts, motion, elevation, focus ring, switch,
+bar heights). The native emitter (`scripts/tokens-native.mjs`) must emit it as `DuVaySkin.Brand`
+next to the platform's skin. No new token file is needed. The patch is in
+`/Volumes/ANVIL/Logs/DUVAY/duvay-style/tokens-native-brand.patch.md`. Until it is applied, a native
+package can set the style and the accent, but `brand` fonts and motion wait for `DuVaySkin.Brand`.
+
+## State
+
+| Platform | State |
+|---|---|
+| Web | built (this change) |
+| Android | style value and accent rule built; `brand` fonts and motion wait for the emitter patch |
+| Apple, Windows, Avalonia, GTK | follow-up slices (see the hub's slice list) |

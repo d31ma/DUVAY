@@ -41,7 +41,7 @@ const CSS_INDEXES = [
 // both `w-os` values activate the same skin.
 const PLATFORMS = ['ios', 'material', 'macos', 'fluent', 'adwaita'];
 const PLATFORM_ALIASES = ['android', 'windows', 'linux'];
-const ENTRYPOINTS = [...PLATFORMS, ...PLATFORM_ALIASES];
+const ENTRYPOINTS = [...PLATFORMS, ...PLATFORM_ALIASES, 'brand'];
 
 const CSS_IMPORT_RE = /@import\s+(?:url\()?["']([^"']+)["']\)?\s*;/g;
 

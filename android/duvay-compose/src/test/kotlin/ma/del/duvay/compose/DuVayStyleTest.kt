@@ -30,6 +30,41 @@ class DuVayStyleTest {
     }
 
     @Test
+    fun brandStyleForcesTheBrandAccentOverSystem() {
+        assertEquals(
+            DuVayAccentSource.Brand,
+            DuVayAccentPolicy.effectiveAccent(DuVayStyle.Brand, DuVayAccentSource.System),
+        )
+    }
+
+    @Test
+    fun nativeStyleKeepsTheSystemAccent() {
+        assertEquals(
+            DuVayAccentSource.System,
+            DuVayAccentPolicy.effectiveAccent(DuVayStyle.Native, DuVayAccentSource.System),
+        )
+    }
+
+    @Test
+    fun nativeStyleKeepsTheBrandAccentTheAppAskedFor() {
+        assertEquals(
+            DuVayAccentSource.Brand,
+            DuVayAccentPolicy.effectiveAccent(DuVayStyle.Native, DuVayAccentSource.Brand),
+        )
+    }
+
+    @Test
+    fun brandStyleNeverUsesDynamicColour() {
+        val accent = DuVayAccentPolicy.effectiveAccent(DuVayStyle.Brand, DuVayAccentSource.System)
+        assertFalse(DuVayAccentPolicy.useDynamic(accent, DuVayTokens.Theme.LIGHT, 34))
+    }
+
+    @Test
+    fun nativeIsTheFirstStyle() {
+        assertEquals(DuVayStyle.Native, DuVayStyle.values().first())
+    }
+
+    @Test
     fun widthUnder600IsCompact() {
         assertEquals(DuVayWindowClass.Compact, DuVayWindowClass.fromWidthDp(599.0))
     }

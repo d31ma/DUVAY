@@ -48,6 +48,7 @@ enum class DuVayAccentSource { System, Brand }
 fun DuVayTheme(
     theme: DuVayTokens.Theme = DuVayTokens.Theme.AUTO,
     accentSource: DuVayAccentSource = DuVayAccentSource.System,
+    style: DuVayStyle = DuVayStyle.Native,
     content: @Composable () -> Unit,
 ) {
     val dark = when (theme) {
@@ -62,7 +63,7 @@ fun DuVayTheme(
     }
     val palette = DuVayTokens.palette(resolved)
 
-    val useDynamic = DuVayAccentPolicy.useDynamic(accentSource, resolved, Build.VERSION.SDK_INT)
+    val useDynamic = DuVayAccentPolicy.useDynamic(DuVayAccentPolicy.effectiveAccent(style, accentSource), resolved, Build.VERSION.SDK_INT)
     val context = LocalContext.current
     val scheme = when {
         useDynamic ->
