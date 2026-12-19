@@ -7,7 +7,7 @@ Decision of 2026-12-19 (the President). It sets the toolkit and the look of each
 | macOS, iOS, iPadOS | SwiftUI | the system font | system materials (Liquid Glass where the OS has it) |
 | Windows | WinUI 3 | Segoe UI Variable | Mica and Acrylic |
 | Android | Jetpack Compose with Material 3 | Roboto or the system font | Material surfaces |
-| Linux | Avalonia 12.2.0 with `Avalonia.Themes.Fluent` | Inter (`Avalonia.Fonts.Inter`) | Fluent theme surfaces |
+| Linux | Avalonia 12.2.0 with `Avalonia.Themes.Fluent` (default); GTK4 + libadwaita (option, see below) | Inter (`Avalonia.Fonts.Inter`) | Fluent theme surfaces |
 
 ## What stays shared
 
@@ -70,12 +70,20 @@ brand accent instead.
 
 ## Web skins
 
-The five web skins stay for web pages. The `adwaita` skin and `w-os="linux"` keep their name and look (hub decision, 2026-12-19); native Linux is no
+The five web skins stay for web pages. The `adwaita` skin and `w-os="linux"` keep their name and look (hub decision, 2026-12-19); the default native Linux style is no
 longer GNOME style, so its web look needs its own decision.
 
 ## Linux packages
 
-The GTK4 + libadwaita crate in `linux/` is the old Linux package. Avalonia is the decided one. The GTK code stays until the Avalonia package passes its gates, then it is retired in its own slice.
+On Linux the developer chooses the toolkit (the President, 2026-12-19: "keep GTK as a developer option"):
+
+| Option | Package to depend on | Style |
+|---|---|---|
+| Avalonia (default, the decided style) | `linux-avalonia/` (the `DuVay.Avalonia` project) | Fluent theme, Inter |
+| GTK (option) | `linux/` (Rust crate, GTK4 + libadwaita) | GNOME look |
+
+A developer picks one by depending on that package. The two are not mixed in one app. GTK is not retired:
+`linux/` stays as the second named option, and its code is not changed by the Avalonia work.
 
 ## Avalonia package (`linux-avalonia/`)
 

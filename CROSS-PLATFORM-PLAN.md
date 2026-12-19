@@ -465,8 +465,9 @@ handwritten input.
   failure in this class of system. Add `--w-accent` / `--w-accent-bg` as a breaking token change.
 - **Native style decision (2026-12-19, the President):** macOS, iOS and iPadOS use SwiftUI; Windows
   uses WinUI; Android uses Jetpack Compose; Linux uses Avalonia 12.2.0 with the Fluent theme and the
-  Inter font. Each platform uses its own controls, fonts and materials, fed by DuVay tokens. Where
-  the text below says GTK4 or libadwaita for Linux, this decision replaces it. Details:
+  Inter font (default), or GTK4/libadwaita as a developer option (the President: "keep GTK as a
+  developer option"; a developer picks by depending on `linux-avalonia/` or `linux/`). Each platform uses its own controls, fonts and materials, fed by DuVay tokens. Where
+  the text below says GTK4 or libadwaita for Linux, Avalonia is the default and GTK stays as the named option. Details:
   `docs/native-style.md`.
 - **On each OS, the accent is a system value by default, with a brand option.** Android supplies Material You dynamic
   color; GNOME supplies `AdwStyleManager:accent-color`; Windows supplies the user accent; macOS/iOS
@@ -534,7 +535,7 @@ docs never imply otherwise.
 | iOS + macOS | **SwiftUI** | SPM, one package, two targets | Not UIKit/AppKit. Fluent chose UIKit in 2019 and is still trying to migrate — do not repeat that. Adopt Liquid Glass via the system materials API, not a hand-rolled effect. |
 | Android | **Jetpack Compose + Material 3 Expressive** | Maven | M3 tokens are already three-level; map DuVay semantic → `md.sys.*` and inherit dynamic color free. Use the Expressive motion-physics tokens rather than DuVay's duration/easing pairs. |
 | Windows | **WinUI 3** (Windows App SDK) | NuGet | Direct native Fluent controls. Rejected: MAUI (mobile-first, forces phone layouts onto desktop), Avalonia (Skia, no native widgets). |
-| Linux | **Avalonia 12.2.0** with `Avalonia.Themes.Fluent` and `Avalonia.Fonts.Inter` | NuGet | The same stack OrchardScreen's Linux build uses (the President's decision, 2026-12-19). Replaces GTK4 + libadwaita. The GTK code in `linux/` stays until the Avalonia package passes its gates, then it is retired. |
+| Linux | **Avalonia 12.2.0** with `Avalonia.Themes.Fluent` and `Avalonia.Fonts.Inter` | NuGet | The same stack OrchardScreen's Linux build uses (the President's decision, 2026-12-19). Default on Linux. GTK4 + libadwaita (`linux/`) stays as a second, named developer option; it is not retired. |
 
 ---
 
