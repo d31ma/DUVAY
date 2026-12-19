@@ -20,6 +20,10 @@
   it, `Material` on iOS 17 and macOS 14) and a solid colour under Reduce Transparency or Increase
   Contrast. Bar height, switch height and motion time come from `DuVaySkin`. Two stale snapshots
   (selection controls, progress) were re-recorded on macOS 27.
+- Windows (WinUI): Mica for windows and Acrylic for flyouts and menus, with a solid fallback in
+  high contrast, battery saver, transparency off, and where the material is missing
+  (`DuVayMaterialBackdrop`, `DuVayMaterials`). `DuVayAccentResources.Apply` applies the accent source
+  to the WinUI resources.
 - Native style decision (SwiftUI, WinUI, Jetpack Compose, and Avalonia with the Fluent
   theme and Inter on Linux), written in `docs/native-style.md`. Native token files
   now carry the per-skin values in a `DuVaySkin` type. `DuVay.Core` has an explicit
