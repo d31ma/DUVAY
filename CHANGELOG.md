@@ -16,6 +16,10 @@
   contrast even with the System accent (before, dynamic colour hid high contrast). New
   `DuVayAccentPolicy` and `DuVayWindowClass` (Compact, Medium, Expanded). The JDK needed for the
   Android build is written in `docs/native-style.md`.
+- Apple package: bars, sheets and popovers use system materials (Liquid Glass where the OS has
+  it, `Material` on iOS 17 and macOS 14) and a solid colour under Reduce Transparency or Increase
+  Contrast. Bar height, switch height and motion time come from `DuVaySkin`. Two stale snapshots
+  (selection controls, progress) were re-recorded on macOS 27.
 - Native style decision (SwiftUI, WinUI, Jetpack Compose, and Avalonia with the Fluent
   theme and Inter on Linux), written in `docs/native-style.md`. Native token files
   now carry the per-skin values in a `DuVaySkin` type. `DuVay.Core` has an explicit

@@ -139,7 +139,7 @@ public struct DuVayToggle: View {
                 .foregroundStyle(palette.text)
         }
         .tint(theme.accentBg(for: scheme))
-        .frame(minHeight: DuVayTokens.touchMin)
+        .frame(minHeight: max(DuVayTokens.touchMin, DuVaySkinMetrics.current.switchTrackHeight))
     }
 }
 

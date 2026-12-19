@@ -370,6 +370,10 @@ public struct DuVayPopover<PopoverContent: View>: ViewModifier {
         content.popover(isPresented: $isPresented) {
             popoverContent()
                 .padding(DuVayTokens.space4)
+                .duvaySurface(.popover)
+                #if os(iOS)
+                .presentationCompactAdaptation(.popover)
+                #endif
         }
     }
 }
@@ -419,8 +423,8 @@ public struct DuVayNavigationBar<Leading: View, Trailing: View>: View {
             trailing
         }
         .padding(.horizontal, DuVayTokens.space4)
-        .frame(minHeight: DuVayTokens.touchMin)
-        .background(palette.surface)
+        .frame(minHeight: DuVaySkinMetrics.current.barHeight)
+        .duvaySurface(.bar)
     }
 }
 
@@ -450,8 +454,8 @@ public struct DuVayToolbar<Content: View>: View {
             content
         }
         .padding(.horizontal, DuVayTokens.space3)
-        .frame(minHeight: DuVayTokens.touchMin)
-        .background(palette.surfaceContainer)
+        .frame(minHeight: DuVaySkinMetrics.current.barHeight)
+        .duvaySurface(.bar, solid: \.surfaceContainer)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Toolbar")
     }
@@ -680,6 +684,7 @@ public struct DuVayBottomSheet<SheetContent: View>: ViewModifier {
         content.sheet(isPresented: $isPresented) {
             sheetContent()
                 .padding(DuVayTokens.space4)
+                .duvaySurface(.sheet)
                 #if os(iOS)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
@@ -762,6 +767,9 @@ public struct DuVaySidebar<Value: Hashable, Detail: View>: View {
                     Text(item.title).tag(item.id)
                 }
             }
+            #if os(macOS)
+            .navigationSplitViewColumnWidth(ideal: DuVaySkin.Macos.sidebarWidth)
+            #endif
         } detail: {
             detail(selection)
         }

@@ -48,6 +48,19 @@ brand accent instead.
   JDK 22). JDK 25 fails with this Gradle and Kotlin 2.1, so set `JAVA_HOME` to a JDK 22 before
   `gradle :duvay-core:test :duvay-compose:testDebugUnitTest`.
 
+## Apple (SwiftUI)
+
+- Bars (`DuVayNavigationBar`, `DuVayToolbar`), sheets (`DuVaySheet`, `duvayBottomSheet`) and popovers
+  (`duvayPopover`) draw their background with `duvaySurface(_:)`. It picks Liquid Glass on iOS 26 and
+  macOS 26 or later, and the system `Material` (bar, regular, thick) on iOS 17 and macOS 14.
+- Reduce Transparency and Increase Contrast give a solid palette colour instead. The choice is the
+  pure function `DuVayMaterialPolicy.resolve`, which has its own tests.
+- Menus, the tab bar and the sidebar (`NavigationSplitView`) use the system's own materials. On iPad
+  the sidebar and the size classes come from `NavigationSplitView`. On macOS the sidebar width is
+  `DuVaySkin.Macos.sidebarWidth`.
+- Bar height, switch track height and motion time are read from `DuVaySkin` through `DuVaySkinMetrics`.
+  Reduce Motion gives a zero duration.
+
 ## Web skins
 
 The five web skins stay for web pages. The `adwaita` skin and `w-os="linux"` keep their name and look (hub decision, 2026-12-19); native Linux is no

@@ -231,7 +231,7 @@ public struct DuVaySheet<Content: View>: View {
     public var body: some View {
         content()
             .padding(DuVayTokens.space5)
-            .background(palette.surface)
+            .duvaySurface(.sheet)
     }
 }
 
