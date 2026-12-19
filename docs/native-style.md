@@ -31,6 +31,23 @@ brand accent instead.
   (`SystemAccentColor`, which Fluent styles read) is the DUVAY-WIN-MATERIALS slice, because it needs a Windows build.
 - Linux (Avalonia): same rule, built in the Avalonia package slice.
 
+## Android (Jetpack Compose)
+
+- Controls are Material 3 widgets. `DuVayTheme` feeds them DuVay tokens: the palette maps to the
+  Material colour scheme, spacing, radii and sizes come from `DuVayTokens`, and fonts, motion times
+  and bar heights come from `DuVaySkin.Material` (`DuVayTypography`, `DuVayMotion`, the top and
+  navigation bar heights).
+- Accent: `DuVayAccentSource.System` (default) uses Material You dynamic colour on Android 12
+  (API 31) and later. Below that, and for `DuVayAccentSource.Brand`, the DuVay palette is used.
+  High contrast always uses the DuVay palette, because dynamic colour has no high contrast form.
+  The rule is `DuVayAccentPolicy.useDynamic`.
+- Screen size: `DuVayWindowClass.fromWidthDp` gives Compact (under 600 dp), Medium (600 dp) or
+  Expanded (840 dp), the Material window size classes. Only Compact uses the bottom navigation bar;
+  an app uses a navigation rail on Medium and Expanded (tablets, unfolded foldables).
+- Build: the Android project has no Gradle wrapper. Use Gradle 8.x on JDK 17 to 22 (checked with
+  JDK 22). JDK 25 fails with this Gradle and Kotlin 2.1, so set `JAVA_HOME` to a JDK 22 before
+  `gradle :duvay-core:test :duvay-compose:testDebugUnitTest`.
+
 ## Web skins
 
 The five web skins stay for web pages. The `adwaita` skin and `w-os="linux"` keep their name and look (hub decision, 2026-12-19); native Linux is no

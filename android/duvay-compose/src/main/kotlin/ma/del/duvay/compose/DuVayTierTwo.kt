@@ -87,6 +87,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerState
+import ma.del.duvay.DuVaySkin
 import ma.del.duvay.DuVayTokens
 
 /** A placeholder for a screen with nothing on it. */
@@ -149,7 +150,7 @@ fun DuVaySkeleton(
         val animated by transition.animateFloat(
             initialValue = 1f,
             targetValue = 0.55f,
-            animationSpec = infiniteRepeatable(tween(1000), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(DuVayMotion.slowMs * 2), RepeatMode.Reverse),
             label = "duvay-skeleton-alpha",
         )
         animated
@@ -391,7 +392,7 @@ fun DuVayTopAppBar(
 ) {
     TopAppBar(
         title = { Text(title, modifier = Modifier.semantics { heading() }) },
-        modifier = modifier,
+        modifier = modifier.height(DuVaySkin.Material.topbarHeight.duvayDp),
         navigationIcon = { navigationIcon?.invoke() },
         actions = actions,
     )
@@ -614,7 +615,7 @@ fun DuVayNavigationBar(
     modifier: Modifier = Modifier,
     onSelect: (DuVayTabItem) -> Unit = {},
 ) {
-    NavigationBar(modifier = modifier) {
+    NavigationBar(modifier = modifier.height(DuVaySkin.Material.mobileNavHeight.duvayDp)) {
         items.forEach { item ->
             NavigationBarItem(
                 selected = item.id == selectedId,

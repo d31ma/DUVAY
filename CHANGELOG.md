@@ -11,6 +11,11 @@
 
 ### Added
 
+- Android: `DuVayTheme` now reads fonts from `DuVaySkin.Material` (`DuVayTypography`), the top and
+  navigation bar heights and motion times from the skin, and uses the DuVay palette in high
+  contrast even with the System accent (before, dynamic colour hid high contrast). New
+  `DuVayAccentPolicy` and `DuVayWindowClass` (Compact, Medium, Expanded). The JDK needed for the
+  Android build is written in `docs/native-style.md`.
 - Native style decision (SwiftUI, WinUI, Jetpack Compose, and Avalonia with the Fluent
   theme and Inter on Linux), written in `docs/native-style.md`. Native token files
   now carry the per-skin values in a `DuVaySkin` type. `DuVay.Core` has an explicit

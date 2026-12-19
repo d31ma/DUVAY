@@ -62,12 +62,10 @@ fun DuVayTheme(
     }
     val palette = DuVayTokens.palette(resolved)
 
-    // Dynamic colour needs Android 12; below that, and whenever the app asks
-    // for the brand accent, DuVay's own palette drives the scheme.
-    val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val useDynamic = DuVayAccentPolicy.useDynamic(accentSource, resolved, Build.VERSION.SDK_INT)
     val context = LocalContext.current
     val scheme = when {
-        accentSource == DuVayAccentSource.System && dynamicAvailable ->
+        useDynamic ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
         dark -> darkColorScheme(
@@ -134,6 +132,6 @@ fun DuVayTheme(
     }
 
     CompositionLocalProvider(LocalDuVayPalette provides palette) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        MaterialTheme(colorScheme = scheme, typography = DuVayTypography.material(), content = content)
     }
 }
