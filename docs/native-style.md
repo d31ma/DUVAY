@@ -32,5 +32,9 @@ brand accent instead.
 
 ## Web skins
 
-The five web skins stay for web pages. The `adwaita` skin keeps its name for now; native Linux is no
+The five web skins stay for web pages. The `adwaita` skin and `w-os="linux"` keep their name and look (hub decision, 2026-12-19); native Linux is no
 longer GNOME style, so its web look needs its own decision.
+
+## Linux packages
+
+The GTK4 + libadwaita crate in `linux/` is the old Linux package. Avalonia is the decided one. The GTK code stays until the Avalonia package passes its gates, then it is retired in its own slice.
