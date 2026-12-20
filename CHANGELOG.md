@@ -50,6 +50,7 @@
   high contrast, battery saver, transparency off, and where the material is missing
   (`DuVayMaterialBackdrop`, `DuVayMaterials`). `DuVayAccentResources.Apply` applies the accent source
   to the WinUI resources.
+- Avalonia style option: `DuVayStyle` (`Native` default, `Brand`) and `DuVayTheme.Apply(app, source, style)`. `Brand` sets the `DuVaySkin.Brand` font and forces the brand accent; `Native` keeps Inter and both accent choices.
 - `linux-avalonia/`: the new Linux package on Avalonia 12.2 with the Fluent theme and Inter.
   `bun run tokens:native` writes `Tokens.axaml` (light, dark, high contrast). `DuVayTheme.Apply`
   adds the theme, the tokens and the styles, and sets the accent (system by default, brand optional).

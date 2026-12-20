@@ -52,7 +52,7 @@ Web has no system accent, so on web the accent is always the brand accent.
 | Apple (SwiftUI) | view modifier `.duvayStyle(.brand)` on the root view; it sets an environment value `\.duvayStyle` | `.native` |
 | Windows (WinUI) | property `DuVayStyle` (`Native` or `Brand`) on the `DuVayTheme` resource dictionary | `Native` |
 | Android (Compose) | argument `style = DuVayStyle.Brand` of `DuVayTheme` | `DuVayStyle.Native` |
-| Linux, Avalonia | `DuVayStyle` property of the `DuVayTheme` style, set in `App.axaml` or in code | `Native` |
+| Linux, Avalonia | argument `DuVayStyle` of `DuVayTheme.Apply(app, source, DuVayStyle.Brand)`, called once at start | `Native` |
 | Linux, GTK | `duvay::set_style(Style::Brand)` once at start | `Native` |
 
 ### Web details

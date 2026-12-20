@@ -11,24 +11,35 @@ namespace DuVay.Avalonia;
 public sealed class DuVayTheme : Styles
 {
     private const string FontFamilyName = "fonts:Inter#Inter";
+    private const string FontResourceKey = "ContentControlThemeFontFamily";
     private const string TokensUri = "avares://DuVay.Avalonia/Tokens.axaml";
     private const string StylesUri = "avares://DuVay.Avalonia/DuVayStyles.axaml";
 
     public static readonly ThemeVariant HighContrast = new("HighContrast", ThemeVariant.Dark);
 
-    public static void Apply(Application application, DuVayAccentSource source)
+    public static void Apply(Application application, DuVayAccentSource source) =>
+        Apply(application, source, DuVayStyle.Native);
+
+    public static void Apply(Application application, DuVayAccentSource source, DuVayStyle style)
     {
         application.Styles.Add(new FluentTheme());
+        application.Resources[FontResourceKey] = FontFor(style);
         application.Resources.MergedDictionaries.Add(LoadTokens());
         application.Styles.Add(LoadStyles());
-        ApplyAccent(application, source);
+        ApplyAccent(application, source, style);
     }
 
     public static FontFamily InterFont() => new(FontFamilyName);
 
-    public static void ApplyAccent(Application application, DuVayAccentSource source)
+    public static FontFamily FontFor(DuVayStyle style) =>
+        style == DuVayStyle.Brand ? new FontFamily(DuVaySkin.Brand.FontFamily) : InterFont();
+
+    public static void ApplyAccent(Application application, DuVayAccentSource source) =>
+        ApplyAccent(application, source, DuVayStyle.Native);
+
+    public static void ApplyAccent(Application application, DuVayAccentSource source, DuVayStyle style)
     {
-        DuVayColor color = DuVayAccentChoice.Resolve(source, ReadSystemAccent(application), PaletteFor(application));
+        DuVayColor color = DuVayAccentChoice.Resolve(style, source, ReadSystemAccent(application), PaletteFor(application));
         application.Resources["SystemAccentColor"] = ToColor(color);
     }
 
