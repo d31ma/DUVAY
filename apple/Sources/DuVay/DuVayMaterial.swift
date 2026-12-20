@@ -24,8 +24,10 @@ public enum DuVayMaterialPolicy {
         role: DuVayMaterialRole,
         reduceTransparency: Bool,
         increasedContrast: Bool,
-        glassAvailable: Bool
+        glassAvailable: Bool,
+        style: DuVayStyle = .native
     ) -> DuVayMaterialKind {
+        if style == .brand { return .solid }
         if reduceTransparency || increasedContrast { return .solid }
         if glassAvailable { return .glass }
         return .material(level(for: role))
@@ -62,6 +64,11 @@ public struct DuVaySkinMetrics: Equatable, Sendable {
         switchTrackHeight: DuVaySkin.Macos.skinSwitchTrackH,
         motionDuration: DuVaySkin.Macos.motionDuration)
 
+    public static let brand = DuVaySkinMetrics(
+        barHeight: DuVaySkin.Brand.topbarHeight,
+        switchTrackHeight: DuVaySkin.Brand.skinSwitchTrackH,
+        motionDuration: DuVaySkin.Brand.motionDuration)
+
     public static var current: DuVaySkinMetrics {
         #if os(iOS)
         return .ios
@@ -79,6 +86,7 @@ struct DuVaySurface: ViewModifier {
     @DuVayPalette private var palette
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.duvayStyle) private var style
 
     let role: DuVayMaterialRole
     let solid: KeyPath<DuVayTokens.Palette, Color>
@@ -88,7 +96,8 @@ struct DuVaySurface: ViewModifier {
             role: role,
             reduceTransparency: reduceTransparency,
             increasedContrast: contrast == .increased,
-            glassAvailable: DuVayMaterialPolicy.glassAvailable)
+            glassAvailable: DuVayMaterialPolicy.glassAvailable,
+            style: style)
         return content.background { background(for: kind) }
     }
 

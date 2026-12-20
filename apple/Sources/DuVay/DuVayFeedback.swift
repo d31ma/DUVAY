@@ -38,15 +38,15 @@ public struct DuVayBanner<Content: View>: View {
     public var body: some View {
         HStack(alignment: .top, spacing: DuVayTokens.space3) {
             Image(systemName: icon)
-                .font(.system(size: DuVayTokens.iconGlyphMd))
+                .duvayFont(size: DuVayTokens.iconGlyphMd)
                 .foregroundStyle(accent)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: DuVayTokens.space1) {
                 if let title {
-                    Text(title).font(.system(size: DuVayTokens.fontBase, weight: .semibold))
+                    Text(title).duvayFont(size: DuVayTokens.fontBase, weight: .semibold)
                 }
-                content.font(.system(size: DuVayTokens.fontBase))
+                content.duvayFont(size: DuVayTokens.fontBase)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -257,13 +257,13 @@ public struct DuVayToast: View {
     public var body: some View {
         HStack(spacing: DuVayTokens.space3) {
             Text(message)
-                .font(.system(size: DuVayTokens.fontBase))
+                .duvayFont(size: DuVayTokens.fontBase)
                 .foregroundStyle(palette.inverseOnSurface)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if let actionLabel, let action {
                 Button(actionLabel, action: action)
-                    .font(.system(size: DuVayTokens.fontBase, weight: .semibold))
+                    .duvayFont(size: DuVayTokens.fontBase, weight: .semibold)
                     .foregroundStyle(palette.inversePrimary)
                     .buttonStyle(.plain)
             }
@@ -383,11 +383,11 @@ public struct DuVayListRow<Leading: View, Trailing: View>: View {
             leading
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: DuVayTokens.fontBase))
+                    .duvayFont(size: DuVayTokens.fontBase)
                     .foregroundStyle(palette.text)
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: DuVayTokens.fontSm))
+                        .duvayFont(size: DuVayTokens.fontSm)
                         .foregroundStyle(palette.textSubtle)
                 }
             }

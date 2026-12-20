@@ -43,7 +43,7 @@ public struct DuVayEmptyState<Action: View>: View {
         VStack(spacing: DuVayTokens.space3) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: DuVayTokens.font2xl))
+                    .duvayFont(size: DuVayTokens.font2xl)
                     .foregroundStyle(palette.textSubtle)
                     // The headline already says it; repeating it as an image
                     // label would double every announcement.
@@ -51,13 +51,13 @@ public struct DuVayEmptyState<Action: View>: View {
             }
 
             Text(title)
-                .font(.system(size: DuVayTokens.fontLg, weight: .semibold))
+                .duvayFont(size: DuVayTokens.fontLg, weight: .semibold)
                 .foregroundStyle(palette.text)
                 .multilineTextAlignment(.center)
 
             if let message {
                 Text(message)
-                    .font(.system(size: DuVayTokens.fontSm))
+                    .duvayFont(size: DuVayTokens.fontSm)
                     .foregroundStyle(palette.textSubtle)
                     .multilineTextAlignment(.center)
             }
@@ -144,7 +144,7 @@ public struct DuVayBreadcrumbs: View {
 
                 if isCurrent {
                     Text(item.title)
-                        .font(.system(size: DuVayTokens.fontSm, weight: .semibold))
+                        .duvayFont(size: DuVayTokens.fontSm, weight: .semibold)
                         .foregroundStyle(palette.text)
                         // The trailing crumb is where you already are, so it is
                         // not a link — but it must still be announced as the
@@ -153,11 +153,11 @@ public struct DuVayBreadcrumbs: View {
                 } else {
                     Button(item.title) { onSelect(item) }
                         .buttonStyle(.plain)
-                        .font(.system(size: DuVayTokens.fontSm))
+                        .duvayFont(size: DuVayTokens.fontSm)
                         .foregroundStyle(palette.accent)
 
                     Text("/")
-                        .font(.system(size: DuVayTokens.fontSm))
+                        .duvayFont(size: DuVayTokens.fontSm)
                         .foregroundStyle(palette.textSubtle)
                         .accessibilityHidden(true)
                 }
@@ -242,7 +242,7 @@ public struct DuVayPagination: View {
             .accessibilityLabel("Previous page")
 
             Text("\(page) / \(max(pageCount, 1))")
-                .font(.system(size: DuVayTokens.fontSm))
+                .duvayFont(size: DuVayTokens.fontSm)
                 .foregroundStyle(palette.text)
                 .monospacedDigit()
 
@@ -337,7 +337,7 @@ public struct DuVayDisclosureGroup<Content: View>: View {
                 .padding(.top, DuVayTokens.space2)
         } label: {
             Text(title)
-                .font(.system(size: DuVayTokens.fontBase, weight: .medium))
+                .duvayFont(size: DuVayTokens.fontBase, weight: .medium)
                 .foregroundStyle(palette.text)
         }
         .padding(DuVayTokens.space3)
@@ -396,6 +396,7 @@ public extension View {
 /// component an application composes, not a navigation-stack decoration. It is
 /// marked as a header so VoiceOver's landmark navigation finds it.
 public struct DuVayNavigationBar<Leading: View, Trailing: View>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
 
     private let title: String
@@ -416,14 +417,14 @@ public struct DuVayNavigationBar<Leading: View, Trailing: View>: View {
         HStack(spacing: DuVayTokens.space3) {
             leading
             Text(title)
-                .font(.system(size: DuVayTokens.fontLg, weight: .semibold))
+                .duvayFont(size: DuVayTokens.fontLg, weight: .semibold)
                 .foregroundStyle(palette.text)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             trailing
         }
         .padding(.horizontal, DuVayTokens.space4)
-        .frame(minHeight: DuVaySkinMetrics.current.barHeight)
+        .frame(minHeight: DuVayStylePolicy.metrics(style: style).barHeight)
         .duvaySurface(.bar)
     }
 }
@@ -442,6 +443,7 @@ public extension DuVayNavigationBar where Leading == EmptyView, Trailing == Empt
 /// toolbar and can jump past it, rather than treating the buttons as loose
 /// siblings of the content around them.
 public struct DuVayToolbar<Content: View>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     private let content: Content
 
@@ -454,7 +456,7 @@ public struct DuVayToolbar<Content: View>: View {
             content
         }
         .padding(.horizontal, DuVayTokens.space3)
-        .frame(minHeight: DuVaySkinMetrics.current.barHeight)
+        .frame(minHeight: DuVayStylePolicy.metrics(style: style).barHeight)
         .duvaySurface(.bar, solid: \.surfaceContainer)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Toolbar")
@@ -493,11 +495,11 @@ public struct DuVayStepperField: View {
         Stepper(value: $value, in: range, step: step) {
             HStack {
                 Text(label)
-                    .font(.system(size: DuVayTokens.fontSm))
+                    .duvayFont(size: DuVayTokens.fontSm)
                     .foregroundStyle(palette.textSubtle)
                 Spacer(minLength: DuVayTokens.space2)
                 Text(value.formatted())
-                    .font(.system(size: DuVayTokens.fontBase))
+                    .duvayFont(size: DuVayTokens.fontBase)
                     .foregroundStyle(palette.text)
                     .monospacedDigit()
             }
@@ -546,7 +548,7 @@ public struct DuVayOTPField: View {
                         ? String(Array(code)[index])
                         : ""
                     Text(character)
-                        .font(.system(size: DuVayTokens.fontLg, weight: .medium))
+                        .duvayFont(size: DuVayTokens.fontLg, weight: .medium)
                         .frame(width: DuVayTokens.touchMin, height: DuVayTokens.touchMin)
                         .background(palette.surfaceContainer)
                         .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
@@ -817,12 +819,12 @@ public struct DuVayStepper: View {
                     .frame(width: DuVayTokens.space6, height: DuVayTokens.space6)
                     .overlay(
                         Text("\(index + 1)")
-                            .font(.system(size: DuVayTokens.fontXs, weight: .semibold))
+                            .duvayFont(size: DuVayTokens.fontXs, weight: .semibold)
                             .foregroundStyle(done || active ? palette.onAccent : palette.textSubtle)
                     )
 
                 Text(step.title)
-                    .font(.system(size: DuVayTokens.fontSm, weight: active ? .semibold : .regular))
+                    .duvayFont(size: DuVayTokens.fontSm, weight: active ? .semibold : .regular)
                     .foregroundStyle(active ? palette.text : palette.textSubtle)
 
                 if index < steps.count - 1 {
@@ -921,7 +923,7 @@ public struct DuVayTable<Row: Identifiable>: View {
             GridRow {
                 ForEach(columns) { column in
                     Text(column.title)
-                        .font(.system(size: DuVayTokens.fontXs, weight: .semibold))
+                        .duvayFont(size: DuVayTokens.fontXs, weight: .semibold)
                         .foregroundStyle(palette.textSubtle)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -931,7 +933,7 @@ public struct DuVayTable<Row: Identifiable>: View {
                 GridRow {
                     ForEach(columns) { column in
                         Text(column.value(row))
-                            .font(.system(size: DuVayTokens.fontSm))
+                            .duvayFont(size: DuVayTokens.fontSm)
                             .foregroundStyle(palette.text)
                             .accessibilityLabel("\(column.title), \(column.value(row))")
                     }

@@ -29,10 +29,20 @@ public enum DuVayAccentSource: Sendable, Equatable {
 public struct DuVayThemeContext: Sendable {
     public var theme: DuVayTokens.Theme
     public var accentSource: DuVayAccentSource
+    public var style: DuVayStyle
 
-    public init(theme: DuVayTokens.Theme = .auto, accentSource: DuVayAccentSource = .system) {
+    public init(
+        theme: DuVayTokens.Theme = .auto,
+        accentSource: DuVayAccentSource = .system,
+        style: DuVayStyle = .native
+    ) {
         self.theme = theme
         self.accentSource = accentSource
+        self.style = style
+    }
+
+    public var effectiveAccentSource: DuVayAccentSource {
+        DuVayStylePolicy.accentSource(style: style, requested: accentSource)
     }
 
     /// The palette for this theme, resolving `auto` against the supplied scheme.
@@ -45,7 +55,7 @@ public struct DuVayThemeContext: Sendable {
 
     /// The accent fill. Distinct from `accentText` — the split is deliberate.
     public func accentBg(for colorScheme: ColorScheme) -> Color {
-        switch accentSource {
+        switch effectiveAccentSource {
         case .system: return .accentColor
         case .brand: return palette(for: colorScheme).accentBg
         case .custom(let color): return color
@@ -58,7 +68,7 @@ public struct DuVayThemeContext: Sendable {
     /// contrast duties, and conflating them is the most common accessibility
     /// failure in themed systems. See `--w-accent` / `--w-accent-bg`.
     public func accentText(for colorScheme: ColorScheme) -> Color {
-        switch accentSource {
+        switch effectiveAccentSource {
         case .system: return .accentColor
         case .brand: return palette(for: colorScheme).accent
         case .custom(let color): return color

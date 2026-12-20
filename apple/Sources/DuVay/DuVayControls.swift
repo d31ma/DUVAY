@@ -44,7 +44,7 @@ public struct DuVayIconButton: View {
     public var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: size.glyph))
+                .duvayFont(size: size.glyph)
                 .frame(width: size.height, height: size.height)
                 .foregroundStyle(variant == .filled ? palette.onAccent : palette.text)
                 .background(variant == .filled ? palette.accentBg : .clear)
@@ -88,14 +88,14 @@ public struct DuVayCheckbox: View {
                         )
                     if isOn {
                         Image(systemName: "checkmark")
-                            .font(.system(size: DuVayTokens.iconGlyphXs, weight: .bold))
+                            .duvayFont(size: DuVayTokens.iconGlyphXs, weight: .bold)
                             .foregroundStyle(palette.onAccent)
                     }
                 }
                 .frame(width: 20, height: 20)
 
                 Text(label)
-                    .font(.system(size: DuVayTokens.fontBase))
+                    .duvayFont(size: DuVayTokens.fontBase)
                     .foregroundStyle(palette.text)
             }
         }
@@ -135,11 +135,11 @@ public struct DuVayToggle: View {
     public var body: some View {
         Toggle(isOn: $isOn) {
             Text(label)
-                .font(.system(size: DuVayTokens.fontBase))
+                .duvayFont(size: DuVayTokens.fontBase)
                 .foregroundStyle(palette.text)
         }
         .tint(theme.accentBg(for: scheme))
-        .frame(minHeight: max(DuVayTokens.touchMin, DuVaySkinMetrics.current.switchTrackHeight))
+        .frame(minHeight: max(DuVayTokens.touchMin, DuVayStylePolicy.metrics(style: theme.style).switchTrackHeight))
     }
 }
 
@@ -161,7 +161,7 @@ public struct DuVayRadioGroup<Value: Hashable>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: DuVayTokens.space2) {
             Text(label)
-                .font(.system(size: DuVayTokens.fontSm, weight: .medium))
+                .duvayFont(size: DuVayTokens.fontSm, weight: .medium)
                 .foregroundStyle(palette.textSubtle)
 
             ForEach(options, id: \.value) { option in
@@ -179,7 +179,7 @@ public struct DuVayRadioGroup<Value: Hashable>: View {
                         .frame(width: 20, height: 20)
 
                         Text(option.label)
-                            .font(.system(size: DuVayTokens.fontBase))
+                            .duvayFont(size: DuVayTokens.fontBase)
                             .foregroundStyle(palette.text)
                     }
                 }
@@ -220,7 +220,7 @@ public struct DuVaySlider: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: DuVayTokens.space1) {
             Text(label)
-                .font(.system(size: DuVayTokens.fontSm, weight: .medium))
+                .duvayFont(size: DuVayTokens.fontSm, weight: .medium)
                 .foregroundStyle(palette.textSubtle)
 
             Group {
@@ -274,7 +274,7 @@ public struct DuVayTextField: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: DuVayTokens.space1) {
             Text(label)
-                .font(.system(size: DuVayTokens.fontSm, weight: .medium))
+                .duvayFont(size: DuVayTokens.fontSm, weight: .medium)
                 .foregroundStyle(error == nil ? palette.textSubtle : palette.error)
 
             Group {
@@ -285,7 +285,7 @@ public struct DuVayTextField: View {
                 }
             }
             .textFieldStyle(.plain)
-            .font(.system(size: DuVayTokens.fontBase))
+            .duvayFont(size: DuVayTokens.fontBase)
             .foregroundStyle(palette.text)
             .focused($focused)
             .padding(.horizontal, variant == .underlined ? 0 : DuVayTokens.space3)
@@ -297,7 +297,7 @@ public struct DuVayTextField: View {
 
             if let error {
                 Text(error)
-                    .font(.system(size: DuVayTokens.fontXs))
+                    .duvayFont(size: DuVayTokens.fontXs)
                     .foregroundStyle(palette.error)
             }
         }
@@ -355,11 +355,11 @@ public struct DuVayTextArea: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: DuVayTokens.space1) {
             Text(label)
-                .font(.system(size: DuVayTokens.fontSm, weight: .medium))
+                .duvayFont(size: DuVayTokens.fontSm, weight: .medium)
                 .foregroundStyle(palette.textSubtle)
 
             TextEditor(text: $text)
-                .font(.system(size: DuVayTokens.fontBase))
+                .duvayFont(size: DuVayTokens.fontBase)
                 .foregroundStyle(palette.text)
                 .scrollContentBackground(.hidden)
                 .focused($focused)
@@ -400,7 +400,7 @@ public struct DuVayPicker<Value: Hashable>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: DuVayTokens.space1) {
             Text(label)
-                .font(.system(size: DuVayTokens.fontSm, weight: .medium))
+                .duvayFont(size: DuVayTokens.fontSm, weight: .medium)
                 .foregroundStyle(palette.textSubtle)
 
             Picker(label, selection: $selection) {

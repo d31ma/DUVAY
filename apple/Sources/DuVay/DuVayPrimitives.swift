@@ -34,7 +34,7 @@ public struct DuVayIcon: View {
 
     public var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: size.glyph))
+            .duvayFont(size: size.glyph)
             .foregroundStyle(tint ?? palette.text)
             .modifier(AccessibleGlyph(label: label))
     }
@@ -94,7 +94,7 @@ public struct DuVayBadge: View {
 
     public var body: some View {
         Text(text)
-            .font(.system(size: DuVayTokens.fontXs, weight: .semibold))
+            .duvayFont(size: DuVayTokens.fontXs, weight: .semibold)
             .padding(.horizontal, DuVayTokens.space2)
             .padding(.vertical, DuVayTokens.space1)
             .foregroundStyle(foreground)
@@ -149,11 +149,11 @@ public struct DuVayAvatar: View {
                 image.resizable().scaledToFill()
             } else if let initials, !initials.isEmpty {
                 Text(initials)
-                    .font(.system(size: size.glyph * 0.8, weight: .semibold))
+                    .duvayFont(size: size.glyph * 0.8, weight: .semibold)
                     .foregroundStyle(palette.onPrimaryContainer)
             } else {
                 Image(systemName: "person.fill")
-                    .font(.system(size: size.glyph))
+                    .duvayFont(size: size.glyph)
                     .foregroundStyle(palette.onPrimaryContainer)
             }
         }
@@ -195,11 +195,11 @@ public struct DuVayChip: View {
 
     public var body: some View {
         HStack(spacing: DuVayTokens.space1) {
-            Text(text).font(.system(size: DuVayTokens.fontSm))
+            Text(text).duvayFont(size: DuVayTokens.fontSm)
             if let onDismiss {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
-                        .font(.system(size: DuVayTokens.iconGlyphXs, weight: .bold))
+                        .duvayFont(size: DuVayTokens.iconGlyphXs, weight: .bold)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Remove \(text)"))

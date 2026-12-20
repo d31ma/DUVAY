@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Apple: style option. `DuVayStyle` (`native` default, `brand`), the environment
+  value `\.duvayStyle` and the modifier `.duvayStyle(_:)`. Under `brand` the accent
+  is always the brand accent, fonts, bar height, switch height and motion come from
+  `DuVaySkin.Brand`, and no system material or glass is used. Under `native` the
+  accent option (`.system`, `.brand`) still works.
+
 ### Breaking
 
 - `progress.js` (and so `progress-linear.js` and `progress-circular.js`) no

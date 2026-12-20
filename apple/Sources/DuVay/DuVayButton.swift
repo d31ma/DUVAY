@@ -75,7 +75,7 @@ public struct DuVayButton<Label: View>: View {
                 }
                 label
             }
-            .font(.system(size: DuVayTokens.fontBase, weight: .medium))
+            .duvayFont(size: DuVayTokens.fontBase, weight: .medium)
             .frame(maxWidth: block ? .infinity : nil)
             .frame(height: size.height)
             .padding(.horizontal, DuVayTokens.space4)
