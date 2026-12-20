@@ -82,6 +82,6 @@ next to the platform's skin. No new token file is needed. The patch is in
 | Platform | State |
 |---|---|
 | Web | built (this change) |
-| Android | style value and accent rule built; `brand` fonts and motion wait for the emitter patch |
+| Android | style value, accent rule, `brand` fonts (IBM Plex, system fallback) and `brand` motion times built; `DuVayTheme(style = ...)` passes the style to `DuVayTypography` and `DuVayMotion` |
 | Apple | built: `DuVayStyle`, `\.duvayStyle`, `.duvayStyle(_:)` (fonts, bar and switch height, motion, no material under `brand`). Shapes and elevation have no per-style value yet. |
 | Windows, Avalonia, GTK | follow-up slices (see the hub's slice list) |

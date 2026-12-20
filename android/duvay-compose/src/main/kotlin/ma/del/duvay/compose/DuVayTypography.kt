@@ -2,20 +2,42 @@ package ma.del.duvay.compose
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.DeviceFontFamilyName
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import ma.del.duvay.DuVaySkin
 
-/** Material typography whose font families come from the Material skin. */
+/** Typography whose font families come from the skin of the chosen style. */
 object DuVayTypography {
     fun familyFor(name: String): FontFamily = when {
         name.contains("Mono") -> FontFamily.Monospace
         else -> FontFamily.SansSerif
     }
 
-    fun material(): Typography {
+    fun bodyFamily(style: DuVayStyle): FontFamily = when (style) {
+        DuVayStyle.Brand -> brandFamily(DuVaySkin.Brand.fontFamily)
+        DuVayStyle.Native -> familyFor(DuVaySkin.Material.fontFamily)
+    }
+
+    fun headingFamily(style: DuVayStyle): FontFamily = when (style) {
+        DuVayStyle.Brand -> brandFamily(DuVaySkin.Brand.fontFamilyHeading)
+        DuVayStyle.Native -> familyFor(DuVaySkin.Material.fontFamilyHeading)
+    }
+
+    fun monoFamily(style: DuVayStyle): FontFamily = when (style) {
+        DuVayStyle.Brand -> brandFamily(DuVaySkin.Brand.fontFamilyMono)
+        DuVayStyle.Native -> familyFor(DuVaySkin.Material.fontFamilyMono)
+    }
+
+    private fun brandFamily(name: String): FontFamily =
+        FontFamily(Font(DeviceFontFamilyName(name)), Font(DeviceFontFamilyName(fallbackName(name))))
+
+    private fun fallbackName(name: String): String = if (name.contains("Mono")) "monospace" else "sans-serif"
+
+    fun material(style: DuVayStyle = DuVayStyle.Native): Typography {
         val base = Typography()
-        val body = familyFor(DuVaySkin.Material.fontFamily)
-        val heading = familyFor(DuVaySkin.Material.fontFamilyHeading)
+        val body = bodyFamily(style)
+        val heading = headingFamily(style)
         return base.copy(
             displayLarge = base.displayLarge.withFamily(heading),
             displayMedium = base.displayMedium.withFamily(heading),

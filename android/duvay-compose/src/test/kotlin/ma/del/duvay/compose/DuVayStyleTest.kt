@@ -5,6 +5,7 @@ import ma.del.duvay.DuVaySkin
 import ma.del.duvay.DuVayTokens
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -97,9 +98,35 @@ class DuVayStyleTest {
     }
 
     @Test
-    fun motionDurationsComeFromSkin() {
-        assertEquals(DuVaySkin.Material.motionDurationFastMs, DuVayMotion.fastMs)
-        assertEquals(DuVaySkin.Material.motionDurationMs, DuVayMotion.normalMs)
-        assertEquals(DuVaySkin.Material.motionDurationSlowMs, DuVayMotion.slowMs)
+    fun nativeStyleUsesTheMaterialFontFamily() {
+        assertEquals(FontFamily.SansSerif, DuVayTypography.bodyFamily(DuVayStyle.Native))
+        assertEquals(FontFamily.Monospace, DuVayTypography.monoFamily(DuVayStyle.Native))
+    }
+
+    @Test
+    fun brandStyleUsesTheBrandFontFamily() {
+        assertNotEquals(FontFamily.SansSerif, DuVayTypography.bodyFamily(DuVayStyle.Brand))
+        assertNotEquals(FontFamily.Monospace, DuVayTypography.monoFamily(DuVayStyle.Brand))
+    }
+
+    @Test
+    fun brandTypographyAppliesTheBrandFamilyToBody() {
+        assertEquals(DuVayTypography.bodyFamily(DuVayStyle.Brand), DuVayTypography.material(DuVayStyle.Brand).bodyMedium.fontFamily)
+    }
+
+    @Test
+    fun nativeMotionUsesTheMaterialTimes() {
+        val motion = DuVayMotion.forStyle(DuVayStyle.Native)
+        assertEquals(DuVaySkin.Material.motionDurationFastMs, motion.fastMs)
+        assertEquals(DuVaySkin.Material.motionDurationMs, motion.normalMs)
+        assertEquals(DuVaySkin.Material.motionDurationSlowMs, motion.slowMs)
+    }
+
+    @Test
+    fun brandMotionUsesTheBrandTimes() {
+        val motion = DuVayMotion.forStyle(DuVayStyle.Brand)
+        assertEquals(DuVaySkin.Brand.motionDurationFastMs, motion.fastMs)
+        assertEquals(DuVaySkin.Brand.motionDurationMs, motion.normalMs)
+        assertEquals(DuVaySkin.Brand.motionDurationSlowMs, motion.slowMs)
     }
 }

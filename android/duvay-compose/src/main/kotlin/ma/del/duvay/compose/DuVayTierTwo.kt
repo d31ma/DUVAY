@@ -150,7 +150,7 @@ fun DuVaySkeleton(
         val animated by transition.animateFloat(
             initialValue = 1f,
             targetValue = 0.55f,
-            animationSpec = infiniteRepeatable(tween(DuVayMotion.slowMs * 2), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(LocalDuVayMotion.current.slowMs * 2), RepeatMode.Reverse),
             label = "duvay-skeleton-alpha",
         )
         animated
