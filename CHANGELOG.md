@@ -16,6 +16,8 @@
   `brand`, with a live switch that calls `WStyle.set`. It is in the sidebar and
   the search index. Checks: `tests/components/style-option-docs.spec.js`.
 
+- Windows (policy only): style option `Native` (default) or `Brand`. `DuVayStylePolicy` and `DuVayStyle` in DuVay.Core pick accent, material, fonts and motion: Brand uses the brand accent (the accent option is ignored), the Brand fonts and motion, and never Mica or Acrylic. The WinUI wiring (`DuVayThemeDictionary`) follows after it passes `bun run windows:gate`.
+
 ### Breaking
 
 - `progress.js` (and so `progress-linear.js` and `progress-circular.js`) no
