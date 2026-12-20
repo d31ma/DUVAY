@@ -19,18 +19,25 @@ public static class DuVayMaterialBackdrop
         new UISettings().AdvancedEffectsEnabled);
 
     public static SystemBackdrop? Create(DuVaySurfaceKind surface, DuVayMaterialEnvironment environment) =>
-        DuVayMaterials.Choose(surface, environment) switch
+        Create(DuVayStyle.Native, surface, environment);
+
+    public static SystemBackdrop? Create(DuVayStyle style, DuVaySurfaceKind surface, DuVayMaterialEnvironment environment) =>
+        DuVayStylePolicy.Material(style, surface, environment) switch
         {
             DuVayMaterialKind.Mica => new MicaBackdrop(),
             DuVayMaterialKind.Acrylic => new DesktopAcrylicBackdrop(),
             _ => null,
         };
 
-    public static void ApplyToWindow(Window window) =>
-        window.SystemBackdrop = Create(DuVaySurfaceKind.Window, ReadEnvironment());
+    public static void ApplyToWindow(Window window) => ApplyToWindow(window, DuVayStyle.Native);
 
-    public static void ApplyToFlyout(FlyoutBase flyout) =>
-        flyout.SystemBackdrop = Create(DuVaySurfaceKind.Transient, ReadEnvironment());
+    public static void ApplyToWindow(Window window, DuVayStyle style) =>
+        window.SystemBackdrop = Create(style, DuVaySurfaceKind.Window, ReadEnvironment());
+
+    public static void ApplyToFlyout(FlyoutBase flyout) => ApplyToFlyout(flyout, DuVayStyle.Native);
+
+    public static void ApplyToFlyout(FlyoutBase flyout, DuVayStyle style) =>
+        flyout.SystemBackdrop = Create(style, DuVaySurfaceKind.Transient, ReadEnvironment());
 
     private static bool IsBatterySaver() =>
         Windows.System.Power.PowerManager.EnergySaverStatus == Windows.System.Power.EnergySaverStatus.On;
