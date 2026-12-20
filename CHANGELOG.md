@@ -12,6 +12,8 @@
 
 - Android: `DuVayTypography` and `DuVayMotion` now take the style. `brand` uses the IBM Plex fonts (system font if not installed) and the brand motion times (120/180/260 ms); `native` keeps Roboto and the Material times. `DuVayTheme(style = ...)` passes the style on. `DuVayMotion` is now a class: read it with `LocalDuVayMotion.current`.
 
+- Windows (policy only): style option `Native` (default) or `Brand`. `DuVayStylePolicy` and `DuVayStyle` in DuVay.Core pick accent, material, fonts and motion: Brand uses the brand accent (the accent option is ignored), the Brand fonts and motion, and never Mica or Acrylic. The WinUI wiring (`DuVayThemeDictionary`) follows after it passes `bun run windows:gate`.
+
 ### Breaking
 
 - `progress.js` (and so `progress-linear.js` and `progress-circular.js`) no

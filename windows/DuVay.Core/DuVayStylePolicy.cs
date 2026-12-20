@@ -1,0 +1,34 @@
+namespace DuVay.Core;
+
+/// <summary>Decides accent, material, fonts and motion for a style.</summary>
+public static class DuVayStylePolicy
+{
+    public static DuVayColor? AccentOverride(DuVayStyle style, DuVayAccentSource source, DuVayPalette palette) =>
+        DuVayAccent.Override(EffectiveSource(style, source), palette);
+
+    public static DuVayMaterialKind Material(DuVayStyle style, DuVaySurfaceKind surface, DuVayMaterialEnvironment environment) =>
+        IsBrand(style) ? DuVayMaterialKind.Solid : DuVayMaterials.Choose(surface, environment);
+
+    public static string FontFamily(DuVayStyle style) =>
+        IsBrand(style) ? DuVaySkin.Brand.FontFamily : DuVaySkin.Fluent.FontFamily;
+
+    public static string FontFamilyHeading(DuVayStyle style) =>
+        IsBrand(style) ? DuVaySkin.Brand.FontFamilyHeading : DuVaySkin.Fluent.FontFamilyHeading;
+
+    public static string FontFamilyMono(DuVayStyle style) =>
+        IsBrand(style) ? DuVaySkin.Brand.FontFamilyMono : DuVaySkin.Fluent.FontFamilyMono;
+
+    public static int MotionFastMilliseconds(DuVayStyle style) =>
+        IsBrand(style) ? DuVaySkin.Brand.MotionDurationFastDuration : DuVaySkin.Fluent.MotionDurationFastDuration;
+
+    public static int MotionMilliseconds(DuVayStyle style) =>
+        IsBrand(style) ? DuVaySkin.Brand.MotionDurationDuration : DuVaySkin.Fluent.MotionDurationDuration;
+
+    public static int MotionSlowMilliseconds(DuVayStyle style) =>
+        IsBrand(style) ? DuVaySkin.Brand.MotionDurationSlowDuration : DuVaySkin.Fluent.MotionDurationSlowDuration;
+
+    private static DuVayAccentSource EffectiveSource(DuVayStyle style, DuVayAccentSource source) =>
+        IsBrand(style) ? DuVayAccentSource.Brand : source;
+
+    private static bool IsBrand(DuVayStyle style) => style == DuVayStyle.Brand;
+}
