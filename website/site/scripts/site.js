@@ -1,4 +1,5 @@
 import './docs.js'
 import './directive-demos.js'
 import './platform-skins.js'
+import './style-switch.js'
 import './page-demos.js'

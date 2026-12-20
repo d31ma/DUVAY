@@ -12,6 +12,10 @@
 
 - Android: `DuVayTypography` and `DuVayMotion` now take the style. `brand` uses the IBM Plex fonts (system font if not installed) and the brand motion times (120/180/260 ms); `native` keeps Roboto and the Material times. `DuVayTheme(style = ...)` passes the style on. `DuVayMotion` is now a class: read it with `LocalDuVayMotion.current`.
 
+- Docs site: a Style option page at `/docs/style-option` that explains `native` and
+  `brand`, with a live switch that calls `WStyle.set`. It is in the sidebar and
+  the search index. Checks: `tests/components/style-option-docs.spec.js`.
+
 ### Breaking
 
 - `progress.js` (and so `progress-linear.js` and `progress-circular.js`) no

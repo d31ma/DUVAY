@@ -1,0 +1,87 @@
+<doc-layout>
+  <h1>Style option</h1>
+  <p>Every DuVay platform has one option for the developer, with the same name and the same two values everywhere. On the web it is the <code>w-style</code> attribute on <code>&lt;html&gt;</code>. It sits beside <code>w-os</code> and <code>w-theme</code>.</p>
+
+  <h2>Native</h2>
+  <p><code>native</code> is the default. The page keeps the look of the platform it runs on: the platform skin from <a href="/docs/platform-skins">Platform skins</a>, its fonts, its materials and its motion. DuVay tokens still feed the colours, spacing, sizes and type scale.</p>
+
+  <h2>Brand</h2>
+  <p><code>brand</code> is the DuVay look, the same on every system. It uses the brand accent, the DuVay fonts, shapes, motion and elevation, and no system skin. On the web, <code>brand</code> is the unskinned baseline, as if you wrote <code>w-os=""</code>.</p>
+
+  <h2>Compare</h2>
+  <div class="api-table-wrap">
+    <table class="w-table api-table" aria-label="Native and brand compared">
+      <thead>
+        <tr><th>Part</th><th>Native</th><th>Brand</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="Part">Accent</td>
+          <td data-label="Native">The system accent, or the brand accent if you ask for it</td>
+          <td data-label="Brand">Brand teal, always</td>
+        </tr>
+        <tr>
+          <td data-label="Part">Fonts</td>
+          <td data-label="Native">The platform font</td>
+          <td data-label="Brand">IBM Plex Sans and Mono</td>
+        </tr>
+        <tr>
+          <td data-label="Part">Materials</td>
+          <td data-label="Native">The platform's own surfaces</td>
+          <td data-label="Brand">Flat DuVay surfaces</td>
+        </tr>
+        <tr>
+          <td data-label="Part">Motion</td>
+          <td data-label="Native">The platform's times and curves</td>
+          <td data-label="Brand">DuVay times and curves</td>
+        </tr>
+        <tr>
+          <td data-label="Part">Elevation, focus ring, switch shape</td>
+          <td data-label="Native">The platform's</td>
+          <td data-label="Brand">DuVay's</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Try it</h2>
+  <p>The switch below calls <code>WStyle.set</code> and so changes <code>w-style</code> on this whole page. Colour roles, spacing, control sizes, the radius scale and the type scale stay the same. Accessibility features, such as contrast, focus order and reduced motion, never change with style.</p>
+
+  <div class="demo">
+    <div class="skin-switch-tabs" role="group" aria-label="Style">
+      <button type="button" class="skin-switch-tab" w-style-pick="native" aria-pressed="true">Native</button>
+      <button type="button" class="skin-switch-tab" w-style-pick="brand" aria-pressed="false">Brand</button>
+    </div>
+
+    <div class="demo-preview skin-switch-preview" aria-label="Style preview">
+      <div class="skin-switch-row">
+        <button class="w-btn w-btn-filled">Filled</button>
+        <button class="w-btn w-btn-outlined">Outlined</button>
+        <button class="w-btn w-btn-text">Text</button>
+        <span class="w-chip">Chip</span>
+        <w-switch checked="checked"></w-switch>
+        <w-checkbox checked="checked" label="Checkbox"></w-checkbox>
+      </div>
+
+      <div class="skin-switch-field">
+        <w-text-field label="Text field" placeholder="Type here"></w-text-field>
+      </div>
+
+      <p class="skin-switch-readout">
+        Now applied: <code w-style-current>w-style="native"</code>
+      </p>
+    </div>
+  </div>
+
+  <h2>How to set it</h2>
+  <pre class="code-block"><code>&lt;!-- in the page --&gt;
+&lt;html w-style="brand"&gt;
+
+// or from script
+WStyle.set('brand')   // brand look
+WStyle.set('native')  // back to the platform skin</code></pre>
+  <p>A page that always uses <code>brand</code> can load the brand-only stylesheet <code>duvay-brand.css</code>, which has the framework and the baseline with no OS skin file.</p>
+
+  <h2>Other platforms</h2>
+  <p>Apple, Windows, Android and Linux take the same two values under the same name. Apple uses <code>.duvayStyle(.brand)</code> on the root view, Android uses <code>style = DuVayStyle.Brand</code>, Windows and Avalonia use the <code>DuVayStyle</code> property, and GTK uses <code>duvay::set_style</code>. See <a href="/docs/platform-parity">Platform parity</a>.</p>
+</doc-layout>

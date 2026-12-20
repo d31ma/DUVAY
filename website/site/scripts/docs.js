@@ -134,6 +134,7 @@ const HE_DOC_SECTIONS = [
       { type: 'item', title: 'Navigation', path: '/docs/navigation', keywords: 'topbar sidebar tabs breadcrumbs pagination drawer mobile shell' },
       { type: 'item', title: 'Platform parity', path: '/docs/platform-parity', keywords: 'platform parity native apple ios macos android windows linux tier core contract coverage matrix support' },
       { type: 'item', title: 'Platform skins', path: '/docs/platform-skins', keywords: 'platform skin w-os ios android material macos windows fluent linux adwaita design language native look' },
+      { type: 'item', title: 'Style option', path: '/docs/style-option', keywords: 'style option w-style native brand WStyle accent fonts material look' },
       { type: 'item', title: 'Vuetify parity', path: '/docs/vuetify-parity', keywords: 'vuetify parity compatible props attributes audit version 4.1.7' },
     ]
   },

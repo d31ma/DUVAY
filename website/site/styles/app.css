@@ -590,7 +590,8 @@ w-bottom-sheet[data-docs-sheet-demo] .w-bottom-sheet {
 .skin-switch-tab:hover { color: var(--w-text); }
 
 .demo-os-tab[aria-selected="true"],
-.skin-switch-tab[aria-selected="true"] {
+.skin-switch-tab[aria-selected="true"],
+.skin-switch-tab[aria-pressed="true"] {
   color: var(--w-accent);
   border-bottom-color: var(--w-accent);
   font-weight: 600;
