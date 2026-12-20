@@ -53,7 +53,7 @@ Web has no system accent, so on web the accent is always the brand accent.
 | Windows (WinUI) | property `DuVayStyle` (`Native` or `Brand`) on a resource dictionary in `windows/DuVay` (the WinUI wiring follows; `DuVayStylePolicy` in DuVay.Core makes the choices) | `Native` |
 | Android (Compose) | argument `style = DuVayStyle.Brand` of `DuVayTheme` | `DuVayStyle.Native` |
 | Linux, Avalonia | argument `DuVayStyle` of `DuVayTheme.Apply(app, source, DuVayStyle.Brand)`, called once at start | `Native` |
-| Linux, GTK | `duvay::set_style(Style::Brand)` once at start | `Native` |
+| Linux, GTK | `duvay::set_style(Style::Brand)` once at start, then `duvay_init()` (`duvay_apply_style()` after a later change); the accent option is `duvay::set_accent_source(AccentSource::Brand)` | `Native` |
 
 ### Web details
 
@@ -85,4 +85,5 @@ next to the platform's skin. No new token file is needed. The patch is in
 | Android | style value, accent rule, `brand` fonts (IBM Plex, system fallback) and `brand` motion times built; `DuVayTheme(style = ...)` passes the style to `DuVayTypography` and `DuVayMotion` |
 | Apple | built: `DuVayStyle`, `\.duvayStyle`, `.duvayStyle(_:)` (fonts, bar and switch height, motion, no material under `brand`). Shapes and elevation have no per-style value yet. |
 | Windows | policy built (slice S2): `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core, tested. The WinUI wiring (theme dictionary property, backdrop) follows after `bun run windows:gate` |
-| Avalonia, GTK | follow-up slices (see the hub's slice list) |
+| GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration` |
+| Avalonia | follow-up slice (see the hub's slice list) |

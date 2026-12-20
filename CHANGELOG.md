@@ -31,6 +31,9 @@
 
 ### Added
 
+- Linux GTK (developer option): `duvay::Style` (`Native` default, `Brand`), `AccentSource`, `set_style` and
+  `set_accent_source`. `Brand` always uses the brand accent and skips the libadwaita system accent colours
+  (`duvay_apply_style`, behind `--features gtk`).
 - The native token emitter (`bun run tokens:native`) writes a `Brand` skin next to each platform skin
   in the Swift, Kotlin, C# and Rust outputs (from the web baseline), for the style option `brand`.
 - Style option for the developer: `native` (default, the platform's own look) or `brand` (the DuVay
