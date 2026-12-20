@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Windows: style option `Native` (default) or `Brand`. `DuVayStylePolicy` (DuVay.Core) picks accent, material, fonts and motion; `DuVayThemeDictionary.DuVayStyle` sets it. Brand uses the brand accent (the accent option is ignored), the Brand fonts and motion, and no Mica or Acrylic.
+
 ### Breaking
 
 - `progress.js` (and so `progress-linear.js` and `progress-circular.js`) no

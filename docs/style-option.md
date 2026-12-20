@@ -50,7 +50,7 @@ Web has no system accent, so on web the accent is always the brand accent.
 |---|---|---|
 | Web | attribute `w-style="native"` or `"brand"` on `<html>`, beside `w-os` and `w-theme`; script `WStyle.set('brand')`; or load the brand-only stylesheet `duvay-brand.css` | `native` |
 | Apple (SwiftUI) | view modifier `.duvayStyle(.brand)` on the root view; it sets an environment value `\.duvayStyle` | `.native` |
-| Windows (WinUI) | property `DuVayStyle` (`Native` or `Brand`) on the `DuVayTheme` resource dictionary | `Native` |
+| Windows (WinUI) | property `DuVayStyle` (`Native` or `Brand`) on the `DuVayThemeDictionary` resource dictionary (`DuVayStylePolicy` in DuVay.Core makes the choices) | `Native` |
 | Android (Compose) | argument `style = DuVayStyle.Brand` of `DuVayTheme` | `DuVayStyle.Native` |
 | Linux, Avalonia | `DuVayStyle` property of the `DuVayTheme` style, set in `App.axaml` or in code | `Native` |
 | Linux, GTK | `duvay::set_style(Style::Brand)` once at start | `Native` |
@@ -83,4 +83,5 @@ next to the platform's skin. No new token file is needed. The patch is in
 |---|---|
 | Web | built (this change) |
 | Android | style value and accent rule built; `brand` fonts and motion wait for the emitter patch |
-| Apple, Windows, Avalonia, GTK | follow-up slices (see the hub's slice list) |
+| Windows | built (slice S2): `DuVayStyle`, `DuVayStylePolicy`, `DuVayThemeDictionary`; Brand has no Mica or Acrylic |
+| Apple, Avalonia, GTK | follow-up slices (see the hub's slice list) |
