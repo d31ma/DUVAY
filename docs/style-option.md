@@ -53,7 +53,7 @@ Web has no system accent, so on web the accent is always the brand accent.
 | Windows (WinUI) | property `DuVayStyle` (`Native` or `Brand`) on the `DuVayTheme` resource dictionary | `Native` |
 | Android (Compose) | argument `style = DuVayStyle.Brand` of `DuVayTheme` | `DuVayStyle.Native` |
 | Linux, Avalonia | `DuVayStyle` property of the `DuVayTheme` style, set in `App.axaml` or in code | `Native` |
-| Linux, GTK | `duvay::set_style(Style::Brand)` once at start | `Native` |
+| Linux, GTK | `duvay::set_style(Style::Brand)` once at start, then `duvay_init()` (`duvay_apply_style()` after a later change); the accent option is `duvay::set_accent_source(AccentSource::Brand)` | `Native` |
 
 ### Web details
 
@@ -83,4 +83,5 @@ next to the platform's skin. No new token file is needed. The patch is in
 |---|---|
 | Web | built (this change) |
 | Android | style value and accent rule built; `brand` fonts and motion wait for the emitter patch |
-| Apple, Windows, Avalonia, GTK | follow-up slices (see the hub's slice list) |
+| GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration` |
+| Apple, Windows, Avalonia | follow-up slices (see the hub's slice list) |

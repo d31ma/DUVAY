@@ -11,8 +11,8 @@
 //! stylesheet, and the accessibility defaults the contract requires.
 //!
 //! `duvay_init` loads DuVay's colour stylesheet only. It does not read the
-//! system accent. This GTK code is kept until the Avalonia package replaces it
-//! (see DUVAY-NATIVE1 slices); the accent rule for Linux is written there.
+//! system accent unless `Style::Brand` (or the brand accent option) asks for
+//! the brand accent. GTK is a developer option; Avalonia is the Linux default.
 
 // The crate is published as `libadwaita`; `adw` is the conventional alias and
 // matches the C library's namespace.
@@ -33,6 +33,24 @@ pub fn duvay_init() {
             &display,
             &provider,
             gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+    duvay_apply_style();
+}
+
+/// Brand style (or the brand accent option) replaces libadwaita's system
+/// accent colours with the brand accent. Call again after `set_style`.
+pub fn duvay_apply_style() {
+    let dark = adw::StyleManager::default().is_dark();
+    let css = crate::current_style().accent_css(crate::current_accent_source(), dark);
+    let Some(css) = css else { return };
+    let provider = gtk::CssProvider::new();
+    provider.load_from_string(&css);
+    if let Some(display) = gtk::gdk::Display::default() {
+        gtk::style_context_add_provider_for_display(
+            &display,
+            &provider,
+            gtk::STYLE_PROVIDER_PRIORITY_USER,
         );
     }
 }

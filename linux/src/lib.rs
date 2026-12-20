@@ -8,6 +8,32 @@ pub mod tokens;
 pub mod calendar;
 pub mod values;
 pub mod mask;
+pub mod accent_source;
+pub mod style;
+pub mod style_setting;
+
+pub use accent_source::AccentSource;
+pub use style::Style;
+pub use style_setting::StyleSetting;
+
+/// Choose `Style::Native` (default) or `Style::Brand`. Call once at start.
+pub fn set_style(style: Style) {
+    StyleSetting::set_style(style);
+}
+
+pub fn current_style() -> Style {
+    StyleSetting::style()
+}
+
+/// Under `Style::Native`, `AccentSource::Brand` asks for the brand accent.
+/// `Style::Brand` always uses the brand accent.
+pub fn set_accent_source(source: AccentSource) {
+    StyleSetting::set_accent_source(source);
+}
+
+pub fn current_accent_source() -> AccentSource {
+    StyleSetting::accent_source()
+}
 
 /// GTK4 / libadwaita widgets. Gated so tokens and behaviour still build on a
 /// machine without a GTK development stack.
