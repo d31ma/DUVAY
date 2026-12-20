@@ -88,5 +88,5 @@ A developer picks one by depending on that package. The two are not mixed in one
 ## Avalonia package (`linux-avalonia/`)
 
 - `DuVay.Avalonia.Core`: tokens (the generated `DuVayTokens.cs`, linked) and the accent choice. No UI.
-- `DuVay.Avalonia`: `Tokens.axaml` (generated), `DuVayStyles.axaml` and `DuVayTheme.Apply(app, source)`.
+- `DuVay.Avalonia`: `Tokens.axaml` (generated), `DuVayStyles.axaml` and `DuVayTheme.Apply(app, source, style)` (`style` is `DuVayStyle.Native` by default: Fluent theme and Inter; `Brand` uses the `DuVaySkin.Brand` font and always the brand accent).
 - Test with `dotnet test linux-avalonia/DuVay.Avalonia.Core.Tests` and `dotnet test linux-avalonia/DuVay.Avalonia.Tests` (headless render, .NET 10).
