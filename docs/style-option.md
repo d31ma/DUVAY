@@ -73,10 +73,9 @@ app references), not a runtime value, and it is separate from style. Both toolki
 
 `brand` needs a skin with the brand values in every native package. The values already exist:
 `tokens/platform/01-web.json` is the brand baseline (fonts, motion, elevation, focus ring, switch,
-bar heights). The native emitter (`scripts/tokens-native.mjs`) must emit it as `DuVaySkin.Brand`
+bar heights). The native emitter (`scripts/tokens-native.mjs`) emits it as `DuVaySkin.Brand` (Swift `DuVaySkin.Brand`, Kotlin `DuVaySkin.Brand`, C# `DuVaySkin.Brand`, Rust `skin::brand`)
 next to the platform's skin. No new token file is needed. The patch is in
-`/Volumes/ANVIL/Logs/DUVAY/duvay-style/tokens-native-brand.patch.md`. Until it is applied, a native
-package can set the style and the accent, but `brand` fonts and motion wait for `DuVaySkin.Brand`.
+`/Volumes/ANVIL/Logs/DUVAY/duvay-style/tokens-native-brand.patch.md`. Since slice S0 every native package has `DuVaySkin.Brand`. The Windows resource file `Tokens.xaml` keeps only the Fluent skin keys.
 
 ## State
 

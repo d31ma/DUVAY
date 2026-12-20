@@ -412,6 +412,26 @@ object DuVayTokens {
 
 /** Per-skin values: the part of a platform that is not shared. */
 object DuVaySkin {
+    object Brand {
+        const val fontFamily: String = "IBM Plex Sans"
+        const val fontFamilyHeading: String = "IBM Plex Sans"
+        const val fontFamilyMono: String = "IBM Plex Mono"
+        const val appBarBackdropBlur: Double = 16.0
+        const val focusRingOffset: Double = 2.0
+        const val focusRingWidth: Double = 2.0
+        const val mobileNavHeight: Double = 64.0
+        const val sidebarWidth: Double = 232.0
+        const val skinSwitchPad: Double = 0.0
+        const val skinSwitchThumb: Double = 18.0
+        const val skinSwitchTrackH: Double = 14.0
+        const val skinSwitchTrackW: Double = 40.0
+        const val topbarHeight: Double = 56.0
+        const val motionDurationMs: Int = 180
+        const val motionDurationFastMs: Int = 120
+        const val motionDurationSlowMs: Int = 260
+        const val letterSpacingNormal: Double = 0.0
+        const val lineHeightNormal: Double = 1.6
+    }
     object Material {
         const val fontFamily: String = "Roboto"
         const val fontFamilyHeading: String = "Roboto"

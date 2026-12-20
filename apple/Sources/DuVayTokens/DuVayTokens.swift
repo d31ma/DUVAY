@@ -415,6 +415,26 @@ public enum DuVayTokens {
 
 /// Per-skin values: the part of a platform that is not shared.
 public enum DuVaySkin {
+    public enum Brand {
+        public static let fontFamily: String = "IBM Plex Sans"
+        public static let fontFamilyHeading: String = "IBM Plex Sans"
+        public static let fontFamilyMono: String = "IBM Plex Mono"
+        public static let appBarBackdropBlur: CGFloat = 16
+        public static let focusRingOffset: CGFloat = 2
+        public static let focusRingWidth: CGFloat = 2
+        public static let mobileNavHeight: CGFloat = 64
+        public static let sidebarWidth: CGFloat = 232
+        public static let skinSwitchPad: CGFloat = 0
+        public static let skinSwitchThumb: CGFloat = 18
+        public static let skinSwitchTrackH: CGFloat = 14
+        public static let skinSwitchTrackW: CGFloat = 40
+        public static let topbarHeight: CGFloat = 56
+        public static let motionDuration: TimeInterval = 0.18
+        public static let motionDurationFast: TimeInterval = 0.12
+        public static let motionDurationSlow: TimeInterval = 0.26
+        public static let letterSpacingNormal: Double = 0
+        public static let lineHeightNormal: Double = 1.6
+    }
     public enum Ios {
         public static let fontFamily: String = "-apple-system"
         public static let fontFamilyHeading: String = "-apple-system"

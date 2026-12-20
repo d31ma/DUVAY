@@ -417,6 +417,26 @@ pub fn palette(theme: Theme) -> Palette {
 
 /// Per-skin values: the part of a platform that is not shared.
 pub mod skin {
+    pub mod brand {
+        pub const FONT_FAMILY: &str = "IBM Plex Sans";
+        pub const FONT_FAMILY_HEADING: &str = "IBM Plex Sans";
+        pub const FONT_FAMILY_MONO: &str = "IBM Plex Mono";
+        pub const APP_BAR_BACKDROP_BLUR: f64 = 16.0;
+        pub const FOCUS_RING_OFFSET: f64 = 2.0;
+        pub const FOCUS_RING_WIDTH: f64 = 2.0;
+        pub const MOBILE_NAV_HEIGHT: f64 = 64.0;
+        pub const SIDEBAR_WIDTH: f64 = 232.0;
+        pub const SKIN_SWITCH_PAD: f64 = 0.0;
+        pub const SKIN_SWITCH_THUMB: f64 = 18.0;
+        pub const SKIN_SWITCH_TRACK_H: f64 = 14.0;
+        pub const SKIN_SWITCH_TRACK_W: f64 = 40.0;
+        pub const TOPBAR_HEIGHT: f64 = 56.0;
+        pub const MOTION_DURATION: u32 = 180;
+        pub const MOTION_DURATION_FAST: u32 = 120;
+        pub const MOTION_DURATION_SLOW: u32 = 260;
+        pub const LETTER_SPACING_NORMAL: f64 = 0.0;
+        pub const LINE_HEIGHT_NORMAL: f64 = 1.6;
+    }
     pub mod adwaita {
         pub const FONT_FAMILY: &str = "Adwaita Sans";
         pub const FONT_FAMILY_HEADING: &str = "Adwaita Sans";

@@ -47,7 +47,7 @@
   </demo-compare>
 
   <h2>Sending the queue</h2>
-  <p>While the app sends what was written offline, set <code>state="sending"</code>, <code>sent</code> to the items sent so far and <code>pending</code> to the items still waiting (the one being sent counts as waiting). The bar shows &#8220;Sending… · 3 of 4&#8221; in place of the waiting count. <code>queue-text</code> changes the words; it takes <code>{current}</code> and <code>{total}</code>.</p>
+  <p>While the app sends what was written offline, set <code>state="sending"</code>, <code>sent</code> to the items sent so far and <code>pending</code> to the items still waiting (the one being sent counts as waiting). The bar shows &#8220;Sending… · 3 of 4&#8221; in place of the waiting count. <code>queue-text</code> changes the words; it takes <code>\{current\}</code> and <code>\{total\}</code>.</p>
   <demo-compare>
     <div slot="css">
       <div class="w-sync-status w-sync-status--bar w-sync-status--sending">
@@ -145,8 +145,8 @@
   </demo-compare>
 
   <h2>Translated text</h2>
-  <p>Every text has an attribute. <code>{time}</code> and <code>{count}</code> are filled in. Times and numbers follow the closest <code>lang</code> (on the element or a parent), then the page&#8217;s <code>lang</code>. <code>hour-cycle="h23"</code> or <code>"h12"</code> chooses 24 or 12 hours; without it the language decides (<code>en</code> shows &#8220;08:12 AM&#8221;, <code>en-GB</code> &#8220;08:12&#8221;).</p>
-  <p>Every text with a count has plural forms: add <code>-zero</code>, <code>-one</code>, <code>-two</code>, <code>-few</code>, <code>-many</code> or <code>-other</code> to its name, for example <code>pending-text-one</code> and <code>pending-text-other</code>. The form is chosen with <code>Intl.PluralRules</code> for the element&#8217;s language. A missing form falls back to <code>-other</code>, then to the plain text, then to the English default. The count texts are <code>pending-text</code>, <code>attention-text</code>, <code>queue-text</code> (by <code>{total}</code>), <code>sent-text</code>, <code>others-sent-text</code> and <code>sent-announce-text</code>.</p>
+  <p>Every text has an attribute. <code>\{time\}</code> and <code>\{count\}</code> are filled in. Times and numbers follow the closest <code>lang</code> (on the element or a parent), then the page&#8217;s <code>lang</code>. <code>hour-cycle="h23"</code> or <code>"h12"</code> chooses 24 or 12 hours; without it the language decides (<code>en</code> shows &#8220;08:12 AM&#8221;, <code>en-GB</code> &#8220;08:12&#8221;).</p>
+  <p>Every text with a count has plural forms: add <code>-zero</code>, <code>-one</code>, <code>-two</code>, <code>-few</code>, <code>-many</code> or <code>-other</code> to its name, for example <code>pending-text-one</code> and <code>pending-text-other</code>. The form is chosen with <code>Intl.PluralRules</code> for the element&#8217;s language. A missing form falls back to <code>-other</code>, then to the plain text, then to the English default. The count texts are <code>pending-text</code>, <code>attention-text</code>, <code>queue-text</code> (by <code>\{total\}</code>), <code>sent-text</code>, <code>others-sent-text</code> and <code>sent-announce-text</code>.</p>
   <demo-compare>
     <div slot="css">
       <div lang="de" class="w-sync-status w-sync-status--bar w-sync-status--offline">

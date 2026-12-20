@@ -9,8 +9,14 @@
   uses `<w-file-input>` without importing `file-input.js` must add that import.
   `duvay-wc.js` and `sdk/core.js` register the same tags as before.
 
+### Fixed
+
+- Docs pages `storage-meter`, `send-status` and `sync-status` showed words in braces (`{used}`, `{time}`, `{count}` and so on) as blank; they are escaped now.
+
 ### Added
 
+- The native token emitter (`bun run tokens:native`) writes a `Brand` skin next to each platform skin
+  in the Swift, Kotlin, C# and Rust outputs (from the web baseline), for the style option `brand`.
 - Style option for the developer: `native` (default, the platform's own look) or `brand` (the DuVay
   look, the same on every system, brand accent). Web: attribute `w-style` on `<html>`, `WStyle.get/set`
   in `duvay.js`, and the brand-only stylesheet `duvay-brand.css`. Android: `DuVayTheme(style = DuVayStyle.Brand)`

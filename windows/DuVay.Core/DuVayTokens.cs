@@ -427,6 +427,27 @@ public sealed class DuVayPalette
 /// <summary>Per-skin values: the part of a platform that is not shared.</summary>
 public static class DuVaySkin
 {
+    public static class Brand
+    {
+        public const string FontFamily = "IBM Plex Sans";
+        public const string FontFamilyHeading = "IBM Plex Sans";
+        public const string FontFamilyMono = "IBM Plex Mono";
+        public const double AppBarBackdropBlur = 16;
+        public const double FocusRingOffset = 2;
+        public const double FocusRingWidth = 2;
+        public const double MobileNavHeight = 64;
+        public const double SidebarWidth = 232;
+        public const double SkinSwitchPad = 0;
+        public const double SkinSwitchThumb = 18;
+        public const double SkinSwitchTrackH = 14;
+        public const double SkinSwitchTrackW = 40;
+        public const double TopbarHeight = 56;
+        public const int MotionDurationDuration = 180;
+        public const int MotionDurationFastDuration = 120;
+        public const int MotionDurationSlowDuration = 260;
+        public const double LetterSpacingNormal = 0;
+        public const double LineHeightNormal = 1.6;
+    }
     public static class Fluent
     {
         public const string FontFamily = "Segoe UI Variable Text";

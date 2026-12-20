@@ -134,7 +134,10 @@ async function model() {
 }
 
 /** Skin file name → the native package that follows it. */
-const SKIN_TARGETS = { ios: 'apple', macos: 'apple', material: 'android', fluent: 'windows', adwaita: 'linux' };
+const SKIN_TARGETS = { ios: 'apple', macos: 'apple', material: 'android', fluent: 'windows', adwaita: 'linux', web: 'all' };
+
+/** Native name of a skin whose file name is not the name developers use: the web baseline is the brand skin. */
+const SKIN_NAMES = { web: 'brand' };
 
 /** First family of a CSS font stack: `'Segoe UI', sans-serif` → `Segoe UI`. */
 function firstFamily(stack) {
@@ -164,14 +167,15 @@ function skinValues(doc, base) {
 function skinModel(docs, base) {
   const skins = {};
   for (const doc of docs.filter((d) => /^src\/platforms\//.test(meta(d).target ?? ''))) {
-    const name = meta(doc).target.replace(/^src\/platforms\/|\.css$/g, '');
-    if (SKIN_TARGETS[name]) skins[name] = { target: SKIN_TARGETS[name], ...skinValues(doc, base) };
+    const file = meta(doc).target.replace(/^src\/platforms\/|\.css$/g, '');
+    const name = SKIN_NAMES[file] ?? file;
+    if (SKIN_TARGETS[file]) skins[name] = { target: SKIN_TARGETS[file], ...skinValues(doc, base) };
   }
   return skins;
 }
 
 /** The skins one native package carries, in file order. */
-const skinsFor = (skins, target) => Object.entries(skins).filter(([, s]) => s.target === target);
+const skinsFor = (skins, target) => Object.entries(skins).filter(([, s]) => s.target === target || s.target === 'all');
 
 const BANNER = (lang) => `${lang} DuVay design tokens — GENERATED, do not edit.
 ${lang} Source of truth: tokens/**/*.json. Regenerate with \`bun run tokens:native\`.`;
@@ -483,7 +487,7 @@ function emitXaml({ scalars, themes, skins }) {
     const seconds = (ms / 1000).toFixed(3);
     L.push(`    <Duration x:Key="DuVay${pascal(n)}Duration">0:0:${seconds}</Duration>`);
   }
-  for (const [, skin] of skinsFor(skins, 'windows')) {
+  for (const [, skin] of Object.entries(skins).filter(([, s]) => s.target === 'windows')) {
     L.push('');
     L.push('    <!-- Fluent skin values. -->');
     for (const [n, v] of skin.fonts) L.push(`    <x:String x:Key="DuVaySkin${pascal(n)}">${v}</x:String>`);
