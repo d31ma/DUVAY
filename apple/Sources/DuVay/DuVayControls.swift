@@ -48,7 +48,7 @@ public struct DuVayIconButton: View {
                 .duvayFont(size: size.glyph)
                 .frame(width: size.height, height: size.height)
                 .foregroundStyle(variant == .filled ? palette.onAccent : palette.text)
-                .background(variant == .filled ? palette.accentBg : .clear)
+                .background(variant == .filled ? $palette.accentBg : .clear)
                 .clipShape(DuVayLook(style: style).controlShape)
         }
         .buttonStyle(.plain)
@@ -86,7 +86,7 @@ public struct DuVayCheckbox: View {
                         .strokeBorder(isOn ? .clear : palette.outline, lineWidth: 1)
                         .background(
                             RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.small), style: .continuous)
-                                .fill(isOn ? palette.accentBg : .clear)
+                                .fill(isOn ? $palette.accentBg : .clear)
                         )
                     if isOn {
                         Image(systemName: "checkmark")
@@ -177,7 +177,7 @@ public struct DuVayRadioGroup<Value: Hashable>: View {
                         ZStack {
                             Circle()
                                 .strokeBorder(
-                                    selection == option.value ? palette.accentBg : palette.outline,
+                                    selection == option.value ? $palette.accentBg : palette.outline,
                                     lineWidth: selection == option.value ? 6 : 1
                                 )
                         }
@@ -330,7 +330,7 @@ public struct DuVayTextField: View {
     /// the WCAG 1.4.11 3:1 contract.
     private var strokeColor: Color {
         if error != nil { return palette.error }
-        return focused ? palette.accentBg : palette.outline
+        return focused ? $palette.accentBg : palette.outline
     }
 
     @ViewBuilder private var outline: some View {
@@ -382,7 +382,7 @@ public struct DuVayTextArea: View {
                 .background(palette.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous)
-                        .strokeBorder(focused ? palette.accentBg : palette.outline, lineWidth: focused ? 2 : 1)
+                        .strokeBorder(focused ? $palette.accentBg : palette.outline, lineWidth: focused ? 2 : 1)
                 )
                 .modifier(DuVayMotionModifier(value: focused))
                 .clipShape(RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous))

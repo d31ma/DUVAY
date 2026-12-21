@@ -114,7 +114,7 @@ public struct DuVayButton<Label: View>: View {
 
     private var background: Color {
         switch variant {
-        case .filled: return palette.accentBg
+        case .filled: return $palette.accentBg
         case .danger: return palette.error
         case .tonal: return palette.primaryContainer
         case .outlined, .text: return .clear

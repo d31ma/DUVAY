@@ -820,7 +820,7 @@ public struct DuVayStepper: View {
                 let active = index == current
 
                 Circle()
-                    .fill(done || active ? palette.accentBg : palette.surfaceContainerHigh)
+                    .fill(done || active ? $palette.accentBg : palette.surfaceContainerHigh)
                     .frame(width: DuVayTokens.space6, height: DuVayTokens.space6)
                     .overlay(
                         Text("\(index + 1)")

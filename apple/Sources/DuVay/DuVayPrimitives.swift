@@ -208,7 +208,7 @@ public struct DuVayChip: View {
         .padding(.horizontal, DuVayTokens.space3)
         .frame(height: DuVayTokens.sizeSm)
         .foregroundStyle(selected ? palette.onAccent : palette.text)
-        .background(selected ? palette.accentBg : palette.surfaceContainerHigh)
+        .background(selected ? $palette.accentBg : palette.surfaceContainerHigh)
         .clipShape(Capsule())
         .overlay(
             Capsule().strokeBorder(selected ? .clear : palette.outline, lineWidth: 1)

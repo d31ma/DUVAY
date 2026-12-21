@@ -30,15 +30,18 @@ public struct DuVayThemeContext: Sendable {
     public var theme: DuVayTokens.Theme
     public var accentSource: DuVayAccentSource
     public var style: DuVayStyle
+    public var contrastOverride: ColorSchemeContrast?
 
     public init(
         theme: DuVayTokens.Theme = .auto,
         accentSource: DuVayAccentSource = .system,
-        style: DuVayStyle = .native
+        style: DuVayStyle = .native,
+        contrastOverride: ColorSchemeContrast? = nil
     ) {
         self.theme = theme
         self.accentSource = accentSource
         self.style = style
+        self.contrastOverride = contrastOverride
     }
 
     public var effectiveAccentSource: DuVayAccentSource {
@@ -46,11 +49,17 @@ public struct DuVayThemeContext: Sendable {
     }
 
     /// The palette for this theme, resolving `auto` against the supplied scheme.
-    public func palette(for colorScheme: ColorScheme) -> DuVayTokens.Palette {
-        let resolved: DuVayTokens.Theme = theme == .auto
+    public func palette(for colorScheme: ColorScheme, contrast: ColorSchemeContrast = .standard) -> DuVayTokens.Palette {
+        DuVayTokens.palette(for: resolvedTheme(for: colorScheme, contrast: contrastOverride ?? contrast))
+    }
+
+    /// The tokens have one high contrast palette and it is light, so
+    /// Increase Contrast switches only a light appearance to it.
+    public func resolvedTheme(for colorScheme: ColorScheme, contrast: ColorSchemeContrast) -> DuVayTokens.Theme {
+        let base: DuVayTokens.Theme = theme == .auto
             ? (colorScheme == .dark ? .dark : .light)
             : theme
-        return DuVayTokens.palette(for: resolved)
+        return base == .light && contrast == .increased ? .highContrast : base
     }
 
     /// The accent fill. Distinct from `accentText` — the split is deliberate.
@@ -94,6 +103,10 @@ public extension View {
     }
 
     /// Choose where the accent colour comes from.
+    func duvayContrast(_ contrast: ColorSchemeContrast?) -> some View {
+        transformEnvironment(\.duvayTheme) { $0.contrastOverride = contrast }
+    }
+
     func duvayAccent(_ source: DuVayAccentSource) -> some View {
         transformEnvironment(\.duvayTheme) { $0.accentSource = source }
     }
@@ -107,13 +120,16 @@ public extension View {
 public struct DuVayPalette: DynamicProperty {
     @Environment(\.duvayTheme) private var context
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     public init() {}
 
-    public var wrappedValue: DuVayTokens.Palette { context.palette(for: colorScheme) }
+    public var wrappedValue: DuVayTokens.Palette {
+        context.palette(for: colorScheme, contrast: contrast)
+    }
 
     /// The surrounding theme, for components that need the accent split.
-    public var projectedValue: (context: DuVayThemeContext, scheme: ColorScheme) {
-        (context, colorScheme)
+    public var projectedValue: DuVayPaletteAccent {
+        DuVayPaletteAccent(context: context, scheme: colorScheme)
     }
 }
