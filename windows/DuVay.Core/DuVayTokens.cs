@@ -124,7 +124,7 @@ public readonly record struct DuVayColor(byte R, byte G, byte B, double A)
     public string ToHex() => $"#{R:X2}{G:X2}{B:X2}";
 }
 
-public sealed class DuVayPalette
+public sealed record DuVayPalette
 {
     public required DuVayColor Accent { get; init; }
     public required DuVayColor AccentBg { get; init; }
@@ -143,6 +143,8 @@ public sealed class DuVayPalette
     public required DuVayColor OnAccent { get; init; }
     public required DuVayColor OnError { get; init; }
     public required DuVayColor OnErrorContainer { get; init; }
+    public required DuVayColor OnHighlightColor { get; init; }
+    public required DuVayColor OnHover { get; init; }
     public required DuVayColor OnInfo { get; init; }
     public required DuVayColor OnInfoContainer { get; init; }
     public required DuVayColor OnPrimary { get; init; }
@@ -201,6 +203,8 @@ public sealed class DuVayPalette
         OnAccent = new(255, 255, 255, 1),
         OnError = new(255, 255, 255, 1),
         OnErrorContainer = new(65, 14, 11, 1),
+        OnHighlightColor = new(24, 33, 37, 1),
+        OnHover = new(24, 33, 37, 1),
         OnInfo = new(255, 255, 255, 1),
         OnInfoContainer = new(13, 71, 161, 1),
         OnPrimary = new(255, 255, 255, 1),
@@ -260,6 +264,8 @@ public sealed class DuVayPalette
         OnAccent = new(8, 50, 63, 1),
         OnError = new(65, 14, 11, 1),
         OnErrorContainer = new(249, 222, 220, 1),
+        OnHighlightColor = new(28, 34, 36, 1),
+        OnHover = new(238, 238, 238, 1),
         OnInfo = new(10, 37, 64, 1),
         OnInfoContainer = new(227, 242, 253, 1),
         OnPrimary = new(8, 50, 63, 1),
@@ -319,6 +325,8 @@ public sealed class DuVayPalette
         OnAccent = new(8, 50, 63, 1),
         OnError = new(65, 14, 11, 1),
         OnErrorContainer = new(249, 222, 220, 1),
+        OnHighlightColor = new(28, 34, 36, 1),
+        OnHover = new(238, 238, 238, 1),
         OnInfo = new(10, 37, 64, 1),
         OnInfoContainer = new(227, 242, 253, 1),
         OnPrimary = new(8, 50, 63, 1),
@@ -359,7 +367,7 @@ public sealed class DuVayPalette
         WarningContainer = new(90, 70, 48, 1)
     };
 
-    public static readonly DuVayPalette HighContrast = new()
+    public static readonly DuVayPalette FixedHighContrast = new()
     {
         Accent = new(0, 58, 79, 1),
         AccentBg = new(0, 58, 79, 1),
@@ -378,6 +386,8 @@ public sealed class DuVayPalette
         OnAccent = new(255, 255, 255, 1),
         OnError = new(255, 255, 255, 1),
         OnErrorContainer = new(44, 0, 1, 1),
+        OnHighlightColor = new(255, 255, 255, 1),
+        OnHover = new(0, 0, 0, 1),
         OnInfo = new(255, 255, 255, 1),
         OnInfoContainer = new(4, 33, 63, 1),
         OnPrimary = new(255, 255, 255, 1),
@@ -417,6 +427,72 @@ public sealed class DuVayPalette
         Warning = new(110, 63, 0, 1),
         WarningContainer = new(255, 217, 168, 1)
     };
+
+    /// <summary>The colours of the Windows contrast theme, read on each call.</summary>
+    public static DuVayPalette FromSystem(Func<DuVaySystemColor, DuVayColor> read) => new()
+    {
+        Accent = read(DuVaySystemColor.Highlight),
+        AccentBg = read(DuVaySystemColor.Highlight),
+        AppBarFrosted = read(DuVaySystemColor.Window),
+        Border = read(DuVaySystemColor.WindowText),
+        Divider = read(DuVaySystemColor.WindowText),
+        Error = read(DuVaySystemColor.WindowText),
+        ErrorContainer = read(DuVaySystemColor.Window),
+        HighlightColor = read(DuVaySystemColor.Highlight),
+        Hover = read(DuVaySystemColor.Highlight),
+        Info = read(DuVaySystemColor.WindowText),
+        InfoContainer = read(DuVaySystemColor.Window),
+        InverseOnSurface = read(DuVaySystemColor.Window),
+        InversePrimary = read(DuVaySystemColor.Window),
+        InverseSurface = read(DuVaySystemColor.WindowText),
+        OnAccent = read(DuVaySystemColor.HighlightText),
+        OnError = read(DuVaySystemColor.Window),
+        OnErrorContainer = read(DuVaySystemColor.WindowText),
+        OnHighlightColor = read(DuVaySystemColor.HighlightText),
+        OnHover = read(DuVaySystemColor.HighlightText),
+        OnInfo = read(DuVaySystemColor.Window),
+        OnInfoContainer = read(DuVaySystemColor.WindowText),
+        OnPrimary = read(DuVaySystemColor.HighlightText),
+        OnPrimaryContainer = read(DuVaySystemColor.WindowText),
+        OnScrim = read(DuVaySystemColor.WindowText),
+        OnSecondaryContainer = read(DuVaySystemColor.WindowText),
+        OnSuccess = read(DuVaySystemColor.Window),
+        OnSuccessContainer = read(DuVaySystemColor.WindowText),
+        OnTertiaryContainer = read(DuVaySystemColor.WindowText),
+        OnWarning = read(DuVaySystemColor.Window),
+        OnWarningContainer = read(DuVaySystemColor.WindowText),
+        Outline = read(DuVaySystemColor.WindowText),
+        Primary = read(DuVaySystemColor.Highlight),
+        PrimaryContainer = read(DuVaySystemColor.Window),
+        PrimaryMuted = read(DuVaySystemColor.Window),
+        Scrim = read(DuVaySystemColor.Window),
+        Secondary = read(DuVaySystemColor.WindowText),
+        SecondaryContainer = read(DuVaySystemColor.Window),
+        Selected = read(DuVaySystemColor.Highlight),
+        SelectedText = read(DuVaySystemColor.HighlightText),
+        ShadowColor = read(DuVaySystemColor.Window),
+        Sidebar = read(DuVaySystemColor.Window),
+        Success = read(DuVaySystemColor.WindowText),
+        SuccessContainer = read(DuVaySystemColor.Window),
+        Surface = read(DuVaySystemColor.Window),
+        SurfaceContainer = read(DuVaySystemColor.Window),
+        SurfaceContainerHigh = read(DuVaySystemColor.Window),
+        SurfaceContainerLow = read(DuVaySystemColor.Window),
+        SurfaceRaised = read(DuVaySystemColor.Window),
+        TertiaryContainer = read(DuVaySystemColor.Window),
+        Text = read(DuVaySystemColor.WindowText),
+        TextMuted = read(DuVaySystemColor.WindowText),
+        TextSubtle = read(DuVaySystemColor.WindowText),
+        TextVerySubtle = read(DuVaySystemColor.WindowText),
+        Toolbar = read(DuVaySystemColor.Window),
+        VideoPoster = read(DuVaySystemColor.Window),
+        Warning = read(DuVaySystemColor.WindowText),
+        WarningContainer = read(DuVaySystemColor.Window)
+    };
+
+    /// <summary>Windows: the system colours. Elsewhere: the fixed colours, which have no system source.</summary>
+    public static DuVayPalette HighContrast =>
+        OperatingSystem.IsWindows() ? FromSystem(DuVayWindowsColors.Read) : FixedHighContrast;
 
     public static DuVayPalette For(DuVayTheme theme) => theme switch
     {
