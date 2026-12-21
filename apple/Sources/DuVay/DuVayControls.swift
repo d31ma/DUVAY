@@ -141,6 +141,7 @@ public struct DuVayToggle: View {
                 .duvayFont(size: DuVayTokens.fontBase)
                 .foregroundStyle(palette.text)
         }
+        .toggleStyle(.switch)
         .tint(theme.accentBg(for: scheme))
         .frame(minHeight: max(DuVayTokens.touchMin, DuVayStylePolicy.metrics(style: theme.style).switchTrackHeight))
     }
