@@ -32,3 +32,22 @@ describe('the Apple package bundles the brand font as released', () => {
     expect(read('LICENSE.txt').toString()).toContain('SIL OPEN FONT LICENSE Version 1.1');
   });
 });
+
+const copy = (path) => createHash('sha256').update(readFileSync(new URL(`../../${path}`, import.meta.url))).digest('hex');
+const released = (name) => read('SOURCE.txt').toString().match(new RegExp(`([0-9a-f]{64})  ${name}`))[1];
+const android = 'android/duvay-compose/src/main';
+
+const copies = [
+  [`${android}/res/font/ibm_plex_sans_bold.otf`, 'IBMPlexSans-Bold.otf'],
+  [`${android}/res/font/ibm_plex_sans_medium.otf`, 'IBMPlexSans-Medium.otf'],
+  [`${android}/res/font/ibm_plex_sans_regular.otf`, 'IBMPlexSans-Regular.otf'],
+  [`${android}/res/font/ibm_plex_sans_semibold.otf`, 'IBMPlexSans-SemiBold.otf'],
+  [`${android}/assets/duvay/IBMPlexSans-LICENSE.txt`, 'LICENSE.txt'],
+  ...[...faces, 'LICENSE.txt'].map((name) => [`linux-avalonia/DuVay.Avalonia/Fonts/${name}`, name]),
+];
+
+describe('the Android and Avalonia packages copy the Apple font files unchanged', () => {
+  test.each(copies)('%s has the recorded SHA-256', (path, name) => {
+    expect(copy(path)).toBe(released(name));
+  });
+});

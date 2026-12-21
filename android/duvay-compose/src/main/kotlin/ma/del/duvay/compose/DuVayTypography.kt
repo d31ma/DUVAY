@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import ma.del.duvay.DuVaySkin
 
 /** Typography whose font families come from the skin of the chosen style. */
@@ -15,12 +16,12 @@ object DuVayTypography {
     }
 
     fun bodyFamily(style: DuVayStyle): FontFamily = when (style) {
-        DuVayStyle.Brand -> brandFamily(DuVaySkin.Brand.fontFamily)
+        DuVayStyle.Brand -> brandSansFamily()
         DuVayStyle.Native -> familyFor(DuVaySkin.Material.fontFamily)
     }
 
     fun headingFamily(style: DuVayStyle): FontFamily = when (style) {
-        DuVayStyle.Brand -> brandFamily(DuVaySkin.Brand.fontFamilyHeading)
+        DuVayStyle.Brand -> brandSansFamily()
         DuVayStyle.Native -> familyFor(DuVaySkin.Material.fontFamilyHeading)
     }
 
@@ -28,6 +29,13 @@ object DuVayTypography {
         DuVayStyle.Brand -> brandFamily(DuVaySkin.Brand.fontFamilyMono)
         DuVayStyle.Native -> familyFor(DuVaySkin.Material.fontFamilyMono)
     }
+
+    private fun brandSansFamily(): FontFamily = FontFamily(
+        Font(R.font.ibm_plex_sans_regular, FontWeight.Normal),
+        Font(R.font.ibm_plex_sans_medium, FontWeight.Medium),
+        Font(R.font.ibm_plex_sans_semibold, FontWeight.SemiBold),
+        Font(R.font.ibm_plex_sans_bold, FontWeight.Bold),
+    )
 
     private fun brandFamily(name: String): FontFamily =
         FontFamily(Font(DeviceFontFamilyName(name)), Font(DeviceFontFamilyName(fallbackName(name))))

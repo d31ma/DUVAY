@@ -1,6 +1,8 @@
 package ma.del.duvay.compose
 
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import ma.del.duvay.DuVaySkin
 import ma.del.duvay.DuVayTokens
 import org.junit.Assert.assertEquals
@@ -112,6 +114,19 @@ class DuVayStyleTest {
     @Test
     fun brandTypographyAppliesTheBrandFamilyToBody() {
         assertEquals(DuVayTypography.bodyFamily(DuVayStyle.Brand), DuVayTypography.material(DuVayStyle.Brand).bodyMedium.fontFamily)
+    }
+
+    @Test
+    fun brandSansFamilyIsTheBundledFont() {
+        val bundled = FontFamily(
+            Font(R.font.ibm_plex_sans_regular, FontWeight.Normal),
+            Font(R.font.ibm_plex_sans_medium, FontWeight.Medium),
+            Font(R.font.ibm_plex_sans_semibold, FontWeight.SemiBold),
+            Font(R.font.ibm_plex_sans_bold, FontWeight.Bold),
+        )
+        assertEquals(bundled, DuVayTypography.bodyFamily(DuVayStyle.Brand))
+        assertEquals(bundled, DuVayTypography.headingFamily(DuVayStyle.Brand))
+        assertNotEquals(bundled, DuVayTypography.bodyFamily(DuVayStyle.Native))
     }
 
     @Test

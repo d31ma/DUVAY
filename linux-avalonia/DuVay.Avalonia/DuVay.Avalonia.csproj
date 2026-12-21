@@ -12,6 +12,10 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
   </ItemGroup>
   <ItemGroup>
+    <AvaloniaResource Include="Fonts/*.otf;Fonts/LICENSE.txt" />
+    <None Include="Fonts/LICENSE.txt" Pack="true" PackagePath="licenses/IBMPlexSans-LICENSE.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../DuVay.Avalonia.Core/DuVay.Avalonia.Core.csproj" />
   </ItemGroup>
 </Project>

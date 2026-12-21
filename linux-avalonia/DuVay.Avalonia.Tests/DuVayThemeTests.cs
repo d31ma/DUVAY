@@ -67,6 +67,25 @@ public class DuVayThemeTests
         Assert.NotNull(window.CaptureRenderedFrame());
     }
 
+    [AvaloniaTheory]
+    [InlineData(FontWeight.Normal)]
+    [InlineData(FontWeight.Medium)]
+    [InlineData(FontWeight.SemiBold)]
+    [InlineData(FontWeight.Bold)]
+    public void BrandFontResolvesToTheBundledFace(FontWeight weight)
+    {
+        Typeface typeface = new(DuVayTheme.FontFor(DuVayStyle.Brand), FontStyle.Normal, weight);
+        Assert.True(FontManager.Current.TryGetGlyphTypeface(typeface, out GlyphTypeface? face));
+        Assert.StartsWith(DuVaySkin.Brand.FontFamily, face!.FamilyName);
+        Assert.Equal(weight, face.Weight);
+    }
+
+    [AvaloniaFact]
+    public void NativeFontIsNotTheBundledFont()
+    {
+        Assert.DoesNotContain(DuVaySkin.Brand.FontFamily, DuVayTheme.FontFor(DuVayStyle.Native).ToString());
+    }
+
     private static string FontOf(DuVayStyle style)
     {
         Application app = Application.Current!;

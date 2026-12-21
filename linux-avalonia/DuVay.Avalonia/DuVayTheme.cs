@@ -11,6 +11,7 @@ namespace DuVay.Avalonia;
 public sealed class DuVayTheme : Styles
 {
     private const string FontFamilyName = "fonts:Inter#Inter";
+    private const string BrandFontFolderUri = "avares://DuVay.Avalonia/Fonts";
     private const string FontResourceKey = "ContentControlThemeFontFamily";
     private const string TokensUri = "avares://DuVay.Avalonia/Tokens.axaml";
     private const string StylesUri = "avares://DuVay.Avalonia/DuVayStyles.axaml";
@@ -32,7 +33,7 @@ public sealed class DuVayTheme : Styles
     public static FontFamily InterFont() => new(FontFamilyName);
 
     public static FontFamily FontFor(DuVayStyle style) =>
-        style == DuVayStyle.Brand ? new FontFamily(DuVaySkin.Brand.FontFamily) : InterFont();
+        style == DuVayStyle.Brand ? new FontFamily($"{BrandFontFolderUri}#{DuVaySkin.Brand.FontFamily}") : InterFont();
 
     public static void ApplyAccent(Application application, DuVayAccentSource source) =>
         ApplyAccent(application, source, DuVayStyle.Native);

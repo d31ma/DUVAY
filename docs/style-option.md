@@ -93,3 +93,7 @@ components do not read these values yet. The C# output does not carry them yet.
 | Windows | built: `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core; `DuVayThemeDictionary` (accent, fonts, motion times) and style overloads of `DuVayMaterialBackdrop`. The flyouts that DuVay controls open themselves still use `native` materials. The brand accent comes from the `Palette` property (default `Light`) and replaces the theme accent, also in high contrast, so set `Palette` when the theme changes. Shapes and elevation have no per-style value yet. |
 | GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration`; the widgets do not apply them yet |
 | Avalonia | built: `DuVayStyle` in `DuVayTheme.Apply`; `brand` uses the brand accent and the brand font (IBM Plex Sans, not bundled). Brand shapes, motion and elevation are not styled yet |
+
+Android (`android/duvay-compose/src/main/res/font`) and Avalonia
+(`linux-avalonia/DuVay.Avalonia/Fonts`) bundle the same IBM Plex Sans files as Apple,
+used under `brand` only. The license travels with each package.

@@ -10,6 +10,12 @@
 
 ### Added
 
+- Android and Avalonia: the `brand` style now ships its font. Both packages bundle
+  IBM Plex Sans 1.3.6 (Regular, Medium, SemiBold, Bold) under the SIL Open Font
+  License 1.1, with the license text. It adds 582,496 bytes of fonts and 4,456
+  bytes of license to each package (uncompressed). `native` does not use them.
+  No IBM Plex Mono.
+
 - Tokens: the Swift, Kotlin and Rust outputs now carry shape, elevation and motion per
   skin. `DuVaySkin.Brand` has the corner radius scale, the shadows and the easing
   curves of DuVay; the platform skins have their own shadows and easing curves.
