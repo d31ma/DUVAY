@@ -6,6 +6,7 @@
 
 pub mod accent_source;
 pub mod calendar;
+pub mod look;
 pub mod mask;
 pub mod style;
 pub mod style_setting;
@@ -13,6 +14,7 @@ pub mod tokens;
 pub mod values;
 
 pub use accent_source::AccentSource;
+pub use look::Look;
 pub use style::Style;
 pub use style_setting::StyleSetting;
 

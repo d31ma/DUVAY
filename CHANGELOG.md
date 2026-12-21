@@ -4,6 +4,10 @@
 
 ### Changed
 
+- Linux: Avalonia and GTK now read the corner radius, shadow and motion from the
+  style (`DuVayLook` in Avalonia, `Look` in GTK). `brand` draws the DuVay values.
+  `native` keeps the theme's values. Avalonia apps can pass `reduceMotion` to
+  `DuVayTheme.Apply`. See `docs/style-option.md`.
 - Apple and Android components now read shape, elevation and motion from the style
   (`DuVayLook`). `brand` draws the DuVay values. `native` uses the platform's own
   control shape, shadow and curve. See `docs/style-option.md`.

@@ -91,8 +91,8 @@ components do not read these values yet. The C# output carries the same values (
 | Android | style value, accent rule, `brand` fonts (IBM Plex Sans bundled; IBM Plex Mono only if the device has it) and `brand` motion times built; `DuVayTheme(style = ...)` passes the style to `DuVayTypography` and `DuVayMotion` |
 | Apple | built: `DuVayStyle`, `\.duvayStyle`, `.duvayStyle(_:)` (fonts, bar and switch height, motion, no material under `brand`). IBM Plex Sans is bundled (`apple/Sources/DuVay/Fonts`, see `SOURCE.txt`). The components do not read the brand shapes, shadows or easing curves yet. |
 | Windows | built: `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core; `DuVayThemeDictionary` (accent, fonts, motion times) and style overloads of `DuVayMaterialBackdrop`. The flyouts that DuVay controls open themselves still use `native` materials. The brand accent follows the Light or Dark theme; a `Palette` that the app sets is used for both. In high contrast the brand accent is never applied. Shapes and elevation have no per-style value yet. |
-| GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration`; the widgets do not apply them yet |
-| Avalonia | built: `DuVayStyle` in `DuVayTheme.Apply`; `brand` uses the brand accent and the brand font (IBM Plex Sans, bundled). Brand shapes, motion and elevation are not styled yet |
+| GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration`; the widgets do not apply the font yet. `brand` shape, shadow and motion CSS comes from `Look`, loaded by `duvay_init` |
+| Avalonia | built: `DuVayStyle` in `DuVayTheme.Apply`; `brand` uses the brand accent and the brand font (IBM Plex Sans, bundled). `DuVayLook` sets the brand corner radius, overlay shadows and button motion |
 
 Android (`android/duvay-compose/src/main/res/font`) and Avalonia
 (`linux-avalonia/DuVay.Avalonia/Fonts`) bundle the same IBM Plex Sans files as Apple,
@@ -116,3 +116,24 @@ Reduced motion removes the animation under both styles. Not yet styled: the Andr
 drawer and date and time pickers, and Material 3 internal animations (switch, ripple).
 
 This section replaces the "components do not read these values yet" notes above, for Apple and Android only.
+
+## Shape, elevation and motion on Linux
+
+| Part | Avalonia `brand` | GTK `brand` |
+|---|---|---|
+| Control radius | Fluent `ControlCornerRadius` = 4 | buttons, entries, spin buttons, text area = 4 |
+| Overlay and card radius | Fluent `OverlayCornerRadius` = 8 | popover and toast 8; card, boxed list and dialog 12 |
+| Shadow | flyout, tooltip and context menu: brand medium, theme shadow colour | card and popover: medium; dialog: large. None added in high contrast |
+| Motion | the button press uses the brand time and curve | buttons, entries, rows, switches, checks and radios use the brand time and curve |
+
+`native` adds nothing: the Fluent theme (Avalonia) and libadwaita (GTK) values stay.
+
+Reduced motion:
+
+- GTK reads `gtk-enable-animations`. When it is off, the brand motion rule is left out, and GTK
+  itself stops CSS animations.
+- Avalonia has no reduced motion setting that an app can read. The app passes it:
+  `DuVayTheme.Apply(app, source, style, reduceMotion: true)`. It then removes the control
+  transitions under both styles. It does not stop transitions inside control templates or
+  keyframe animations (for example an indeterminate progress bar). Without the argument,
+  motion stays on.
