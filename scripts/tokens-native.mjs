@@ -531,6 +531,55 @@ function emitGtkCss({ themes }) {
 /* ── Windows / XAML ──────────────────────────────────────────────────── */
 
 /**
+ * The contrast theme mapping: system colour name → the DuVay colour roles that take it.
+ * A background and its text role take the two colours of one system pair.
+ * @returns {Record<string, string[]>}
+ */
+function contrastRoles() {
+  return {
+    Window: [
+      'surface', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-raised',
+      'sidebar', 'toolbar', 'app-bar-frosted', 'video-poster', 'hover', 'highlight-color', 'shadow-color',
+      'primary-container', 'primary-muted', 'secondary-container', 'tertiary-container', 'error-container',
+      'success-container', 'info-container', 'warning-container', 'scrim',
+      'on-error', 'on-success', 'on-info', 'on-warning', 'inverse-on-surface',
+    ],
+    WindowText: [
+      'text', 'text-subtle', 'text-very-subtle', 'text-muted', 'divider', 'border', 'outline', 'secondary',
+      'on-primary-container', 'on-secondary-container', 'on-tertiary-container', 'on-error-container',
+      'on-success-container', 'on-info-container', 'on-warning-container', 'on-scrim',
+      'error', 'success', 'info', 'warning', 'inverse-surface',
+    ],
+    Highlight: ['primary', 'accent', 'accent-bg', 'selected', 'inverse-primary'],
+    HighlightText: ['on-primary', 'on-accent', 'selected-text'],
+  };
+}
+
+/** @param {string} role @returns {string} */
+function contrastColor(role) {
+  const found = Object.entries(contrastRoles()).find(([, roles]) => roles.includes(role));
+  if (!found) throw new Error(`no contrast theme colour for --w-${role}`);
+  return `SystemColor${found[0]}Color`;
+}
+
+/** @returns {string[]} */
+function xamlFixedColor(colorKey, brushKey, value) {
+  return [
+    `            <Color x:Key="${colorKey}">${value}</Color>`,
+    `            <SolidColorBrush x:Key="${brushKey}" Color="{StaticResource ${colorKey}}" />`,
+  ];
+}
+
+/** @returns {string[]} */
+function xamlContrastColor(colorKey, brushKey, role) {
+  const system = contrastColor(role);
+  return [
+    `            <StaticResource x:Key="${colorKey}" ResourceKey="${system}" />`,
+    `            <SolidColorBrush x:Key="${brushKey}" Color="{ThemeResource ${system}}" />`,
+  ];
+}
+
+/**
  * A WinUI ResourceDictionary of brushes and scalars.
  *
  * `DuVayTokens.cs` covers C#, but XAML markup cannot reach a static field:
@@ -541,7 +590,8 @@ function emitGtkCss({ themes }) {
  * Light and dark go in a ThemeDictionaries group so the framework swaps them
  * when the system theme changes — the alternative, resolving the palette in
  * code, would not repaint a running app. High-contrast is a WinUI-recognised
- * key too, so it is emitted where the platform expects it. `auto` is deliberately
+ * key too: its colours are the system colours of the user's contrast theme, never
+ * DuVay values. `auto` is deliberately
  * absent: on Windows that decision belongs to the framework, not to us.
  */
 function emitXaml({ scalars, themes, skins }) {
@@ -575,8 +625,9 @@ function emitXaml({ scalars, themes, skins }) {
       // DuVayHighlightColorColor.
       const base = `DuVay${pascal(n)}`;
       const colorKey = base.endsWith('Color') ? base : `${base}Color`;
-      L.push(`            <Color x:Key="${colorKey}">${hex(c)}</Color>`);
-      L.push(`            <SolidColorBrush x:Key="${base}Brush" Color="{StaticResource ${colorKey}}" />`);
+      L.push(...(theme === 'high-contrast'
+        ? xamlContrastColor(colorKey, `${base}Brush`, n)
+        : xamlFixedColor(colorKey, `${base}Brush`, hex(c))));
     }
     L.push('        </ResourceDictionary>');
   }

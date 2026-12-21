@@ -39,6 +39,33 @@ brand accent instead.
   (`PlatformSettings`) and falls back to the brand fill; `Brand` always uses `accent-bg`. The result is
   written to `SystemAccentColor`, which the Fluent theme reads.
 
+## Windows contrast themes
+
+In a Windows contrast theme, the `HighContrast` dictionary in `Tokens.xaml` holds no DuVay colour. Every
+`DuVay...Color` and `DuVay...Brush` there points to a system colour, so the colours that the user chose win,
+under both `native` and `brand`. The pairs follow Microsoft's page
+[Contrast themes](https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes).
+Use a background role only with its text role from the same row.
+
+| Background role (system colour) | Text or line role (system colour) |
+|---|---|
+| `surface`, `surface-container-low`, `surface-container`, `surface-container-high`, `surface-raised`, `sidebar`, `toolbar`, `app-bar-frosted`, `video-poster`, `hover`, `highlight-color` (`SystemColorWindowColor`) | `text`, `text-subtle`, `text-very-subtle`, `text-muted`, `divider`, `border`, `outline`, `secondary` (`SystemColorWindowTextColor`) |
+| `primary-container`, `primary-muted` (`SystemColorWindowColor`) | `on-primary-container` (`SystemColorWindowTextColor`) |
+| `secondary-container`, `tertiary-container`, `error-container`, `success-container`, `info-container`, `warning-container`, `scrim` (`SystemColorWindowColor`) | the `on-` role of the same name (`SystemColorWindowTextColor`) |
+| `primary`, `accent`, `accent-bg`, `selected` (`SystemColorHighlightColor`) | `on-primary`, `on-accent`, `selected-text` (`SystemColorHighlightTextColor`) |
+| `error`, `success`, `info`, `warning`, `inverse-surface` (`SystemColorWindowTextColor`) | `on-error`, `on-success`, `on-info`, `on-warning`, `inverse-on-surface` (`SystemColorWindowColor`) |
+
+- `inverse-primary` takes `SystemColorHighlightColor`. `shadow-color` takes `SystemColorWindowColor`, so
+  DuVay shadows do not show.
+- `hover` and `highlight-color` have no text role of their own. They take the window colour, so that the
+  text on them stays readable. A control shows hover through its own system style.
+- The status roles (`error`, `success`, `info`, `warning`) are also used as text on a surface. So they take
+  the window text colour, and their `on-` roles take the window colour.
+- DuVay has no role for a button face, a disabled control or a link. So the button, gray text and hotlight
+  system colours are not used here.
+- A new DuVay colour role must be added to this mapping in `scripts/tokens-native.mjs`. Without it,
+  `bun run tokens:native` fails.
+
 ## Android (Jetpack Compose)
 
 - Controls are Material 3 widgets. `DuVayTheme` feeds them DuVay tokens: the palette maps to the

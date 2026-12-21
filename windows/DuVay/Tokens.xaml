@@ -232,116 +232,116 @@
             <SolidColorBrush x:Key="DuVayPrimaryMutedBrush" Color="{StaticResource DuVayPrimaryMutedColor}" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
-            <Color x:Key="DuVayHighlightColor">#FF6E3F00</Color>
-            <SolidColorBrush x:Key="DuVayHighlightColorBrush" Color="{StaticResource DuVayHighlightColor}" />
-            <Color x:Key="DuVayPrimaryColor">#FF003A4F</Color>
-            <SolidColorBrush x:Key="DuVayPrimaryBrush" Color="{StaticResource DuVayPrimaryColor}" />
-            <Color x:Key="DuVayOnPrimaryColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayOnPrimaryBrush" Color="{StaticResource DuVayOnPrimaryColor}" />
-            <Color x:Key="DuVayPrimaryContainerColor">#FFB6E2EE</Color>
-            <SolidColorBrush x:Key="DuVayPrimaryContainerBrush" Color="{StaticResource DuVayPrimaryContainerColor}" />
-            <Color x:Key="DuVayOnPrimaryContainerColor">#FF001820</Color>
-            <SolidColorBrush x:Key="DuVayOnPrimaryContainerBrush" Color="{StaticResource DuVayOnPrimaryContainerColor}" />
-            <Color x:Key="DuVayAccentColor">#FF003A4F</Color>
-            <SolidColorBrush x:Key="DuVayAccentBrush" Color="{StaticResource DuVayAccentColor}" />
-            <Color x:Key="DuVayAccentBgColor">#FF003A4F</Color>
-            <SolidColorBrush x:Key="DuVayAccentBgBrush" Color="{StaticResource DuVayAccentBgColor}" />
-            <Color x:Key="DuVayOnAccentColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayOnAccentBrush" Color="{StaticResource DuVayOnAccentColor}" />
-            <Color x:Key="DuVaySecondaryColor">#FF244D44</Color>
-            <SolidColorBrush x:Key="DuVaySecondaryBrush" Color="{StaticResource DuVaySecondaryColor}" />
-            <Color x:Key="DuVaySurfaceColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVaySurfaceBrush" Color="{StaticResource DuVaySurfaceColor}" />
-            <Color x:Key="DuVaySurfaceContainerLowColor">#FFF6F8F7</Color>
-            <SolidColorBrush x:Key="DuVaySurfaceContainerLowBrush" Color="{StaticResource DuVaySurfaceContainerLowColor}" />
-            <Color x:Key="DuVaySurfaceContainerColor">#FFEEF2F1</Color>
-            <SolidColorBrush x:Key="DuVaySurfaceContainerBrush" Color="{StaticResource DuVaySurfaceContainerColor}" />
-            <Color x:Key="DuVaySurfaceContainerHighColor">#FFE5EBE9</Color>
-            <SolidColorBrush x:Key="DuVaySurfaceContainerHighBrush" Color="{StaticResource DuVaySurfaceContainerHighColor}" />
-            <Color x:Key="DuVaySidebarColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVaySidebarBrush" Color="{StaticResource DuVaySidebarColor}" />
-            <Color x:Key="DuVayToolbarColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayToolbarBrush" Color="{StaticResource DuVayToolbarColor}" />
-            <Color x:Key="DuVayAppBarFrostedColor">#F5FFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayAppBarFrostedBrush" Color="{StaticResource DuVayAppBarFrostedColor}" />
-            <Color x:Key="DuVayTextColor">#FF000000</Color>
-            <SolidColorBrush x:Key="DuVayTextBrush" Color="{StaticResource DuVayTextColor}" />
-            <Color x:Key="DuVayTextSubtleColor">#FF1F2A30</Color>
-            <SolidColorBrush x:Key="DuVayTextSubtleBrush" Color="{StaticResource DuVayTextSubtleColor}" />
-            <Color x:Key="DuVayTextVerySubtleColor">#FF3E4A50</Color>
-            <SolidColorBrush x:Key="DuVayTextVerySubtleBrush" Color="{StaticResource DuVayTextVerySubtleColor}" />
-            <Color x:Key="DuVayDividerColor">#FF6E7A80</Color>
-            <SolidColorBrush x:Key="DuVayDividerBrush" Color="{StaticResource DuVayDividerColor}" />
-            <Color x:Key="DuVayBorderColor">#FF4A5559</Color>
-            <SolidColorBrush x:Key="DuVayBorderBrush" Color="{StaticResource DuVayBorderColor}" />
-            <Color x:Key="DuVayOutlineColor">#FF4A5559</Color>
-            <SolidColorBrush x:Key="DuVayOutlineBrush" Color="{StaticResource DuVayOutlineColor}" />
-            <Color x:Key="DuVayHoverColor">#FFD4E3E8</Color>
-            <SolidColorBrush x:Key="DuVayHoverBrush" Color="{StaticResource DuVayHoverColor}" />
-            <Color x:Key="DuVaySelectedColor">#FFB6E2EE</Color>
-            <SolidColorBrush x:Key="DuVaySelectedBrush" Color="{StaticResource DuVaySelectedColor}" />
-            <Color x:Key="DuVaySelectedTextColor">#FF001820</Color>
-            <SolidColorBrush x:Key="DuVaySelectedTextBrush" Color="{StaticResource DuVaySelectedTextColor}" />
-            <Color x:Key="DuVayErrorColor">#FF730009</Color>
-            <SolidColorBrush x:Key="DuVayErrorBrush" Color="{StaticResource DuVayErrorColor}" />
-            <Color x:Key="DuVayOnErrorColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayOnErrorBrush" Color="{StaticResource DuVayOnErrorColor}" />
-            <Color x:Key="DuVayErrorContainerColor">#FFFFD5D2</Color>
-            <SolidColorBrush x:Key="DuVayErrorContainerBrush" Color="{StaticResource DuVayErrorContainerColor}" />
-            <Color x:Key="DuVayOnErrorContainerColor">#FF2C0001</Color>
-            <SolidColorBrush x:Key="DuVayOnErrorContainerBrush" Color="{StaticResource DuVayOnErrorContainerColor}" />
-            <Color x:Key="DuVaySuccessColor">#FF145017</Color>
-            <SolidColorBrush x:Key="DuVaySuccessBrush" Color="{StaticResource DuVaySuccessColor}" />
-            <Color x:Key="DuVayOnSuccessColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayOnSuccessBrush" Color="{StaticResource DuVayOnSuccessColor}" />
-            <Color x:Key="DuVaySuccessContainerColor">#FFC6ECC8</Color>
-            <SolidColorBrush x:Key="DuVaySuccessContainerBrush" Color="{StaticResource DuVaySuccessContainerColor}" />
-            <Color x:Key="DuVayOnSuccessContainerColor">#FF052807</Color>
-            <SolidColorBrush x:Key="DuVayOnSuccessContainerBrush" Color="{StaticResource DuVayOnSuccessContainerColor}" />
-            <Color x:Key="DuVayInfoColor">#FF0B3D7A</Color>
-            <SolidColorBrush x:Key="DuVayInfoBrush" Color="{StaticResource DuVayInfoColor}" />
-            <Color x:Key="DuVayOnInfoColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayOnInfoBrush" Color="{StaticResource DuVayOnInfoColor}" />
-            <Color x:Key="DuVayInfoContainerColor">#FFCFE4FA</Color>
-            <SolidColorBrush x:Key="DuVayInfoContainerBrush" Color="{StaticResource DuVayInfoContainerColor}" />
-            <Color x:Key="DuVayOnInfoContainerColor">#FF04213F</Color>
-            <SolidColorBrush x:Key="DuVayOnInfoContainerBrush" Color="{StaticResource DuVayOnInfoContainerColor}" />
-            <Color x:Key="DuVayWarningColor">#FF6E3F00</Color>
-            <SolidColorBrush x:Key="DuVayWarningBrush" Color="{StaticResource DuVayWarningColor}" />
-            <Color x:Key="DuVayOnWarningColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayOnWarningBrush" Color="{StaticResource DuVayOnWarningColor}" />
-            <Color x:Key="DuVayWarningContainerColor">#FFFFD9A8</Color>
-            <SolidColorBrush x:Key="DuVayWarningContainerBrush" Color="{StaticResource DuVayWarningContainerColor}" />
-            <Color x:Key="DuVayOnWarningContainerColor">#FF2A1800</Color>
-            <SolidColorBrush x:Key="DuVayOnWarningContainerBrush" Color="{StaticResource DuVayOnWarningContainerColor}" />
-            <Color x:Key="DuVaySecondaryContainerColor">#FFD6E1DE</Color>
-            <SolidColorBrush x:Key="DuVaySecondaryContainerBrush" Color="{StaticResource DuVaySecondaryContainerColor}" />
-            <Color x:Key="DuVayOnSecondaryContainerColor">#FF0C1815</Color>
-            <SolidColorBrush x:Key="DuVayOnSecondaryContainerBrush" Color="{StaticResource DuVayOnSecondaryContainerColor}" />
-            <Color x:Key="DuVayTertiaryContainerColor">#FFFFD9A8</Color>
-            <SolidColorBrush x:Key="DuVayTertiaryContainerBrush" Color="{StaticResource DuVayTertiaryContainerColor}" />
-            <Color x:Key="DuVayOnTertiaryContainerColor">#FF2A1800</Color>
-            <SolidColorBrush x:Key="DuVayOnTertiaryContainerBrush" Color="{StaticResource DuVayOnTertiaryContainerColor}" />
-            <Color x:Key="DuVayInverseSurfaceColor">#FF000000</Color>
-            <SolidColorBrush x:Key="DuVayInverseSurfaceBrush" Color="{StaticResource DuVayInverseSurfaceColor}" />
-            <Color x:Key="DuVayInverseOnSurfaceColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayInverseOnSurfaceBrush" Color="{StaticResource DuVayInverseOnSurfaceColor}" />
-            <Color x:Key="DuVayInversePrimaryColor">#FF83CDE3</Color>
-            <SolidColorBrush x:Key="DuVayInversePrimaryBrush" Color="{StaticResource DuVayInversePrimaryColor}" />
-            <Color x:Key="DuVayScrimColor">#99000000</Color>
-            <SolidColorBrush x:Key="DuVayScrimBrush" Color="{StaticResource DuVayScrimColor}" />
-            <Color x:Key="DuVayOnScrimColor">#FFFFFFFF</Color>
-            <SolidColorBrush x:Key="DuVayOnScrimBrush" Color="{StaticResource DuVayOnScrimColor}" />
-            <Color x:Key="DuVayShadowColor">#47000000</Color>
-            <SolidColorBrush x:Key="DuVayShadowColorBrush" Color="{StaticResource DuVayShadowColor}" />
-            <Color x:Key="DuVayVideoPosterColor">#FF000000</Color>
-            <SolidColorBrush x:Key="DuVayVideoPosterBrush" Color="{StaticResource DuVayVideoPosterColor}" />
-            <Color x:Key="DuVaySurfaceRaisedColor">#FFE5EBE9</Color>
-            <SolidColorBrush x:Key="DuVaySurfaceRaisedBrush" Color="{StaticResource DuVaySurfaceRaisedColor}" />
-            <Color x:Key="DuVayTextMutedColor">#FF1F2A30</Color>
-            <SolidColorBrush x:Key="DuVayTextMutedBrush" Color="{StaticResource DuVayTextMutedColor}" />
-            <Color x:Key="DuVayPrimaryMutedColor">#FFB6E2EE</Color>
-            <SolidColorBrush x:Key="DuVayPrimaryMutedBrush" Color="{StaticResource DuVayPrimaryMutedColor}" />
+            <StaticResource x:Key="DuVayHighlightColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayHighlightColorBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayPrimaryColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="DuVayPrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="DuVayOnPrimaryColor" ResourceKey="SystemColorHighlightTextColor" />
+            <SolidColorBrush x:Key="DuVayOnPrimaryBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <StaticResource x:Key="DuVayPrimaryContainerColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayPrimaryContainerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnPrimaryContainerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOnPrimaryContainerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayAccentColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="DuVayAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="DuVayAccentBgColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="DuVayAccentBgBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="DuVayOnAccentColor" ResourceKey="SystemColorHighlightTextColor" />
+            <SolidColorBrush x:Key="DuVayOnAccentBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <StaticResource x:Key="DuVaySecondaryColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVaySecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVaySurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVaySurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVaySurfaceContainerLowColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVaySurfaceContainerLowBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVaySurfaceContainerColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVaySurfaceContainerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVaySurfaceContainerHighColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVaySurfaceContainerHighBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVaySidebarColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVaySidebarBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayToolbarColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayToolbarBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayAppBarFrostedColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayAppBarFrostedBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayTextColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayTextSubtleColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayTextSubtleBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayTextVerySubtleColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayTextVerySubtleBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayDividerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayDividerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayBorderColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayOutlineColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOutlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayHoverColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVaySelectedColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="DuVaySelectedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="DuVaySelectedTextColor" ResourceKey="SystemColorHighlightTextColor" />
+            <SolidColorBrush x:Key="DuVaySelectedTextBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <StaticResource x:Key="DuVayErrorColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayErrorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayOnErrorColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayOnErrorBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayErrorContainerColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayErrorContainerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnErrorContainerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOnErrorContainerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVaySuccessColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVaySuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayOnSuccessColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayOnSuccessBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVaySuccessContainerColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVaySuccessContainerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnSuccessContainerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOnSuccessContainerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayInfoColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayInfoBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayOnInfoColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayOnInfoBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayInfoContainerColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayInfoContainerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnInfoContainerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOnInfoContainerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayWarningColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayWarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayOnWarningColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayOnWarningBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayWarningContainerColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayWarningContainerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnWarningContainerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOnWarningContainerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVaySecondaryContainerColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVaySecondaryContainerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnSecondaryContainerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOnSecondaryContainerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayTertiaryContainerColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayTertiaryContainerBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnTertiaryContainerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOnTertiaryContainerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayInverseSurfaceColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayInverseSurfaceBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayInverseOnSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayInverseOnSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayInversePrimaryColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="DuVayInversePrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="DuVayScrimColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayScrimBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnScrimColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayOnScrimBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayShadowColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayShadowColorBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayVideoPosterColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayVideoPosterBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVaySurfaceRaisedColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVaySurfaceRaisedBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayTextMutedColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="DuVayTextMutedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="DuVayPrimaryMutedColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayPrimaryMutedBrush" Color="{ThemeResource SystemColorWindowColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
