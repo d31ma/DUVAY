@@ -386,7 +386,8 @@ function emitCSharp({ scalars, themes, skins }) {
   for (const [name, skin] of skinsFor(skins, 'windows')) {
     L.push(`    public static class ${pascal(name)}`, '    {');
     for (const [n, v] of skin.fonts) L.push(`        public const string ${pascal(n)} = "${v}";`);
-    for (const [n, v] of skin.dimensions) L.push(`        public const double ${pascal(n)} = ${v};`);
+    const dimensions = skin.dimensions.filter(([n]) => !n.startsWith('radius'));
+    for (const [n, v] of dimensions) L.push(`        public const double ${pascal(n)} = ${v};`);
     for (const [n, v] of skin.durations) L.push(`        public const int ${pascal(n)}Duration = ${Math.round(v)};`);
     for (const [n, v] of skin.numbers) L.push(`        public const double ${pascal(n)} = ${v};`);
     L.push('    }');
@@ -397,9 +398,39 @@ function emitCSharp({ scalars, themes, skins }) {
 
 /* ── Linux / Rust ────────────────────────────────────────────────────── */
 
+const rustRecord = (indent, head, fields, values, tail) => [
+  `${indent}${head} {`,
+  ...fields.map((field, i) => `${indent}    ${field}: ${dbl(values[i])},`),
+  `${indent}}${tail}`,
+];
+
+function rustShadow(name, layers) {
+  const fields = ['offset_x', 'offset_y', 'blur', 'spread'];
+  const head = `        pub const ${screaming(name)}: &[ShadowLayer] = &[`;
+  if (layers.length === 1) {
+    const [first, ...rest] = rustRecord('        ', 'ShadowLayer', fields, layers[0], '];');
+    return [head + first.trim(), ...rest];
+  }
+  return [head, ...layers.flatMap((layer) => rustRecord('            ', 'ShadowLayer', fields, layer, ',')), '        ];'];
+}
+
+function rustEasing(name, points) {
+  return rustRecord('        ', `pub const ${screaming(name)}: Easing = Easing`, ['x1', 'y1', 'x2', 'y2'], points, ';');
+}
+
+const rustStructLines = (name, fields) => [
+  '#[derive(Debug, Clone, Copy, PartialEq)]',
+  `pub struct ${name} {`,
+  ...fields.map((field) => `    pub ${field}: f64,`),
+  '}',
+  '',
+];
+
 function emitRust({ scalars, themes, skins }) {
   const L = [];
   L.push(BANNER('//'), '', '#![allow(dead_code)]', '');
+  L.push(...rustStructLines('ShadowLayer', ['offset_x', 'offset_y', 'blur', 'spread']));
+  L.push(...rustStructLines('Easing', ['x1', 'y1', 'x2', 'y2']));
 
   L.push('/// Dimensions in logical pixels.');
   L.push('pub mod dimension {');
@@ -446,10 +477,13 @@ function emitRust({ scalars, themes, skins }) {
   L.push('/// Per-skin values: the part of a platform that is not shared.', 'pub mod skin {');
   for (const [name, skin] of skinsFor(skins, 'linux')) {
     L.push(`    pub mod ${name} {`);
+    L.push('        use super::super::{Easing, ShadowLayer};', '');
     for (const [n, v] of skin.fonts) L.push(`        pub const ${screaming(n)}: &str = "${v}";`);
     for (const [n, v] of skin.dimensions) L.push(`        pub const ${screaming(n)}: f64 = ${v.toFixed(1)};`);
     for (const [n, v] of skin.durations) L.push(`        pub const ${screaming(n)}: u32 = ${Math.round(v)};`);
     for (const [n, v] of skin.numbers) L.push(`        pub const ${screaming(n)}: f64 = ${v.toFixed(1)};`);
+    for (const [n, v] of skin.shadows) L.push(...rustShadow(n, v));
+    for (const [n, v] of skin.easings) L.push(...rustEasing(n, v));
     L.push('    }');
   }
   L.push('}', '');

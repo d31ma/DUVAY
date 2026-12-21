@@ -75,12 +75,13 @@ app references), not a runtime value, and it is separate from style. Both toolki
 `tokens/platform/01-web.json` is the brand baseline (fonts, motion, elevation, focus ring, switch,
 bar heights). The native emitter (`scripts/tokens-native.mjs`) emits it as `DuVaySkin.Brand` (Swift `DuVaySkin.Brand`, Kotlin `DuVaySkin.Brand`, C# `DuVaySkin.Brand`, Rust `skin::brand`)
 next to the platform's skin. No new token file is needed.
-
-The Swift and Kotlin outputs also carry, per skin, the shadows (`DuVayShadowLayer`, the colour is the
-theme's shadow colour) and the easing curves (`DuVayEasing`). `DuVaySkin.Brand` adds the DuVay corner
-radius scale; a platform skin has none, because `native` keeps the platform's own control shape. The
-components do not read these values yet. The C# and Rust outputs do not carry them yet. The patch is in
+The patch is in
 `/Volumes/ANVIL/Logs/DUVAY/duvay-style/tokens-native-brand.patch.md`. Since slice S0 every native package has `DuVaySkin.Brand`. The Windows resource file `Tokens.xaml` keeps only the Fluent skin keys.
+
+The Swift, Kotlin and Rust outputs also carry, per skin, the shadows (`DuVayShadowLayer`, the colour is the
+theme's shadow colour) and the easing curves (`DuVayEasing`; in Rust `ShadowLayer` and `Easing`). `DuVaySkin.Brand` adds the DuVay corner
+radius scale; a platform skin has none, because `native` keeps the platform's own control shape. The
+components do not read these values yet. The C# output does not carry them yet.
 
 ## State
 
@@ -88,7 +89,7 @@ components do not read these values yet. The C# and Rust outputs do not carry th
 |---|---|
 | Web | built (this change) |
 | Android | style value, accent rule, `brand` fonts (IBM Plex, system fallback) and `brand` motion times built; `DuVayTheme(style = ...)` passes the style to `DuVayTypography` and `DuVayMotion` |
-| Apple | built: `DuVayStyle`, `\.duvayStyle`, `.duvayStyle(_:)` (fonts, bar and switch height, motion, no material under `brand`). Shapes and elevation have no per-style value yet. |
+| Apple | built: `DuVayStyle`, `\.duvayStyle`, `.duvayStyle(_:)` (fonts, bar and switch height, motion, no material under `brand`). IBM Plex Sans is bundled (`apple/Sources/DuVay/Fonts`, see `SOURCE.txt`). The components do not read the brand shapes, shadows or easing curves yet. |
 | Windows | policy built (slice S2): `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core, tested. The WinUI wiring (theme dictionary property, backdrop) follows after `bun run windows:gate` |
 | GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration` |
 | Avalonia | follow-up slice (see the hub's slice list) |
