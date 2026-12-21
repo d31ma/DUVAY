@@ -42,6 +42,8 @@
 
 - C# tokens (Windows and Avalonia): every skin now carries shadows and easing curves, and `DuVaySkin.Brand` adds the corner radius scale. Components do not read them yet.
 
+- Windows accessibility: the brand accent no longer replaces the high-contrast accent (`DuVayThemeDictionary` and `DuVayAccentResources.Apply`). It is now written per theme, for Light and Dark only, and `DuVayThemeDictionary` follows the theme unless `Palette` is set.
+
 - Windows: style option `Native` (default) or `Brand`. `DuVayStylePolicy` and `DuVayStyle` in DuVay.Core pick accent, material, fonts and motion: Brand uses the brand accent (the accent option is ignored), the Brand fonts and motion, and never Mica or Acrylic. Set it on `DuVayThemeDictionary.DuVayStyle` and pass it to `DuVayMaterialBackdrop`. Flyouts opened by DuVay controls still use the native materials.
 
 ### Breaking

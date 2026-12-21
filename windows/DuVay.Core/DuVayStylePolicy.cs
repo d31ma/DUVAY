@@ -6,6 +6,9 @@ public static class DuVayStylePolicy
     public static DuVayColor? AccentOverride(DuVayStyle style, DuVayAccentSource source, DuVayPalette palette) =>
         DuVayAccent.Override(EffectiveSource(style, source), palette);
 
+    public static DuVayColor? ThemeAccent(DuVayStyle style, DuVayAccentSource source, DuVayPalette? pinned, DuVayTheme theme) =>
+        DuVayAccent.ForTheme(theme, AccentOverride(style, source, pinned ?? DuVayPalette.For(theme)));
+
     public static DuVayMaterialKind Material(DuVayStyle style, DuVaySurfaceKind surface, DuVayMaterialEnvironment environment) =>
         IsBrand(style) ? DuVayMaterialKind.Solid : DuVayMaterials.Choose(surface, environment);
 
