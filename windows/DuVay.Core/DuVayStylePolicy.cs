@@ -7,7 +7,7 @@ public static class DuVayStylePolicy
         DuVayAccent.Override(EffectiveSource(style, source), palette);
 
     public static DuVayColor? ThemeAccent(DuVayStyle style, DuVayAccentSource source, DuVayPalette? pinned, DuVayTheme theme) =>
-        DuVayAccent.ForTheme(theme, AccentOverride(style, source, pinned ?? DuVayPalette.For(theme)));
+        DuVayAccent.ForTheme(theme, AccentOverride(style, source, PaletteFor(pinned, theme)));
 
     public static DuVayMaterialKind Material(DuVayStyle style, DuVaySurfaceKind surface, DuVayMaterialEnvironment environment) =>
         IsBrand(style) ? DuVayMaterialKind.Solid : DuVayMaterials.Choose(surface, environment);
@@ -29,6 +29,8 @@ public static class DuVayStylePolicy
 
     public static int MotionSlowMilliseconds(DuVayStyle style) =>
         IsBrand(style) ? DuVaySkin.Brand.MotionDurationSlowDuration : DuVaySkin.Fluent.MotionDurationSlowDuration;
+
+    private static DuVayPalette PaletteFor(DuVayPalette? pinned, DuVayTheme theme) => pinned ?? DuVayPalette.For(theme);
 
     private static DuVayAccentSource EffectiveSource(DuVayStyle style, DuVayAccentSource source) =>
         IsBrand(style) ? DuVayAccentSource.Brand : source;

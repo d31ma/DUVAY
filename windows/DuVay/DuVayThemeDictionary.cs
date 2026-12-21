@@ -38,7 +38,7 @@ public sealed class DuVayThemeDictionary : ResourceDictionary
 
     public DuVayPalette Palette
     {
-        get => _palette ?? DuVayPalette.Light;
+        get => PinnedOrLight();
         set
         {
             _palette = value;
@@ -64,6 +64,8 @@ public sealed class DuVayThemeDictionary : ResourceDictionary
         this["DuVaySkinMotionDurationSlowDuration"] = ToDuration(DuVayStylePolicy.MotionSlowMilliseconds(_style));
         DuVayAccentResources.Apply(this, theme => DuVayStylePolicy.ThemeAccent(_style, _accentSource, _palette, theme));
     }
+
+    private DuVayPalette PinnedOrLight() => _palette ?? DuVayPalette.Light;
 
     private static Duration ToDuration(int milliseconds) => new(TimeSpan.FromMilliseconds(milliseconds));
 }
