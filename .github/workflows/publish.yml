@@ -70,8 +70,6 @@ jobs:
             echo "::error::Unexpected package name: $PACKAGE"
             exit 1
           fi
-          # package.json holds YY.MM.WWDD; the release and its tag are YY.MM.WW.DD.
-          # Releases made before that form keep their YY.WW.DD text.
           VERSION=$(bun sdk/release/release-name.mjs of "$PACKAGE_VERSION")
 
           TAG="v$VERSION"
@@ -94,8 +92,7 @@ jobs:
               exit 1
             fi
           else
-            # No tag yet, so this is a new release: only the new form passes.
-            bun sdk/release/release-name.mjs new "$PACKAGE_VERSION" > /dev/null
+            bun sdk/release/release-name.mjs new "$PACKAGE_VERSION"
           fi
 
           echo "should_publish=true" >> "$GITHUB_OUTPUT"

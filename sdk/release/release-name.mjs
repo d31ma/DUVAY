@@ -2,8 +2,13 @@ import { pathToFileURL } from 'node:url';
 import { ReleaseVersion } from './release-version.mjs';
 
 export class ReleaseName {
+  /** @type {RegExp} */
   static OLD_FORM = /^[0-9]{2}\.[0-9]{2}\.[0-9]{2}(-[1-9][0-9]*)?$/;
+  /** @type {RegExp} */
   static PACKAGE_FORM = /^[0-9]{2}\.[1-9][0-9]?\.[1-9][0-9]{2}(-[1-9][0-9]*)?$/;
+  /** @type {ReleaseVersion} */
+  static BEFORE_EVERY_RELEASE = ReleaseVersion.fromDate(2000, 1, 1);
+  /** @type {string} */
   static HELP = 'usage: release-name.mjs of|new <package version> | advances <latest release> <incoming release>';
 
   /**
@@ -11,7 +16,7 @@ export class ReleaseName {
    * @returns {string}
    */
   static of(version) {
-    return ReleaseName.OLD_FORM.test(version) ? version : ReleaseVersion.parse(version).fourPart();
+    return ReleaseName.#named(version);
   }
 
   /**
@@ -29,21 +34,34 @@ export class ReleaseName {
    * @returns {boolean}
    */
   static advances(latest, incoming) {
-    return ReleaseVersion.isValid(incoming) && ReleaseName.#isNotOlder(latest, incoming);
+    return ReleaseVersion.compare(ReleaseName.#dated(incoming), ReleaseName.#dated(latest)) >= 0;
+  }
+
+  /** @param {string[]} argv */
+  static main(argv) {
+    process.stdout.write(`${ReleaseName.#command(argv)}\n`);
   }
 
   /**
-   * @param {string[]} argv
-   * @returns {number}
+   * @param {string} version
+   * @returns {string}
    */
-  static main(argv) {
-    try {
-      process.stdout.write(`${ReleaseName.#command(argv)}\n`);
-      return 0;
-    } catch (error) {
-      process.stderr.write(`${String(error)}\n`);
-      return 1;
+  static #named(version) {
+    if (ReleaseName.OLD_FORM.test(version)) {
+      return version;
     }
+    return ReleaseVersion.parse(version).fourPart();
+  }
+
+  /**
+   * @param {string} name
+   * @returns {ReleaseVersion}
+   */
+  static #dated(name) {
+    if (ReleaseVersion.isValid(name)) {
+      return ReleaseVersion.parse(name);
+    }
+    return ReleaseName.BEFORE_EVERY_RELEASE;
   }
 
   /**
@@ -70,17 +88,8 @@ export class ReleaseName {
       throw new Error(`release version \`${version}\` is not valid for a new release: package.json takes YY.MM.WWDD, with an optional -N`);
     }
   }
-
-  /**
-   * @param {string} latest
-   * @param {string} incoming
-   * @returns {boolean}
-   */
-  static #isNotOlder(latest, incoming) {
-    return !ReleaseVersion.isValid(latest) || ReleaseVersion.compare(ReleaseVersion.parse(incoming), ReleaseVersion.parse(latest)) >= 0;
-  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  process.exitCode = ReleaseName.main(process.argv.slice(2));
+  ReleaseName.main(process.argv.slice(2));
 }

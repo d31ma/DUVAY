@@ -54,9 +54,7 @@ jobs:
         with:
           bun-version: 1.3.11
 
-      # The rule comes from this workflow's commit, so that an older tag, which
-      # does not hold it, can still be deployed again.
-      - name: Checkout release tooling
+      - name: Checkout release tooling from this workflow's commit
         uses: actions/checkout@v7
         with:
           path: tooling
@@ -170,7 +168,6 @@ jobs:
               echo "::error::Latest version $VERSION already identifies a different source."
               exit 1
             fi
-            # Versions are ordered by the date they name, never as numbers.
             UPDATE_LATEST=$(bun tooling/sdk/release/release-name.mjs advances "$LATEST_VERSION" "$VERSION")
           fi
 
