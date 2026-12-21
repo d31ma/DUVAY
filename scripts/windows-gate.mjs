@@ -72,7 +72,8 @@ if (sync) {
 
 console.log(`→ running conformance on ${HOST}`);
 // A per-user SDK in %USERPROFILE%\.dotnet9 is put first on PATH when it is
-// there (a host whose system-wide SDK is too old). Otherwise the system SDK runs.
+// there (a host whose system-wide SDK is too old). Otherwise the system SDK
+// runs, found in Program Files because the SSH shell may not have it on PATH.
 const test = await remote(WindowsGateCommands.test());
 console.log(test.text.trim());
 if (test.code !== 0) {

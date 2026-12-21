@@ -21,6 +21,15 @@ describe('the Windows gate commands', () => {
     expect(script).toContain('dotnet test DuVay.Core.Tests\\DuVay.Core.Tests.csproj --nologo\nexit $LASTEXITCODE');
   });
 
+  test.each(['test', 'build'])('%s finds the system SDK when the SSH PATH has no dotnet', (name) => {
+    expect(decode(WindowsGateCommands[name]())).toContain('$env:PATH = "$env:ProgramFiles\\dotnet;$env:PATH"');
+  });
+
+  test.each(['test', 'build'])('%s fails when dotnet never ran', (name) => {
+    const script = decode(WindowsGateCommands[name]());
+    expect(script).toMatch(/\$global:LASTEXITCODE = 1\ndotnet /);
+  });
+
   test('build compiles the WinUI library from clean', () => {
     expect(decode(WindowsGateCommands.build())).toContain('dotnet build DuVay\\DuVay.csproj --nologo -v m --no-incremental');
   });
