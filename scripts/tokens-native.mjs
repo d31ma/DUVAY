@@ -145,15 +145,49 @@ function firstFamily(stack) {
   return first.replace(/^['"]|['"]$/g, '');
 }
 
+/** `0 8px 24px var(--w-shadow-color), …` → one [x, y, blur, spread] per layer. The colour is the theme's. */
+function shadowLayers(value) {
+  return String(value).split(',').map((layer) => {
+    const match = /^(.*)\s+var\(--w-shadow-color\)$/.exec(layer.trim());
+    const lengths = match ? match[1].split(/\s+/).map(toNumber) : [];
+    if (lengths.length < 3 || lengths.length > 4 || lengths.includes(null)) {
+      throw new Error(`unsupported shadow layer: ${layer.trim()}`);
+    }
+    const [x, y, blur, spread = 0] = lengths;
+    return [x, y, blur, spread];
+  });
+}
+
+/** `cubic-bezier(0.2, 0, 0, 1)` → [0.2, 0, 0, 1]. */
+function easingPoints(value) {
+  const match = /^cubic-bezier\(([^)]+)\)$/.exec(String(value).trim());
+  const points = match ? match[1].split(',').map(Number) : [];
+  if (points.length !== 4 || points.some(Number.isNaN)) throw new Error(`unsupported easing: ${value}`);
+  return points;
+}
+
+/**
+ * The tokens one skin emits. The web baseline takes its shape, elevation and
+ * motion from the shared tokens, so the brand skin adds those to its own.
+ */
+function skinEntries(doc, base, skinName) {
+  const own = new Map([...tokenEntries(doc)].map(([name, token]) => [name, token.$value]));
+  if (skinName !== 'brand') return own;
+  const shared = [...base].filter(([name]) => /^(radius|shadow-|motion-ease-|motion-duration)/.test(name) && !own.has(name));
+  return new Map([...own, ...shared]);
+}
+
 /** One skin's values, split by kind so each emitter picks its own idiom. */
-function skinValues(doc, base) {
-  const map = new Map(base);
-  for (const [name, token] of tokenEntries(doc)) map.set(name, token.$value);
-  const skin = { dimensions: [], durations: [], numbers: [], fonts: [] };
-  for (const [name, token] of tokenEntries(doc)) {
-    const value = String(resolveValue(token.$value, map) ?? token.$value);
+function skinValues(doc, base, skinName) {
+  const entries = skinEntries(doc, base, skinName);
+  const map = new Map([...base, ...entries]);
+  const skin = { dimensions: [], durations: [], numbers: [], fonts: [], shadows: [], easings: [] };
+  for (const [name, raw] of entries) {
+    if (/^shadow-/.test(name)) { skin.shadows.push([name, shadowLayers(raw)]); continue; }
+    const value = String(resolveValue(raw, map) ?? raw);
     if (/^font-family/.test(name)) { skin.fonts.push([name, firstFamily(value)]); continue; }
-    if (/^(shadow-|transition-|motion-ease-|focus-ring-(color|shadow))/.test(name) || value.includes('var(')) continue;
+    if (/^motion-ease-/.test(name)) { skin.easings.push([name, easingPoints(value)]); continue; }
+    if (/^(transition-|focus-ring-(color|shadow))/.test(name) || value.includes('var(')) continue;
     const ms = toMillis(value);
     if (ms !== null) { skin.durations.push([name, ms]); continue; }
     const n = toNumber(value);
@@ -169,7 +203,7 @@ function skinModel(docs, base) {
   for (const doc of docs.filter((d) => /^src\/platforms\//.test(meta(d).target ?? ''))) {
     const file = meta(doc).target.replace(/^src\/platforms\/|\.css$/g, '');
     const name = SKIN_NAMES[file] ?? file;
-    if (SKIN_TARGETS[file]) skins[name] = { target: SKIN_TARGETS[file], ...skinValues(doc, base) };
+    if (SKIN_TARGETS[file]) skins[name] = { target: SKIN_TARGETS[file], ...skinValues(doc, base, name) };
   }
   return skins;
 }
@@ -182,9 +216,16 @@ ${lang} Source of truth: tokens/**/*.json. Regenerate with \`bun run tokens:nati
 
 /* ── Apple / Swift ───────────────────────────────────────────────────── */
 
+const swiftShadow = ([x, y, blur, spread]) => `DuVayShadowLayer(offsetX: ${x}, offsetY: ${y}, blur: ${blur}, spread: ${spread})`;
+
 function emitSwift({ scalars, themes, skins }) {
   const L = [];
-  L.push(BANNER('//'), '', 'import SwiftUI', '', 'public enum DuVayTokens {', '');
+  L.push(BANNER('//'), '', 'import SwiftUI', '');
+  L.push('public struct DuVayShadowLayer: Equatable, Sendable {');
+  for (const field of ['offsetX', 'offsetY', 'blur', 'spread']) L.push(`    public let ${field}: CGFloat`);
+  L.push('}', '', 'public struct DuVayEasing: Equatable, Sendable {');
+  for (const field of ['x1', 'y1', 'x2', 'y2']) L.push(`    public let ${field}: Double`);
+  L.push('}', '', 'public enum DuVayTokens {', '');
 
   L.push('    // MARK: - Dimensions (points)');
   for (const [n, v] of scalars.dimensions) L.push(`    public static let ${camel(n)}: CGFloat = ${v}`);
@@ -224,6 +265,8 @@ function emitSwift({ scalars, themes, skins }) {
     for (const [n, v] of skin.dimensions) L.push(`        public static let ${camel(n)}: CGFloat = ${v}`);
     for (const [n, v] of skin.durations) L.push(`        public static let ${camel(n)}: TimeInterval = ${+(v / 1000).toFixed(4)}`);
     for (const [n, v] of skin.numbers) L.push(`        public static let ${camel(n)}: Double = ${v}`);
+    for (const [n, v] of skin.shadows) L.push(`        public static let ${camel(n)}: [DuVayShadowLayer] = [${v.map(swiftShadow).join(', ')}]`);
+    for (const [n, [x1, y1, x2, y2]] of skin.easings) L.push(`        public static let ${camel(n)} = DuVayEasing(x1: ${x1}, y1: ${y1}, x2: ${x2}, y2: ${y2})`);
     L.push('    }');
   }
   L.push('}', '');
@@ -245,7 +288,10 @@ const dbl = (v) => (Number.isInteger(v) ? `${v}.0` : `${v}`);
  */
 function emitKotlin({ scalars, themes, skins }) {
   const L = [];
-  L.push(BANNER('//'), '', 'package ma.del.duvay', '', 'object DuVayTokens {', '');
+  L.push(BANNER('//'), '', 'package ma.del.duvay', '');
+  L.push('data class DuVayShadowLayer(val offsetX: Double, val offsetY: Double, val blur: Double, val spread: Double)', '');
+  L.push('data class DuVayEasing(val x1: Double, val y1: Double, val x2: Double, val y2: Double)', '');
+  L.push('object DuVayTokens {', '');
 
   L.push('    // Dimensions (dp)');
   for (const [n, v] of scalars.dimensions) L.push(`    const val ${camel(n)}: Double = ${dbl(v)}`);
@@ -285,6 +331,11 @@ function emitKotlin({ scalars, themes, skins }) {
     for (const [n, v] of skin.dimensions) L.push(`        const val ${camel(n)}: Double = ${dbl(v)}`);
     for (const [n, v] of skin.durations) L.push(`        const val ${camel(n)}Ms: Int = ${Math.round(v)}`);
     for (const [n, v] of skin.numbers) L.push(`        const val ${camel(n)}: Double = ${dbl(v)}`);
+    for (const [n, v] of skin.shadows) {
+      const layers = v.map((layer) => `DuVayShadowLayer(${layer.map(dbl).join(', ')})`);
+      L.push(`        val ${camel(n)} = listOf(${layers.join(', ')})`);
+    }
+    for (const [n, v] of skin.easings) L.push(`        val ${camel(n)} = DuVayEasing(${v.map(dbl).join(', ')})`);
     L.push('    }');
   }
   L.push('}', '');

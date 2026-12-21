@@ -3,6 +3,20 @@
 
 import SwiftUI
 
+public struct DuVayShadowLayer: Equatable, Sendable {
+    public let offsetX: CGFloat
+    public let offsetY: CGFloat
+    public let blur: CGFloat
+    public let spread: CGFloat
+}
+
+public struct DuVayEasing: Equatable, Sendable {
+    public let x1: Double
+    public let y1: Double
+    public let x2: Double
+    public let y2: Double
+}
+
 public enum DuVayTokens {
 
     // MARK: - Dimensions (points)
@@ -429,11 +443,23 @@ public enum DuVaySkin {
         public static let skinSwitchTrackH: CGFloat = 14
         public static let skinSwitchTrackW: CGFloat = 40
         public static let topbarHeight: CGFloat = 56
+        public static let radiusSm: CGFloat = 2
+        public static let radius: CGFloat = 4
+        public static let radiusMd: CGFloat = 6
+        public static let radiusLg: CGFloat = 8
+        public static let radiusXl: CGFloat = 12
+        public static let radiusPill: CGFloat = 999
         public static let motionDuration: TimeInterval = 0.18
         public static let motionDurationFast: TimeInterval = 0.12
         public static let motionDurationSlow: TimeInterval = 0.26
         public static let letterSpacingNormal: Double = 0
         public static let lineHeightNormal: Double = 1.6
+        public static let shadowLg: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 20, blur: 60, spread: 0)]
+        public static let shadowMd: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 8, blur: 24, spread: 0)]
+        public static let shadowSm: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 1, blur: 0, spread: 0)]
+        public static let motionEaseEnter = DuVayEasing(x1: 0, y1: 0, x2: 0.2, y2: 1)
+        public static let motionEaseExit = DuVayEasing(x1: 0.4, y1: 0, x2: 1, y2: 1)
+        public static let motionEaseStandard = DuVayEasing(x1: 0.2, y1: 0, x2: 0, y2: 1)
     }
     public enum Ios {
         public static let fontFamily: String = "-apple-system"
@@ -451,6 +477,12 @@ public enum DuVaySkin {
         public static let motionDuration: TimeInterval = 0.35
         public static let motionDurationSlow: TimeInterval = 0.5
         public static let lineHeightNormal: Double = 1.29
+        public static let shadowSm: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 0.5, blur: 0, spread: 0)]
+        public static let shadowMd: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 4, blur: 16, spread: 0)]
+        public static let shadowLg: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 12, blur: 40, spread: 0)]
+        public static let motionEaseStandard = DuVayEasing(x1: 0.32, y1: 0.72, x2: 0, y2: 1)
+        public static let motionEaseEnter = DuVayEasing(x1: 0.32, y1: 0.72, x2: 0, y2: 1)
+        public static let motionEaseExit = DuVayEasing(x1: 0.4, y1: 0, x2: 0.6, y2: 1)
     }
     public enum Macos {
         public static let fontFamily: String = "-apple-system"
@@ -469,5 +501,11 @@ public enum DuVaySkin {
         public static let motionDuration: TimeInterval = 0.18
         public static let motionDurationSlow: TimeInterval = 0.25
         public static let lineHeightNormal: Double = 1.35
+        public static let shadowSm: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 0.5, blur: 0, spread: 0)]
+        public static let shadowMd: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 2, blur: 8, spread: 0)]
+        public static let shadowLg: [DuVayShadowLayer] = [DuVayShadowLayer(offsetX: 0, offsetY: 16, blur: 48, spread: 0)]
+        public static let motionEaseStandard = DuVayEasing(x1: 0.25, y1: 0.1, x2: 0.25, y2: 1)
+        public static let motionEaseEnter = DuVayEasing(x1: 0, y1: 0, x2: 0.2, y2: 1)
+        public static let motionEaseExit = DuVayEasing(x1: 0.4, y1: 0, x2: 1, y2: 1)
     }
 }
