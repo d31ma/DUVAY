@@ -39,6 +39,7 @@ public enum DuVayControlSize: String, Sendable, CaseIterable {
 }
 
 public struct DuVayButton<Label: View>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @Environment(\.isEnabled) private var isEnabled
 
@@ -81,16 +82,12 @@ public struct DuVayButton<Label: View>: View {
             .padding(.horizontal, DuVayTokens.space4)
             .foregroundStyle(foreground)
             .background(background)
-            .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
+            .clipShape(DuVayLook(style: style).controlShape)
             .overlay(
-                RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous)
+                DuVayLook(style: style).controlShape
                     .strokeBorder(border, lineWidth: variant == .outlined ? 1 : 0)
             )
-            .shadow(
-                color: variant == .elevated ? palette.shadowColor : .clear,
-                radius: variant == .elevated ? 8 : 0,
-                y: variant == .elevated ? 2 : 0
-            )
+            .modifier(DuVayElevationModifier(elevation: .low, active: variant == .elevated))
         }
         .buttonStyle(.plain)
         // A loading button stays in the accessibility tree but stops

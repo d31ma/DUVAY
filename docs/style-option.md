@@ -93,3 +93,22 @@ components do not read these values yet. The C# output does not carry them yet.
 | Windows | built: `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core; `DuVayThemeDictionary` (accent, fonts, motion times) and style overloads of `DuVayMaterialBackdrop`. The flyouts that DuVay controls open themselves still use `native` materials. The brand accent comes from the `Palette` property (default `Light`) and replaces the theme accent, also in high contrast, so set `Palette` when the theme changes. Shapes and elevation have no per-style value yet. |
 | GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration`; the widgets do not apply them yet |
 | Avalonia | built: `DuVayStyle` in `DuVayTheme.Apply`; `brand` uses the brand accent and the brand font (IBM Plex Sans, not bundled). Brand shapes, motion and elevation are not styled yet |
+
+## Shape, elevation and motion in components (Apple and Android)
+
+Each platform has one provider that components ask: `DuVayLook` (Swift and Kotlin).
+
+| Part | `brand` | `native` |
+|---|---|---|
+| Apple control shape (button, icon button, outlined text field, picker, code box) | brand radius | capsule on iOS, radius 6 on macOS. SwiftUI has no value to read, so these two are fixed here |
+| Apple containers (card, list, banner, panel, text area, filled text field) | brand radius scale | the token radius scale (the same numbers) |
+| Apple shadow | brand offsets and blur, theme shadow colour | the iOS or macOS skin offsets and blur, system shadow colour |
+| Apple animation | brand standard curve and time | SwiftUI `.default` (also new on checkbox, radio, chip and field focus changes) |
+| Android shape | brand radius | the Material 3 component default |
+| Android card elevation | brand value | the Material 3 default |
+| Android easing | brand standard curve | the Compose default curve |
+
+Reduced motion removes the animation under both styles. Not yet styled: the Android bottom sheet,
+drawer and date and time pickers, and Material 3 internal animations (switch, ripple).
+
+This section replaces the "components do not read these values yet" notes above, for Apple and Android only.

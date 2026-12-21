@@ -18,6 +18,7 @@ import DuVayTokens
 /// The visible glyph is smaller than the hit target on purpose: HIG requires
 /// 44pt of touchable area, but a 44pt glyph looks enormous.
 public struct DuVayIconButton: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @Environment(\.isEnabled) private var isEnabled
 
@@ -48,7 +49,7 @@ public struct DuVayIconButton: View {
                 .frame(width: size.height, height: size.height)
                 .foregroundStyle(variant == .filled ? palette.onAccent : palette.text)
                 .background(variant == .filled ? palette.accentBg : .clear)
-                .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
+                .clipShape(DuVayLook(style: style).controlShape)
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
@@ -63,6 +64,7 @@ public struct DuVayIconButton: View {
 // MARK: - Checkbox
 
 public struct DuVayCheckbox: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @Environment(\.isEnabled) private var isEnabled
 
@@ -80,10 +82,10 @@ public struct DuVayCheckbox: View {
         } label: {
             HStack(spacing: DuVayTokens.space2) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: DuVayTokens.radiusSm, style: .continuous)
+                    RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.small), style: .continuous)
                         .strokeBorder(isOn ? .clear : palette.outline, lineWidth: 1)
                         .background(
-                            RoundedRectangle(cornerRadius: DuVayTokens.radiusSm, style: .continuous)
+                            RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.small), style: .continuous)
                                 .fill(isOn ? palette.accentBg : .clear)
                         )
                     if isOn {
@@ -93,6 +95,7 @@ public struct DuVayCheckbox: View {
                     }
                 }
                 .frame(width: 20, height: 20)
+                .modifier(DuVayMotionModifier(value: isOn))
 
                 Text(label)
                     .duvayFont(size: DuVayTokens.fontBase)
@@ -146,6 +149,7 @@ public struct DuVayToggle: View {
 // MARK: - RadioGroup
 
 public struct DuVayRadioGroup<Value: Hashable>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
 
     @Binding private var selection: Value
@@ -177,6 +181,7 @@ public struct DuVayRadioGroup<Value: Hashable>: View {
                                 )
                         }
                         .frame(width: 20, height: 20)
+                        .modifier(DuVayMotionModifier(value: selection == option.value))
 
                         Text(option.label)
                             .duvayFont(size: DuVayTokens.fontBase)
@@ -244,6 +249,7 @@ public enum DuVayFieldVariant: String, Sendable, CaseIterable {
 }
 
 public struct DuVayTextField: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @Environment(\.isEnabled) private var isEnabled
     @FocusState private var focused: Bool
@@ -293,7 +299,8 @@ public struct DuVayTextField: View {
             .background(variant == .filled ? palette.surfaceContainerHigh : .clear)
             .overlay(alignment: .bottom) { underline }
             .overlay { outline }
-            .clipShape(RoundedRectangle(cornerRadius: shapeRadius, style: .continuous))
+            .modifier(DuVayMotionModifier(value: focused))
+            .clipShape(shape)
 
             if let error {
                 Text(error)
@@ -309,8 +316,13 @@ public struct DuVayTextField: View {
         .accessibilityValue(Text(error.map { "\(text). Error: \($0)" } ?? text))
     }
 
-    private var shapeRadius: CGFloat {
-        variant == .underlined ? 0 : DuVayTokens.radius
+    private var shape: DuVayControlShape {
+        let look = DuVayLook(style: style)
+        switch variant {
+        case .outlined: return look.controlShape
+        case .filled: return DuVayControlShape(radius: look.cornerRadius(.medium))
+        case .underlined: return DuVayControlShape(radius: 0)
+        }
     }
 
     /// --w-outline, not --w-border: this is the control boundary and carries
@@ -322,7 +334,7 @@ public struct DuVayTextField: View {
 
     @ViewBuilder private var outline: some View {
         if variant == .outlined {
-            RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous)
+            DuVayLook(style: style).controlShape
                 .strokeBorder(strokeColor, lineWidth: focused ? 2 : 1)
         }
     }
@@ -339,6 +351,7 @@ public struct DuVayTextField: View {
 // MARK: - TextArea
 
 public struct DuVayTextArea: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @FocusState private var focused: Bool
 
@@ -367,10 +380,11 @@ public struct DuVayTextArea: View {
                 .frame(minHeight: minHeight)
                 .background(palette.surface)
                 .overlay(
-                    RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous)
+                    RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous)
                         .strokeBorder(focused ? palette.accentBg : palette.outline, lineWidth: focused ? 2 : 1)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
+                .modifier(DuVayMotionModifier(value: focused))
+                .clipShape(RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(label))
@@ -385,6 +399,7 @@ public struct DuVayTextArea: View {
 /// or menu on iOS depending on context — the platform's own affordance rather
 /// than a redrawn dropdown.
 public struct DuVayPicker<Value: Hashable>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
 
     @Binding private var selection: Value
@@ -415,7 +430,7 @@ public struct DuVayPicker<Value: Hashable>: View {
             .frame(height: DuVayTokens.sizeMd)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(
-                RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous)
+                DuVayLook(style: style).controlShape
                     .strokeBorder(palette.outline, lineWidth: 1)
             )
         }

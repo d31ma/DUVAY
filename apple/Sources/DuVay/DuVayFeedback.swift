@@ -16,6 +16,7 @@ import DuVayTokens
 /// An inline, non-blocking message. Distinct from `DuVayAlertDialog`, which
 /// interrupts.
 public struct DuVayBanner<Content: View>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
 
     private let status: DuVayStatus
@@ -57,9 +58,9 @@ public struct DuVayBanner<Content: View>: View {
         .padding(DuVayTokens.space3)
         .foregroundStyle(palette.text)
         .background(background)
-        .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous)
+            RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous)
                 .strokeBorder(accent.opacity(0.4), lineWidth: 1)
         )
         // Errors interrupt; everything else is announced when convenient.
@@ -242,6 +243,7 @@ public struct DuVaySheet<Content: View>: View {
 /// Auto-dismiss is opt-in and never the only way out: a message that vanishes
 /// on a timer is unusable for someone reading with a screen reader.
 public struct DuVayToast: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
 
     private let message: String
@@ -271,8 +273,8 @@ public struct DuVayToast: View {
         .padding(.horizontal, DuVayTokens.space4)
         .padding(.vertical, DuVayTokens.space3)
         .background(palette.inverseSurface)
-        .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
-        .shadow(color: palette.shadowColor, radius: 12, y: 4)
+        .clipShape(RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous))
+        .modifier(DuVayElevationModifier(elevation: .high, active: true))
         .accessibilityElement(children: .combine)
     }
 }
@@ -336,6 +338,7 @@ public struct DuVayMenuItem: Identifiable {
 
 /// A grouped list of rows.
 public struct DuVayList<Content: View>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     private let content: Content
 
@@ -346,9 +349,9 @@ public struct DuVayList<Content: View>: View {
     public var body: some View {
         VStack(spacing: 0) { content }
             .background(palette.surfaceContainer)
-            .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radiusLg, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.large), style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: DuVayTokens.radiusLg, style: .continuous)
+                RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.large), style: .continuous)
                     .strokeBorder(palette.border, lineWidth: 1)
             )
     }

@@ -4,6 +4,9 @@
 
 ### Changed
 
+- Apple and Android components now read shape, elevation and motion from the style
+  (`DuVayLook`). `brand` draws the DuVay values. `native` uses the platform's own
+  control shape, shadow and curve. See `docs/style-option.md`.
 - `bun run verify` also checks that the Linux GTK crate is formatted
   (`cargo fmt --check`), so it now needs cargo and rustfmt. The token build
   writes `linux/src/tokens.rs` already formatted.

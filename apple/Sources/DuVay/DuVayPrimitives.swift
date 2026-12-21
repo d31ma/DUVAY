@@ -215,6 +215,7 @@ public struct DuVayChip: View {
         )
         .contentShape(Capsule())
         .modifier(TapIfInteractive(onTap: onTap, selected: selected))
+        .modifier(DuVayMotionModifier(value: selected))
     }
 }
 
@@ -240,6 +241,7 @@ private struct TapIfInteractive: ViewModifier {
 /// A surface container. Elevation comes from the theme's shadow colour so it
 /// stays correct in dark and high-contrast.
 public struct DuVayCard<Content: View>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
 
     private let elevated: Bool
@@ -257,15 +259,11 @@ public struct DuVayCard<Content: View>: View {
             .padding(DuVayTokens.space4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(palette.surfaceContainer)
-            .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radiusLg, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.large), style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: DuVayTokens.radiusLg, style: .continuous)
+                RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.large), style: .continuous)
                     .strokeBorder(bordered ? palette.border : .clear, lineWidth: 1)
             )
-            .shadow(
-                color: elevated ? palette.shadowColor : .clear,
-                radius: elevated ? 12 : 0,
-                y: elevated ? 4 : 0
-            )
+            .modifier(DuVayElevationModifier(elevation: .medium, active: elevated))
     }
 }
