@@ -105,7 +105,7 @@ public sealed class DuVayLook
             return;
         }
 
-        styles.Add(TransitionStyle(selector => selector.Is<Button>(), BrandPress()));
+        styles.Add(TransitionStyle(selector => selector.OfType<Button>(), BrandPress()));
     }
 
     private static Transitions BrandPress()

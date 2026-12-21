@@ -1,8 +1,6 @@
 use crate::style::Style;
 use crate::tokens::{palette, skin, Rgba, ShadowLayer, Theme};
 
-/// The shape, shadow and motion CSS that `Style::Brand` puts over the theme.
-/// `Style::Native` has none, so the libadwaita values stay.
 pub struct Look {
     style: Style,
     animations: bool,
@@ -24,7 +22,7 @@ impl Look {
 
     fn shape() -> String {
         format!(
-            "button:not(.circular), entry, spinbutton, .duvay-textarea {{ border-radius: {}px; }}\n\
+            "button.duvay-button, button.duvay-breadcrumb, entry, spinbutton, .duvay-textarea {{ border-radius: {}px; }}\n\
              popover > contents, toast {{ border-radius: {}px; }}\n\
              .card, list.boxed-list, dialog sheet {{ border-radius: {}px; }}\n",
             skin::brand::RADIUS,

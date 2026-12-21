@@ -24,6 +24,13 @@ fn brand_controls_use_the_brand_radius() {
 }
 
 #[test]
+fn brand_radius_leaves_joined_buttons_of_the_theme_alone() {
+    let css = brand_css(true, Theme::Light);
+    assert!(css.contains("button.duvay-button, button.duvay-breadcrumb, entry"));
+    assert!(!css.contains("button:not(.circular)"));
+}
+
+#[test]
 fn brand_cards_use_the_large_radius_and_the_brand_shadow() {
     let css = brand_css(true, Theme::Light);
     assert!(css.contains("border-radius: 12px;"));

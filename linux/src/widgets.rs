@@ -38,9 +38,6 @@ pub fn duvay_init() {
     duvay_apply_look();
 }
 
-/// Brand style puts the brand corner radius, shadows and motion over the
-/// theme. GTK itself stops CSS animations when the system asks for reduced
-/// motion; the brand motion rule is then left out too.
 fn duvay_apply_look() {
     let animations =
         gtk::Settings::default().is_some_and(|settings| settings.is_gtk_enable_animations());
@@ -72,7 +69,6 @@ fn duvay_theme() -> crate::tokens::Theme {
 
 /// Brand style (or the brand accent option) replaces libadwaita's system
 /// accent colours with the brand accent. Call again after `set_style`.
-/// The brand shapes, shadows and motion are read once, by `duvay_init`.
 pub fn duvay_apply_style() {
     let dark = adw::StyleManager::default().is_dark();
     let css = crate::current_style().accent_css(crate::current_accent_source(), dark);

@@ -121,7 +121,7 @@ This section replaces the "components do not read these values yet" notes above,
 
 | Part | Avalonia `brand` | GTK `brand` |
 |---|---|---|
-| Control radius | Fluent `ControlCornerRadius` = 4 | buttons, entries, spin buttons, text area = 4 |
+| Control radius | Fluent `ControlCornerRadius` = 4 | DuVay buttons and breadcrumbs, entries, spin buttons, text area = 4. Other buttons keep the theme's radius, so joined button groups stay joined |
 | Overlay and card radius | Fluent `OverlayCornerRadius` = 8 | popover and toast 8; card, boxed list and dialog 12 |
 | Shadow | flyout, tooltip and context menu: brand medium, theme shadow colour | card and popover: medium; dialog: large. None added in high contrast |
 | Motion | the button press uses the brand time and curve | buttons, entries, rows, switches, checks and radios use the brand time and curve |

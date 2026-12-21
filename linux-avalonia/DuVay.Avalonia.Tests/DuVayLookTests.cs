@@ -83,6 +83,42 @@ public class DuVayLookTests
         Assert.Equal(default, border.BoxShadow);
     }
 
+    [AvaloniaFact]
+    public void BrandMotionLeavesTheCheckBoxAlone()
+    {
+        Application app = Application.Current!;
+        DuVayTheme.Apply(app, DuVayAccentSource.System, DuVayStyle.Brand, false);
+        CheckBox box = new() { Content = "Save" };
+        Window window = new() { Content = box };
+        window.Show();
+        window.CaptureRenderedFrame();
+        Assert.Empty(box.Transitions ?? new Transitions());
+    }
+
+    [AvaloniaFact]
+    public void BrandToolTipCastsTheBrandShadow()
+    {
+        Border border = ShowBorder(new ToolTip { Content = "Save" });
+        Assert.Equal(DuVaySkin.Brand.ShadowMd[0].OffsetY, border.BoxShadow[0].OffsetY);
+    }
+
+    [AvaloniaFact]
+    public void BrandContextMenuCastsTheBrandShadow()
+    {
+        Border border = ShowBorder(new ContextMenu());
+        Assert.Equal(DuVaySkin.Brand.ShadowMd[0].OffsetY, border.BoxShadow[0].OffsetY);
+    }
+
+    private static Border ShowBorder(Control control)
+    {
+        Application app = Application.Current!;
+        DuVayTheme.Apply(app, DuVayAccentSource.System, DuVayStyle.Brand, false);
+        Window window = new() { Content = control };
+        window.Show();
+        window.CaptureRenderedFrame();
+        return control.GetVisualDescendants().OfType<Border>().First();
+    }
+
     private static Border ShowFlyoutBorder(DuVayStyle style)
     {
         Application app = Application.Current!;
