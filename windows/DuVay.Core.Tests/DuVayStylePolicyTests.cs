@@ -71,6 +71,36 @@ public class DuVayStylePolicyTests
         Assert.NotEqual(DuVayStylePolicy.FontFamily(DuVayStyle.Native), DuVayStylePolicy.FontFamily(DuVayStyle.Brand));
     }
 
+    [Theory]
+    [InlineData(DuVayStyle.Native, DuVayAccentSource.System)]
+    [InlineData(DuVayStyle.Native, DuVayAccentSource.Brand)]
+    [InlineData(DuVayStyle.Brand, DuVayAccentSource.System)]
+    [InlineData(DuVayStyle.Brand, DuVayAccentSource.Brand)]
+    public void HighContrastAlwaysKeepsTheSystemColours(DuVayStyle style, DuVayAccentSource source)
+    {
+        Assert.Null(DuVayStylePolicy.ThemeAccent(style, source, null, DuVayTheme.HighContrast));
+        Assert.Null(DuVayStylePolicy.ThemeAccent(style, source, DuVayPalette.Light, DuVayTheme.HighContrast));
+    }
+
+    [Fact]
+    public void HighContrastRefusesAnAccentTheAppPassesIn()
+    {
+        Assert.Null(DuVayAccent.ForTheme(DuVayTheme.HighContrast, DuVayPalette.Light.AccentBg));
+    }
+
+    [Fact]
+    public void TheBrandAccentFollowsTheTheme()
+    {
+        Assert.Equal(DuVayPalette.Light.AccentBg, DuVayStylePolicy.ThemeAccent(DuVayStyle.Brand, DuVayAccentSource.System, null, DuVayTheme.Light));
+        Assert.Equal(DuVayPalette.Dark.AccentBg, DuVayStylePolicy.ThemeAccent(DuVayStyle.Brand, DuVayAccentSource.System, null, DuVayTheme.Dark));
+    }
+
+    [Fact]
+    public void APaletteTheAppSetsIsUsedInLightAndDark()
+    {
+        Assert.Equal(DuVayPalette.Light.AccentBg, DuVayStylePolicy.ThemeAccent(DuVayStyle.Brand, DuVayAccentSource.System, DuVayPalette.Light, DuVayTheme.Dark));
+    }
+
     [Fact]
     public void NativeReadsTheFluentMotionTimes()
     {
