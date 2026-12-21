@@ -83,6 +83,7 @@ public extension DuVayEmptyState where Action == EmptyView {
 /// exactly what the setting exists to stop; the placeholder stays visible as a
 /// static block so the layout still reads as pending.
 public struct DuVaySkeleton: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shimmering = false
@@ -103,7 +104,7 @@ public struct DuVaySkeleton: View {
             .frame(width: width, height: height)
             .opacity(shimmering ? 0.55 : 1)
             .animation(
-                reduceMotion ? nil : .easeInOut(duration: 1).repeatForever(autoreverses: true),
+                DuVayLook(style: style).loopAnimation(duration: 1, reduceMotion: reduceMotion),
                 value: shimmering
             )
             .onAppear { if !reduceMotion { shimmering = true } }
@@ -319,6 +320,7 @@ public struct DuVayTabView<Value: Hashable, Content: View>: View {
 /// the accessibility tree and animates under the system's motion settings, so
 /// this styles it rather than rebuilding it.
 public struct DuVayDisclosureGroup<Content: View>: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @Binding private var isExpanded: Bool
 
@@ -342,9 +344,9 @@ public struct DuVayDisclosureGroup<Content: View>: View {
         }
         .padding(DuVayTokens.space3)
         .background(palette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous)
+            RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous)
                 .strokeBorder(palette.outline, lineWidth: 1)
         )
     }
@@ -517,6 +519,7 @@ public struct DuVayStepperField: View {
 /// breaks both that and VoiceOver, which would announce six unlabelled inputs.
 /// The boxes below are presentation over a single value.
 public struct DuVayOTPField: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @FocusState private var focused: Bool
 
@@ -551,9 +554,9 @@ public struct DuVayOTPField: View {
                         .duvayFont(size: DuVayTokens.fontLg, weight: .medium)
                         .frame(width: DuVayTokens.touchMin, height: DuVayTokens.touchMin)
                         .background(palette.surfaceContainer)
-                        .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
+                        .clipShape(DuVayLook(style: style).controlShape)
                         .overlay(
-                            RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous)
+                            DuVayLook(style: style).controlShape
                                 .strokeBorder(palette.outline, lineWidth: 1)
                         )
                 }
@@ -574,6 +577,7 @@ public struct DuVayOTPField: View {
 
 /// A text field that filters a list of suggestions.
 public struct DuVayAutocomplete: View {
+    @Environment(\.duvayStyle) private var style
     @DuVayPalette private var palette
     @FocusState private var focused: Bool
 
@@ -618,13 +622,14 @@ public struct DuVayAutocomplete: View {
                     }
                 }
                 .background(palette.surfaceContainerHigh)
-                .clipShape(RoundedRectangle(cornerRadius: DuVayTokens.radius, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DuVayLook(style: style).cornerRadius(.medium), style: .continuous))
                 // Announced as a list so VoiceOver reports how many matches
                 // there are before the user starts moving through them.
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("\(matches.count) suggestions")
             }
         }
+        .modifier(DuVayMotionModifier(value: matches))
     }
 }
 

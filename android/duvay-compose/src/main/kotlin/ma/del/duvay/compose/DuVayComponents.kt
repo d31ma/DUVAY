@@ -20,11 +20,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -32,17 +35,21 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,11 +100,16 @@ fun DuVayButton(
         }
         Text(text)
     }
+    val look = LocalDuVayLook.current
     when (variant) {
-        DuVayButtonVariant.Filled -> M3Button(onClick, modifier, active, content = content)
-        DuVayButtonVariant.Tonal -> FilledTonalButton(onClick, modifier, active, content = content)
-        DuVayButtonVariant.Outlined -> OutlinedButton(onClick, modifier, active, content = content)
-        DuVayButtonVariant.Text -> TextButton(onClick, modifier, active, content = content)
+        DuVayButtonVariant.Filled ->
+            M3Button(onClick, modifier, active, shape = look.controlShape(ButtonDefaults.shape), content = content)
+        DuVayButtonVariant.Tonal ->
+            FilledTonalButton(onClick, modifier, active, shape = look.controlShape(ButtonDefaults.filledTonalShape), content = content)
+        DuVayButtonVariant.Outlined ->
+            OutlinedButton(onClick, modifier, active, shape = look.controlShape(ButtonDefaults.outlinedShape), content = content)
+        DuVayButtonVariant.Text ->
+            TextButton(onClick, modifier, active, shape = look.controlShape(ButtonDefaults.textShape), content = content)
     }
 }
 
@@ -147,12 +159,20 @@ fun DuVayCard(
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(DuVayTokens.radiusLg.duvayDp),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = if (elevated) DuVayTokens.space1.duvayDp else 0.0.duvayDp,
-        ),
+        shape = LocalDuVayLook.current.shape(DuVayCornerRole.Large, CardDefaults.shape),
+        elevation = duvayCardElevation(elevated),
     ) {
         Column(Modifier.padding(DuVayTokens.space4.duvayDp), content = content)
+    }
+}
+
+@Composable
+private fun duvayCardElevation(elevated: Boolean): CardElevation {
+    val brand = LocalDuVayLook.current.elevation(DuVayElevationLevel.Medium)
+    return when {
+        !elevated -> CardDefaults.cardElevation()
+        brand == null -> CardDefaults.elevatedCardElevation()
+        else -> CardDefaults.cardElevation(defaultElevation = brand)
     }
 }
 
@@ -168,9 +188,21 @@ fun DuVayChip(
     // A chip with no handler is a label, not a button, and must not claim a
     // clickable role that does nothing.
     if (onClick == null) {
-        AssistChip(onClick = {}, label = { Text(text) }, modifier = modifier, enabled = false)
+        AssistChip(
+            onClick = {},
+            label = { Text(text) },
+            modifier = modifier,
+            enabled = false,
+            shape = LocalDuVayLook.current.controlShape(AssistChipDefaults.shape),
+        )
     } else {
-        FilterChip(selected = selected, onClick = onClick, label = { Text(text) }, modifier = modifier)
+        FilterChip(
+            selected = selected,
+            onClick = onClick,
+            label = { Text(text) },
+            modifier = modifier,
+            shape = LocalDuVayLook.current.controlShape(FilterChipDefaults.shape),
+        )
     }
 }
 
@@ -306,6 +338,7 @@ fun DuVayTextField(
         supportingText = error?.let { { Text(it) } },
         visualTransformation = if (secure) PasswordVisualTransformation() else VisualTransformation.None,
         singleLine = true,
+        shape = LocalDuVayLook.current.controlShape(OutlinedTextFieldDefaults.shape),
     )
 }
 
@@ -326,6 +359,7 @@ fun DuVayTextArea(
         label = { Text(label) },
         minLines = minLines,
         singleLine = false,
+        shape = LocalDuVayLook.current.controlShape(OutlinedTextFieldDefaults.shape),
     )
 }
 
@@ -348,6 +382,7 @@ fun <T> DuVayDropdown(
             value = selectedLabel,
             onValueChange = {},
             readOnly = true,
+            shape = LocalDuVayLook.current.controlShape(OutlinedTextFieldDefaults.shape),
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor(androidx.compose.material3.MenuAnchorType.PrimaryNotEditable),
@@ -371,7 +406,11 @@ data class DuVayMenuItem(val title: String, val enabled: Boolean = true, val onC
 
 @Composable
 fun DuVayMenu(expanded: Boolean, items: List<DuVayMenuItem>, onDismiss: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        shape = LocalDuVayLook.current.controlShape(MenuDefaults.shape),
+    ) {
         items.forEach { item ->
             DropdownMenuItem(text = { Text(item.title) }, enabled = item.enabled, onClick = item.onClick)
         }
@@ -418,7 +457,7 @@ fun DuVayListItem(
 fun DuVayBanner(text: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(DuVayTokens.radius.duvayDp),
+        shape = LocalDuVayLook.current.shape(DuVayCornerRole.Medium, MaterialTheme.shapes.extraSmall),
         color = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Text(text, Modifier.padding(DuVayTokens.space3.duvayDp))
@@ -427,7 +466,8 @@ fun DuVayBanner(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun DuVaySnackbar(message: String, modifier: Modifier = Modifier) {
-    Snackbar(modifier) { Text(message) }
+    val shape = LocalDuVayLook.current.shape(DuVayCornerRole.Medium, SnackbarDefaults.shape)
+    Snackbar(modifier, shape = shape) { Text(message) }
 }
 
 @Composable
@@ -440,10 +480,19 @@ fun DuVayAlertDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = LocalDuVayLook.current.shape(DuVayCornerRole.ExtraLarge, AlertDialogDefaults.shape),
         title = { Text(title) },
         text = message?.let { { Text(it) } },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            TextButton(onClick = onConfirm, shape = LocalDuVayLook.current.controlShape(ButtonDefaults.textShape)) {
+                Text(confirmLabel)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, shape = LocalDuVayLook.current.controlShape(ButtonDefaults.textShape)) {
+                Text("Cancel")
+            }
+        },
     )
 }
 
@@ -452,7 +501,10 @@ fun DuVayAlertDialog(
 fun DuVayTooltip(text: String, content: @Composable () -> Unit) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = { PlainTooltip { Text(text) } },
+        tooltip = {
+            val shape = LocalDuVayLook.current.shape(DuVayCornerRole.Medium, TooltipDefaults.plainTooltipContainerShape)
+            PlainTooltip(shape = shape) { Text(text) }
+        },
         state = rememberTooltipState(),
         content = content,
     )
@@ -476,7 +528,7 @@ fun DuVayDialog(
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = modifier,
-            shape = RoundedCornerShape(DuVayTokens.radiusXl.duvayDp),
+            shape = LocalDuVayLook.current.shape(DuVayCornerRole.ExtraLarge, AlertDialogDefaults.shape),
             color = MaterialTheme.colorScheme.surface,
         ) {
             Column(Modifier.padding(DuVayTokens.space5.duvayDp)) {

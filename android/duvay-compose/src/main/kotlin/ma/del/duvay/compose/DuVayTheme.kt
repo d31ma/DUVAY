@@ -132,7 +132,11 @@ fun DuVayTheme(
         )
     }
 
-    CompositionLocalProvider(LocalDuVayPalette provides palette, LocalDuVayMotion provides DuVayMotion.forStyle(style)) {
+    CompositionLocalProvider(
+        LocalDuVayPalette provides palette,
+        LocalDuVayMotion provides DuVayMotion.forStyle(style),
+        LocalDuVayLook provides DuVayLook(style),
+    ) {
         MaterialTheme(colorScheme = scheme, typography = DuVayTypography.material(style), content = content)
     }
 }

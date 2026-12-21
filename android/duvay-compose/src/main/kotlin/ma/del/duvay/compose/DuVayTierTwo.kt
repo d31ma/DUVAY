@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -134,23 +135,23 @@ fun DuVaySkeleton(
     height: Double = 16.0,
     radius: Double = DuVayTokens.radiusSm,
 ) {
+    val look = LocalDuVayLook.current
     // The real signal: "Remove animations" in Accessibility settings sets the
     // animator duration scale to 0. Compose has no reduce-motion flag of its
     // own, so read the platform's.
     val resolver = LocalContext.current.contentResolver
-    val reduceMotion = Settings.Global.getFloat(
-        resolver,
-        Settings.Global.ANIMATOR_DURATION_SCALE,
-        1f,
-    ) == 0f
-    val alpha = if (reduceMotion) {
+    val animatorScale = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+    val alpha = if (!look.isAnimated(animatorScale)) {
         1f
     } else {
         val transition = rememberInfiniteTransition(label = "duvay-skeleton")
         val animated by transition.animateFloat(
             initialValue = 1f,
             targetValue = 0.55f,
-            animationSpec = infiniteRepeatable(tween(LocalDuVayMotion.current.slowMs * 2), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(
+                tween(LocalDuVayMotion.current.slowMs * 2, easing = look.easing()),
+                RepeatMode.Reverse,
+            ),
             label = "duvay-skeleton-alpha",
         )
         animated
@@ -194,7 +195,8 @@ fun DuVayBreadcrumbs(
                     modifier = Modifier.semantics { heading() },
                 )
             } else {
-                TextButton(onClick = { onSelect(item) }) { Text(item.title) }
+                val shape = LocalDuVayLook.current.controlShape(ButtonDefaults.textShape)
+                TextButton(onClick = { onSelect(item) }, shape = shape) { Text(item.title) }
                 Text(
                     text = "/",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -321,7 +323,7 @@ fun DuVayExpansionPanel(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(DuVayTokens.radius.duvayDp))
+            .clip(LocalDuVayLook.current.shape(DuVayCornerRole.Medium, MaterialTheme.shapes.extraSmall))
             .background(MaterialTheme.colorScheme.surface),
     ) {
         Row(
@@ -372,7 +374,7 @@ fun DuVayPopup(
     ) {
         Column(
             modifier = modifier
-                .clip(RoundedCornerShape(DuVayTokens.radius.duvayDp))
+                .clip(LocalDuVayLook.current.shape(DuVayCornerRole.Medium, MaterialTheme.shapes.extraSmall))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(DuVayTokens.space4.duvayDp),
         ) {
@@ -492,7 +494,7 @@ fun DuVayOTPField(
                         Box(
                             modifier = Modifier
                                 .size(DuVayTokens.touchMin.duvayDp)
-                                .clip(RoundedCornerShape(DuVayTokens.radius.duvayDp))
+                                .clip(LocalDuVayLook.current.shape(DuVayCornerRole.Medium, MaterialTheme.shapes.extraSmall))
                                 .background(MaterialTheme.colorScheme.surfaceContainer),
                             contentAlignment = Alignment.Center,
                         ) {
