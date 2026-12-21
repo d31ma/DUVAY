@@ -347,6 +347,8 @@ function emitKotlin({ scalars, themes, skins }) {
 function emitCSharp({ scalars, themes, skins }) {
   const L = [];
   L.push(BANNER('//'), '', 'namespace DuVay.Core;', '',
+    'public readonly record struct DuVayShadowLayer(double OffsetX, double OffsetY, double Blur, double Spread);', '',
+    'public readonly record struct DuVayEasing(double X1, double Y1, double X2, double Y2);', '',
     '/// <summary>DuVay design tokens, resolved per theme.</summary>',
     'public static class DuVayTokens', '{');
 
@@ -386,10 +388,14 @@ function emitCSharp({ scalars, themes, skins }) {
   for (const [name, skin] of skinsFor(skins, 'windows')) {
     L.push(`    public static class ${pascal(name)}`, '    {');
     for (const [n, v] of skin.fonts) L.push(`        public const string ${pascal(n)} = "${v}";`);
-    const dimensions = skin.dimensions.filter(([n]) => !n.startsWith('radius'));
-    for (const [n, v] of dimensions) L.push(`        public const double ${pascal(n)} = ${v};`);
+    for (const [n, v] of skin.dimensions) L.push(`        public const double ${pascal(n)} = ${v};`);
     for (const [n, v] of skin.durations) L.push(`        public const int ${pascal(n)}Duration = ${Math.round(v)};`);
     for (const [n, v] of skin.numbers) L.push(`        public const double ${pascal(n)} = ${v};`);
+    for (const [n, v] of skin.shadows) {
+      const layers = v.map((layer) => `new(${layer.join(', ')})`);
+      L.push(`        public static IReadOnlyList<DuVayShadowLayer> ${pascal(n)} { get; } = [${layers.join(', ')}];`);
+    }
+    for (const [n, v] of skin.easings) L.push(`        public static readonly DuVayEasing ${pascal(n)} = new(${v.join(', ')});`);
     L.push('    }');
   }
   L.push('}', '');

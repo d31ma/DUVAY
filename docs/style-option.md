@@ -81,7 +81,7 @@ The patch is in
 The Swift, Kotlin and Rust outputs also carry, per skin, the shadows (`DuVayShadowLayer`, the colour is the
 theme's shadow colour) and the easing curves (`DuVayEasing`; in Rust `ShadowLayer` and `Easing`). `DuVaySkin.Brand` adds the DuVay corner
 radius scale; a platform skin has none, because `native` keeps the platform's own control shape. The
-components do not read these values yet. The C# output does not carry them yet.
+components do not read these values yet. The C# output carries the same values (`DuVayShadowLayer`, `DuVayEasing`).
 
 ## State
 

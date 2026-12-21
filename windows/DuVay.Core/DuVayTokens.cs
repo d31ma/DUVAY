@@ -3,6 +3,10 @@
 
 namespace DuVay.Core;
 
+public readonly record struct DuVayShadowLayer(double OffsetX, double OffsetY, double Blur, double Spread);
+
+public readonly record struct DuVayEasing(double X1, double Y1, double X2, double Y2);
+
 /// <summary>DuVay design tokens, resolved per theme.</summary>
 public static class DuVayTokens
 {
@@ -442,11 +446,23 @@ public static class DuVaySkin
         public const double SkinSwitchTrackH = 14;
         public const double SkinSwitchTrackW = 40;
         public const double TopbarHeight = 56;
+        public const double RadiusSm = 2;
+        public const double Radius = 4;
+        public const double RadiusMd = 6;
+        public const double RadiusLg = 8;
+        public const double RadiusXl = 12;
+        public const double RadiusPill = 999;
         public const int MotionDurationDuration = 180;
         public const int MotionDurationFastDuration = 120;
         public const int MotionDurationSlowDuration = 260;
         public const double LetterSpacingNormal = 0;
         public const double LineHeightNormal = 1.6;
+        public static IReadOnlyList<DuVayShadowLayer> ShadowLg { get; } = [new(0, 20, 60, 0)];
+        public static IReadOnlyList<DuVayShadowLayer> ShadowMd { get; } = [new(0, 8, 24, 0)];
+        public static IReadOnlyList<DuVayShadowLayer> ShadowSm { get; } = [new(0, 1, 0, 0)];
+        public static readonly DuVayEasing MotionEaseEnter = new(0, 0, 0.2, 1);
+        public static readonly DuVayEasing MotionEaseExit = new(0.4, 0, 1, 1);
+        public static readonly DuVayEasing MotionEaseStandard = new(0.2, 0, 0, 1);
     }
     public static class Fluent
     {
@@ -465,5 +481,11 @@ public static class DuVaySkin
         public const int MotionDurationSlowDuration = 350;
         public const double LetterSpacingNormal = 0;
         public const double LineHeightNormal = 1.43;
+        public static IReadOnlyList<DuVayShadowLayer> ShadowSm { get; } = [new(0, 1, 2, 0)];
+        public static IReadOnlyList<DuVayShadowLayer> ShadowMd { get; } = [new(0, 2, 4, 0), new(0, 0, 2, 0)];
+        public static IReadOnlyList<DuVayShadowLayer> ShadowLg { get; } = [new(0, 8, 16, 0), new(0, 0, 2, 0)];
+        public static readonly DuVayEasing MotionEaseStandard = new(0.33, 0, 0.67, 1);
+        public static readonly DuVayEasing MotionEaseEnter = new(0.1, 0.9, 0.2, 1);
+        public static readonly DuVayEasing MotionEaseExit = new(0.7, 0, 1, 0.5);
     }
 }
