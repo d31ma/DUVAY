@@ -7,12 +7,14 @@ namespace DuVay;
 /// The theme resource dictionary. Its DuVayStyle property picks Native (default) or Brand.
 /// Brand writes the brand fonts and motion times into the resources and the accent
 /// is always the brand accent. Native writes the Fluent values.
+/// The accent follows the Light or Dark theme unless Palette is set. High contrast
+/// keeps the system colours.
 /// </summary>
 public sealed class DuVayThemeDictionary : ResourceDictionary
 {
     private DuVayStyle _style = DuVayStyle.Native;
     private DuVayAccentSource _accentSource = DuVayAccentSource.System;
-    private DuVayPalette _palette = DuVayPalette.Light;
+    private DuVayPalette? _palette;
 
     public DuVayStyle DuVayStyle
     {
@@ -36,7 +38,7 @@ public sealed class DuVayThemeDictionary : ResourceDictionary
 
     public DuVayPalette Palette
     {
-        get => _palette;
+        get => _palette ?? DuVayPalette.Light;
         set
         {
             _palette = value;
@@ -60,7 +62,7 @@ public sealed class DuVayThemeDictionary : ResourceDictionary
         this["DuVaySkinMotionDurationFastDuration"] = ToDuration(DuVayStylePolicy.MotionFastMilliseconds(_style));
         this["DuVaySkinMotionDurationDuration"] = ToDuration(DuVayStylePolicy.MotionMilliseconds(_style));
         this["DuVaySkinMotionDurationSlowDuration"] = ToDuration(DuVayStylePolicy.MotionSlowMilliseconds(_style));
-        DuVayAccentResources.Apply(this, DuVayStylePolicy.AccentOverride(_style, _accentSource, _palette));
+        DuVayAccentResources.Apply(this, theme => DuVayStylePolicy.ThemeAccent(_style, _accentSource, _palette, theme));
     }
 
     private static Duration ToDuration(int milliseconds) => new(TimeSpan.FromMilliseconds(milliseconds));
