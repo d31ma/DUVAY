@@ -88,11 +88,11 @@ components do not read these values yet. The C# output does not carry them yet.
 | Platform | State |
 |---|---|
 | Web | built (this change) |
-| Android | style value, accent rule, `brand` fonts (IBM Plex, system fallback) and `brand` motion times built; `DuVayTheme(style = ...)` passes the style to `DuVayTypography` and `DuVayMotion` |
+| Android | style value, accent rule, `brand` fonts (IBM Plex Sans bundled; IBM Plex Mono only if the device has it) and `brand` motion times built; `DuVayTheme(style = ...)` passes the style to `DuVayTypography` and `DuVayMotion` |
 | Apple | built: `DuVayStyle`, `\.duvayStyle`, `.duvayStyle(_:)` (fonts, bar and switch height, motion, no material under `brand`). IBM Plex Sans is bundled (`apple/Sources/DuVay/Fonts`, see `SOURCE.txt`). The components do not read the brand shapes, shadows or easing curves yet. |
 | Windows | built: `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core; `DuVayThemeDictionary` (accent, fonts, motion times) and style overloads of `DuVayMaterialBackdrop`. The flyouts that DuVay controls open themselves still use `native` materials. The brand accent comes from the `Palette` property (default `Light`) and replaces the theme accent, also in high contrast, so set `Palette` when the theme changes. Shapes and elevation have no per-style value yet. |
 | GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration`; the widgets do not apply them yet |
-| Avalonia | built: `DuVayStyle` in `DuVayTheme.Apply`; `brand` uses the brand accent and the brand font (IBM Plex Sans, not bundled). Brand shapes, motion and elevation are not styled yet |
+| Avalonia | built: `DuVayStyle` in `DuVayTheme.Apply`; `brand` uses the brand accent and the brand font (IBM Plex Sans, bundled). Brand shapes, motion and elevation are not styled yet |
 
 Android (`android/duvay-compose/src/main/res/font`) and Avalonia
 (`linux-avalonia/DuVay.Avalonia/Fonts`) bundle the same IBM Plex Sans files as Apple,
