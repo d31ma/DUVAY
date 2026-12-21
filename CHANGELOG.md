@@ -8,6 +8,9 @@
   style (`DuVayLook` in Avalonia, `Look` in GTK). `brand` draws the DuVay values.
   `native` keeps the theme's values. Avalonia apps can pass `reduceMotion` to
   `DuVayTheme.Apply`. See `docs/style-option.md`.
+- Windows accessibility: in a contrast theme, every DuVay colour and brush in `Tokens.xaml` is now the
+  system colour of the user's theme, not a fixed DuVay colour. Light and Dark are unchanged. See the table
+  in `docs/native-style.md`.
 - Apple and Android components now read shape, elevation and motion from the style
   (`DuVayLook`). `brand` draws the DuVay values. `native` uses the platform's own
   control shape, shadow and curve. See `docs/style-option.md`.
