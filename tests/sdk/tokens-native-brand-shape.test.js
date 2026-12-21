@@ -51,3 +51,14 @@ describe('the Android output carries shape, elevation and motion per skin', () =
     );
   });
 });
+
+describe('the GTK output carries shape, elevation and motion for brand', () => {
+  const rust = () => read('linux/src/tokens.rs');
+
+  test('the brand skin has the radius, the shadow and the curve', () => {
+    const brand = rust().split('pub mod brand {')[1].split('\n    }')[0];
+    expect(brand).toContain('pub const RADIUS: f64 = 4.0;');
+    expect(brand).toContain('pub const SHADOW_MD: &[ShadowLayer] = &[ShadowLayer {');
+    expect(brand).toContain('pub const MOTION_EASE_STANDARD: Easing = Easing {');
+  });
+});

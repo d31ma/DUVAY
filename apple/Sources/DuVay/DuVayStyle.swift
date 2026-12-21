@@ -15,6 +15,10 @@ public enum DuVayStylePolicy {
         style == .brand ? DuVaySkin.Brand.fontFamily : nil
     }
 
+    static func fontName(style: DuVayStyle, weight: Font.Weight) -> String? {
+        style == .brand ? DuVayBrandFont.registeredFace(for: weight) : nil
+    }
+
     public static func metrics(style: DuVayStyle) -> DuVaySkinMetrics {
         style == .brand ? .brand : .current
     }
@@ -48,9 +52,9 @@ struct DuVayFontModifier: ViewModifier {
     }
 
     private var font: Font {
-        guard let family = DuVayStylePolicy.fontFamily(style: style) else {
+        guard let name = DuVayStylePolicy.fontName(style: style, weight: weight) else {
             return .system(size: size, weight: weight)
         }
-        return .custom(family, size: size).weight(weight)
+        return .custom(name, size: size)
     }
 }

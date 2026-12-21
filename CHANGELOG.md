@@ -10,11 +10,17 @@
 
 ### Added
 
-- Tokens: the Swift and Kotlin outputs now carry shape, elevation and motion per
+- Tokens: the Swift, Kotlin and Rust outputs now carry shape, elevation and motion per
   skin. `DuVaySkin.Brand` has the corner radius scale, the shadows and the easing
   curves of DuVay; the platform skins have their own shadows and easing curves.
   New types: `DuVayShadowLayer` and `DuVayEasing`. The components do not read
   these values yet.
+
+- Apple: the `brand` style now ships its font. The `DuVay` target bundles IBM
+  Plex Sans 1.3.6 (Regular, Medium, SemiBold, Bold) under the SIL Open Font
+  License 1.1, and registers it for the process the first time `brand` text is
+  drawn. It adds 582,496 bytes of fonts and 4,456 bytes of license to the
+  package. `native` does not load them. No IBM Plex Mono.
 
 - Apple: style option. `DuVayStyle` (`native` default, `brand`), the environment
   value `\.duvayStyle` and the modifier `.duvayStyle(_:)`. Under `brand` the accent

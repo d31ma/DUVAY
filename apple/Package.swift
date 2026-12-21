@@ -27,7 +27,11 @@ let package = Package(
     targets: [
         .target(name: "DuVayTokens"),
         .target(name: "DuVayCore"),
-        .target(name: "DuVay", dependencies: ["DuVayCore", "DuVayTokens"]),
+        .target(
+            name: "DuVay",
+            dependencies: ["DuVayCore", "DuVayTokens"],
+            resources: [.copy("Fonts")]
+        ),
         .testTarget(
             name: "DuVayCoreTests",
             dependencies: ["DuVayCore"],

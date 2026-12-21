@@ -3,6 +3,22 @@
 
 #![allow(dead_code)]
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ShadowLayer {
+    pub offset_x: f64,
+    pub offset_y: f64,
+    pub blur: f64,
+    pub spread: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Easing {
+    pub x1: f64,
+    pub y1: f64,
+    pub x2: f64,
+    pub y2: f64,
+}
+
 /// Dimensions in logical pixels.
 pub mod dimension {
     pub const FONT_XS: f64 = 12.0;
@@ -1523,6 +1539,8 @@ pub fn palette(theme: Theme) -> Palette {
 /// Per-skin values: the part of a platform that is not shared.
 pub mod skin {
     pub mod brand {
+        use super::super::{Easing, ShadowLayer};
+
         pub const FONT_FAMILY: &str = "IBM Plex Sans";
         pub const FONT_FAMILY_HEADING: &str = "IBM Plex Sans";
         pub const FONT_FAMILY_MONO: &str = "IBM Plex Mono";
@@ -1536,13 +1554,57 @@ pub mod skin {
         pub const SKIN_SWITCH_TRACK_H: f64 = 14.0;
         pub const SKIN_SWITCH_TRACK_W: f64 = 40.0;
         pub const TOPBAR_HEIGHT: f64 = 56.0;
+        pub const RADIUS_SM: f64 = 2.0;
+        pub const RADIUS: f64 = 4.0;
+        pub const RADIUS_MD: f64 = 6.0;
+        pub const RADIUS_LG: f64 = 8.0;
+        pub const RADIUS_XL: f64 = 12.0;
+        pub const RADIUS_PILL: f64 = 999.0;
         pub const MOTION_DURATION: u32 = 180;
         pub const MOTION_DURATION_FAST: u32 = 120;
         pub const MOTION_DURATION_SLOW: u32 = 260;
         pub const LETTER_SPACING_NORMAL: f64 = 0.0;
         pub const LINE_HEIGHT_NORMAL: f64 = 1.6;
+        pub const SHADOW_LG: &[ShadowLayer] = &[ShadowLayer {
+            offset_x: 0.0,
+            offset_y: 20.0,
+            blur: 60.0,
+            spread: 0.0,
+        }];
+        pub const SHADOW_MD: &[ShadowLayer] = &[ShadowLayer {
+            offset_x: 0.0,
+            offset_y: 8.0,
+            blur: 24.0,
+            spread: 0.0,
+        }];
+        pub const SHADOW_SM: &[ShadowLayer] = &[ShadowLayer {
+            offset_x: 0.0,
+            offset_y: 1.0,
+            blur: 0.0,
+            spread: 0.0,
+        }];
+        pub const MOTION_EASE_ENTER: Easing = Easing {
+            x1: 0.0,
+            y1: 0.0,
+            x2: 0.2,
+            y2: 1.0,
+        };
+        pub const MOTION_EASE_EXIT: Easing = Easing {
+            x1: 0.4,
+            y1: 0.0,
+            x2: 1.0,
+            y2: 1.0,
+        };
+        pub const MOTION_EASE_STANDARD: Easing = Easing {
+            x1: 0.2,
+            y1: 0.0,
+            x2: 0.0,
+            y2: 1.0,
+        };
     }
     pub mod adwaita {
+        use super::super::{Easing, ShadowLayer};
+
         pub const FONT_FAMILY: &str = "Adwaita Sans";
         pub const FONT_FAMILY_HEADING: &str = "Adwaita Sans";
         pub const FONT_FAMILY_MONO: &str = "Adwaita Mono";
@@ -1558,5 +1620,41 @@ pub mod skin {
         pub const MOTION_DURATION_SLOW: u32 = 300;
         pub const LETTER_SPACING_NORMAL: f64 = 0.0;
         pub const LINE_HEIGHT_NORMAL: f64 = 1.5;
+        pub const SHADOW_SM: &[ShadowLayer] = &[ShadowLayer {
+            offset_x: 0.0,
+            offset_y: 1.0,
+            blur: 0.0,
+            spread: 0.0,
+        }];
+        pub const SHADOW_MD: &[ShadowLayer] = &[ShadowLayer {
+            offset_x: 0.0,
+            offset_y: 1.0,
+            blur: 3.0,
+            spread: 0.0,
+        }];
+        pub const SHADOW_LG: &[ShadowLayer] = &[ShadowLayer {
+            offset_x: 0.0,
+            offset_y: 6.0,
+            blur: 18.0,
+            spread: 0.0,
+        }];
+        pub const MOTION_EASE_STANDARD: Easing = Easing {
+            x1: 0.25,
+            y1: 0.46,
+            x2: 0.45,
+            y2: 0.94,
+        };
+        pub const MOTION_EASE_ENTER: Easing = Easing {
+            x1: 0.0,
+            y1: 0.0,
+            x2: 0.2,
+            y2: 1.0,
+        };
+        pub const MOTION_EASE_EXIT: Easing = Easing {
+            x1: 0.4,
+            y1: 0.0,
+            x2: 1.0,
+            y2: 1.0,
+        };
     }
 }
