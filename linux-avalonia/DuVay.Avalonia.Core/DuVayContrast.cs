@@ -12,6 +12,13 @@ public static class DuVayContrast
     private const double BlueWeight = 0.0722;
     private const double FlareOffset = 0.05;
     private const double ChannelMax = 255;
+    private const byte FullChannel = 255;
+    private const byte NoChannel = 0;
+
+    private static readonly DuVayColor White = new(FullChannel, FullChannel, FullChannel, 1);
+    private static readonly DuVayColor Black = new(NoChannel, NoChannel, NoChannel, 1);
+
+    public static bool IsDark(DuVayColor color) => Ratio(color, White) > Ratio(color, Black);
 
     public static double Ratio(DuVayColor first, DuVayColor second)
     {

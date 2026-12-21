@@ -165,4 +165,9 @@ A developer picks one by depending on that package. The two are not mixed in one
   (`DuVayPalette.HighContrast`, the same `GetSysColor` read as in WinUI). It is read once, when `Apply`
   runs. Call `DuVayTheme.ApplyHighContrast(app, DuVayPalette.HighContrast)` again after a theme change.
   The fixed colours stay for Linux and macOS.
+  On Windows with a contrast theme on, `Apply` also selects the contrast variant, so the app follows the
+  contrast theme without a request. A dark window colour selects `DuVayTheme.HighContrastDark`, which
+  inherits the Dark control styles, so Fluent's own text is light on the dark window. A light window
+  colour selects `HighContrast` (Light). `DuVayTheme.HighContrastFor(palette)` makes the same choice by hand.
+  Checked on a real Windows contrast theme (duvay-look3).
 - Test with `dotnet test linux-avalonia/DuVay.Avalonia.Core.Tests` and `dotnet test linux-avalonia/DuVay.Avalonia.Tests` (headless render, .NET 10).

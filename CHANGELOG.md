@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- Avalonia on Windows in a contrast theme: `DuVayTheme.Apply` now selects the contrast variant when the system
+  asks for high contrast, so the app uses the colours the user chose. Before, the app kept the normal Light or
+  Dark colours. A dark contrast theme selects the new `DuVayTheme.HighContrastDark` (inherits Dark); before, the
+  only contrast variant inherited Light, which gave black text on a dark window. New
+  `DuVayTheme.HighContrastFor(palette)` and `DuVayContrast.IsDark`.
+
 ### Changed
 
 - Windows: `DuVayFlyout` and `DuVayMenuFlyout` follow the style of the app's `DuVayThemeDictionary`

@@ -20,6 +20,10 @@ public sealed class DuVayTheme : Styles
 
     public static readonly ThemeVariant HighContrast = new("HighContrast", ThemeVariant.Light);
 
+    public static readonly ThemeVariant HighContrastDark = new("HighContrastDark", ThemeVariant.Dark);
+
+    private static readonly ThemeVariant[] HighContrastVariants = { HighContrast, HighContrastDark };
+
     public static void Apply(Application application, DuVayAccentSource source) =>
         Apply(application, source, DuVayStyle.Native);
 
@@ -39,7 +43,20 @@ public sealed class DuVayTheme : Styles
         ApplySystemContrast(application);
     }
 
+    public static ThemeVariant HighContrastFor(DuVayPalette palette) =>
+        PickHighContrast(DuVayContrast.IsDark(palette.Surface));
+
     public static void ApplyHighContrast(Application application, DuVayPalette palette)
+    {
+        foreach (ThemeVariant variant in HighContrastVariants)
+        {
+            application.Resources.ThemeDictionaries[variant] = HighContrastDictionary(palette);
+        }
+    }
+
+    private static ThemeVariant PickHighContrast(bool darkWindow) => darkWindow ? HighContrastDark : HighContrast;
+
+    private static ResourceDictionary HighContrastDictionary(DuVayPalette palette)
     {
         ResourceDictionary variant = new();
         foreach (DuVayHighContrastEntry entry in DuVayHighContrastColors.Entries(palette))
@@ -48,7 +65,7 @@ public sealed class DuVayTheme : Styles
             variant[entry.ColorKey] = color;
             variant[entry.BrushKey] = new SolidColorBrush(color);
         }
-        application.Resources.ThemeDictionaries[HighContrast] = variant;
+        return variant;
     }
 
     public static FontFamily InterFont() => new(FontFamilyName);
@@ -82,9 +99,17 @@ public sealed class DuVayTheme : Styles
 
     private static void KeepHighContrastFill(Application application)
     {
-        if (!application.Resources.ThemeDictionaries.ContainsKey(HighContrast))
+        foreach (ThemeVariant variant in HighContrastVariants)
         {
-            FillEntries(FillDictionary(application, HighContrast), DuVayPalette.HighContrast.AccentBg);
+            KeepHighContrastFill(application, variant);
+        }
+    }
+
+    private static void KeepHighContrastFill(Application application, ThemeVariant variant)
+    {
+        if (!application.Resources.ThemeDictionaries.ContainsKey(variant))
+        {
+            FillEntries(FillDictionary(application, variant), DuVayPalette.HighContrast.AccentBg);
         }
     }
 
@@ -125,8 +150,20 @@ public sealed class DuVayTheme : Styles
         if (OperatingSystem.IsWindows())
         {
             ApplyHighContrast(application, DuVayPalette.HighContrast);
+            SelectHighContrast(application);
         }
     }
+
+    private static void SelectHighContrast(Application application)
+    {
+        if (PrefersHighContrast(application))
+        {
+            application.RequestedThemeVariant = HighContrastFor(DuVayPalette.HighContrast);
+        }
+    }
+
+    private static bool PrefersHighContrast(Application application) =>
+        application.PlatformSettings?.GetColorValues().ContrastPreference == ColorContrastPreference.High;
 
     private static ResourceDictionary LoadTokens() => (ResourceDictionary)AvaloniaXamlLoaderLoad(TokensUri);
 
