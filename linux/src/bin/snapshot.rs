@@ -35,7 +35,6 @@ use duvay::widgets::{
 };
 use duvay::{Look, Style};
 
-/// Loads `css` as GTK would and returns how many parse errors GTK reports.
 fn parse_errors(name: &'static str, css: &str) -> usize {
     let provider = gtk::CssProvider::new();
     let count = Rc::new(Cell::new(0));
@@ -48,7 +47,6 @@ fn parse_errors(name: &'static str, css: &str) -> usize {
     count.get()
 }
 
-/// Every stylesheet the crate hands to GTK must parse without an error.
 fn stylesheet_errors() -> usize {
     let themes = [Theme::Light, Theme::Dark, Theme::HighContrast];
     let brand = themes
@@ -59,8 +57,7 @@ fn stylesheet_errors() -> usize {
     brand + parse_errors("tokens.css", include_str!("../../resources/tokens.css"))
 }
 
-/// One line per widget: indentation, type, CSS classes, accessible role. The inside of an
-/// `AdwEntryRow` belongs to libadwaita and changes between its versions, so it is left out.
+/// One line per widget: indentation, type, CSS classes, accessible role.
 fn describe(widget: &gtk::Widget, depth: usize, out: &mut String) {
     let mut classes = widget
         .css_classes()
