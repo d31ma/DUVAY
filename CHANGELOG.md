@@ -34,6 +34,8 @@
   `brand`, with a live switch that calls `WStyle.set`. It is in the sidebar and
   the search index. Checks: `tests/components/style-option-docs.spec.js`.
 
+- C# tokens (Windows and Avalonia): every skin now carries shadows and easing curves, and `DuVaySkin.Brand` adds the corner radius scale. Components do not read them yet.
+
 - Windows: style option `Native` (default) or `Brand`. `DuVayStylePolicy` and `DuVayStyle` in DuVay.Core pick accent, material, fonts and motion: Brand uses the brand accent (the accent option is ignored), the Brand fonts and motion, and never Mica or Acrylic. Set it on `DuVayThemeDictionary.DuVayStyle` and pass it to `DuVayMaterialBackdrop`. Flyouts opened by DuVay controls still use the native materials.
 
 ### Breaking

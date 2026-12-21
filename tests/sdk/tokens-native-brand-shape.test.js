@@ -62,3 +62,22 @@ describe('the GTK output carries shape, elevation and motion for brand', () => {
     expect(brand).toContain('pub const MOTION_EASE_STANDARD: Easing = Easing {');
   });
 });
+
+describe('the C# output carries shape, elevation and motion per skin', () => {
+  const csharp = () => read('windows/DuVay.Core/DuVayTokens.cs');
+  const csharpSkin = (name) => csharp().split(`public static class ${name}\n`)[1].split('\n    }')[0];
+
+  test('brand has the DuVay corner radius', () => {
+    expect(csharpSkin('Brand')).toContain('public const double Radius = 4;');
+    expect(csharpSkin('Brand')).toContain('public const double RadiusLg = 8;');
+  });
+
+  test('brand has the DuVay shadow and motion curve', () => {
+    expect(csharpSkin('Brand')).toContain('ShadowMd { get; } = [new(0, 8, 24, 0)];');
+    expect(csharpSkin('Brand')).toContain('public static readonly DuVayEasing MotionEaseStandard = new(0.2, 0, 0, 1);');
+  });
+
+  test('the Fluent skin keeps the platform control shape', () => {
+    expect(csharpSkin('Fluent')).not.toContain('Radius');
+  });
+});
