@@ -111,6 +111,11 @@ Use a background role only with its text role from the same row.
   `DuVaySkin.Macos.sidebarWidth`.
 - Bar height, switch track height and motion time are read from `DuVaySkin` through `DuVaySkinMetrics`.
   Reduce Motion gives a zero duration.
+- In `native` style the filled button, icon button, chip, checkbox, radio, step dots and the focus ring use the
+  system accent (`DuVayPaletteAccent.accentBg`). `brand` style keeps the brand accent.
+- Increase Contrast (`colorSchemeContrast`) in a light appearance switches to the high contrast palette from
+  the tokens. The tokens have no dark high contrast palette, so a dark appearance keeps the dark palette.
+  `duvayContrast(_:)` sets the contrast by hand, for previews and tests.
 
 ## Web skins
 
@@ -125,6 +130,10 @@ On Linux the developer chooses the toolkit (the President, 2026-12-19: "keep GTK
 |---|---|---|
 | Avalonia (default, the decided style) | `linux-avalonia/` (the `DuVay.Avalonia` project) | Fluent theme, Inter |
 | GTK (option) | `linux/` (Rust crate, GTK4 + libadwaita) | GNOME look |
+
+Known effect, GTK: with the GL renderer on software GL (Xvfb, llvmpipe, no DRI3) a thin grey band can show at
+the bottom of a brand card shadow. It is a renderer effect, not DuVay's CSS: it is gone with
+`GSK_RENDERER=cairo`, and a plain one-layer shadow shows it too. Nothing in DuVay changes for it.
 
 A developer picks one by depending on that package. The two are not mixed in one app. GTK is not retired:
 `linux/` stays as the second named option, and its code is not changed by the Avalonia work.
