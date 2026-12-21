@@ -542,7 +542,7 @@ function contrastRoles() {
       'sidebar', 'toolbar', 'app-bar-frosted', 'video-poster', 'hover', 'highlight-color', 'shadow-color',
       'primary-container', 'primary-muted', 'secondary-container', 'tertiary-container', 'error-container',
       'success-container', 'info-container', 'warning-container', 'scrim',
-      'on-error', 'on-success', 'on-info', 'on-warning', 'inverse-on-surface',
+      'on-error', 'on-success', 'on-info', 'on-warning', 'inverse-on-surface', 'inverse-primary',
     ],
     WindowText: [
       'text', 'text-subtle', 'text-very-subtle', 'text-muted', 'divider', 'border', 'outline', 'secondary',
@@ -550,14 +550,19 @@ function contrastRoles() {
       'on-success-container', 'on-info-container', 'on-warning-container', 'on-scrim',
       'error', 'success', 'info', 'warning', 'inverse-surface',
     ],
-    Highlight: ['primary', 'accent', 'accent-bg', 'selected', 'inverse-primary'],
+    Highlight: ['primary', 'accent', 'accent-bg', 'selected'],
     HighlightText: ['on-primary', 'on-accent', 'selected-text'],
   };
 }
 
+/** @param {string} role @returns {[string, string[]] | undefined} */
+function contrastEntry(role) {
+  return Object.entries(contrastRoles()).find(([, roles]) => roles.includes(role));
+}
+
 /** @param {string} role @returns {string} */
 function contrastColor(role) {
-  const found = Object.entries(contrastRoles()).find(([, roles]) => roles.includes(role));
+  const found = contrastEntry(role);
   if (!found) throw new Error(`no contrast theme colour for --w-${role}`);
   return `SystemColor${found[0]}Color`;
 }

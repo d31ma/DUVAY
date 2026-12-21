@@ -326,8 +326,8 @@
             <SolidColorBrush x:Key="DuVayInverseSurfaceBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <StaticResource x:Key="DuVayInverseOnSurfaceColor" ResourceKey="SystemColorWindowColor" />
             <SolidColorBrush x:Key="DuVayInverseOnSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <StaticResource x:Key="DuVayInversePrimaryColor" ResourceKey="SystemColorHighlightColor" />
-            <SolidColorBrush x:Key="DuVayInversePrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="DuVayInversePrimaryColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="DuVayInversePrimaryBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <StaticResource x:Key="DuVayScrimColor" ResourceKey="SystemColorWindowColor" />
             <SolidColorBrush x:Key="DuVayScrimBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <StaticResource x:Key="DuVayOnScrimColor" ResourceKey="SystemColorWindowTextColor" />
