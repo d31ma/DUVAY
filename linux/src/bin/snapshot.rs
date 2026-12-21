@@ -23,14 +23,44 @@
 
 use gtk::prelude::*;
 use gtk4 as gtk;
+use libadwaita as adw;
+use std::cell::Cell;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
+use duvay::tokens::Theme;
 use duvay::widgets::{
     duvay_button, duvay_checkbox, duvay_init, duvay_switch, duvay_text_field, ButtonVariant,
 };
+use duvay::{Look, Style};
 
-/// One line per widget: indentation, type, CSS classes, accessible role.
+/// Loads `css` as GTK would and returns how many parse errors GTK reports.
+fn parse_errors(name: &'static str, css: &str) -> usize {
+    let provider = gtk::CssProvider::new();
+    let count = Rc::new(Cell::new(0));
+    let seen = count.clone();
+    provider.connect_parsing_error(move |_, section, error| {
+        eprintln!("✗ {name} {}: {error}", section.to_str());
+        seen.set(seen.get() + 1);
+    });
+    provider.load_from_string(css);
+    count.get()
+}
+
+/// Every stylesheet the crate hands to GTK must parse without an error.
+fn stylesheet_errors() -> usize {
+    let themes = [Theme::Light, Theme::Dark, Theme::HighContrast];
+    let brand = themes
+        .into_iter()
+        .filter_map(|theme| Look::new(Style::Brand, true).css(theme))
+        .map(|css| parse_errors("brand look", &css))
+        .sum::<usize>();
+    brand + parse_errors("tokens.css", include_str!("../../resources/tokens.css"))
+}
+
+/// One line per widget: indentation, type, CSS classes, accessible role. The inside of an
+/// `AdwEntryRow` belongs to libadwaita and changes between its versions, so it is left out.
 fn describe(widget: &gtk::Widget, depth: usize, out: &mut String) {
     let mut classes = widget
         .css_classes()
@@ -50,6 +80,10 @@ fn describe(widget: &gtk::Widget, depth: usize, out: &mut String) {
         widget.accessible_role(),
         indent = depth * 2,
     );
+
+    if widget.is::<adw::EntryRow>() {
+        return;
+    }
 
     let mut child = widget.first_child();
     while let Some(node) = child {
@@ -103,7 +137,7 @@ fn main() {
         return;
     }
 
-    let mut failures = 0;
+    let mut failures = stylesheet_errors();
     for (name, body) in &cases {
         let path = dir.join(format!("{name}.txt"));
         match std::fs::read_to_string(&path) {
@@ -124,7 +158,7 @@ fn main() {
     }
 
     if failures > 0 {
-        eprintln!("{failures} GTK snapshot(s) differ");
+        eprintln!("{failures} GTK check(s) failed");
         std::process::exit(1);
     }
     println!("✓ {} GTK snapshots match", cases.len());

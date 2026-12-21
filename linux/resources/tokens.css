@@ -1,5 +1,5 @@
 /* DuVay design tokens — GENERATED, do not edit.
- */* Source of truth: tokens/**/*.json. Regenerate with `bun run tokens:native`. */
+ * Source of truth: the JSON files in tokens/. Regenerate with `bun run tokens:native`. */
 
 /* ── light ─────────────────────────────────────────────── */
 @define-color duvay_light_highlight_color #c47800;

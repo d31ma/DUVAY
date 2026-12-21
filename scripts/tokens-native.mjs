@@ -514,7 +514,8 @@ function emitRust({ scalars, themes, skins }) {
 
 /** GTK reads real CSS, so the Linux target also gets a stylesheet of @define-color. */
 function emitGtkCss({ themes }) {
-  const L = [BANNER('/*').replace(/\n/g, '\n *') + ' */', ''];
+  const banner = BANNER(' *').replace(' *', '/*').replace('tokens/**/*.json', 'the JSON files in tokens/');
+  const L = [`${banner} */`, ''];
   for (const [theme, colors] of Object.entries(themes)) {
     L.push(`/* ── ${theme} ─────────────────────────────────────────────── */`);
     for (const [n, c] of Object.entries(colors)) {
