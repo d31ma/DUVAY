@@ -5,7 +5,8 @@
 // half of Phase 4 runs on a real Windows machine over SSH. This ships the
 // contract-bearing sources across and runs the conformance suite there.
 //
-// The host is `tachyon-win` in ~/.ssh/config. Nothing is installed on the
+// The host is `windows-vm` in ~/.ssh/config, or DUVAY_WIN_HOST. Every command
+// is sent as encoded PowerShell, so the remote SSH shell may be cmd or PowerShell. Nothing is installed on the
 // remote beyond what its .NET SDK already provides, and the working copy lives
 // under the remote user's home rather than anywhere system-wide.
 //
@@ -17,10 +18,11 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { rm, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { WindowsGateCommands } from './windows-gate-commands.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const HOST = process.env.DUVAY_WIN_HOST ?? 'tachyon-win';
-const REMOTE = 'duvay'; // relative to the remote user's home
+const HOST = process.env.DUVAY_WIN_HOST ?? 'windows-vm';
+const REMOTE = WindowsGateCommands.FOLDER; // relative to the remote user's home
 
 // Only what the gate needs: the shared contract and the .NET projects. The web
 // framework, docs site and other platforms are deliberately not shipped.
@@ -52,7 +54,7 @@ if (sync) {
   // file, and the C# compiler rejects them as binary source.
   await $`COPYFILE_DISABLE=1 tar -cz --exclude=bin --exclude=obj --exclude=.DS_Store --exclude=._\* -C ${ROOT} -f ${archive} ${PAYLOAD}`.quiet();
 
-  const prep = await remote(`if not exist ${REMOTE} mkdir ${REMOTE}`);
+  const prep = await remote(WindowsGateCommands.prepare());
   if (prep.code !== 0) {
     console.error(prep.text);
     process.exit(1);
@@ -69,13 +71,9 @@ if (sync) {
 }
 
 console.log(`→ running conformance on ${HOST}`);
-// The machine's system-wide SDK is .NET 8, which cannot even restore a project
-// that multi-targets net9.0. A 9.0 SDK is installed per-user under
-// %USERPROFILE%\.dotnet9 (no admin, nothing system-wide) and is put first on
-// PATH here so the remote matches the local toolchain exactly.
-const DOTNET = '%USERPROFILE%\\.dotnet9';
-const env = `set "PATH=${DOTNET};%PATH%" && set "DOTNET_ROOT=${DOTNET}" && cd ${REMOTE}\\windows`;
-const test = await remote(`${env} && dotnet test DuVay.Core.Tests\\DuVay.Core.Tests.csproj --nologo`);
+// A per-user SDK in %USERPROFILE%\.dotnet9 is put first on PATH when it is
+// there (a host whose system-wide SDK is too old). Otherwise the system SDK runs.
+const test = await remote(WindowsGateCommands.test());
 console.log(test.text.trim());
 if (test.code !== 0) {
   console.error('\n✗ windows-gate — conformance failed on the Windows host');
@@ -90,7 +88,7 @@ console.log(`\n→ building the WinUI 3 control library on ${HOST}`);
 // timestamps, which can read as older than the remote's existing obj/ output.
 // MSBuild then skips the compile and the gate validates a stale binary — it
 // kept reporting a base-type change that had already been reverted.
-const winui = await remote(`${env} && dotnet build DuVay\\DuVay.csproj --nologo -v m --no-incremental`);
+const winui = await remote(WindowsGateCommands.build());
 
 console.log(winui.text.trim());
 if (winui.code !== 0) {
@@ -113,7 +111,7 @@ const dllPath = join(ROOT, '.duvay-winui.dll');
 
 // Ask the host where it put the DLL rather than hard-coding a configuration
 // and framework moniker that the SDK is free to change.
-const located = await remote(`cd ${REMOTE}\\windows && dir /s /b DuVay\\bin\\DuVay.dll`);
+const located = await remote(WindowsGateCommands.locate());
 const remoteDll = located.text.split('\n').map((l) => l.trim()).filter(Boolean)[0];
 if (located.code !== 0 || !remoteDll) {
   console.error('\n✗ windows-gate — could not locate DuVay.dll on the host');
