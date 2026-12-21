@@ -1,3 +1,7 @@
+DuVayAccentResources : Object
+  method Apply
+  method Apply
+
 DuVayAutoSuggestBox : ContentControl
   prop Inner
   method .ctor
@@ -94,6 +98,15 @@ DuVayListItem : ListViewItem
 DuVayListView : ListView
   method .ctor
 
+DuVayMaterialBackdrop : Object
+  method ApplyToFlyout
+  method ApplyToFlyout
+  method ApplyToWindow
+  method ApplyToWindow
+  method Create
+  method Create
+  method ReadEnvironment
+
 DuVayMenuFlyout : MenuFlyout
   method .ctor
 
@@ -163,6 +176,13 @@ DuVayTextArea : TextBox
 
 DuVayTextField : TextBox
   method .ctor
+
+DuVayThemeDictionary : ResourceDictionary
+  prop AccentSource
+  prop DuVayStyle
+  prop Palette
+  method .ctor
+  method Material
 
 DuVayTimePicker : ContentControl
   prop Inner
