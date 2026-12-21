@@ -21,12 +21,18 @@ public sealed class DuVayTheme : Styles
     public static void Apply(Application application, DuVayAccentSource source) =>
         Apply(application, source, DuVayStyle.Native);
 
-    public static void Apply(Application application, DuVayAccentSource source, DuVayStyle style)
+    public static void Apply(Application application, DuVayAccentSource source, DuVayStyle style) =>
+        Apply(application, source, style, false);
+
+    public static void Apply(Application application, DuVayAccentSource source, DuVayStyle style, bool reduceMotion)
     {
+        DuVayLook look = new(style, reduceMotion);
         application.Styles.Add(new FluentTheme());
         application.Resources[FontResourceKey] = FontFor(style);
         application.Resources.MergedDictionaries.Add(LoadTokens());
+        application.Resources.MergedDictionaries.Add(look.Resources());
         application.Styles.Add(LoadStyles());
+        application.Styles.Add(look.Styles());
         ApplyAccent(application, source, style);
     }
 
