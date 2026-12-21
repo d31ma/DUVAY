@@ -3,6 +3,10 @@
 
 package ma.del.duvay
 
+data class DuVayShadowLayer(val offsetX: Double, val offsetY: Double, val blur: Double, val spread: Double)
+
+data class DuVayEasing(val x1: Double, val y1: Double, val x2: Double, val y2: Double)
+
 object DuVayTokens {
 
     // Dimensions (dp)
@@ -426,11 +430,23 @@ object DuVaySkin {
         const val skinSwitchTrackH: Double = 14.0
         const val skinSwitchTrackW: Double = 40.0
         const val topbarHeight: Double = 56.0
+        const val radiusSm: Double = 2.0
+        const val radius: Double = 4.0
+        const val radiusMd: Double = 6.0
+        const val radiusLg: Double = 8.0
+        const val radiusXl: Double = 12.0
+        const val radiusPill: Double = 999.0
         const val motionDurationMs: Int = 180
         const val motionDurationFastMs: Int = 120
         const val motionDurationSlowMs: Int = 260
         const val letterSpacingNormal: Double = 0.0
         const val lineHeightNormal: Double = 1.6
+        val shadowLg = listOf(DuVayShadowLayer(0.0, 20.0, 60.0, 0.0))
+        val shadowMd = listOf(DuVayShadowLayer(0.0, 8.0, 24.0, 0.0))
+        val shadowSm = listOf(DuVayShadowLayer(0.0, 1.0, 0.0, 0.0))
+        val motionEaseEnter = DuVayEasing(0.0, 0.0, 0.2, 1.0)
+        val motionEaseExit = DuVayEasing(0.4, 0.0, 1.0, 1.0)
+        val motionEaseStandard = DuVayEasing(0.2, 0.0, 0.0, 1.0)
     }
     object Material {
         const val fontFamily: String = "Roboto"
@@ -447,5 +463,11 @@ object DuVaySkin {
         const val motionDurationMs: Int = 300
         const val motionDurationSlowMs: Int = 500
         const val lineHeightNormal: Double = 1.43
+        val shadowSm = listOf(DuVayShadowLayer(0.0, 1.0, 2.0, 0.0), DuVayShadowLayer(0.0, 1.0, 3.0, 1.0))
+        val shadowMd = listOf(DuVayShadowLayer(0.0, 4.0, 8.0, 3.0), DuVayShadowLayer(0.0, 1.0, 3.0, 0.0))
+        val shadowLg = listOf(DuVayShadowLayer(0.0, 8.0, 12.0, 6.0), DuVayShadowLayer(0.0, 4.0, 4.0, 0.0))
+        val motionEaseStandard = DuVayEasing(0.2, 0.0, 0.0, 1.0)
+        val motionEaseEnter = DuVayEasing(0.05, 0.7, 0.1, 1.0)
+        val motionEaseExit = DuVayEasing(0.3, 0.0, 0.8, 0.15)
     }
 }

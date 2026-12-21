@@ -10,6 +10,12 @@
 
 ### Added
 
+- Tokens: the Swift and Kotlin outputs now carry shape, elevation and motion per
+  skin. `DuVaySkin.Brand` has the corner radius scale, the shadows and the easing
+  curves of DuVay; the platform skins have their own shadows and easing curves.
+  New types: `DuVayShadowLayer` and `DuVayEasing`. The components do not read
+  these values yet.
+
 - Apple: style option. `DuVayStyle` (`native` default, `brand`), the environment
   value `\.duvayStyle` and the modifier `.duvayStyle(_:)`. Under `brand` the accent
   is always the brand accent, fonts, bar height, switch height and motion come from
