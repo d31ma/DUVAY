@@ -6,6 +6,34 @@ namespace DuVay.Core.Tests;
 public class DuVayStylePolicyTests
 {
     [Fact]
+    public void AnAppWithNoDuVayDictionaryIsNative()
+    {
+        Assert.Equal(DuVayStyle.Native, DuVayStylePolicy.OfApp(Array.Empty<DuVayStyle>()));
+    }
+
+    [Fact]
+    public void AnAppFollowsItsDuVayDictionary()
+    {
+        Assert.Equal(DuVayStyle.Brand, DuVayStylePolicy.OfApp(new[] { DuVayStyle.Brand }));
+    }
+
+    [Fact]
+    public void TheDictionaryMergedLastWins()
+    {
+        Assert.Equal(DuVayStyle.Native, DuVayStylePolicy.OfApp(new[] { DuVayStyle.Brand, DuVayStyle.Native }));
+    }
+
+    [Theory]
+    [InlineData(DuVayStyle.Native, DuVayMaterialKind.Acrylic)]
+    [InlineData(DuVayStyle.Brand, DuVayMaterialKind.Solid)]
+    public void ATransientSurfaceTakesItsMaterialFromTheAppStyle(DuVayStyle appStyle, DuVayMaterialKind expected)
+    {
+        var environment = new DuVayMaterialEnvironment(true, true, false, false, true);
+        DuVayStyle style = DuVayStylePolicy.OfApp(new[] { appStyle });
+        Assert.Equal(expected, DuVayStylePolicy.Material(style, DuVaySurfaceKind.Transient, environment));
+    }
+
+    [Fact]
     public void NativeIsTheDefaultStyle()
     {
         Assert.Equal(DuVayStyle.Native, default(DuVayStyle));

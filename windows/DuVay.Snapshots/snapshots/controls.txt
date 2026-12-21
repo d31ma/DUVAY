@@ -99,6 +99,7 @@ DuVayListView : ListView
   method .ctor
 
 DuVayMaterialBackdrop : Object
+  method AppStyle
   method ApplyToFlyout
   method ApplyToFlyout
   method ApplyToWindow

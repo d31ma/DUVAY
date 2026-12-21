@@ -4,6 +4,12 @@
 
 ### Changed
 
+- Windows: `DuVayFlyout` and `DuVayMenuFlyout` follow the style of the app's `DuVayThemeDictionary`
+  (Brand: solid surface; Native: Acrylic). Before, they were always Native. New `DuVayMaterialBackdrop.AppStyle()`.
+- Avalonia on Windows: the `HighContrast` variant now holds the system contrast colours, as
+  `DuVayPalette.HighContrast` does. New `DuVayTheme.ApplyHighContrast`. Linux and macOS keep the fixed colours.
+- Workflows: `ci.yml` and `publish.yml` install rustfmt for `bun run verify`. The release notes start from the
+  previous tag chosen by date (`sdk/release/previous-tag.mjs`); the unreal tag `v26.24.12` is skipped.
 - Linux (GTK): `linux/resources/tokens.css` had a header comment that closed too early. GTK then dropped
   the whole file, so no `@duvay_*` colour was defined. The colours load now. The `text-field` snapshot no
   longer records the inside of `AdwEntryRow`, which changes between libadwaita versions.

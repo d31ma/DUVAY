@@ -30,6 +30,27 @@ public class DuVayThemeTests
     }
 
     [AvaloniaFact]
+    public void SystemContrastColoursReplaceTheFixedHighContrastVariant()
+    {
+        Application app = Application.Current!;
+        DuVayTheme.Apply(app, DuVayAccentSource.System);
+        DuVayColor pink = new(255, 0, 255, 1);
+        DuVayTheme.ApplyHighContrast(app, DuVayPalette.FixedHighContrast with { Text = pink });
+        Assert.True(app.TryGetResource("DuVayTextBrush", DuVayTheme.HighContrast, out object? brush));
+        Assert.Equal(Color.FromRgb(255, 0, 255), ((ISolidColorBrush)brush!).Color);
+    }
+
+    [AvaloniaFact]
+    public void TheLightVariantKeepsItsColoursWhenHighContrastIsReplaced()
+    {
+        Application app = Application.Current!;
+        DuVayTheme.Apply(app, DuVayAccentSource.System);
+        DuVayTheme.ApplyHighContrast(app, DuVayPalette.FixedHighContrast);
+        Assert.True(app.TryGetResource("DuVayTextBrush", ThemeVariant.Light, out object? brush));
+        Assert.Equal(Color.FromRgb(DuVayPalette.Light.Text.R, DuVayPalette.Light.Text.G, DuVayPalette.Light.Text.B), ((ISolidColorBrush)brush!).Color);
+    }
+
+    [AvaloniaFact]
     public void FilledButtonRendersWithoutError()
     {
         Application app = Application.Current!;

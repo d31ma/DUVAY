@@ -12,6 +12,9 @@ public static class DuVayStylePolicy
     public static DuVayMaterialKind Material(DuVayStyle style, DuVaySurfaceKind surface, DuVayMaterialEnvironment environment) =>
         IsBrand(style) ? DuVayMaterialKind.Solid : DuVayMaterials.Choose(surface, environment);
 
+    public static DuVayStyle OfApp(IEnumerable<DuVayStyle> dictionaryStyles) =>
+        dictionaryStyles.DefaultIfEmpty(DuVayStyle.Native).Last();
+
     public static string FontFamily(DuVayStyle style) =>
         IsBrand(style) ? DuVaySkin.Brand.FontFamily : DuVaySkin.Fluent.FontFamily;
 

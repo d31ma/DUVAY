@@ -35,6 +35,10 @@ brand accent instead.
   transient surfaces (`DuVayFlyout`, `DuVayMenuFlyout`). It returns Solid on older Windows, in high
   contrast, in battery saver, or when transparency is off. `DuVayMaterialBackdrop` applies the choice;
   call `DuVayMaterialBackdrop.ApplyToWindow(window)` for each window.
+  `DuVayFlyout` and `DuVayMenuFlyout` follow the style of the app's `DuVayThemeDictionary`
+  (`DuVayMaterialBackdrop.AppStyle()`): Brand gives them a solid surface, Native gives Acrylic. The style is read
+  when the flyout is created, so merge the dictionary before you create flyouts. Without a dictionary the
+  style is Native. For one flyout, call `ApplyToFlyout(flyout, style)`.
 - Linux (Avalonia): same rule, in `linux-avalonia/`. `DuVayAccentSource.System` reads the system accent
   (`PlatformSettings`) and falls back to the brand fill; `Brand` always uses `accent-bg`. The result is
   written to `SystemAccentColor`, which the Fluent theme reads.
@@ -134,4 +138,8 @@ A developer picks one by depending on that package. The two are not mixed in one
   the colour scheme and the accent from the desktop portal
   ([DBusPlatformSettings](https://github.com/AvaloniaUI/Avalonia/blob/12.2.0/src/Avalonia.FreeDesktop/DBusPlatformSettings.cs)),
   so it reports no contrast preference and no system window or text colours. The app chooses the variant.
+  On Windows, `DuVayTheme.Apply` replaces the `HighContrast` variant with the system colours
+  (`DuVayPalette.HighContrast`, the same `GetSysColor` read as in WinUI). It is read once, when `Apply`
+  runs. Call `DuVayTheme.ApplyHighContrast(app, DuVayPalette.HighContrast)` again after a theme change.
+  The fixed colours stay for Linux and macOS.
 - Test with `dotnet test linux-avalonia/DuVay.Avalonia.Core.Tests` and `dotnet test linux-avalonia/DuVay.Avalonia.Tests` (headless render, .NET 10).

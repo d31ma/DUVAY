@@ -34,6 +34,19 @@ public sealed class DuVayTheme : Styles
         application.Styles.Add(LoadStyles());
         application.Styles.Add(look.Styles());
         ApplyAccent(application, source, style);
+        ApplySystemContrast(application);
+    }
+
+    public static void ApplyHighContrast(Application application, DuVayPalette palette)
+    {
+        ResourceDictionary variant = new();
+        foreach (DuVayHighContrastEntry entry in DuVayHighContrastColors.Entries(palette))
+        {
+            Color color = ToColor(entry.Color);
+            variant[entry.ColorKey] = color;
+            variant[entry.BrushKey] = new SolidColorBrush(color);
+        }
+        application.Resources.ThemeDictionaries[HighContrast] = variant;
     }
 
     public static FontFamily InterFont() => new(FontFamilyName);
@@ -48,6 +61,14 @@ public sealed class DuVayTheme : Styles
     {
         DuVayColor color = DuVayAccentChoice.Resolve(style, source, ReadSystemAccent(application), PaletteFor(application));
         application.Resources["SystemAccentColor"] = ToColor(color);
+    }
+
+    private static void ApplySystemContrast(Application application)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            ApplyHighContrast(application, DuVayPalette.HighContrast);
+        }
     }
 
     private static ResourceDictionary LoadTokens() => (ResourceDictionary)AvaloniaXamlLoaderLoad(TokensUri);

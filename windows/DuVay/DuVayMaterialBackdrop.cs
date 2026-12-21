@@ -34,10 +34,16 @@ public static class DuVayMaterialBackdrop
     public static void ApplyToWindow(Window window, DuVayStyle style) =>
         window.SystemBackdrop = Create(style, DuVaySurfaceKind.Window, ReadEnvironment());
 
-    public static void ApplyToFlyout(FlyoutBase flyout) => ApplyToFlyout(flyout, DuVayStyle.Native);
+    public static DuVayStyle AppStyle() =>
+        DuVayStylePolicy.OfApp(DuVayThemeDictionaries(Application.Current?.Resources).Select(dictionary => dictionary.DuVayStyle));
+
+    public static void ApplyToFlyout(FlyoutBase flyout) => ApplyToFlyout(flyout, AppStyle());
 
     public static void ApplyToFlyout(FlyoutBase flyout, DuVayStyle style) =>
         flyout.SystemBackdrop = Create(style, DuVaySurfaceKind.Transient, ReadEnvironment());
+
+    private static IEnumerable<DuVayThemeDictionary> DuVayThemeDictionaries(ResourceDictionary? resources) =>
+        resources?.MergedDictionaries.OfType<DuVayThemeDictionary>() ?? Enumerable.Empty<DuVayThemeDictionary>();
 
     private static bool IsBatterySaver() =>
         Windows.System.Power.PowerManager.EnergySaverStatus == Windows.System.Power.EnergySaverStatus.On;
