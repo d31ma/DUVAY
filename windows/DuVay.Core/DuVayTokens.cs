@@ -491,7 +491,9 @@ public sealed record DuVayPalette
     };
 
     /// <summary>Windows: the system colours. Elsewhere: the fixed colours, which have no system source.</summary>
-    public static DuVayPalette HighContrast =>
+    public static DuVayPalette HighContrast => ForRunningSystem();
+
+    private static DuVayPalette ForRunningSystem() =>
         OperatingSystem.IsWindows() ? FromSystem(DuVayWindowsColors.Read) : FixedHighContrast;
 
     public static DuVayPalette For(DuVayTheme theme) => theme switch
