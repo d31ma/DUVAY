@@ -118,6 +118,10 @@
             <SolidColorBrush x:Key="DuVayTextMutedBrush" Color="{StaticResource DuVayTextMutedColor}" />
             <Color x:Key="DuVayPrimaryMutedColor">#FFD7EDF4</Color>
             <SolidColorBrush x:Key="DuVayPrimaryMutedBrush" Color="{StaticResource DuVayPrimaryMutedColor}" />
+            <Color x:Key="DuVayOnHoverColor">#FF182125</Color>
+            <SolidColorBrush x:Key="DuVayOnHoverBrush" Color="{StaticResource DuVayOnHoverColor}" />
+            <Color x:Key="DuVayOnHighlightColor">#FF182125</Color>
+            <SolidColorBrush x:Key="DuVayOnHighlightColorBrush" Color="{StaticResource DuVayOnHighlightColor}" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <Color x:Key="DuVayHighlightColor">#FFFFB86B</Color>
@@ -230,10 +234,14 @@
             <SolidColorBrush x:Key="DuVayTextMutedBrush" Color="{StaticResource DuVayTextMutedColor}" />
             <Color x:Key="DuVayPrimaryMutedColor">#2E83CDE3</Color>
             <SolidColorBrush x:Key="DuVayPrimaryMutedBrush" Color="{StaticResource DuVayPrimaryMutedColor}" />
+            <Color x:Key="DuVayOnHoverColor">#FFEEEEEE</Color>
+            <SolidColorBrush x:Key="DuVayOnHoverBrush" Color="{StaticResource DuVayOnHoverColor}" />
+            <Color x:Key="DuVayOnHighlightColor">#FF1C2224</Color>
+            <SolidColorBrush x:Key="DuVayOnHighlightColorBrush" Color="{StaticResource DuVayOnHighlightColor}" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
-            <StaticResource x:Key="DuVayHighlightColor" ResourceKey="SystemColorWindowColor" />
-            <SolidColorBrush x:Key="DuVayHighlightColorBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayHighlightColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="DuVayHighlightColorBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <StaticResource x:Key="DuVayPrimaryColor" ResourceKey="SystemColorHighlightColor" />
             <SolidColorBrush x:Key="DuVayPrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <StaticResource x:Key="DuVayOnPrimaryColor" ResourceKey="SystemColorHighlightTextColor" />
@@ -276,8 +284,8 @@
             <SolidColorBrush x:Key="DuVayBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <StaticResource x:Key="DuVayOutlineColor" ResourceKey="SystemColorWindowTextColor" />
             <SolidColorBrush x:Key="DuVayOutlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <StaticResource x:Key="DuVayHoverColor" ResourceKey="SystemColorWindowColor" />
-            <SolidColorBrush x:Key="DuVayHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayHoverColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="DuVayHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <StaticResource x:Key="DuVaySelectedColor" ResourceKey="SystemColorHighlightColor" />
             <SolidColorBrush x:Key="DuVaySelectedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <StaticResource x:Key="DuVaySelectedTextColor" ResourceKey="SystemColorHighlightTextColor" />
@@ -342,6 +350,10 @@
             <SolidColorBrush x:Key="DuVayTextMutedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <StaticResource x:Key="DuVayPrimaryMutedColor" ResourceKey="SystemColorWindowColor" />
             <SolidColorBrush x:Key="DuVayPrimaryMutedBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="DuVayOnHoverColor" ResourceKey="SystemColorHighlightTextColor" />
+            <SolidColorBrush x:Key="DuVayOnHoverBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <StaticResource x:Key="DuVayOnHighlightColor" ResourceKey="SystemColorHighlightTextColor" />
+            <SolidColorBrush x:Key="DuVayOnHighlightColorBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

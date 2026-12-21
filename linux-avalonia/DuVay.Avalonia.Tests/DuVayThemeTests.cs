@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.Styling;
 using DuVay.Core;
 using Xunit;
 
@@ -84,6 +85,12 @@ public class DuVayThemeTests
     public void NativeFontIsNotTheBundledFont()
     {
         Assert.DoesNotContain(DuVaySkin.Brand.FontFamily, DuVayTheme.FontFor(DuVayStyle.Native).ToString());
+    }
+
+    [AvaloniaFact]
+    public void HighContrastInheritsTheLightControls()
+    {
+        Assert.Equal(ThemeVariant.Light, DuVayTheme.HighContrast.InheritVariant);
     }
 
     private static string FontOf(DuVayStyle style)

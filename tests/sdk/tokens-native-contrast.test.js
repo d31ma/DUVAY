@@ -19,7 +19,7 @@ const systemPairs = ['Window+WindowText', 'Highlight+HighlightText', 'ButtonFace
 const rolePairs = [
   ['Surface', 'Text'], ['SurfaceContainerLow', 'TextSubtle'], ['SurfaceContainer', 'TextVerySubtle'],
   ['SurfaceContainerHigh', 'Text'], ['SurfaceRaised', 'TextMuted'], ['Sidebar', 'Text'], ['Toolbar', 'Text'],
-  ['AppBarFrosted', 'Text'], ['Hover', 'Text'], ['HighlightColor', 'Text'],
+  ['AppBarFrosted', 'Text'], ['Hover', 'OnHover'], ['HighlightColor', 'OnHighlightColor'],
   ['Primary', 'OnPrimary'], ['PrimaryContainer', 'OnPrimaryContainer'], ['PrimaryMuted', 'OnPrimaryContainer'],
   ['Accent', 'OnAccent'], ['AccentBg', 'OnAccent'], ['Selected', 'SelectedText'],
   ['SecondaryContainer', 'OnSecondaryContainer'], ['TertiaryContainer', 'OnTertiaryContainer'],
@@ -49,5 +49,28 @@ describe('WinUI contrast theme', () => {
 
   test.each(rolePairs)('gives %s and %s one system pair', (background, text) => {
     expect(systemPairs).toContain([brushes[background], brushes[text]].sort((a, b) => a.length - b.length).join('+'));
+  });
+
+  test.each(['Hover', 'HighlightColor', 'Selected'])('fills the %s state with the highlight colour', (role) => {
+    expect(brushes[role]).toBe('Highlight');
+  });
+
+  const stateCases = ['Light', 'Dark'].flatMap((theme) => [[theme, 'Hover', 'OnHover'], [theme, 'HighlightColor', 'OnHighlightColor']]);
+
+  test.each(stateCases)('%s theme: text on %s is readable', (theme, fill, text) => {
+    const channels = (name) => dictionary(theme).match(new RegExp(`<Color x:Key="DuVay${name}(?:Color)?">#(\\w{8})</Color>`))[1]
+      .match(/\w\w/g).map((pair) => parseInt(pair, 16) / 255);
+    const over = (name, [, ...below]) => {
+      const [alpha, ...colour] = channels(name);
+      return colour.map((value, at) => value * alpha + below[at] * (1 - alpha));
+    };
+    const luminance = (rgb) => {
+      const [r, g, b] = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const background = over(fill, channels('Surface'));
+    const [dark, light] = [luminance(background), luminance(over(text, [1, ...background]))].sort((a, b) => a - b);
+
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });

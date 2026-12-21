@@ -49,18 +49,28 @@ Use a background role only with its text role from the same row.
 
 | Background role (system colour) | Text or line role (system colour) |
 |---|---|
-| `surface`, `surface-container-low`, `surface-container`, `surface-container-high`, `surface-raised`, `sidebar`, `toolbar`, `app-bar-frosted`, `video-poster`, `hover`, `highlight-color` (`SystemColorWindowColor`) | `text`, `text-subtle`, `text-very-subtle`, `text-muted`, `divider`, `border`, `outline`, `secondary` (`SystemColorWindowTextColor`) |
+| `surface`, `surface-container-low`, `surface-container`, `surface-container-high`, `surface-raised`, `sidebar`, `toolbar`, `app-bar-frosted`, `video-poster` (`SystemColorWindowColor`) | `text`, `text-subtle`, `text-very-subtle`, `text-muted`, `divider`, `border`, `outline`, `secondary` (`SystemColorWindowTextColor`) |
 | `primary-container`, `primary-muted` (`SystemColorWindowColor`) | `on-primary-container` (`SystemColorWindowTextColor`) |
 | `secondary-container`, `tertiary-container`, `error-container`, `success-container`, `info-container`, `warning-container`, `scrim` (`SystemColorWindowColor`) | the `on-` role of the same name (`SystemColorWindowTextColor`) |
-| `primary`, `accent`, `accent-bg`, `selected` (`SystemColorHighlightColor`) | `on-primary`, `on-accent`, `selected-text` (`SystemColorHighlightTextColor`) |
+| `primary`, `accent`, `accent-bg`, `selected`, `hover`, `highlight-color` (`SystemColorHighlightColor`) | `on-primary`, `on-accent`, `selected-text`, `on-hover`, `on-highlight-color` (`SystemColorHighlightTextColor`) |
 | `error`, `success`, `info`, `warning` (`SystemColorWindowTextColor`) | `on-error`, `on-success`, `on-info`, `on-warning` (`SystemColorWindowColor`) |
 | `inverse-surface` (`SystemColorWindowTextColor`) | `inverse-on-surface`, `inverse-primary` (`SystemColorWindowColor`) |
 
 - `shadow-color` takes `SystemColorWindowColor`, so DuVay shadows do not show.
 - `primary` and `accent` are fill and line colours here. For text on a surface, use the `text` role, or
   the highlight colour sits on the window colour, which is not one of Microsoft's pairs.
-- `hover` and `highlight-color` have no text role of their own. They take the window colour, so that the
-  text on them stays readable. A control shows hover through its own system style.
+- `hover` and `highlight-color` are highlight fills in a contrast theme. Put `DuVayOnHoverBrush` on
+  `DuVayHoverBrush` and `DuVayOnHighlightColorBrush` on `DuVayHighlightColorBrush`, in every theme. Text in
+  another brush on these fills is not one of Microsoft's pairs.
+- DuVay controls keep the WinUI control styles. Their hover, pressed and selected states come from WinUI's
+  own contrast theme resources.
+- Code: `DuVayPalette.HighContrast` reads the Windows system colours (`GetSysColor`) on each call. It does
+  not send a change event, so read it again when the theme changes. Outside Windows it returns
+  `FixedHighContrast`.
+- `HighContrastAdjustment`: DuVay does not set it. The setting belongs to the whole app, and Microsoft's
+  page says to set it to `None` when the app's own colours are correct. DuVay cannot know that. An app that
+  uses only system colours in a contrast theme should set `Application.HighContrastAdjustment` to
+  `ApplicationHighContrastAdjustment.None`.
 - The status roles (`error`, `success`, `info`, `warning`) are also used as text on a surface. So they take
   the window text colour, and their `on-` roles take the window colour.
 - DuVay has no role for a button face, a disabled control or a link. So the button, gray text and hotlight
@@ -119,4 +129,9 @@ A developer picks one by depending on that package. The two are not mixed in one
 
 - `DuVay.Avalonia.Core`: tokens (the generated `DuVayTokens.cs`, linked) and the accent choice. No UI.
 - `DuVay.Avalonia`: `Tokens.axaml` (generated), `DuVayStyles.axaml` and `DuVayTheme.Apply(app, source, style)` (`style` is `DuVayStyle.Native` by default: Fluent theme and Inter; `Brand` uses the `DuVaySkin.Brand` font and always the brand accent).
+- High contrast: request the `DuVayTheme.HighContrast` variant. It inherits the Light control styles. Its
+  colours are fixed, with text at 7:1 or more (a test checks the pairs). Avalonia 12.2.0 on Linux reads only
+  the colour scheme and the accent from the desktop portal
+  ([DBusPlatformSettings](https://github.com/AvaloniaUI/Avalonia/blob/12.2.0/src/Avalonia.FreeDesktop/DBusPlatformSettings.cs)),
+  so it reports no contrast preference and no system window or text colours. The app chooses the variant.
 - Test with `dotnet test linux-avalonia/DuVay.Avalonia.Core.Tests` and `dotnet test linux-avalonia/DuVay.Avalonia.Tests` (headless render, .NET 10).

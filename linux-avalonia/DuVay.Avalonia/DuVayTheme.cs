@@ -16,7 +16,7 @@ public sealed class DuVayTheme : Styles
     private const string TokensUri = "avares://DuVay.Avalonia/Tokens.axaml";
     private const string StylesUri = "avares://DuVay.Avalonia/DuVayStyles.axaml";
 
-    public static readonly ThemeVariant HighContrast = new("HighContrast", ThemeVariant.Dark);
+    public static readonly ThemeVariant HighContrast = new("HighContrast", ThemeVariant.Light);
 
     public static void Apply(Application application, DuVayAccentSource source) =>
         Apply(application, source, DuVayStyle.Native);

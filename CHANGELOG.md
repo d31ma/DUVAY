@@ -7,6 +7,10 @@
 - Linux (GTK): `linux/resources/tokens.css` had a header comment that closed too early. GTK then dropped
   the whole file, so no `@duvay_*` colour was defined. The colours load now. The `text-field` snapshot no
   longer records the inside of `AdwEntryRow`, which changes between libadwaita versions.
+- Windows contrast themes: hover and marker fills use the highlight colour, with new `DuVayOnHoverBrush` and
+  `DuVayOnHighlightColorBrush` for their text. `DuVayPalette.HighContrast` reads the system colours on
+  Windows; the fixed colours are now `FixedHighContrast`. `DuVayPalette` is a record.
+- Avalonia: the `HighContrast` variant inherits Light, not Dark.
 - Release versions are now `YY.MM.WW.DD` (year, month, week of the month,
   weekday, all UTC), and `package.json` holds `YY.MM.WWDD`. Older releases keep
   their `YY.WW.DD` tags and URLs. Versions are ordered by date, so `latest/`

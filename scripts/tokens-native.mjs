@@ -342,6 +342,40 @@ function emitKotlin({ scalars, themes, skins }) {
   return L.join('\n');
 }
 
+/**
+ * The text colour that goes with each state fill. Only Windows needs these roles: in a
+ * contrast theme a state fill is the highlight colour, so its text must change with it.
+ * The marker fill is light in the Dark theme, so its text there is the surface colour.
+ * @param {string} theme
+ * @param {Record<string, object>} colors
+ * @returns {Record<string, object>}
+ */
+function withStateText(theme, colors) {
+  const marker = theme === 'light' ? colors.text : colors.surface;
+  return { ...colors, 'on-hover': colors.text, 'on-highlight-color': marker };
+}
+
+/** @param {Record<string, object>} themes @returns {[string, Record<string, object>][]} */
+function windowsThemes(themes) {
+  return Object.entries(themes).map(([theme, colors]) => [theme, withStateText(theme, colors)]);
+}
+
+/** @param {string} name @param {string[]} names @returns {string[]} */
+function csharpContrastPalette(names) {
+  return [
+    '    /// <summary>The colours of the Windows contrast theme, read on each call.</summary>',
+    '    public static DuVayPalette FromSystem(Func<DuVaySystemColor, DuVayColor> read) => new()',
+    '    {',
+    names.map((n) => `        ${pascal(n)} = read(DuVaySystemColor.${contrastEntry(n)[0]})`).join(',\n'),
+    '    };',
+    '',
+    '    /// <summary>Windows: the system colours. Elsewhere: the fixed colours, which have no system source.</summary>',
+    '    public static DuVayPalette HighContrast =>',
+    '        OperatingSystem.IsWindows() ? FromSystem(DuVayWindowsColors.Read) : FixedHighContrast;',
+    '',
+  ];
+}
+
 /* ── Windows / C# ────────────────────────────────────────────────────── */
 
 function emitCSharp({ scalars, themes, skins }) {
@@ -368,18 +402,22 @@ function emitCSharp({ scalars, themes, skins }) {
   L.push('public readonly record struct DuVayColor(byte R, byte G, byte B, double A)', '{');
   L.push('    public string ToHex() => $"#{R:X2}{G:X2}{B:X2}";', '}', '');
 
-  const names = [...new Set(Object.values(themes).flatMap((t) => Object.keys(t)))].sort();
-  L.push('public sealed class DuVayPalette', '{');
+  const palettes = windowsThemes(themes);
+  const names = [...new Set(palettes.flatMap(([, t]) => Object.keys(t)))].sort();
+  names.forEach(contrastColor);
+  L.push('public sealed record DuVayPalette', '{');
   for (const n of names) L.push(`    public required DuVayColor ${pascal(n)} { get; init; }`);
   L.push('');
-  for (const [theme, colors] of Object.entries(themes)) {
-    L.push(`    public static readonly DuVayPalette ${pascal(theme)} = new()`, '    {');
+  for (const [theme, colors] of palettes) {
+    const field = theme === 'high-contrast' ? 'FixedHighContrast' : pascal(theme);
+    L.push(`    public static readonly DuVayPalette ${field} = new()`, '    {');
     L.push(names.map((n) => {
       const c = colors[n] ?? { r: 0, g: 0, b: 0, a: 0 };
       return `        ${pascal(n)} = new(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)}, ${c.a})`;
     }).join(',\n'));
     L.push('    };', '');
   }
+  L.push(...csharpContrastPalette(names));
   L.push('    public static DuVayPalette For(DuVayTheme theme) => theme switch', '    {');
   for (const t of Object.keys(themes)) L.push(`        DuVayTheme.${pascal(t)} => ${pascal(t)},`);
   L.push('        _ => throw new ArgumentOutOfRangeException(nameof(theme)),', '    };', '}', '');
@@ -540,7 +578,7 @@ function contrastRoles() {
   return {
     Window: [
       'surface', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-raised',
-      'sidebar', 'toolbar', 'app-bar-frosted', 'video-poster', 'hover', 'highlight-color', 'shadow-color',
+      'sidebar', 'toolbar', 'app-bar-frosted', 'video-poster', 'shadow-color',
       'primary-container', 'primary-muted', 'secondary-container', 'tertiary-container', 'error-container',
       'success-container', 'info-container', 'warning-container', 'scrim',
       'on-error', 'on-success', 'on-info', 'on-warning', 'inverse-on-surface', 'inverse-primary',
@@ -551,8 +589,8 @@ function contrastRoles() {
       'on-success-container', 'on-info-container', 'on-warning-container', 'on-scrim',
       'error', 'success', 'info', 'warning', 'inverse-surface',
     ],
-    Highlight: ['primary', 'accent', 'accent-bg', 'selected'],
-    HighlightText: ['on-primary', 'on-accent', 'selected-text'],
+    Highlight: ['primary', 'accent', 'accent-bg', 'selected', 'hover', 'highlight-color'],
+    HighlightText: ['on-primary', 'on-accent', 'selected-text', 'on-hover', 'on-highlight-color'],
   };
 }
 
@@ -623,8 +661,8 @@ function emitXaml({ scalars, themes, skins }) {
   L.push('    <ResourceDictionary.ThemeDictionaries>');
 
   for (const [theme, key] of Object.entries(THEME_KEYS)) {
-    const colors = themes[theme];
-    if (!colors) continue;
+    if (!themes[theme]) continue;
+    const colors = withStateText(theme, themes[theme]);
     L.push(`        <ResourceDictionary x:Key="${key}">`);
     for (const [n, c] of Object.entries(colors)) {
       // A token already ending in "Color" would otherwise become
@@ -667,7 +705,8 @@ function emitXaml({ scalars, themes, skins }) {
 /**
  * An Avalonia ResourceDictionary of colours, brushes and scalars.
  * Light and Dark are Avalonia's own theme variants; high contrast is the
- * custom variant "HighContrast", which falls back to Dark.
+ * custom variant "HighContrast", which falls back to Light. Its colours are fixed:
+ * Avalonia on Linux reports no contrast preference and no system colours.
  */
 function emitAxaml({ scalars, themes }) {
   const hex = (c) => '#'
