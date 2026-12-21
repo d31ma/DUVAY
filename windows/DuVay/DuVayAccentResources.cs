@@ -15,9 +15,11 @@ public static class DuVayAccentResources
     private const string AccentKey = "SystemAccentColor";
     private const string AccentBgKey = "DuVayAccentBgBrush";
 
-    public static void Apply(ResourceDictionary resources, DuVayAccentSource source, DuVayPalette palette)
+    public static void Apply(ResourceDictionary resources, DuVayAccentSource source, DuVayPalette palette) =>
+        Apply(resources, DuVayAccent.Override(source, palette));
+
+    public static void Apply(ResourceDictionary resources, DuVayColor? color)
     {
-        var color = DuVayAccent.Override(source, palette);
         Replace(resources, AccentKey, color is null ? null : ToColor(color.Value));
         Replace(resources, AccentBgKey, color is null ? null : new SolidColorBrush(ToColor(color.Value)));
     }
