@@ -56,7 +56,7 @@
     "sdk": "bun sdk/duvay-sdk.js",
     "test:sdk": "bun test ./tests/sdk",
     "parity:emit": "bun scripts/platform-parity.mjs --emit",
-    "verify": "bun scripts/tokens-build.mjs --check && bun scripts/tokens-platform.mjs --check && bun scripts/tokens-native.mjs --check && bun scripts/tokens-check.mjs && bun scripts/spec-build.mjs --check && bun scripts/fixtures-build.mjs --check && bun scripts/platform-parity.mjs --check && bun scripts/docs-index-check.mjs && bun test ./tests/sdk",
+    "verify": "bun scripts/tokens-build.mjs --check && bun scripts/tokens-platform.mjs --check && bun scripts/tokens-native.mjs --check && bun scripts/tokens-check.mjs && cargo fmt --manifest-path linux/Cargo.toml --check && bun scripts/spec-build.mjs --check && bun scripts/fixtures-build.mjs --check && bun scripts/platform-parity.mjs --check && bun scripts/docs-index-check.mjs && bun test ./tests/sdk",
     "tokens:native": "bun scripts/tokens-native.mjs",
     "native:verify": "bun scripts/native-verify.mjs",
     "windows:gate": "bun scripts/windows-gate.mjs",

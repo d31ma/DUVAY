@@ -30,26 +30,48 @@ impl PartialOrd for DateTime {
 
 impl Ord for DateTime {
     fn cmp(&self, other: &Self) -> Ordering {
-        (self.year, self.month, self.day, self.hour, self.minute, self.second).cmp(&(
-            other.year,
-            other.month,
-            other.day,
-            other.hour,
-            other.minute,
-            other.second,
-        ))
+        (
+            self.year,
+            self.month,
+            self.day,
+            self.hour,
+            self.minute,
+            self.second,
+        )
+            .cmp(&(
+                other.year,
+                other.month,
+                other.day,
+                other.hour,
+                other.minute,
+                other.second,
+            ))
     }
 }
 
 impl DateTime {
-    pub fn new(year: i32, month: u32, day: u32, hour: u32, minute: u32, second: u32) -> Option<Self> {
+    pub fn new(
+        year: i32,
+        month: u32,
+        day: u32,
+        hour: u32,
+        minute: u32,
+        second: u32,
+    ) -> Option<Self> {
         if !(1..=12).contains(&month) || day == 0 || day > days_in_month(year, month) {
             return None;
         }
         if hour > 23 || minute > 59 || second > 59 {
             return None;
         }
-        Some(Self { year, month, day, hour, minute, second })
+        Some(Self {
+            year,
+            month,
+            day,
+            hour,
+            minute,
+            second,
+        })
     }
 
     /// `YYYY-MM-DD`.
@@ -149,13 +171,25 @@ pub fn date(value: &str) -> Option<DateTime> {
 /// Noon rather than midnight so day-granular comparisons survive a
 /// daylight-saving transition when these values are later zoned.
 pub fn day(dt: &DateTime) -> DateTime {
-    DateTime { hour: 12, minute: 0, second: 0, ..*dt }
+    DateTime {
+        hour: 12,
+        minute: 0,
+        second: 0,
+        ..*dt
+    }
 }
 
 pub fn add_days(dt: &DateTime, amount: i64) -> DateTime {
     let base = day(dt);
     let (year, month, d) = from_epoch_day(to_epoch_day(base.year, base.month, base.day) + amount);
-    DateTime { year, month, day: d, hour: 12, minute: 0, second: 0 }
+    DateTime {
+        year,
+        month,
+        day: d,
+        hour: 12,
+        minute: 0,
+        second: 0,
+    }
 }
 
 /// Add months, clamping the day to the target month's length.
@@ -165,7 +199,14 @@ pub fn add_months(dt: &DateTime, amount: i64) -> DateTime {
     let year = total.div_euclid(12) as i32;
     let month = total.rem_euclid(12) as u32 + 1;
     let last = days_in_month(year, month);
-    DateTime { year, month, day: dt.day.min(last), hour: 12, minute: 0, second: 0 }
+    DateTime {
+        year,
+        month,
+        day: dt.day.min(last),
+        hour: 12,
+        minute: 0,
+        second: 0,
+    }
 }
 
 /// Start of the week containing `dt`. `first_day` is 0 = Sunday … 6 = Saturday.
@@ -209,7 +250,9 @@ pub fn has_time(value: Option<&str>) -> bool {
         let digits = rest.iter().take_while(|b| b.is_ascii_digit()).count();
         (1..=2).contains(&digits)
             && rest.get(digits) == Some(&b':')
-            && rest.get(digits + 1..digits + 3).is_some_and(|d| d.iter().all(u8::is_ascii_digit))
+            && rest
+                .get(digits + 1..digits + 3)
+                .is_some_and(|d| d.iter().all(u8::is_ascii_digit))
     })
 }
 
@@ -219,11 +262,25 @@ pub fn has_time(value: Option<&str>) -> bool {
 /// behaviour — parity means matching DuVay, not matching ISO-8601.
 pub fn week_number(dt: &DateTime, first_day: i64, first_day_of_year: u32) -> u32 {
     let target = day(dt);
-    let anchor = DateTime { year: target.year, month: 1, day: first_day_of_year, hour: 12, minute: 0, second: 0 };
+    let anchor = DateTime {
+        year: target.year,
+        month: 1,
+        day: first_day_of_year,
+        hour: 12,
+        minute: 0,
+        second: 0,
+    };
     let week_start = start_of_week(&anchor, first_day);
 
     if target < week_start {
-        let prev = DateTime { year: target.year - 1, month: 12, day: 31, hour: 12, minute: 0, second: 0 };
+        let prev = DateTime {
+            year: target.year - 1,
+            month: 12,
+            day: 31,
+            hour: 12,
+            minute: 0,
+            second: 0,
+        };
         return week_number(&prev, first_day, first_day_of_year);
     }
     let elapsed = to_epoch_day(target.year, target.month, target.day)
@@ -241,12 +298,22 @@ pub fn allowed_by(rule: Option<&[String]>, value: &str) -> bool {
 
 /// Normalise an event colour into a CSS-ready token reference.
 pub fn color(value: Option<&str>, fallback: &str) -> String {
-    let raw = value.filter(|v| !v.is_empty()).unwrap_or(fallback).trim().to_string();
+    let raw = value
+        .filter(|v| !v.is_empty())
+        .unwrap_or(fallback)
+        .trim()
+        .to_string();
     if raw.is_empty() {
         return format!("var(--w-{fallback})");
     }
-    let literal = ["#", "rgb", "hsl", "oklch", "var("].iter().any(|p| raw.starts_with(p))
+    let literal = ["#", "rgb", "hsl", "oklch", "var("]
+        .iter()
+        .any(|p| raw.starts_with(p))
         || raw == "transparent"
         || raw == "currentColor";
-    if literal { raw } else { format!("var(--w-{raw})") }
+    if literal {
+        raw
+    } else {
+        format!("var(--w-{raw})")
+    }
 }

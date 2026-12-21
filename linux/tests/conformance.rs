@@ -7,8 +7,8 @@
 //! this runs on any machine, which is what makes the shared contract cheap to
 //! enforce in CI.
 
-use duvay::{calendar, mask, values};
 use duvay::calendar::DateTime;
+use duvay::{calendar, mask, values};
 use serde_json::Value;
 
 /// `{"$date": "YYYY-MM-DDTHH:mm:ss"}` denotes a civil (wall-clock) date.
@@ -39,12 +39,14 @@ fn invoke(fnname: &str, args: &[Value]) -> Value {
         },
         "wCalendarIso" => Value::String(as_date(&args[0]).unwrap().iso()),
         "wCalendarDay" => date_value(&calendar::day(&as_date(&args[0]).unwrap())),
-        "wCalendarAddDays" => {
-            date_value(&calendar::add_days(&as_date(&args[0]).unwrap(), as_int(&args[1]).unwrap()))
-        }
-        "wCalendarAddMonths" => {
-            date_value(&calendar::add_months(&as_date(&args[0]).unwrap(), as_int(&args[1]).unwrap()))
-        }
+        "wCalendarAddDays" => date_value(&calendar::add_days(
+            &as_date(&args[0]).unwrap(),
+            as_int(&args[1]).unwrap(),
+        )),
+        "wCalendarAddMonths" => date_value(&calendar::add_months(
+            &as_date(&args[0]).unwrap(),
+            as_int(&args[1]).unwrap(),
+        )),
         "wCalendarStartOfWeek" => date_value(&calendar::start_of_week(
             &as_date(&args[0]).unwrap(),
             args.get(1).and_then(as_int).unwrap_or(0),
@@ -65,23 +67,34 @@ fn invoke(fnname: &str, args: &[Value]) -> Value {
         ),
         "wCalendarMinutes" => Value::from(calendar::minutes(&as_date(&args[0]).unwrap())),
         "wCalendarHasTime" => Value::Bool(calendar::has_time(as_str(&args[0]))),
-        "wCalendarWeekNumber" => Value::from(calendar::week_number(&as_date(&args[0]).unwrap(), 1, 4)),
+        "wCalendarWeekNumber" => {
+            Value::from(calendar::week_number(&as_date(&args[0]).unwrap(), 1, 4))
+        }
         "wAllowedBy" => {
-            let rule: Option<Vec<String>> = args[0]
-                .as_array()
-                .map(|items| items.iter().filter_map(|i| i.as_str().map(str::to_string)).collect());
-            Value::Bool(calendar::allowed_by(rule.as_deref(), as_str(&args[1]).unwrap_or("")))
+            let rule: Option<Vec<String>> = args[0].as_array().map(|items| {
+                items
+                    .iter()
+                    .filter_map(|i| i.as_str().map(str::to_string))
+                    .collect()
+            });
+            Value::Bool(calendar::allowed_by(
+                rule.as_deref(),
+                as_str(&args[1]).unwrap_or(""),
+            ))
         }
         "wCalendarColor" => Value::String(calendar::color(as_str(&args[0]), "primary")),
 
         // values.json
         "wValueList" => Value::Array(
-            values::value_list(as_str(&args[0])).into_iter().map(Value::String).collect(),
+            values::value_list(as_str(&args[0]))
+                .into_iter()
+                .map(Value::String)
+                .collect(),
         ),
         "wNumberList" => Value::Array(
             values::number_list(as_str(&args[0]), Vec::new())
                 .into_iter()
-                .map(|n| Value::from(n))
+                .map(Value::from)
                 .collect(),
         ),
         "wInitials" => Value::String(values::initials(as_str(&args[0]))),
@@ -101,8 +114,14 @@ fn invoke(fnname: &str, args: &[Value]) -> Value {
         "wSafeUrl" => Value::String(values::safe_url(as_str(&args[0]))),
 
         // mask.json
-        "applyMask" => Value::String(mask::apply(as_str(&args[0]).unwrap(), as_str(&args[1]).unwrap())),
-        "unmask" => Value::String(mask::unmask(as_str(&args[0]).unwrap(), as_str(&args[1]).unwrap())),
+        "applyMask" => Value::String(mask::apply(
+            as_str(&args[0]).unwrap(),
+            as_str(&args[1]).unwrap(),
+        )),
+        "unmask" => Value::String(mask::unmask(
+            as_str(&args[0]).unwrap(),
+            as_str(&args[1]).unwrap(),
+        )),
 
         // A fixture with no implementation is a parity gap, not something to skip.
         other => panic!("no Linux implementation for fixture function {other}"),

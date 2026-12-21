@@ -38,7 +38,11 @@ pub fn number_list(value: Option<&str>, fallback: Vec<f64>) -> Vec<f64> {
         .filter_map(|item| item.parse::<f64>().ok())
         .filter(|n| n.is_finite())
         .collect();
-    if numbers.is_empty() { fallback } else { numbers }
+    if numbers.is_empty() {
+        fallback
+    } else {
+        numbers
+    }
 }
 
 /// Up to two uppercase initials from a name.
@@ -59,7 +63,12 @@ pub fn parse_iso_date(value: Option<&str>) -> Option<DateTime> {
         return None;
     }
     let dt = calendar::date(text)?;
-    Some(DateTime { hour: 0, minute: 0, second: 0, ..dt })
+    Some(DateTime {
+        hour: 0,
+        minute: 0,
+        second: 0,
+        ..dt
+    })
 }
 
 /// Whether two dates fall on the same calendar day.
@@ -71,7 +80,11 @@ pub fn is_same_date(a: Option<&DateTime>, b: Option<&DateTime>) -> bool {
 }
 
 /// Whether a date sits within an inclusive range. `None` bounds are ignored.
-pub fn date_in_range(date: Option<&DateTime>, min: Option<&DateTime>, max: Option<&DateTime>) -> bool {
+pub fn date_in_range(
+    date: Option<&DateTime>,
+    min: Option<&DateTime>,
+    max: Option<&DateTime>,
+) -> bool {
     let Some(date) = date else { return false };
     if let Some(min) = min {
         if date < min {
@@ -97,7 +110,10 @@ pub fn safe_url(value: Option<&str>) -> String {
         return String::new();
     }
     // Control characters are used to smuggle a scheme past naive parsers.
-    if raw.chars().any(|c| (c as u32) <= 0x1f || (c as u32) == 0x7f) {
+    if raw
+        .chars()
+        .any(|c| (c as u32) <= 0x1f || (c as u32) == 0x7f)
+    {
         return String::new();
     }
 
@@ -118,7 +134,9 @@ pub fn safe_url(value: Option<&str>) -> String {
     let scheme = raw[..scheme_end.unwrap()].to_ascii_lowercase();
     let valid = !scheme.is_empty()
         && scheme.starts_with(|c: char| c.is_ascii_alphabetic())
-        && scheme.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
+        && scheme
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
     if valid && (scheme == "http" || scheme == "https") {
         raw.to_string()
     } else {

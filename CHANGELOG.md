@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- `bun run verify` also checks that the Linux GTK crate is formatted
+  (`cargo fmt --check`), so it now needs cargo and rustfmt. The token build
+  writes `linux/src/tokens.rs` already formatted.
+
 ### Added
 
 - Apple: style option. `DuVayStyle` (`native` default, `brand`), the environment

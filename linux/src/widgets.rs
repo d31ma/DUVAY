@@ -16,10 +16,9 @@
 
 // The crate is published as `libadwaita`; `adw` is the conventional alias and
 // matches the C library's namespace.
-use libadwaita as adw;
 use adw::prelude::*;
 use gtk4 as gtk;
-use gtk::prelude::*;
+use libadwaita as adw;
 
 /// Load DuVay's generated stylesheet and adopt the system colour scheme.
 ///
@@ -121,7 +120,10 @@ pub fn duvay_separator(orientation: gtk::Orientation) -> gtk::Separator {
 
 /// A surface container.
 pub fn duvay_card() -> gtk::Box {
-    let container = gtk::Box::new(gtk::Orientation::Vertical, crate::tokens::dimension::SPACE_3 as i32);
+    let container = gtk::Box::new(
+        gtk::Orientation::Vertical,
+        crate::tokens::dimension::SPACE_3 as i32,
+    );
     container.add_css_class("card");
     container.add_css_class("duvay-card");
     container.set_margin_top(crate::tokens::dimension::SPACE_4 as i32);
@@ -196,8 +198,7 @@ pub fn duvay_slider(min: f64, max: f64, step: f64) -> gtk::Scale {
 
 /// A single-line text field.
 pub fn duvay_text_field(label: &str) -> adw::EntryRow {
-    let row = adw::EntryRow::builder().title(label).build();
-    row
+    adw::EntryRow::builder().title(label).build()
 }
 
 /// A multi-line text field.

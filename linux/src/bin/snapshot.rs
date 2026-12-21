@@ -21,8 +21,8 @@
 
 #![cfg(feature = "gtk")]
 
-use gtk4 as gtk;
 use gtk::prelude::*;
+use gtk4 as gtk;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -114,7 +114,9 @@ fn main() {
                 failures += 1;
             }
             Ok(recorded) if recorded != *body => {
-                eprintln!("✗ {name}: widget tree changed\n--- recorded\n{recorded}--- current\n{body}");
+                eprintln!(
+                    "✗ {name}: widget tree changed\n--- recorded\n{recorded}--- current\n{body}"
+                );
                 failures += 1;
             }
             Ok(_) => println!("✓ {name}"),

@@ -346,6 +346,22 @@ function emitCSharp({ scalars, themes, skins }) {
 
 /* ── Linux / Rust ────────────────────────────────────────────────────── */
 
+/**
+ * @param {string} name
+ * @param {{ r: number, g: number, b: number, a: number }} color
+ * @returns {string}
+ */
+function rustColorField(name, color) {
+  return [
+    `    ${screaming(name).toLowerCase()}: Rgba {`,
+    `        r: ${Math.round(color.r)},`,
+    `        g: ${Math.round(color.g)},`,
+    `        b: ${Math.round(color.b)},`,
+    `        a: ${color.a.toFixed(4)},`,
+    '    },',
+  ].join('\n');
+}
+
 function emitRust({ scalars, themes, skins }) {
   const L = [];
   L.push(BANNER('//'), '', '#![allow(dead_code)]', '');
@@ -370,7 +386,7 @@ function emitRust({ scalars, themes, skins }) {
   L.push('        }', '    }', '}', '');
 
   L.push('#[derive(Debug, Clone, Copy, PartialEq)]');
-  L.push('pub struct Rgba { pub r: u8, pub g: u8, pub b: u8, pub a: f32 }', '');
+  L.push('pub struct Rgba {', '    pub r: u8,', '    pub g: u8,', '    pub b: u8,', '    pub a: f32,', '}', '');
 
   const names = [...new Set(Object.values(themes).flatMap((t) => Object.keys(t)))].sort();
   L.push('#[derive(Debug, Clone, Copy, PartialEq)]');
@@ -382,7 +398,7 @@ function emitRust({ scalars, themes, skins }) {
     L.push(`pub const ${screaming(theme)}: Palette = Palette {`);
     L.push(names.map((n) => {
       const c = colors[n] ?? { r: 0, g: 0, b: 0, a: 0 };
-      return `    ${screaming(n).toLowerCase()}: Rgba { r: ${Math.round(c.r)}, g: ${Math.round(c.g)}, b: ${Math.round(c.b)}, a: ${c.a.toFixed(4)} },`;
+      return rustColorField(n, c);
     }).join('\n'));
     L.push('};', '');
   }

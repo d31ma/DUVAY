@@ -4,13 +4,13 @@
 //! `calendar`, `values` and `mask` are native reimplementations of the shared
 //! behaviour, validated against `spec/fixtures/*.json`.
 
-pub mod tokens;
-pub mod calendar;
-pub mod values;
-pub mod mask;
 pub mod accent_source;
+pub mod calendar;
+pub mod mask;
 pub mod style;
 pub mod style_setting;
+pub mod tokens;
+pub mod values;
 
 pub use accent_source::AccentSource;
 pub use style::Style;
