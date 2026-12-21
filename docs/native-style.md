@@ -53,10 +53,12 @@ Use a background role only with its text role from the same row.
 | `primary-container`, `primary-muted` (`SystemColorWindowColor`) | `on-primary-container` (`SystemColorWindowTextColor`) |
 | `secondary-container`, `tertiary-container`, `error-container`, `success-container`, `info-container`, `warning-container`, `scrim` (`SystemColorWindowColor`) | the `on-` role of the same name (`SystemColorWindowTextColor`) |
 | `primary`, `accent`, `accent-bg`, `selected` (`SystemColorHighlightColor`) | `on-primary`, `on-accent`, `selected-text` (`SystemColorHighlightTextColor`) |
-| `error`, `success`, `info`, `warning`, `inverse-surface` (`SystemColorWindowTextColor`) | `on-error`, `on-success`, `on-info`, `on-warning`, `inverse-on-surface` (`SystemColorWindowColor`) |
+| `error`, `success`, `info`, `warning` (`SystemColorWindowTextColor`) | `on-error`, `on-success`, `on-info`, `on-warning` (`SystemColorWindowColor`) |
+| `inverse-surface` (`SystemColorWindowTextColor`) | `inverse-on-surface`, `inverse-primary` (`SystemColorWindowColor`) |
 
-- `inverse-primary` takes `SystemColorHighlightColor`. `shadow-color` takes `SystemColorWindowColor`, so
-  DuVay shadows do not show.
+- `shadow-color` takes `SystemColorWindowColor`, so DuVay shadows do not show.
+- `primary` and `accent` are fill and line colours here. For text on a surface, use the `text` role, or
+  the highlight colour sits on the window colour, which is not one of Microsoft's pairs.
 - `hover` and `highlight-color` have no text role of their own. They take the window colour, so that the
   text on them stays readable. A control shows hover through its own system style.
 - The status roles (`error`, `success`, `info`, `warning`) are also used as text on a surface. So they take

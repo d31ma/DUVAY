@@ -27,7 +27,7 @@ const rolePairs = [
   ['Success', 'OnSuccess'], ['SuccessContainer', 'OnSuccessContainer'],
   ['Info', 'OnInfo'], ['InfoContainer', 'OnInfoContainer'],
   ['Warning', 'OnWarning'], ['WarningContainer', 'OnWarningContainer'],
-  ['InverseSurface', 'InverseOnSurface'], ['Scrim', 'OnScrim'],
+  ['InverseSurface', 'InverseOnSurface'], ['InverseSurface', 'InversePrimary'], ['Scrim', 'OnScrim'],
 ];
 
 describe('WinUI contrast theme', () => {
