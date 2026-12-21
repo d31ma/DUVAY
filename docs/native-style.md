@@ -92,6 +92,13 @@ Use a background role only with its text role from the same row.
   (API 31) and later. Below that, and for `DuVayAccentSource.Brand`, the DuVay palette is used.
   High contrast always uses the DuVay palette, because dynamic colour has no high contrast form.
   The rule is `DuVayAccentPolicy.useDynamic`.
+- Surfaces: with dynamic colour only the accent roles come from the system. The window, the card
+  and the other surface levels, their text and their outlines still come from the DuVay tokens
+  (`DuVaySurfaceScheme.apply`).
+- Contrast: `DuVayTheme` with `Theme.AUTO` or `Theme.LIGHT` uses the high contrast tokens when the
+  system setting "High contrast text" (`high_text_contrast_enabled`) is on. The tokens have no dark
+  high contrast palette, so a dark theme keeps the dark palette. The rule is `DuVayContrastPolicy.resolve`.
+  The setting is read each time `DuVayTheme` is composed; it sends no change event.
 - Screen size: `DuVayWindowClass.fromWidthDp` gives Compact (under 600 dp), Medium (600 dp) or
   Expanded (840 dp), the Material window size classes. Only Compact uses the bottom navigation bar;
   an app uses a navigation rail on Medium and Expanded (tablets, unfolded foldables).

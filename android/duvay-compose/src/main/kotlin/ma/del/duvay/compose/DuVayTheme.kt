@@ -51,23 +51,15 @@ fun DuVayTheme(
     style: DuVayStyle = DuVayStyle.Native,
     content: @Composable () -> Unit,
 ) {
-    val dark = when (theme) {
-        DuVayTokens.Theme.DARK -> true
-        DuVayTokens.Theme.LIGHT, DuVayTokens.Theme.HIGH_CONTRAST -> false
-        DuVayTokens.Theme.AUTO -> isSystemInDarkTheme()
-    }
-    val resolved = when {
-        theme == DuVayTokens.Theme.HIGH_CONTRAST -> DuVayTokens.Theme.HIGH_CONTRAST
-        dark -> DuVayTokens.Theme.DARK
-        else -> DuVayTokens.Theme.LIGHT
-    }
+    val context = LocalContext.current
+    val resolved = DuVayContrastPolicy.resolve(theme, isSystemInDarkTheme(), DuVaySystemContrast.isHighTextContrast(context))
+    val dark = resolved == DuVayTokens.Theme.DARK
     val palette = DuVayTokens.palette(resolved)
 
     val useDynamic = DuVayAccentPolicy.useDynamic(DuVayAccentPolicy.effectiveAccent(style, accentSource), resolved, Build.VERSION.SDK_INT)
-    val context = LocalContext.current
     val scheme = when {
         useDynamic ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            DuVaySurfaceScheme.apply(if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context), palette)
 
         dark -> darkColorScheme(
             primary = palette.accentBg.toComposeColor(),
