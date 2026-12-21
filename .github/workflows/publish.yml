@@ -82,9 +82,11 @@ jobs:
               # correct outcome, and it is not a failure: fail loudly here
               # and every non-release merge paints main red.
               echo "::notice::$TAG already released from $TAG_SHA; this merge is not a release. Skipping publish."
-              echo "should_publish=false" >> "$GITHUB_OUTPUT"
-              echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-              echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+              {
+                echo "should_publish=false"
+                echo "source_sha=$SOURCE_SHA"
+                echo "version=$VERSION"
+              } >> "$GITHUB_OUTPUT"
               exit 0
             fi
             if [[ "$(git cat-file -t "refs/tags/$TAG")" != "tag" ]]; then
@@ -95,9 +97,11 @@ jobs:
             bun sdk/release/release-name.mjs new "$PACKAGE_VERSION"
           fi
 
-          echo "should_publish=true" >> "$GITHUB_OUTPUT"
-          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          {
+            echo "should_publish=true"
+            echo "source_sha=$SOURCE_SHA"
+            echo "version=$VERSION"
+          } >> "$GITHUB_OUTPUT"
 
   quality:
     name: Tooling unit tests
@@ -128,6 +132,9 @@ jobs:
 
       - name: Test CRAP counter
         run: bun scripts/crap.test.mjs
+
+      - name: Install Rust formatter
+        run: rustup toolchain install stable --profile minimal --component rustfmt && rustup default stable
 
       - name: Verify tokens, specs, fixtures, and platform parity
         run: bun run verify
@@ -272,6 +279,16 @@ jobs:
       attestations: write
 
     steps:
+      - name: Checkout release source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.preflight.outputs.source_sha }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.11
+
       - name: Create or repair release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -288,13 +305,19 @@ jobs:
               --draft=false \
               --prerelease=false
           else
+            PREVIOUS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name' | bun sdk/release/previous-tag.mjs "$VERSION")
+            NOTES_START=()
+            if [[ -n "$PREVIOUS" ]]; then
+              NOTES_START=(--notes-start-tag "$PREVIOUS")
+            fi
             gh release create "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$SOURCE_SHA" \
               --verify-tag \
               --title "$TAG" \
               --latest \
-              --generate-notes
+              --generate-notes \
+              "${NOTES_START[@]}"
           fi
 
       - name: Download the site zip

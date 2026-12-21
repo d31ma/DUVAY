@@ -39,6 +39,9 @@ jobs:
       - name: Test CRAP counter
         run: bun scripts/crap.test.mjs
 
+      - name: Install Rust formatter
+        run: rustup toolchain install stable --profile minimal --component rustfmt && rustup default stable
+
       - name: Verify tokens, specs, fixtures, and platform parity
         run: bun run verify
 
