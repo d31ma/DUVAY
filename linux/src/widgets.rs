@@ -67,11 +67,21 @@ fn duvay_theme() -> crate::tokens::Theme {
     }
 }
 
+fn accent_theme() -> crate::tokens::Theme {
+    let manager = adw::StyleManager::default();
+    if manager.is_dark() {
+        crate::tokens::Theme::Dark
+    } else if manager.is_high_contrast() {
+        crate::tokens::Theme::HighContrast
+    } else {
+        crate::tokens::Theme::Light
+    }
+}
+
 /// Brand style (or the brand accent option) replaces libadwaita's system
 /// accent colours with the brand accent. Call again after `set_style`.
 pub fn duvay_apply_style() {
-    let dark = adw::StyleManager::default().is_dark();
-    let css = crate::current_style().accent_css(crate::current_accent_source(), dark);
+    let css = crate::current_style().accent_css(crate::current_accent_source(), accent_theme());
     let Some(css) = css else { return };
     let provider = gtk::CssProvider::new();
     provider.load_from_string(&css);

@@ -1,3 +1,4 @@
+use duvay::tokens::Theme;
 use duvay::{
     current_accent_source, current_style, set_accent_source, set_style, AccentSource, Style,
 };
@@ -96,13 +97,16 @@ fn set_style_and_accent_source_are_remembered() {
 
 #[test]
 fn system_accent_adds_no_css() {
-    assert_eq!(Style::Native.accent_css(AccentSource::System, false), None);
+    assert_eq!(
+        Style::Native.accent_css(AccentSource::System, Theme::Light),
+        None
+    );
 }
 
 #[test]
 fn brand_css_overrides_the_libadwaita_accent_with_the_brand_teal() {
     let css = Style::Brand
-        .accent_css(AccentSource::System, false)
+        .accent_css(AccentSource::System, Theme::Light)
         .unwrap();
     assert!(css.contains("@define-color accent_bg_color #1f6f8b;"));
     assert!(css.contains("@define-color accent_fg_color #ffffff;"));
@@ -110,6 +114,17 @@ fn brand_css_overrides_the_libadwaita_accent_with_the_brand_teal() {
 
 #[test]
 fn brand_css_uses_the_dark_palette_in_dark_mode() {
-    let css = Style::Brand.accent_css(AccentSource::System, true).unwrap();
+    let css = Style::Brand
+        .accent_css(AccentSource::System, Theme::Dark)
+        .unwrap();
     assert!(css.contains("#83cde3"));
+}
+
+#[test]
+fn brand_css_uses_the_high_contrast_fill_in_high_contrast() {
+    let css = Style::Brand
+        .accent_css(AccentSource::System, Theme::HighContrast)
+        .unwrap();
+    assert!(css.contains("@define-color accent_bg_color #003a4f;"));
+    assert!(css.contains("@define-color accent_fg_color #ffffff;"));
 }

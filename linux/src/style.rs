@@ -63,11 +63,10 @@ impl Style {
         }
     }
 
-    pub fn accent_css(self, source: AccentSource, dark: bool) -> Option<String> {
+    pub fn accent_css(self, source: AccentSource, theme: Theme) -> Option<String> {
         if self.reads_system_colours(source) {
             return None;
         }
-        let theme = if dark { Theme::Dark } else { Theme::Light };
         let colours = palette(theme);
         Some(format!(
             "@define-color accent_bg_color {};\n@define-color accent_color {};\n@define-color accent_fg_color {};\n",
