@@ -28,8 +28,9 @@ brand accent instead.
 - Apple and Android already follow the system.
 - Windows: `DuVayAccentSource.System` (default) or `.Brand`. `DuVayAccent.Override` (in `DuVay.Core`)
   returns the brand fill for Brand and nothing for System. `DuVayAccentResources.Apply` puts it into the
-  WinUI resources: `SystemAccentColor` (which Fluent styles such as `AccentButtonStyle` read) and
-  `DuVayAccentBgBrush`. For System it removes both, so the Windows accent shows.
+  Light and Dark WinUI theme resources: `SystemAccentColor` (which Fluent styles such as
+  `AccentButtonStyle` read) and `DuVayAccentBgBrush`. For System it writes neither, so the Windows accent
+  shows. High contrast never gets the brand accent.
 - Windows materials: `DuVayMaterials.Choose` (in `DuVay.Core`) picks Mica for windows and Acrylic for
   transient surfaces (`DuVayFlyout`, `DuVayMenuFlyout`). It returns Solid on older Windows, in high
   contrast, in battery saver, or when transparency is off. `DuVayMaterialBackdrop` applies the choice;
