@@ -10,6 +10,15 @@
     <Setter Property="BorderBrush" Value="{DynamicResource DuVayBorderBrush}" />
     <Setter Property="MinHeight" Value="{StaticResource DuVaySizeMd}" />
   </Style>
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource DuVaySurfaceBrush}" />
+  </Style>
+  <Style Selector="Border.duvay-card">
+    <Setter Property="Background" Value="{DynamicResource DuVaySurfaceContainerHighBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DuVayBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
+  </Style>
   <Style Selector="TextBox">
     <Setter Property="MinHeight" Value="{StaticResource DuVaySizeMd}" />
   </Style>

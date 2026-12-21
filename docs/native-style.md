@@ -117,6 +117,9 @@ Use a background role only with its text role from the same row.
   the tokens. The tokens have no dark high contrast palette, so a dark appearance keeps the dark palette.
   `duvayContrast(_:)` sets the contrast by hand, for previews and tests.
 
+- Avalonia: in native style the filled button follows the system accent like the other controls. The window
+  uses the `surface` token, and `.duvay-card` uses `surface-container-high` with the `border` token as edge.
+
 ## Web skins
 
 The five web skins stay for web pages. The `adwaita` skin and `w-os="linux"` keep their name and look (hub decision, 2026-12-19); the default native Linux style is no

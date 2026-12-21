@@ -16,6 +16,8 @@ public sealed class DuVayTheme : Styles
     private const string TokensUri = "avares://DuVay.Avalonia/Tokens.axaml";
     private const string StylesUri = "avares://DuVay.Avalonia/DuVayStyles.axaml";
 
+    private static readonly ThemeVariant[] FillVariants = { ThemeVariant.Light, ThemeVariant.Dark };
+
     public static readonly ThemeVariant HighContrast = new("HighContrast", ThemeVariant.Light);
 
     public static void Apply(Application application, DuVayAccentSource source) =>
@@ -61,6 +63,61 @@ public sealed class DuVayTheme : Styles
     {
         DuVayColor color = DuVayAccentChoice.Resolve(style, source, ReadSystemAccent(application), PaletteFor(application));
         application.Resources["SystemAccentColor"] = ToColor(color);
+        ApplyFill(application, source, style, color);
+    }
+
+    private static void ApplyFill(Application application, DuVayAccentSource source, DuVayStyle style, DuVayColor color)
+    {
+        bool followsSystem = style == DuVayStyle.Native && source == DuVayAccentSource.System;
+        foreach (ThemeVariant variant in FillVariants)
+        {
+            ApplyFill(application, variant, followsSystem, color);
+        }
+
+        if (followsSystem)
+        {
+            KeepHighContrastFill(application);
+        }
+    }
+
+    private static void KeepHighContrastFill(Application application)
+    {
+        if (!application.Resources.ThemeDictionaries.ContainsKey(HighContrast))
+        {
+            FillEntries(FillDictionary(application, HighContrast), DuVayPalette.HighContrast.AccentBg);
+        }
+    }
+
+    private static void ApplyFill(Application application, ThemeVariant variant, bool followsSystem, DuVayColor color)
+    {
+        ResourceDictionary fill = FillDictionary(application, variant);
+        fill.Clear();
+        if (followsSystem)
+        {
+            FillEntries(fill, color);
+        }
+    }
+
+    private static ResourceDictionary FillDictionary(Application application, ThemeVariant variant)
+    {
+        if (application.Resources.ThemeDictionaries.TryGetValue(variant, out IThemeVariantProvider? existing) && existing is ResourceDictionary dictionary)
+        {
+            return dictionary;
+        }
+
+        ResourceDictionary created = new();
+        application.Resources.ThemeDictionaries[variant] = created;
+        return created;
+    }
+
+    private static void FillEntries(ResourceDictionary fill, DuVayColor color)
+    {
+        Color background = ToColor(color);
+        Color text = ToColor(DuVayContrast.Readable(color, DuVayPalette.Light.OnAccent, DuVayPalette.Dark.OnAccent));
+        fill["DuVayAccentBgColor"] = background;
+        fill["DuVayAccentBgBrush"] = new SolidColorBrush(background);
+        fill["DuVayOnAccentColor"] = text;
+        fill["DuVayOnAccentBrush"] = new SolidColorBrush(text);
     }
 
     private static void ApplySystemContrast(Application application)
