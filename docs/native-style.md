@@ -135,6 +135,10 @@ Known effect, GTK: with the GL renderer on software GL (Xvfb, llvmpipe, no DRI3)
 the bottom of a brand card shadow. It is a renderer effect, not DuVay's CSS: it is gone with
 `GSK_RENDERER=cairo`, and a plain one-layer shadow shows it too. Nothing in DuVay changes for it.
 
+GTK: an app must not set `gtk-theme-name`. libadwaita sets it to `Adwaita-empty`; another value loads GTK's
+classic Adwaita theme over libadwaita, and buttons and switches then draw in its blue instead of the DuVay
+accent. To test GTK high contrast without a desktop, start the app with `ADW_DEBUG_HIGH_CONTRAST=1`.
+
 A developer picks one by depending on that package. The two are not mixed in one app. GTK is not retired:
 `linux/` stays as the second named option, and its code is not changed by the Avalonia work.
 
