@@ -90,7 +90,7 @@ You focus on the documentation site (`website/`), package manifest (`package.jso
 - To build with a TACHYON binary that is not the pinned release, set `DUVAY_TY=/path/to/ty`.
 - `package.json` must remain clean: name, version, description, `main`, `files`, keywords, license, and repository only. No spurious devDependencies at root.
 - The `files` array in `package.json` should include only what consumers need. The framework is zero-dependency — consumers import `src/duvay.css` and optionally `src/duvay-wc.js`.
-- Versioning follows CalVer (`YY.WW.DD`). Releases publish to npm. Pre-release validation includes: `bun run bundle` passes, all docs pages render, and the site preview loads without errors.
+- Versioning follows CalVer: releases and tags are `YY.MM.WW.DD`, `package.json` is `YY.MM.WWDD`, and versions are ordered by date (see `RELEASING.md`). Releases publish to npm. Pre-release validation includes: `bun run bundle` passes, all docs pages render, and the site preview loads without errors.
 - Keep `README.md` (at root) concise and accurate. Installation instructions, quick start, and a component index are the priority.
 - Maintain `.gitignore` to exclude `node_modules/`, `dist/`, and OS artifacts. Never commit build output or dependency lockfiles at root.
 - The `website/` directory has its own `package.json` and `bun.lock` for the Tac build — this is expected and correct.

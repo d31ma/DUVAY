@@ -55,7 +55,7 @@ jobs:
           git fetch --force origin +refs/heads/main:refs/remotes/origin/main --tags
           SOURCE_SHA=$(git rev-parse HEAD)
           MAIN_SHA=$(git rev-parse origin/main)
-          VERSION=$(bun -p "require('./package.json').version")
+          PACKAGE_VERSION=$(bun -p "require('./package.json').version")
           PACKAGE=$(bun -p "require('./package.json').name")
 
           if [[ ! "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]] || [[ "$SOURCE_SHA" != "$REQUESTED_SHA" ]]; then
@@ -70,16 +70,9 @@ jobs:
             echo "::error::Unexpected package name: $PACKAGE"
             exit 1
           fi
-          if [[ ! "$VERSION" =~ ^[0-9]{2}\.[0-9]{2}\.[0-9]{2}(-[0-9]+)?$ ]]; then
-            echo "::error::Version must use YY.WW.DD CalVer."
-            exit 1
-          fi
-
-          IFS=. read -r _ WEEK DAY <<< "${VERSION%%-*}"
-          if (( 10#$WEEK < 1 || 10#$WEEK > 53 || 10#$DAY < 1 || 10#$DAY > 7 )); then
-            echo "::error::Version has an invalid ISO week or weekday."
-            exit 1
-          fi
+          # package.json holds YY.MM.WWDD; the release and its tag are YY.MM.WW.DD.
+          # Releases made before that form keep their YY.WW.DD text.
+          VERSION=$(bun sdk/release/release-name.mjs of "$PACKAGE_VERSION")
 
           TAG="v$VERSION"
           if git show-ref --verify --quiet "refs/tags/$TAG"; then
@@ -100,6 +93,9 @@ jobs:
               echo "::error::Existing tag $TAG is not annotated."
               exit 1
             fi
+          else
+            # No tag yet, so this is a new release: only the new form passes.
+            bun sdk/release/release-name.mjs new "$PACKAGE_VERSION" > /dev/null
           fi
 
           echo "should_publish=true" >> "$GITHUB_OUTPUT"
@@ -300,6 +296,7 @@ jobs:
               --target "$SOURCE_SHA" \
               --verify-tag \
               --title "$TAG" \
+              --latest \
               --generate-notes
           fi
 

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Released version whose site zip to deploy (YY.WW.DD or YY.WW.DD-N)
+        description: Released version whose site zip to deploy (YY.MM.WW.DD, or YY.WW.DD for an older release; either with -N)
         required: true
         type: string
       target:
@@ -76,10 +76,7 @@ jobs:
             VERSION=$(git show "$HEAD_SHA:package.json" | jq -r .version)
             TARGET=after-staging
           fi
-          if [[ ! "$VERSION" =~ ^[0-9]{2}\.[0-9]{2}\.[0-9]{2}(-[0-9]+)?$ ]]; then
-            echo "::error::Version $VERSION is not YY.WW.DD CalVer."
-            exit 1
-          fi
+          VERSION=$(bun sdk/release/release-name.mjs of "$VERSION")
           TAG="v$VERSION"
           TAG_SHA=$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}" || true)
           if [[ "$EVENT" == "workflow_run" && "$TAG_SHA" != "$HEAD_SHA" ]]; then

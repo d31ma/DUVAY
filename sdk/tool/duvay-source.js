@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ReleaseName } from '../release/release-name.mjs';
 
 export class DuvaySource {
   /** @type {RegExp} */
@@ -41,7 +42,7 @@ export class DuvaySource {
 
   /** @returns {string} */
   release() {
-    return JSON.parse(readFileSync(join(this.root, 'package.json'), 'utf8')).version;
+    return ReleaseName.of(JSON.parse(readFileSync(join(this.root, 'package.json'), 'utf8')).version);
   }
 
   /**

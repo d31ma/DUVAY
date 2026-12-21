@@ -4,6 +4,11 @@
 
 ### Changed
 
+- Release versions are now `YY.MM.WW.DD` (year, month, week of the month,
+  weekday, all UTC), and `package.json` holds `YY.MM.WWDD`. Older releases keep
+  their `YY.WW.DD` tags and URLs. Versions are ordered by date, so `latest/`
+  moves to `26.12.03.07` from `26.46.03`. The SDK records the release name
+  (`YY.MM.WW.DD`) in a project's pin.
 - Linux: Avalonia and GTK now read the corner radius, shadow and motion from the
   style (`DuVayLook` in Avalonia, `Look` in GTK). `brand` draws the DuVay values.
   `native` keeps the theme's values. Avalonia apps can pass `reduceMotion` to

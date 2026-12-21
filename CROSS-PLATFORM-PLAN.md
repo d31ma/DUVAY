@@ -608,7 +608,7 @@ DUVAY/
   website/       docs (existing) + per-platform pages
 ```
 
-- **Versioning:** keep CalVer (`YY.WW.DD`), one version across all five artifacts, released
+- **Versioning:** keep CalVer (`YY.MM.WW.DD`, packages `YY.MM.WWDD`; see `RELEASING.md`), one version across all five artifacts, released
   together. A platform that isn't ready ships the previous version — it does not hold the train.
 - **CI matrix:** macOS runner (Swift build + snapshot tests), Ubuntu (Gradle, Rust/GTK, web),
   Windows (WinUI). Every job runs the Layer-2 conformance fixtures. A token change that breaks any

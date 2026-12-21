@@ -34,7 +34,7 @@ describe('duvay-sdk new', () => {
     const data = readProject();
     expect(data.prefix).toBe('acme');
     expect(data.duvay.commit).toBe(commit);
-    expect(data.duvay.release).toMatch(/^\d\d\.\d\d\.\d\d/);
+    expect(data.duvay.release).toMatch(/^\d\d\.\d\d\.(\d\d\.)?\d\d(-\d+)?$/);
     expect(data.duvay.checksum).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(data.components).toEqual([{ tag: 'acme-saved-banner', folder: 'ui/acme-saved-banner' }]);
     const code = readFileSync(join(project.folder, 'ui', 'acme-saved-banner', 'acme-saved-banner.js'), 'utf8');

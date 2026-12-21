@@ -1,9 +1,20 @@
 # Releasing DuVay
 
-DuVay uses UTC CalVer in `YY.WW.DD` form, where `WW` is the ISO week and `DD`
-is the ISO weekday, both derived from UTC. A second release on the same UTC
-date appends `-1` (then `-2`, and so on): `26.35.01-1`. A release commit must
-be merged to `main` before publishing.
+DuVay uses UTC CalVer. A release is named `YY.MM.WW.DD`: two-digit year,
+month, week of the month (`01` to `06`; weeks start on Monday and week `01`
+holds the 1st) and ISO weekday (Monday is `01`). `package.json` holds the same
+date in three numbers, `YY.MM.WWDD`, because npm takes no more:
+
+| UTC date | Tag and release | `package.json` |
+| --- | --- | --- |
+| 2026-12-20 | `v26.12.03.07` | `26.12.307` |
+
+A second release on the same UTC date appends `-1` (then `-2`, and so on) to
+both. Releases up to `26.46.03` used `YY.WW.DD` (ISO week and weekday); their
+tags and URLs stay as they are. Versions are ordered by the date they name,
+never as numbers: `26.12.03.07` is newer than `26.46.03`. The rule is in
+`sdk/release/` (`release-version.mjs` is a copy of the YCKR file and is not
+edited here). A release commit must be merged to `main` before publishing.
 
 ## Branches
 
@@ -29,7 +40,7 @@ Merging the release pull request to `main` starts the `Publish` workflow for
 that exact commit. The workflow:
 
 1. verifies that the requested SHA is the current `main`, the package is
-   `@d31ma/duvay-css`, and the version is valid CalVer;
+   `@d31ma/duvay-css`, and the version is a real date in `YY.MM.WWDD` form;
 2. runs tooling tests, the sharded component suite, and the documentation build;
 3. creates an annotated version tag only after every check passes; and
 4. creates or repairs the matching GitHub release.
@@ -69,8 +80,8 @@ commit status with its own token (`statuses: read`). The role and probes are in
 `.github/site-deploy.json`; headers belong to PaaS.
 
 A release is immutable: an existing tag that resolves to a different commit is
-a hard failure. Because the tag is derived from the CalVer version, only one
-release per UTC day is possible without changing the version scheme.
+a hard failure. Because the tag is derived from the CalVer version, a second
+release on the same UTC day needs the `-1` suffix.
 
 ## Pages assets
 
@@ -79,8 +90,8 @@ the framework from the tagged source, writes the release to
 `versions/<VERSION>/`, and records the source SHA. Existing version directories
 must match both that SHA and the rebuilt asset manifest or deployment stops.
 
-The `latest/` directory advances only when the incoming CalVer is at least as
-new as the current release. Re-running an older release can restore its
+The `latest/` directory advances only when the date of the incoming release is
+at least as new as that of the current one. Re-running an older release can restore its
 immutable version directory without rolling `latest` backward.
 
 For an authorized retry, dispatch `Publish` with the exact current `main` SHA.

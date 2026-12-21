@@ -90,7 +90,7 @@ path you copy them to.
 
 ### Pin to a CalVer release
 
-Every release is permanently available under `https://d31ma.github.io/DUVAY/versions/<VERSION>/`. Replace `VERSION` with the CalVer release you want to lock to:
+Every release is permanently available under `https://d31ma.github.io/DUVAY/versions/<VERSION>/`. Replace `VERSION` with the CalVer release you want to lock to (`YY.MM.WW.DD`, for example `26.12.03.07`; releases up to `26.46.03` are `YY.WW.DD`):
 
 ```html
 <link rel="stylesheet" href="https://d31ma.github.io/DUVAY/versions/VERSION/duvay.min.css">
