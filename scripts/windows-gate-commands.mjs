@@ -24,9 +24,11 @@ export class WindowsGateCommands {
 
   static #dotnet(dotnetArguments) {
     return WindowsGateCommands.#powershell([
+      '$env:PATH = "$env:ProgramFiles\\dotnet;$env:PATH"',
       "$own = Join-Path $env:USERPROFILE '.dotnet9'",
       'if (Test-Path $own) { $env:DOTNET_ROOT = $own; $env:PATH = "$own;$env:PATH" }',
       ...WindowsGateCommands.#enterProject(),
+      '$global:LASTEXITCODE = 1',
       `dotnet ${dotnetArguments}`,
       'exit $LASTEXITCODE',
     ]);
