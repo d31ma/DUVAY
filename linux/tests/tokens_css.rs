@@ -1,7 +1,3 @@
-//! GTK reads `resources/tokens.css` as it is. A comment that closes early turns the rest of
-//! its text into CSS, and GTK then drops the rule that follows it.
-
-/// The text GTK reads as CSS: a comment ends at the first `*/`, and comments do not nest.
 fn outside_comments(css: &str) -> String {
     let mut text = String::new();
     let mut rest = css;
