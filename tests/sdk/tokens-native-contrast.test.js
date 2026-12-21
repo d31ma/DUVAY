@@ -40,7 +40,11 @@ describe('WinUI contrast theme', () => {
   });
 
   test.each(lines)('takes a system colour: %s', (line) => {
-    expect(line).toMatch(/^<(SolidColorBrush x:Key="\w+" Color="\{ThemeResource SystemColor\w+Color\}"|StaticResource x:Key="\w+" ResourceKey="SystemColor\w+Color") \/>$/);
+    const name = 'SystemColor(Window|WindowText|Highlight|HighlightText|ButtonFace|ButtonText|GrayText|Hotlight)Color';
+    const brush = `<SolidColorBrush x:Key="\\w+" Color="\\{ThemeResource ${name}\\}" />`;
+    const alias = `<StaticResource x:Key="\\w+" ResourceKey="${name}" />`;
+
+    expect(line).toMatch(new RegExp(`^(${brush}|${alias})$`));
   });
 
   test.each(rolePairs)('gives %s and %s one system pair', (background, text) => {
