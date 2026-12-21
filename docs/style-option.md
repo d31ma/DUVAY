@@ -85,5 +85,5 @@ next to the platform's skin. No new token file is needed. The patch is in
 | Android | style value, accent rule, `brand` fonts (IBM Plex, system fallback) and `brand` motion times built; `DuVayTheme(style = ...)` passes the style to `DuVayTypography` and `DuVayMotion` |
 | Apple | built: `DuVayStyle`, `\.duvayStyle`, `.duvayStyle(_:)` (fonts, bar and switch height, motion, no material under `brand`). Shapes and elevation have no per-style value yet. |
 | Windows | policy built (slice S2): `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core, tested. The WinUI wiring (theme dictionary property, backdrop) follows after `bun run windows:gate` |
-| GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration` |
-| Avalonia | follow-up slice (see the hub's slice list) |
+| GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration`; the widgets do not apply them yet |
+| Avalonia | built: `DuVayStyle` in `DuVayTheme.Apply`; `brand` uses the brand accent and the brand font (IBM Plex Sans, not bundled). Brand shapes, motion and elevation are not styled yet |
