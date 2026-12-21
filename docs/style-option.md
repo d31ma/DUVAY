@@ -50,7 +50,7 @@ Web has no system accent, so on web the accent is always the brand accent.
 |---|---|---|
 | Web | attribute `w-style="native"` or `"brand"` on `<html>`, beside `w-os` and `w-theme`; script `WStyle.set('brand')`; or load the brand-only stylesheet `duvay-brand.css` | `native` |
 | Apple (SwiftUI) | view modifier `.duvayStyle(.brand)` on the root view; it sets an environment value `\.duvayStyle` | `.native` |
-| Windows (WinUI) | property `DuVayStyle` (`Native` or `Brand`) on a resource dictionary in `windows/DuVay` (the WinUI wiring follows; `DuVayStylePolicy` in DuVay.Core makes the choices) | `Native` |
+| Windows (WinUI) | property `DuVayStyle` (`Native` or `Brand`) on `DuVayThemeDictionary` (merge it after `Tokens.xaml`); for materials, `DuVayMaterialBackdrop.ApplyToWindow(window, style)` and `ApplyToFlyout(flyout, style)` | `Native` |
 | Android (Compose) | argument `style = DuVayStyle.Brand` of `DuVayTheme` | `DuVayStyle.Native` |
 | Linux, Avalonia | argument `DuVayStyle` of `DuVayTheme.Apply(app, source, DuVayStyle.Brand)`, called once at start | `Native` |
 | Linux, GTK | `duvay::set_style(Style::Brand)` once at start, then `duvay_init()` (`duvay_apply_style()` after a later change); the accent option is `duvay::set_accent_source(AccentSource::Brand)` | `Native` |
@@ -84,6 +84,6 @@ next to the platform's skin. No new token file is needed. The patch is in
 | Web | built (this change) |
 | Android | style value, accent rule, `brand` fonts (IBM Plex, system fallback) and `brand` motion times built; `DuVayTheme(style = ...)` passes the style to `DuVayTypography` and `DuVayMotion` |
 | Apple | built: `DuVayStyle`, `\.duvayStyle`, `.duvayStyle(_:)` (fonts, bar and switch height, motion, no material under `brand`). Shapes and elevation have no per-style value yet. |
-| Windows | policy built (slice S2): `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core, tested. The WinUI wiring (theme dictionary property, backdrop) follows after `bun run windows:gate` |
+| Windows | built: `DuVayStyle`, `DuVayStylePolicy` in DuVay.Core; `DuVayThemeDictionary` (accent, fonts, motion times) and style overloads of `DuVayMaterialBackdrop`. The flyouts that DuVay controls open themselves still use `native` materials. Shapes and elevation have no per-style value yet. |
 | GTK | built: `Style`, `AccentSource`, `set_style`; `brand` replaces the libadwaita system accent colours; fonts and motion read from `Style::font_family` and `Style::motion_duration`; the widgets do not apply them yet |
 | Avalonia | built: `DuVayStyle` in `DuVayTheme.Apply`; `brand` uses the brand accent and the brand font (IBM Plex Sans, not bundled). Brand shapes, motion and elevation are not styled yet |
