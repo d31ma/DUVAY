@@ -159,6 +159,7 @@
 .my-n15 { margin-block: calc(-1 * var(--w-space-15)); }
 .my-n16 { margin-block: calc(-1 * var(--w-space-16)); }
 .mt-0 { margin-top: var(--w-space-0); }
+.mt-half { margin-top: calc(var(--w-space-1) / 2); }
 .mt-1 { margin-top: var(--w-space-1); }
 .mt-2 { margin-top: var(--w-space-2); }
 .mt-3 { margin-top: var(--w-space-3); }
@@ -465,9 +466,11 @@
 .me-n15 { margin-inline-end: calc(-1 * var(--w-space-15)); }
 .me-n16 { margin-inline-end: calc(-1 * var(--w-space-16)); }
 .ga-0 { gap: var(--w-space-0); }
+.ga-half { gap: calc(var(--w-space-1) / 2); }
 .gr-0 { row-gap: var(--w-space-0); }
 .gc-0 { column-gap: var(--w-space-0); }
 .ga-1 { gap: var(--w-space-1); }
+.ga-1-half { gap: calc(var(--w-space-1) * 1.5); }
 .gr-1 { row-gap: var(--w-space-1); }
 .gc-1 { column-gap: var(--w-space-1); }
 .ga-2 { gap: var(--w-space-2); }

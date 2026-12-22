@@ -29,6 +29,7 @@
       <tr><td><code>flex-column-reverse</code></td><td><code>flex-direction: column-reverse</code></td></tr>
       <tr><td><code>flex-wrap</code> / <code>flex-wrap</code></td><td><code>flex-wrap: wrap</code></td></tr>
       <tr><td><code>flex-nowrap</code> / <code>flex-nowrap</code></td><td><code>flex-wrap: nowrap</code></td></tr>
+      <tr><td><code>flex-wrap-reverse</code></td><td><code>flex-wrap: wrap-reverse</code></td></tr>
     </tbody>
   </table>
   <h2>Alignment & justification</h2>
@@ -42,6 +43,18 @@
       <tr><td><code>align-self-auto</code> / <code>align-self-start</code> / <code>align-self-center</code> / <code>align-self-end</code> / <code>align-self-stretch</code></td><td><code>align-self</code> per-item override.</td></tr>
     </tbody>
   </table>
+  <h2>Grid and item alignment</h2>
+  <table class="w-table api-table">
+    <thead><tr><th>Class</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>w-grid-cols-1</code></td><td><code>grid-template-columns: minmax(0, 1fr)</code> &#8212; one column that can shrink.</td></tr>
+      <tr><td><code>w-col-span-full</code></td><td><code>grid-column: 1 / -1</code></td></tr>
+      <tr><td><code>align-content-center</code></td><td><code>align-content: center</code></td></tr>
+      <tr><td><code>w-justify-items-center</code></td><td><code>justify-items: center</code></td></tr>
+      <tr><td><code>w-place-items-center</code></td><td><code>place-items: center</code></td></tr>
+      <tr><td><code>w-align-middle</code></td><td><code>vertical-align: middle</code></td></tr>
+    </tbody>
+  </table>
   <h2>Grow, shrink & order</h2>
   <table class="w-table api-table">
     <thead><tr><th>Class</th><th>Description</th></tr></thead>
@@ -49,6 +62,8 @@
       <tr><td><code>w-flex-1</code></td><td><code>flex: 1 1 0</code></td></tr>
       <tr><td><code>w-flex-auto</code></td><td><code>flex: 1 1 auto</code></td></tr>
       <tr><td><code>w-flex-none</code></td><td><code>flex: 0 0 auto</code></td></tr>
+      <tr><td><code>w-flex-rest</code></td><td><code>flex: 1 1 0%</code> &#8212; takes the free space; in a column without a fixed height the content stays visible.</td></tr>
+      <tr><td><code>w-flex-basis-10</code> / <code>12</code> / <code>14</code> / <code>16</code> / <code>18</code></td><td><code>flex: 1 1 10rem</code> (12, 14, 16, 18rem) &#8212; wrapping items with a start width.</td></tr>
       <tr><td><code>flex-grow-0</code> / <code>flex-grow-1</code></td><td><code>flex-grow</code> 0 / 1.</td></tr>
       <tr><td><code>flex-shrink-0</code> / <code>flex-shrink-1</code></td><td><code>flex-shrink</code> 0 / 1.</td></tr>
       <tr><td><code>order-first</code> / <code>order-last</code> / <code>order-0</code></td><td><code>order</code> -1 / 9999 / 0.</td></tr>

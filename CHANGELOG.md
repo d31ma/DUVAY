@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Layout utilities: `ga-half`, `ga-1-half`, `mt-half`, `flex-wrap-reverse`, `w-flex-rest`,
+  `w-flex-basis-10`, `-12`, `-14`, `-16`, `-18`, `w-grid-cols-1`, `w-col-span-full`,
+  `align-content-center`, `w-justify-items-center`, `w-place-items-center`, `w-align-middle`,
+  `w-width-px`, `w-h-7`, `w-min-w-13`, `w-min-h-13`, `w-min-h-screen`.
+
 ### Fixed
 
 - Avalonia on Windows in a contrast theme: `DuVayTheme.Apply` now selects the contrast variant when the system
