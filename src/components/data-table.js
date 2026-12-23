@@ -863,7 +863,7 @@ export class WDataTable extends WElement {
     if (opening) set.add(key);
     else set.delete(key);
     const keys = [...set];
-    this._silentSet('expanded', keys.join(','));
+    this._silentSet('expanded', wListText(keys));
     this._rerender();
     this._emit('update:expanded', { expanded: keys });
   }
@@ -873,7 +873,7 @@ export class WDataTable extends WElement {
     const set = new Set(this.opened);
     set.has(id) ? set.delete(id) : set.add(id);
     const keys = [...set];
-    this._silentSet('opened', keys.join(','));
+    this._silentSet('opened', wListText(keys));
     this._rerender();
     this._emit('update:opened', { opened: keys });
   }

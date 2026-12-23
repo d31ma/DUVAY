@@ -552,3 +552,25 @@ test('w-data-table takes a list of row identities from the selected property', a
 
   await expect(page.locator('#t tbody input').nth(1)).toBeChecked();
 });
+
+test('w-data-table without item-value keeps two expanded rows', async ({ mount, page }) => {
+  await mount(`<w-data-table id="t" ${PAIRS} show-expand></w-data-table>`);
+  const toggles = page.locator('#t tbody [aria-label="Toggle details"]');
+
+  await toggles.nth(0).click();
+  await toggles.nth(1).click();
+
+  await expect(toggles.nth(0)).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggles.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  expect(await page.locator('#t').evaluate((table) => table.expanded)).toEqual(PAIR_KEYS);
+});
+
+test('w-data-table keeps a group open when its value holds a comma', async ({ mount, page }) => {
+  await mount(`<w-data-table id="t" headers="Name,City" items='[{"Name":"a","City":"Paris, FR"}]' group-by="City"></w-data-table>`);
+  const group = page.locator('#t [data-group]');
+
+  await group.click();
+
+  await expect(group).toHaveAttribute('aria-expanded', 'true');
+  expect(await page.locator('#t').evaluate((table) => table.opened.length)).toBe(1);
+});

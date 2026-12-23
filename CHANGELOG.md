@@ -16,6 +16,8 @@
 
 ### Fixes from applications that moved to DuVay
 
+- `w-data-table` keeps two or more expanded rows without `item-value`, and groups whose value
+  holds a comma. `expanded` and `opened` are written as a JSON array then (DUVAY-82).
 - `w-otp` no longer lets the native `change` of its boxes through, and the boxes shrink (DUVAY-75).
 - `w-btn` and `w-fab` link `mailto:` and `tel:`, and warn when they drop an `href` (DUVAY-59). The
   runtime exports `wSafeLinkUrl`.
