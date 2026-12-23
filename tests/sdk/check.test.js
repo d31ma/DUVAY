@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { Checksum } from '../../sdk/tool/checksum.js';
-import { createSdkApp, pinnedCommit } from '../setup/sdk-app.js';import { runInProject } from '../setup/sdk-project.js';
+import { createSdkApp, pinnedCommit } from '../setup/sdk-app.js';
+import { runInProject } from '../setup/sdk-project.js';
 
 const code = 'ui/acme-notice/acme-notice.js';
 const styles = 'ui/acme-notice/acme-notice.css';
