@@ -87,6 +87,21 @@ test('w-menu supports delayed open and persistent mode', async ({ mount, page })
   await expect(page.locator('#menu')).not.toHaveAttribute('open', '');
 });
 
+test('w-menu stays closed when a pending hover open is older than the dismissal', async ({ mount, page }) => {
+  await mount(`
+    <button id="outside">Outside</button>
+    <w-menu id="menu" label="Delayed" open-delay="1000" open>
+      <button class="w-menu-item" role="menuitem">Profile</button>
+    </w-menu>
+  `);
+
+  await page.locator('#menu .w-menu-activator').dispatchEvent('mouseenter');
+  await page.locator('#outside').click();
+  await page.waitForTimeout(1200);
+
+  await expect(page.locator('#menu')).not.toHaveAttribute('open', '');
+});
+
 test('w-menu closes when Tab leaves the content and cycles items with ArrowUp/Home', async ({ mount, page }) => {
   await mount(`
     <w-menu id="menu" label="Actions">

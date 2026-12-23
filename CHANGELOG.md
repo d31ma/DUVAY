@@ -27,6 +27,8 @@
   JSON array when a row identity holds a comma or starts with `[`.
 - `w-text-field` and `w-textarea` draw `variant="solo-filled"` and `"solo-inverted"` as raised
   boxes; before, they had no style rules (DUVAY-77).
+- A `w-menu` with `open-delay` stays closed after it is dismissed; a pending hover open no longer
+  opens it again (DUVAY-53).
 - `sdk/NEEDS.md` names no application (DUVAY-78). The source checksum changes, so a project that
   takes these files must run `duvay-sdk pin` again.
 

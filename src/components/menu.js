@@ -464,6 +464,7 @@ export class WMenu extends WElement {
   /** @param {boolean} open */
   _setOpen(open) {
     if (this.disabled || open === this.open) return;
+    if (!open) this._clearTimers();
     this._silentSet('open', open ? '' : null);
     this._render();
     this._events();
