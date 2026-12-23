@@ -19,7 +19,7 @@
  *
  * See <w-data-table> for the shared attributes and events.
  */
-import { wBoolAttr, wNumberAttr } from './utils.js';
+import { wBoolAttr, wCssValue, wNumberAttr } from './utils.js';
 import { WDataTable } from './data-table.js';
 
 /** @typedef {Record<string, unknown> | unknown[]} Row */
@@ -55,7 +55,7 @@ export class WDataTableVirtual extends WDataTable {
 
     return `<div class="${rootClasses}" style="--w-virtual-row-height:${this.itemHeight}px">
       ${this.loading ? '<span class="w-data-table-loader" aria-hidden="true"></span>' : ''}
-      <div class="${this._wrapClasses()}" style="height:${this._esc(this.height)};overflow:auto" data-virtual-scroll>
+      <div class="${this._wrapClasses()}" style="height:${this._esc(wCssValue(this.height) || '400px')};overflow:auto" data-virtual-scroll>
         <table class="${this._tableClasses()}">
           ${head}
           <tbody data-virtual-body></tbody>

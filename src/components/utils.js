@@ -100,6 +100,18 @@ function wUrlWithProtocol(value, protocols) {
   }
 }
 
+const CSS_UNSAFE = /[;{}!\\\u0000-\u001f]|\/\*|(?:url|src|image|image-set)\(/i;
+
+// A value put into a style attribute must not end its declaration or load a file.
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function wCssValue(value) {
+  const text = String(value ?? '').trim();
+  return CSS_UNSAFE.test(text) ? '' : text;
+}
+
 // Images use the same web policy, plus browser-minted blob URLs and a narrow
 // raster-data allowlist. SVG and arbitrary data payloads stay rejected.
 /**

@@ -15,7 +15,7 @@
  *   change       - a day was chosen (detail: { value })
  *   update:view  - the shown month, year or view moved (detail: { month, year, view })
  */
-import { wDateBetween, wDateInRange, wFormatDate, wIsSameDate, wIsoDate, wNumberList, wParseIsoDate, wSetValue, wValueList } from './utils.js';
+import { wDateBetween, wCssValue, wDateInRange, wFormatDate, wIsSameDate, wIsoDate, wNumberList, wParseIsoDate, wSetValue, wValueList } from './utils.js';
 import {
   wAllowedBy,
   wCalendarColor,
@@ -279,9 +279,11 @@ export class WDatePicker extends WElement {
   }
 
   _rootStyle() {
+    const height = wCssValue(this.controlHeight);
+    const width = wCssValue(this.landscapeHeaderWidth);
     const style = [
-      this.controlHeight && `--w-date-picker-control-height:${this.controlHeight}`,
-      this.landscapeHeaderWidth && `--w-date-picker-landscape-header-width:${this.landscapeHeaderWidth}`,
+      height && `--w-date-picker-control-height:${height}`,
+      width && `--w-date-picker-landscape-header-width:${width}`,
       this.headerColor && `--w-date-picker-header-color:${wCalendarColor(this.headerColor, 'primary')}`,
     ].filter(Boolean).join(';');
     return style ? ` style="${this._esc(style)}"` : '';

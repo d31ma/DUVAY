@@ -86,6 +86,7 @@ import {
   wValueList,
   wNumberList,
   wBoolAttr,
+  wCssValue,
 } from './utils.js';
 
 const CALENDAR_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
@@ -435,14 +436,15 @@ export class WDateInput extends WElement {
   // through so `#0f0` / `rgb(...)` keep working.
   /** @param {string} value */
   _colorValue(value) {
-    if (!value || value === 'false') return '';
-    return /^[a-z][a-z0-9-]*$/.test(value) ? `var(--w-${value}, ${value})` : value;
+    const color = wCssValue(value);
+    if (!color || color === 'false') return '';
+    return /^[a-z][a-z0-9-]*$/.test(color) ? `var(--w-${color}, ${color})` : color;
   }
 
   /** @param {string} value */
   _lengthValue(value) {
-    if (!value) return '';
-    return /^\d+(\.\d+)?$/.test(value) ? `${value}px` : value;
+    const length = wCssValue(value);
+    return /^\d+(\.\d+)?$/.test(length) ? `${length}px` : length;
   }
 
   _labelMarkup() {

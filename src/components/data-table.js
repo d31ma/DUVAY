@@ -94,7 +94,7 @@
  *   update:opened    - { opened }                      group expansion changed
  *   change           - back-compat alias of update:options
  */
-import { wBoolAttr, wClamp, wListText, wNumberAttr, wParseRecords, wRecordValue, wValueList } from './utils.js';
+import { wBoolAttr, wClamp, wCssValue, wListText, wNumberAttr, wParseRecords, wRecordValue, wValueList } from './utils.js';
 import { WScrollRegion } from './scroll-region.js';
 
 /** @typedef {Record<string, unknown> | unknown[]} Row */
@@ -449,7 +449,8 @@ export class WDataTable extends WElement {
     if (!cols.length) return `<div class="w-table-wrap"><slot></slot></div>`;
 
     const rows = this._visibleRows();
-    const wrapStyle = this.height ? ` style="max-height:${this._esc(this.height)}"` : '';
+    const height = wCssValue(this.height);
+    const wrapStyle = height ? ` style="max-height:${this._esc(height)}"` : '';
     const head = this.hideDefaultHeader ? '' : `<thead>${this._headHtml(cols, rows)}</thead>`;
     const rootClasses = 'w-data-table' + this._cls({
       'w-data-table--loading': this.loading,
@@ -491,7 +492,8 @@ export class WDataTable extends WElement {
 
   /** @param {Column} col */
   _thHtml(col) {
-    const width = col.width ? `width:${this._esc(col.width)};` : '';
+    const size = wCssValue(col.width);
+    const width = size ? `width:${this._esc(size)};` : '';
     const style = ` data-align="${this._align(col)}" style="${width}text-align:${this._align(col)}"`;
     if (!col.sortable || this.disableSort) return `<th${style}>${this._esc(col.title)}</th>`;
     const sort = this._sorts.find((s) => s.key === col.key);

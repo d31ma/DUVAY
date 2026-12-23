@@ -46,7 +46,7 @@
  *   clear  - the clear button was pressed (detail: { value: '' })
  */
 import WIcons from '../icons.js';
-import { wSetValue, wValueList } from './utils.js';
+import { wCssValue, wSetValue, wValueList } from './utils.js';
 const PIP_LOCATIONS = ['prepend', 'append', 'prepend-inner', 'append-inner'];
 
 /* Attributes handed straight through to the nested <w-color-picker>. */
@@ -132,7 +132,7 @@ export class WColorInput extends WElement {
   _rootStyle() {
     const raw = this.getAttribute('icon-color');
     if (raw == null) return '';
-    const color = this._esc(raw || 'primary');
+    const color = this._esc(wCssValue(raw) || 'primary');
     return ` style="--w-color-input-icon-color:var(--w-${color}, ${color})"`;
   }
 
@@ -201,7 +201,7 @@ export class WColorInput extends WElement {
       [`w-color-input-pip--${variant}`]: variant,
       'w-color-input-pip--colored': this._bool('color-pip'),
     });
-    return `<span class="w-color-input-pip${cls}" style="--w-color:${this._esc(hex)}">`
+    return `<span class="w-color-input-pip${cls}" style="--w-color:${this._esc(wCssValue(hex))}">`
       + `${this._iconHtml('pip-icon')}`
       + `<input type="color" value="${this._esc(hex)}" aria-label="${this._esc(this.label || 'Color')}"${this._dis()}>`
       + `</span>`;
@@ -264,7 +264,7 @@ export class WColorInput extends WElement {
 
   /** @param {string} hex @param {string} dis */
   _swatchButtons(hex, dis) {
-    return this._swatches().map((c) => `<button type="button" class="w-color-swatch${c.toLowerCase() === hex.toLowerCase() ? ' selected' : ''}" style="--w-color:${this._esc(c)}" data-color="${this._esc(c)}" aria-label="${this._esc(c)}"${dis}></button>`).join('');
+    return this._swatches().map((c) => `<button type="button" class="w-color-swatch${c.toLowerCase() === hex.toLowerCase() ? ' selected' : ''}" style="--w-color:${this._esc(wCssValue(c))}" data-color="${this._esc(c)}" aria-label="${this._esc(c)}"${dis}></button>`).join('');
   }
 
   /* ── Details row (messages / counter) ─────────────────────────────────── */

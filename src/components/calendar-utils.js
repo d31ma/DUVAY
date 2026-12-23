@@ -1,3 +1,5 @@
+import { wCssValue } from './utils.js';
+
 /** @typedef {{ type: 'day', date: Date, iso: string, day: number, adjacent: boolean, weekday: number }} WDayCell */
 /** @typedef {{ type: 'spacer' | 'empty', weekday: number }} WBlankCell */
 /** @typedef {WDayCell | WBlankCell} WMonthCell */
@@ -340,7 +342,7 @@ export function wMonthRows(options = /** @type {WMonthOptions} */ ({})) {
  * @returns {string}
  */
 export function wCalendarColor(value, fallback = 'primary') {
-  const color = String(value || fallback).trim();
+  const color = wCssValue(value || fallback);
   if (!color) return `var(--w-${fallback})`;
   if (
     color.startsWith('#')

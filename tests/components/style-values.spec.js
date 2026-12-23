@@ -135,3 +135,48 @@ for (const { tag, styled, size } of [
     }
   });
 }
+
+const INJECTION = '#fff; position: fixed';
+const REMOTE = 'url(https://example.invalid/x)';
+const DAY = '2026-06-10';
+const PICKER = 'year="2026" month="6"';
+const INPUT = 'menu value="2026-06-01"';
+const TABLE = `headers='[{"title":"A","key":"a","width":"${INJECTION}"}]' items='[{"a":1}]'`;
+
+const DATA_PLACES = [
+  ['w-color-input swatches', `<w-color-input show-swatches swatches='["${INJECTION}"]'></w-color-input>`, '.w-color-swatch'],
+  ['w-color-input value', `<w-color-input value="${INJECTION}" pip-variant="dot" color-pip></w-color-input>`, '.w-color-input-pip'],
+  ['w-color-input icon-color', `<w-color-input icon-color="x); position: fixed; --y: ("></w-color-input>`, '.w-color-input'],
+  ['w-data-table column width', `<w-data-table ${TABLE}></w-data-table>`, 'th'],
+  ['w-data-table height', `<w-data-table headers="A" items="1" height="${INJECTION}"></w-data-table>`, '.w-table-wrap'],
+  ['w-data-table-virtual height', `<w-data-table-virtual headers="A" items="1" height="${INJECTION}"></w-data-table-virtual>`, '[data-virtual-scroll]'],
+  ['w-date-picker event-color', `<w-date-picker ${PICKER} events='["${DAY}"]' event-color="${INJECTION}"></w-date-picker>`, '.w-date-picker-event'],
+  ['w-date-picker event colors', `<w-date-picker ${PICKER} events='{"${DAY}":["${INJECTION}"]}'></w-date-picker>`, '.w-date-picker-event'],
+  ['w-date-picker sizes', `<w-date-picker ${PICKER} header-color="${INJECTION}" control-height="${INJECTION}" landscape-header-width="${INJECTION}"></w-date-picker>`, '.w-date-picker'],
+  ['w-calendar event colors', `<w-calendar value="${DAY}" events='[{"name":"a","start":"${DAY}","color":"${INJECTION}","textColor":"${INJECTION}"}]'></w-calendar>`, '.w-calendar-event'],
+  ['w-date-input event colors', `<w-date-input ${INPUT} events='{"${DAY}":["${INJECTION}","${REMOTE}"]}'></w-date-input>`, '.w-date-input-event'],
+  ['w-date-input colors and sizes', `<w-date-input icon-color="${INJECTION}" header-color="${REMOTE}" control-height="${INJECTION}" landscape-header-width="${INJECTION}"></w-date-input>`, '.w-date-input'],
+];
+
+for (const [name, html, styled] of DATA_PLACES) {
+  test(`${name} cannot add a style declaration or load a resource`, async ({ mount, page }) => {
+    await mount(`<div id="host">${html}</div>`);
+    await expect(page.locator(`#host ${styled}`).first()).toBeAttached();
+
+    const styles = await page.locator('#host [style]').evaluateAll((elements) => elements.map((element) => ({
+      position: element.style.position,
+      text: element.getAttribute('style'),
+    })));
+
+    expect(styles.filter((style) => style.position === 'fixed' || style.text.includes('url('))).toEqual([]);
+  });
+}
+
+test('a normal CSS expression is still accepted where a value is checked', async ({ mount, page }) => {
+  await mount(`<w-data-table height="calc(100vh - 4rem)" headers='[{"title":"A","key":"a","width":"min(12rem, 40%)"}]' items='[{"a":1}]'></w-data-table><w-color-input show-swatches swatches='["rgb(0 0 0 / 50%)","var(--w-primary, #000)"]'></w-color-input>`);
+
+  await expect(page.locator('.w-table-wrap')).toHaveAttribute('style', 'max-height:calc(100vh - 4rem)');
+  await expect(page.locator('th').first()).toHaveAttribute('style', /width:min\(12rem, 40%\);/);
+  await expect(page.locator('.w-color-swatch').nth(0)).toHaveAttribute('style', '--w-color:rgb(0 0 0 / 50%)');
+  await expect(page.locator('.w-color-swatch').nth(1)).toHaveAttribute('style', '--w-color:var(--w-primary, #000)');
+});

@@ -42,6 +42,10 @@
 
 ### Security
 
+- A color or size in data or in an attribute can no longer add style declarations or load a file in
+  `w-color-input`, `w-data-table` (`height` and column `width`), `w-data-table-virtual`,
+  `w-date-picker`, `w-date-input` and the event colors of `w-calendar`. A value that holds `;`, `{`,
+  `}`, `!`, a backslash, a CSS comment or `url(` is ignored (DUVAY-62, first part).
 - A value from an attribute or property can no longer add HTML or script to these components:
   `w-app-bar-title`, `w-aspect-ratio`, `w-avatar`, `w-badge`, `w-banner`, `w-calendar`, `w-empty`,
   `w-file-input`, `w-file-upload`, `w-file-upload-dropzone`, `w-footer`, `w-icon`, `w-icon-btn`,
