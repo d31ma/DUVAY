@@ -6,13 +6,14 @@ export declare function wNumberAttr<Fallback>(host: Element, name: string, fallb
 
 export declare function wNumberList(value: unknown, fallback?: number[]): number[]
 export declare function wNumberProperty(host: Element, name: string, value: unknown): number[] | string | null | undefined
-export declare function wParseRecords(value: unknown, headers?: string[]): unknown[]
+export declare function wParseRecords(value: unknown, headers?: string[]): any[]
 
 export declare function wPrimitiveBoolAttr(host: Element, name: string, fallback?: boolean): boolean
 export declare function wPrimitiveValue(host: Element): string
 export declare function wPrimitiveValue<Fallback>(host: Element, fallback: Fallback): string | Fallback
 
-export declare function wRecordValue(record: unknown, key: string, index?: number): unknown
+export declare function wRecordValue<Value>(record: ReadonlyArray<Value> | Readonly<Record<string, Value>>, key: string, index?: number): Value | string
+export declare function wRecordValue(record: unknown, key: string, index?: number): any
 export declare function wRows(value: unknown): string[]
 export declare function wSafeImageUrl(value: unknown): string
 export declare function wSafeUrl(value: unknown): string

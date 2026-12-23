@@ -8,7 +8,7 @@ export declare function wCalendarDays(start: Date, end: Date, max?: number): Dat
 export declare function wCalendarEndOfWeek(date: Date, firstDay?: number): Date
 export declare function wCalendarHasTime(value: unknown): boolean
 export declare function wCalendarIso(date: Date): string
-export declare function wCalendarJson(value: unknown, fallback?: unknown): unknown
+export declare function wCalendarJson(value: unknown, fallback?: unknown): any
 export declare function wCalendarMinutes(date: Date): number
 export declare function wCalendarStartOfWeek(date: Date, firstDay?: number): Date
 export declare function wCalendarWeekNumber(date: Date, firstDay?: number, firstDayOfYear?: number): number

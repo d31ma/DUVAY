@@ -13,6 +13,8 @@ import {
   wCalendarStartOfWeek,
   wIconHtml,
   wNumberAttr,
+  wParseRecords,
+  wRecordValue,
   wSafeImageUrl,
   wSafeUrl,
   wTrapFocus,
@@ -75,6 +77,13 @@ export class AcmeUsage extends WElement {
     const addresses = `${wSafeUrl(this._attr('href'))}${wSafeImageUrl(this._attr('src'))}`;
     return `${addresses}${wIconHtml(this, 'icon', 'acme-usage__icon')}${WOfflineText.locale(this)}`;
   }
+}
+
+/** @param {unknown} value @returns {string[]} */
+export function names(value) {
+  /** @type {Array<Record<string, string>>} */
+  const records = wParseRecords(value);
+  return records.map((record) => wRecordValue(record, 'name').trim());
 }
 
 /** @returns {Date[]} */

@@ -188,7 +188,7 @@ class AcmeTagList extends WElement {
     return wValueList(this._dataAttr('items', ''));
   }
 
-  /** @param {string[] | string | null} value @returns {void} */
+  /** @param {string[] | string | null} value */
   set items(value) {
     this._setData('items', value);
   }
