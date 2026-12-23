@@ -501,7 +501,10 @@ class WDialog extends WElement {
 
   // Kept while the opener is still in the page, so its place is known after it goes.
   _recordTrail() {
-    if (this._trail?.origin !== this._opener) this._trail = new WFocusTrail(this._opener);
+    if (this._trail?.origin !== this._opener) {
+      /** @type {WFocusTrail | undefined} */
+      this._trail = new WFocusTrail(this._opener);
+    }
   }
 
   /** @param {Element | null} element */
