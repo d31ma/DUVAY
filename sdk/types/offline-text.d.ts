@@ -26,7 +26,7 @@ export declare class WOfflineText {
   static daysBetween(date: Date, now: Date): number
   static isDate(date: unknown): boolean
   static hourCycle(value: unknown): string
-  static cycleOption(hourCycle: string): { hourCycle?: string }
+  static cycleOption(hourCycle: string): Pick<Intl.DateTimeFormatOptions, 'hourCycle'>
   static partsFor(style: string, hourCycle?: string): Intl.DateTimeFormatOptions | null
   static formatTime(date: Date, locale: string, parts: Intl.DateTimeFormatOptions | null): string
 
@@ -45,6 +45,6 @@ export declare class WOfflineText {
   static positiveNumber(value: unknown): number
   static wholeNumber(value: unknown): number
 
-  static fill(template: string | null | undefined, values: Record<string, string | number>): string
-  static valueFor(values: Record<string, string | number> | undefined, name: string, placeholder: string): string
+  static fill(template: string | null | undefined, values: Record<string, string | number | null | undefined>): string
+  static valueFor(values: Record<string, string | number | null | undefined> | undefined, name: string, placeholder: string): string
 }

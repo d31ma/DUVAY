@@ -28,8 +28,10 @@ export declare class WElement extends HTMLElement {
   _silentSet(name: string, value: unknown): void
 
   _q<Tag extends keyof HTMLElementTagNameMap>(selector: Tag): HTMLElementTagNameMap[Tag] | null
+  _q<Tag extends keyof SVGElementTagNameMap>(selector: Tag): SVGElementTagNameMap[Tag] | null
   _q<Found extends Element = HTMLElement>(selector: string): Found | null
   _qAll<Tag extends keyof HTMLElementTagNameMap>(selector: Tag): NodeListOf<HTMLElementTagNameMap[Tag]>
+  _qAll<Tag extends keyof SVGElementTagNameMap>(selector: Tag): NodeListOf<SVGElementTagNameMap[Tag]>
   _qAll<Found extends Element = HTMLElement>(selector: string): NodeListOf<Found>
 
   _esc(value: unknown): string

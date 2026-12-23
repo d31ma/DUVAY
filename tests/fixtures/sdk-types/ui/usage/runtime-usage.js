@@ -14,10 +14,12 @@ import {
   wIconHtml,
   wNumberAttr,
   wParseRecords,
+  wPrimitiveValue,
   wRecordValue,
   wSafeImageUrl,
   wSafeUrl,
   wTrapFocus,
+  wValue,
   wValueList,
   wWatchMobile,
 } from '../../vendor/duvay/sdk/runtime.js';
@@ -84,6 +86,22 @@ export function names(value) {
   /** @type {Array<Record<string, string>>} */
   const records = wParseRecords(value);
   return records.map((record) => wRecordValue(record, 'name').trim());
+}
+
+/** @param {AcmeUsage} element @param {Record<string, string | null>} record @returns {unknown[]} */
+export function edges(element, record) {
+  /** @type {string | undefined} */
+  const missing = element.getAttribute('fallback') ?? undefined;
+  WIcons.set('acme-text', { type: 'text', render: (name, set, { iconClass }) => `${iconClass} ${name}` });
+  return [
+    wRecordValue(record, 'name').trim(),
+    wValue(element, missing).trim(),
+    wPrimitiveValue(element, missing).trim(),
+    WOfflineText.fill('{name} sent', { name: element.getAttribute('name') }),
+    new Intl.DateTimeFormat('en', { ...WOfflineText.cycleOption('h23') }),
+    element._q('svg')?.viewBox,
+    element._qAll('circle')[0]?.r,
+  ];
 }
 
 /** @returns {Date[]} */

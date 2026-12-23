@@ -7,7 +7,7 @@ export interface WIconSet {
   prefix?: string
   viewBox?: string
   paths?: Record<string, string>
-  render?(name: string, set: WIconSet, options?: WIconOptions): string
+  render?(name: string, set: WIconSet, options: Required<WIconOptions>): string
 }
 
 export interface WIconRegistry {
