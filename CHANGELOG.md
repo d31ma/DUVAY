@@ -2,8 +2,22 @@
 
 ## Unreleased
 
+### Upgrade notes (SDK types)
+
+The SDK now ships type declarations. Nothing changes when the page runs. A project that type
+checks its components (`checkJs`) now gets real types instead of `any`, so it can see new errors:
+
+- `this._q(selector)` can be `null`: write `this._q('button')?.…`.
+- `this._dataAttr(name)` is `unknown`: pass it through `wValueList`, `wNumberList` or `wParseRecords`.
+- Only the `WElement` members that components use are declared; its internal drawing members are not.
+- Delete your own declaration of `WElement`, if you wrote one.
+- Run `duvay-sdk pin` after you move the DuVay source, as for any update.
+
 ### Added
 
+- SDK types: `sdk/runtime.d.ts`, `sdk/transition.d.ts`, `sdk/testing.d.ts` and `sdk/core.d.ts`.
+  `bun run typecheck` checks them in a new user project, and `bun run verify` runs that check.
+  The test that `duvay-sdk new` writes, and the examples in `sdk/AGENTS.md`, now pass a strict check.
 - Layout utilities: `ga-half`, `ga-1-half`, `mt-half`, `flex-wrap-reverse`, `w-flex-rest`,
   `w-flex-basis-10`, `-12`, `-14`, `-16`, `-18`, `w-grid-cols-1`, `w-col-span-full`,
   `align-content-center`, `w-justify-items-center`, `w-place-items-center`, `w-align-middle`,

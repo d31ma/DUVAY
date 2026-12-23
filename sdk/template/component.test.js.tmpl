@@ -8,7 +8,7 @@ test('shows the text', async ({ mount, page }) => {
 test('Enter on the button sends click:action', async ({ mount, page }) => {
   await mount('<__TAG__ text="Saved" action-text="Undo"></__TAG__>');
   const heard = page.evaluate(() => new Promise((done) =>
-    document.addEventListener('click:action', (event) => done(event.detail.text), { once: true })));
+    document.addEventListener('click:action', (event) => done(/** @type {CustomEvent} */ (event).detail.text), { once: true })));
   await page.getByRole('button', { name: 'Undo' }).press('Enter');
   expect(await heard).toBe('Saved');
 });

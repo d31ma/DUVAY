@@ -109,7 +109,7 @@ class AcmeFileChip extends WElement {
 
   /** @returns {void} */
   _events() {
-    this._q('button').addEventListener('click', () => this._emit('remove:file', { name: this._attr('name', '') }));
+    this._q('button')?.addEventListener('click', () => this._emit('remove:file', { name: this._attr('name', '') }));
   }
 }
 
@@ -133,8 +133,10 @@ What `WElement` gives you:
 - `this._rendered` is `true` after the first draw.
 - `<slot></slot>` or `<slot name="x"></slot>` in the template receives the
   element's children.
-- For listeners on `window` or `document`, add them in `connectedCallback` and
-  remove them in `disconnectedCallback`, calling `super` first.
+- For listeners on `window` or `document`, add them in `connectedCallback`
+  (call `super.connectedCallback()` first) and remove them in
+  `disconnectedCallback`. `WElement` has no `disconnectedCallback`, so do not
+  call `super` there.
 
 The runtime also exports safe helpers (`this` is your component):
 
@@ -208,7 +210,7 @@ import { test, expect } from '../../vendor/duvay/sdk/testing.js';
 
 test('a list set as a property draws one tag for each name', async ({ mount, page }) => {
   await mount('<acme-tag-list></acme-tag-list>');
-  await page.locator('acme-tag-list').evaluate((el) => { el.items = ['red', 'blue']; });
+  await page.locator('acme-tag-list').evaluate((el) => { Object.assign(el, { items: ['red', 'blue'] }); });
   await expect(page.locator('acme-tag-list li')).toHaveText(['red', 'blue']);
 });
 
@@ -443,6 +445,17 @@ word.
 
 Test: what it shows; hostile text such as `<img src=x onerror=1>` stays text;
 the events it sends and their detail; Tab, Enter and Space; accessibility.
+
+## Type checking
+
+The SDK ships its types (`runtime.d.ts`, `transition.d.ts`, `testing.d.ts`).
+A project may check its components with TypeScript (`checkJs`, `strict`).
+You need `typescript` and `@types/node` as development tools.
+
+- `this._q(...)` can find nothing, so write `this._q('button')?.…`.
+- `this._dataAttr(...)` gives `unknown`: pass it through `wValueList`,
+  `wNumberList` or `wParseRecords`.
+- In a test, set a property with `Object.assign(el, { items: ['a'] })`.
 
 ## The spec file
 
