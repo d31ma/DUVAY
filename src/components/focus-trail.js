@@ -8,11 +8,15 @@ export class WFocusTrail {
 
   fallback(host) {
     const places = [this._replacement(), ...this.ancestors.flatMap(WFocusTrail._controlsIn)];
-    return places.filter((place) => place && !host.contains(place)).map(WFocusTarget.of).find(Boolean) || null;
+    return places.filter((place) => place && !host.contains(place)).map(WFocusTarget.of).find(WFocusTrail._isShown) || null;
   }
 
   _replacement() {
     return this.origin?.id ? document.getElementById(this.origin.id) : null;
+  }
+
+  static _isShown(target) {
+    return target !== null && getComputedStyle(target).visibility !== 'hidden';
   }
 
   static _ancestorsOf(origin) {
