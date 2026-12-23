@@ -144,6 +144,7 @@ The runtime also exports safe helpers (`this` is your component):
 |---|---|
 | `wSafeUrl(value)`, `wSafeImageUrl(value)` | A safe web or image address, or `''`. |
 | `wSafeLinkUrl(value)` | As `wSafeUrl`, and also `mailto:` and `tel:` for links. |
+| `wCssValue(value)` | The value for a style attribute, or `''` if it could add a declaration or load a file. |
 | `wBoolAttr(this, name, fallback)` | `true` unless the attribute is `"false"` or `"0"`. |
 | `wNumberAttr(this, name, fallback)` | The attribute as a number. |
 | `wClamp(value, min, max)` | The value kept between `min` and `max`. |

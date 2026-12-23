@@ -40,6 +40,8 @@
 /** @typedef {HTMLElement & { open?: boolean, _silentSet: (name: string, value: unknown) => void, _render?: () => void, _events?: () => void }} ListGroup */
 /** @typedef {Record<string, unknown>} ListItem */
 
+import { wCssValue } from './utils.js';
+
 class WList extends WElement {
 
   static nameAttrs = ['aria-label', 'aria-labelledby'];
@@ -525,7 +527,7 @@ class WList extends WElement {
     const pairs = [];
     if (this.hasAttribute('indent')) pairs.push(['--w-list-indent', this._attr('indent', '')]);
     if (this.hasAttribute('prepend-gap')) pairs.push(['--w-list-prepend-gap', this._attr('prepend-gap', '')]);
-    return pairs.length ? ` style="${pairs.map(([name, value]) => `${name}: ${this._esc(value)}`).join('; ')}"` : '';
+    return pairs.length ? ` style="${pairs.map(([name, value]) => `${name}: ${this._esc(wCssValue(value))}`).join('; ')}"` : '';
   }
 
   /** @param {unknown} value */

@@ -8,6 +8,7 @@ export type { WByteParts, WTimeStyle } from './types/offline-text.js'
 export {
   wBoolAttr,
   wClamp,
+  wCssValue,
   wNumberAttr,
   wNumberList,
   wNumberProperty,

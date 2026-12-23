@@ -11,6 +11,7 @@
  *   icon-class  - override the rendered element class
  */
 
+import { wCssValue } from './utils.js';
 import WIcons from '../icons.js';
 
 export class WIcon extends WElement {
@@ -42,11 +43,11 @@ export class WIcon extends WElement {
   /** @param {boolean} isNamedSize */
   _styles(isNamedSize) {
     const styles = [];
-    if (this.size && !isNamedSize) styles.push(`font-size: ${this.size}`);
+    if (this.size && !isNamedSize) styles.push(`font-size: ${wCssValue(this.size)}`);
     const color = this._color();
     if (color) styles.push(`color: ${color}`);
     const opacity = this.getAttribute('opacity');
-    if (opacity != null && opacity !== '') styles.push(`--w-icon-opacity: ${opacity}`);
+    if (opacity != null && opacity !== '') styles.push(`--w-icon-opacity: ${wCssValue(opacity)}`);
     return styles;
   }
 
@@ -71,7 +72,7 @@ export class WIcon extends WElement {
     if (!raw) return '';
     /** @type {Record<string, string>} */ const map = { danger: 'error' };
     if (/** @type {typeof WIcon} */ (this.constructor).colors.includes(raw)) return `var(--w-${map[raw] || raw})`;
-    return this.getAttribute('color');
+    return wCssValue(this.getAttribute('color'));
   }
 }
 

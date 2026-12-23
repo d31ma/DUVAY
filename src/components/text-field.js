@@ -85,7 +85,7 @@
  */
 
 import WIcons from '../icons.js';
-import { wValueList } from './utils.js';
+import { wValueList, wCssValue } from './utils.js';
 
 /* DOM events that can flip the field into its "validated" state. `eager`
    validates straight away; the rest wait for the matching interaction. */
@@ -353,7 +353,7 @@ export class WTextField extends WElement {
 
   _rootStyle() {
     const style = [
-      this.color ? `--w-tf-accent:var(--w-${this._esc(this.color)})` : '',
+      this.color ? `--w-tf-accent:var(--w-${this._esc(wCssValue(this.color))})` : '',
       this.iconColor ? `--w-tf-icon-color:${this._colorValue(this.iconColor)}` : '',
     ].filter(Boolean).join(';');
     return style ? ` style="${style}"` : '';

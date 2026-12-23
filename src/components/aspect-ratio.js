@@ -10,9 +10,11 @@
  * Slot: default — media/content stretched to fill the ratio box.
  */
 
+import { wCssValue } from './utils.js';
+
 /** @param {unknown} v */
 function wLen(v) {
-  const s = String(v == null ? '' : v).trim();
+  const s = wCssValue(v);
   if (!s) return '';
   return /^-?\d+(\.\d+)?$/.test(s) ? s + 'px' : s;
 }
@@ -23,7 +25,7 @@ export class WAspectRatio extends WElement {
   get ratio() { return this._attr('ratio', this._attr('aspect-ratio', '16 / 9')); }
 
   _template() {
-    const styles = [`--w-aspect-ratio: ${this.ratio}`];
+    const styles = [`--w-aspect-ratio: ${wCssValue(this.ratio)}`];
     [['width', 'width'], ['height', 'height'], ['max-width', 'max-width'], ['max-height', 'max-height'], ['min-width', 'min-width'], ['min-height', 'min-height']].forEach(([attr, prop]) => {
       const v = wLen(this.getAttribute(attr));
       if (v) styles.push(`${prop}: ${v}`);

@@ -34,6 +34,7 @@
  * so a prop means the same thing on every surface.
  */
 
+import { wCssValue } from './utils.js';
 import { WFocusTarget } from './focus-target.js';
 import { WFocusTrail } from './focus-trail.js';
 import {
@@ -277,7 +278,7 @@ export class WOverlay extends WElement {
       styles.push('--w-overlay-scrim: ' + this._scrimValue(scrim));
     }
     if (opacity) styles.push('--w-overlay-opacity: ' + this._cssPercent(opacity));
-    if (zIndex) styles.push('z-index: ' + this._esc(zIndex));
+    if (zIndex) styles.push('z-index: ' + this._esc(wCssValue(zIndex)));
     return styles.length ? ` style="${styles.join('; ')}"` : '';
   }
 
@@ -285,7 +286,7 @@ export class WOverlay extends WElement {
     const styles = [];
     ['width', 'height', 'min-width', 'max-width'].forEach((name) => {
       const value = this.getAttribute(name);
-      if (value) styles.push(`${name}: ${this._esc(value)}`);
+      if (value) styles.push(`${name}: ${this._esc(wCssValue(value))}`);
     });
     styles.push(...this._placement());
     return styles.length ? ` style="${styles.join('; ')}"` : '';
@@ -369,7 +370,7 @@ export class WOverlay extends WElement {
 
   /** @param {unknown} value */
   _scrimValue(value) {
-    const raw = String(value || '').trim();
+    const raw = wCssValue(value);
     if (/^[a-z][a-z0-9-]*$/i.test(raw)) return 'var(--w-' + this._esc(raw.toLowerCase()) + ', ' + this._esc(raw) + ')';
     return this._esc(raw);
   }

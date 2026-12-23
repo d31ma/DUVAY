@@ -19,6 +19,8 @@
  * Slot: default — w-timeline-item children.
  */
 
+import { wCssValue } from './utils.js';
+
 const TIMELINE_TOKENS = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'info'];
 const TIMELINE_SIZES = { 'x-small': '0.5rem', small: '0.75rem', default: '0.875rem', large: '1.25rem', 'x-large': '1.75rem' };
 
@@ -26,7 +28,7 @@ const TIMELINE_SIZES = { 'x-small': '0.5rem', small: '0.75rem', default: '0.875r
 function wTimelineColor(value) {
   const t = String(value || '').trim().toLowerCase();
   if (!t) return '';
-  return TIMELINE_TOKENS.includes(t) ? `var(--w-${t})` : value;
+  return TIMELINE_TOKENS.includes(t) ? `var(--w-${t})` : wCssValue(value);
 }
 
 /** @param {string} value */
@@ -34,7 +36,7 @@ function wTimelineSize(value) {
   const t = String(value || '').trim().toLowerCase();
   if (!t) return '';
   if (TIMELINE_SIZES[/** @type {keyof typeof TIMELINE_SIZES} */ (t)]) return TIMELINE_SIZES[/** @type {keyof typeof TIMELINE_SIZES} */ (t)];
-  return /^\d+(\.\d+)?$/.test(t) ? t + 'px' : t;
+  return /^\d+(\.\d+)?$/.test(t) ? t + 'px' : wCssValue(t);
 }
 
 export class WTimeline extends WElement {

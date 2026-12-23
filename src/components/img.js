@@ -33,6 +33,7 @@
  * Events: load, error (detail = src).
  */
 
+import { wCssValue } from './utils.js';
 import { wTransitionClass } from './overlay.js';
 
 export class WImg extends WElement {
@@ -45,7 +46,7 @@ export class WImg extends WElement {
 
   /** @param {unknown} v */
   _len(v) {
-    const s = String(v == null ? '' : v).trim();
+    const s = wCssValue(v);
     if (!s) return '';
     return /^-?\d+(\.\d+)?$/.test(s) ? s + 'px' : s;
   }
@@ -57,7 +58,7 @@ export class WImg extends WElement {
     /** @type {Record<string, string>} */
     const map = { danger: 'error' };
     if (/** @type {typeof WImg} */ (this.constructor).colors.includes(raw)) return `var(--w-${map[raw] || raw})`;
-    return value;
+    return wCssValue(value);
   }
 
   /** @param {string} name */
@@ -66,7 +67,7 @@ export class WImg extends WElement {
   _boxStyle() {
     const styles = [];
     const ar = this._attr('aspect-ratio', '');
-    if (ar) styles.push(`aspect-ratio: ${ar}`);
+    if (ar) styles.push(`aspect-ratio: ${wCssValue(ar)}`);
     [['width', 'width'], ['height', 'height'], ['max-width', 'max-width'], ['max-height', 'max-height'], ['min-width', 'min-width'], ['min-height', 'min-height']].forEach(([attr, prop]) => {
       const v = this._len(this.getAttribute(attr));
       if (v) styles.push(`${prop}: ${v}`);
@@ -105,7 +106,7 @@ export class WImg extends WElement {
       .map((name) => ` ${name}="${this._esc(this.getAttribute(name))}"`);
     if (!this._bool('eager')) parts.push(' loading="lazy"');
     const position = this._attr('position', '');
-    if (position) parts.push(` style="object-position: ${this._esc(position)}"`);
+    if (position) parts.push(` style="object-position: ${this._esc(wCssValue(position))}"`);
     return parts.join('');
   }
 
@@ -125,7 +126,7 @@ export class WImg extends WElement {
 
   _gradientTemplate() {
     const gradient = this._attr('gradient', '');
-    return gradient ? `<div class="w-img__gradient" style="background-image: linear-gradient(${this._esc(gradient)})"></div>` : '';
+    return gradient ? `<div class="w-img__gradient" style="background-image: linear-gradient(${this._esc(wCssValue(gradient))})"></div>` : '';
   }
 
   _errorTemplate() {

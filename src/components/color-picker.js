@@ -31,7 +31,7 @@
  *   update:mode - the mode switcher changed (detail: { mode })
  */
 import WIcons from '../icons.js';
-import { wClamp, wSetValue, wValueList } from './utils.js';
+import { wClamp, wSetValue, wValueList, wCssValue } from './utils.js';
 /** @typedef {ReturnType<WColorPicker['_state']>} WColorState */
 /** @typedef {(next: WColorHsv, emit?: boolean) => void} WColorCommit */
 /** @typedef {{ h: number, s: number, v: number, a?: number }} WColorHsv */
@@ -48,7 +48,7 @@ function clamp01(value) {
 /* Bare numbers become pixels; anything with a unit passes straight through. */
 /** @param {unknown} value */
 function toLength(value) {
-  const text = String(value ?? '').trim();
+  const text = wCssValue(value);
   if (!text) return '';
   return /^-?\d*\.?\d+$/.test(text) ? `${text}px` : text;
 }

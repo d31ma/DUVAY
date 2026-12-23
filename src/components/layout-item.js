@@ -10,8 +10,10 @@
  */
 
 /* A bare number is px; anything else is already a CSS length. */
+import { wCssValue } from './utils.js';
+
 export function wLayoutLength(/** @type {unknown} */ value) {
-  const raw = String(value == null ? '' : value).trim();
+  const raw = wCssValue(value);
   if (!raw) return '';
   return /^-?\d+(\.\d+)?$/.test(raw) ? raw + 'px' : raw;
 }

@@ -20,6 +20,7 @@
  *   opposite - content shown on the opposite side of the line
  */
 
+import { wCssValue } from './utils.js';
 import { wTimelineColor, wTimelineSize } from './timeline.js';
 
 export class WTimelineItem extends WElement {
@@ -33,7 +34,7 @@ export class WTimelineItem extends WElement {
     const inset = this._attr('line-inset', '');
     if (!inset) return '';
     const length = /^\d+(\.\d+)?$/.test(inset) ? inset + 'px' : inset;
-    return ` style="--w-timeline-line-inset:${this._esc(length)}"`;
+    return ` style="--w-timeline-line-inset:${this._esc(wCssValue(length))}"`;
   }
 
   _itemClasses() {

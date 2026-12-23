@@ -14,7 +14,7 @@
  *   selected-class  - class applied to the active item
  *   touch           - swipe to change panels (default true)
  */
-import { wPrimitiveBoolAttr, wPrimitiveValue } from './utils.js';
+import { wPrimitiveBoolAttr, wPrimitiveValue, wCssValue } from './utils.js';
 import { wApplyItemTransition } from './window-item.js';
 
 export class WWindow extends WElement {
@@ -71,7 +71,7 @@ export class WWindow extends WElement {
   }
 
   _heightStyle() {
-    return this.height ? ` style="height: ${this._esc(this.height)};"` : '';
+    return this.height ? ` style="height: ${this._esc(wCssValue(this.height))};"` : '';
   }
 
   /**

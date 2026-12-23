@@ -1,4 +1,4 @@
-import { wSetValue } from './utils.js';
+import { wSetValue, wCssValue } from './utils.js';
 /* <w-list-item> — List item web component
  *
  * Attributes:
@@ -310,7 +310,7 @@ class WListItem extends WElement {
     if (this.hasAttribute('base-color')) styles.push(['--w-list-item-base', 'var(--w-' + this._classToken(this._attr('base-color', '')) + ')']);
     if (this.hasAttribute('active-color')) styles.push(['--w-list-item-active', 'var(--w-' + this._classToken(this._attr('active-color', '')) + ')']);
     if (this.prependGap) styles.push(['--w-list-prepend-gap', this.prependGap]);
-    return styles.length ? ` style="${styles.map(([name, value]) => `${name}: ${this._esc(value)}`).join('; ')}"` : '';
+    return styles.length ? ` style="${styles.map(([name, value]) => `${name}: ${this._esc(wCssValue(value))}`).join('; ')}"` : '';
   }
 
   /** @param {unknown} value */

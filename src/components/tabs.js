@@ -62,7 +62,7 @@
  * glides between tabs (and falls back to the underline when JS is absent).
  */
 
-import { wNumberAttr, wParseRecords, wValueList } from './utils.js';
+import { wNumberAttr, wParseRecords, wValueList, wCssValue } from './utils.js';
 
 // Screen widths (px) behind the named `mobile-breakpoint` values.
 const W_TABS_BREAKPOINTS = { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 };
@@ -226,7 +226,7 @@ class WTabs extends WElement {
 
   /** @param {unknown} value */
   _length(value) {
-    const raw = String(value || '').trim();
+    const raw = wCssValue(value);
     if (!raw) return '';
     return /^\d+(\.\d+)?$/.test(raw) ? raw + 'px' : this._esc(raw);
   }

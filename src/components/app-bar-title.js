@@ -4,6 +4,8 @@
  * Supports the same color/density props as the parent bar.
  */
 
+import { wCssValue } from './utils.js';
+
 class WAppBarTitle extends WElement {
   static attrs = ['color', 'text'];
 
@@ -14,7 +16,8 @@ class WAppBarTitle extends WElement {
     const classes = ['w-app-bar-title'];
     if (this.color) classes.push('w-app-bar-title--' + this.color);
 
-    const style = this.color ? ' style="--w-app-bar-title-color: var(--w-' + this._esc(this.color) + ');"' : '';
+    const color = wCssValue(this.color);
+    const style = color ? ' style="--w-app-bar-title-color: var(--w-' + this._esc(color) + ');"' : '';
     const inner = this.text ? this._esc(this.text) + '<slot hidden></slot>' : '<slot></slot>';
 
     return `<div class="${this._esc(classes.join(' '))}"${style}>${inner}</div>`;

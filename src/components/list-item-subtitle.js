@@ -4,11 +4,13 @@
  *   opacity - CSS opacity for the subtitle text (0–1)
  */
 
+import { wCssValue } from './utils.js';
+
 class WListItemSubtitle extends WElement {
   static attrs = ['opacity'];
 
   _template() {
-    const opacity = this._attr('opacity', '');
+    const opacity = wCssValue(this._attr('opacity', ''));
     const style = this._attrs({ style: opacity && `opacity: ${opacity}` });
     return `<div class="w-list-item-subtitle"${style}><slot></slot></div>`;
   }

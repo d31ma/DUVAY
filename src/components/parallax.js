@@ -12,6 +12,8 @@
  * prefers reduced motion.
  */
 
+import { wCssValue } from './utils.js';
+
 export class WParallax extends WElement {
   static attrs = ['src', 'height', 'alt', 'scale'];
 
@@ -24,7 +26,7 @@ export class WParallax extends WElement {
   }
 
   _template() {
-    const style = this.height ? ` style="height: ${this._esc(this.height)};"` : '';
+    const style = this.height ? ` style="height: ${this._esc(wCssValue(this.height))};"` : '';
     return `<div class="w-parallax"${style}>
       <img class="w-parallax-img" src="${this._esc(this.src)}" alt="${this._esc(this.alt)}">
       <div class="w-parallax-content"><slot></slot></div>

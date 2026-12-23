@@ -32,7 +32,7 @@
  *   change - fires on activation (detail: { value, title })
  */
 
-import { wSetValue, wValueList } from './utils.js';
+import { wSetValue, wValueList, wCssValue } from './utils.js';
 const TREEVIEW_LINE_KINDS = ['leaf', 'none', 'line', 'last-leaf', 'leaf-link'];
 
 export class WTreeviewItem extends WElement {
@@ -128,7 +128,7 @@ export class WTreeviewItem extends WElement {
 
   /** @param {string} value */
   _size(value) {
-    if (!value) return '';
+    if (!wCssValue(value)) return '';
     return /^-?\d+(\.\d+)?$/.test(String(value)) ? String(value) + 'px' : String(value);
   }
 

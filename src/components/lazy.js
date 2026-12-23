@@ -14,7 +14,7 @@
  *
  * Slot: default — content rendered once active.
  */
-import { wBoolAttr, wNumberAttr } from './utils.js';
+import { wBoolAttr, wNumberAttr, wCssValue } from './utils.js';
 
 export class WLazy extends WElement {
   static attrs = ['active', 'model-value', 'transition', 'height', 'min-height', 'root-margin', 'threshold'];
@@ -30,8 +30,8 @@ export class WLazy extends WElement {
     const active = this.active;
     const transition = this.transition && this.transition !== 'none' ? ` w-lazy--transition-${this._esc(this.transition)}` : '';
     const style = this.height
-      ? ` style="height:${this._esc(this.height)}"`
-      : ` style="min-height:${this._esc(this.minHeight)}"`;
+      ? ` style="height:${this._esc(wCssValue(this.height))}"`
+      : ` style="min-height:${this._esc(wCssValue(this.minHeight))}"`;
     return `<div class="w-lazy${active ? ' is-active' : ''}${transition}"${style} data-lazy-root>
       <slot${active ? '' : ' hidden'}></slot>
       <div class="w-lazy-placeholder"${active ? ' hidden' : ''} aria-hidden="true"></div>

@@ -1,5 +1,5 @@
 /* <w-time-picker> — DuVay component module */
-import { wBoolAttr, wNumberList, wSetValue, wValue } from './utils.js';
+import { wBoolAttr, wNumberList, wSetValue, wValue, wCssValue } from './utils.js';
 /** @typedef {{ hour: number, minute: number, second: number }} TimeParts */
 
 /**
@@ -144,9 +144,9 @@ export class WTimePicker extends WElement {
 
   _rootStyle() {
     return [
-      this.width ? `width:${this._esc(this.width)}` : '',
+      this.width ? `width:${this._esc(wCssValue(this.width))}` : '',
       this.color && !/^(primary|secondary|tertiary|success|warning|error|danger|info)$/.test(this.color)
-        ? `--w-time-picker-color:${this._esc(this.color)}`
+        ? `--w-time-picker-color:${this._esc(wCssValue(this.color))}`
         : '',
     ].filter(Boolean).join(';');
   }

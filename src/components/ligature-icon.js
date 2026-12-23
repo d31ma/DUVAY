@@ -7,6 +7,8 @@
  *   label - accessible label; omit for a decorative icon
  */
 
+import { wCssValue } from './utils.js';
+
 export class WLigatureIcon extends WElement {
   static attrs = ['name', 'icon', 'size', 'label'];
 
@@ -15,7 +17,7 @@ export class WLigatureIcon extends WElement {
   get label() { return this._attr('label', ''); }
 
   _template() {
-    const style = this.size ? ` style="font-size:${this._esc(this.size)}"` : '';
+    const style = this.size ? ` style="font-size:${this._esc(wCssValue(this.size))}"` : '';
     const aria = this.label ? ` role="img" aria-label="${this._esc(this.label)}"` : ' aria-hidden="true"';
     return `<span class="w-icon w-ligature-icon"${style}${aria}>${this._esc(this.name)}<slot></slot></span>`;
   }

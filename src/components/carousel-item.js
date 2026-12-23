@@ -27,7 +27,7 @@
  *   transition         - transition when advancing to this slide
  *   reverse-transition - transition when moving backwards to this slide
  */
-import { wBoolAttr } from './utils.js';
+import { wBoolAttr, wCssValue } from './utils.js';
 
 export class WCarouselItem extends WElement {
   static attrs = [
@@ -60,7 +60,7 @@ export class WCarouselItem extends WElement {
 
   _boxStyle() {
     const ratio = this._attr('aspect-ratio', '');
-    return ratio ? ` style="aspect-ratio:${this._esc(ratio)}"` : '';
+    return ratio ? ` style="aspect-ratio:${this._esc(wCssValue(ratio))}"` : '';
   }
 
   _imgAttrs() {
@@ -90,7 +90,7 @@ export class WCarouselItem extends WElement {
 
   _gradientMarkup() {
     const gradient = this._attr('gradient', '');
-    return gradient ? `<div class="w-carousel-item__gradient" style="background-image:linear-gradient(${this._esc(gradient)})"></div>` : '';
+    return gradient ? `<div class="w-carousel-item__gradient" style="background-image:linear-gradient(${this._esc(wCssValue(gradient))})"></div>` : '';
   }
 
   _template() {

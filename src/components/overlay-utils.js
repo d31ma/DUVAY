@@ -3,6 +3,8 @@
  * element, so the SDK runtime can export these functions on their own.
  */
 
+import { wCssValue } from './utils.js';
+
 const W_OVERLAY_OFF = ['false', '0', 'off', 'none'];
 
 /** @typedef {HTMLElement & { open: boolean, close(reason: string): void, __wPopstate?: (() => void) | null, __wBackPushed?: boolean }} WOverlayHost */
@@ -41,7 +43,7 @@ export function wOverlayNumber(host, name, fallback = 0) {
  * @returns {string}
  */
 export function wOverlayLength(value) {
-  const raw = String(value ?? '').trim();
+  const raw = wCssValue(value);
   return /^-?\d+(\.\d+)?$/.test(raw) ? raw + 'px' : raw;
 }
 

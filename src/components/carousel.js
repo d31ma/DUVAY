@@ -28,7 +28,7 @@
  * Events:
  *   change - fires when the active slide changes (detail: { value })
  */
-import { wBoolAttr, wNumberAttr, wSetValue, wValue } from './utils.js';
+import { wBoolAttr, wNumberAttr, wSetValue, wValue, wCssValue } from './utils.js';
 import { wApplyItemTransition } from './window-item.js';
 
 export class WCarousel extends WElement {
@@ -99,8 +99,8 @@ export class WCarousel extends WElement {
 
   _styleAttr() {
     const styles = [];
-    if (this.height) styles.push(`height:${this._esc(this.height)}`);
-    if (this.color) styles.push(`--w-carousel-color:var(--w-${this._esc(this.color)})`);
+    if (this.height) styles.push(`height:${this._esc(wCssValue(this.height))}`);
+    if (this.color) styles.push(`--w-carousel-color:var(--w-${this._esc(wCssValue(this.color))})`);
     return styles.length ? ` style="${styles.join(';')}"` : '';
   }
 

@@ -11,13 +11,14 @@
  *   open-delay  - ms to wait before the scrim fades in
  *   close-delay - ms to wait before the scrim fades out
  */
+import { wCssValue } from './utils.js';
 import { WFileUpload } from './file-upload.js';
 import { wCssLength } from './file-input.js';
 
 // Delays are milliseconds, as they are in Vuetify; a bare number gains the unit.
 /** @param {unknown} value */
 function wMsDelay(value) {
-  const text = String(value == null ? '' : value).trim();
+  const text = wCssValue(value);
   if (!text) return '';
   return /^-?\d*\.?\d+$/.test(text) ? `${text}ms` : text;
 }
@@ -40,7 +41,7 @@ export class WFileUploadDropzone extends WFileUpload {
     ['thickness', '--w-file-upload-divider-thickness', wCssLength],
     ['open-delay', '--w-file-upload-open-delay', wMsDelay],
     ['close-delay', '--w-file-upload-close-delay', wMsDelay],
-    ['opacity', 'opacity', (/** @type {unknown} */ value) => String(value).trim()],
+    ['opacity', 'opacity', wCssValue],
   ];
 
   _slotMarkup() { return '<slot></slot>'; }

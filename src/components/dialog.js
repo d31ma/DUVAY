@@ -61,6 +61,7 @@
  *   toggle, close
  */
 
+import { wCssValue } from './utils.js';
 import { WFocusTarget } from './focus-target.js';
 import { WFocusTrail } from './focus-trail.js';
 
@@ -625,13 +626,13 @@ class WDialog extends WElement {
     const maxWidth = this._cssLength(this.getAttribute('max-width'));
     if (width) styles.push('--w-dialog-width: ' + width);
     if (maxWidth) styles.push('--w-dialog-max-width: ' + maxWidth);
-    if (this.origin) styles.push('transform-origin: ' + this._esc(this.origin.replace(/-/g, ' ')));
+    if (this.origin) styles.push('transform-origin: ' + this._esc(wCssValue(this.origin.replace(/-/g, ' '))));
     return this._styleAttr(styles);
   }
 
   _wrapperStyle() {
     const styles = [];
-    if (this.zIndex) styles.push('z-index: ' + this._esc(this.zIndex));
+    if (this.zIndex) styles.push('z-index: ' + this._esc(wCssValue(this.zIndex)));
     if (this.offset) styles.push('--w-dialog-offset: ' + this._cssSize(this.offset));
     if (this.viewportMargin) styles.push('--w-dialog-viewport-margin: ' + this._cssSize(this.viewportMargin));
     return this._styleAttr(styles);
@@ -639,7 +640,7 @@ class WDialog extends WElement {
 
   _overlayStyle() {
     const styles = [];
-    if (this.zIndex) styles.push('z-index: ' + this._esc(this.zIndex));
+    if (this.zIndex) styles.push('z-index: ' + this._esc(wCssValue(this.zIndex)));
     if (this.opacity) styles.push('--w-dialog-scrim-opacity: ' + this._cssPercent(this.opacity));
     return this._styleAttr(styles);
   }
@@ -660,16 +661,16 @@ class WDialog extends WElement {
 
   /** @param {unknown} value */
   _cssSize(value) {
-    const raw = String(value || '').trim();
+    const raw = wCssValue(value);
     if (/^-?\d+(\.\d+)?$/.test(raw)) return raw + 'px';
     return this._esc(raw);
   }
 
   /** @param {unknown} value */
   _cssPercent(value) {
-    const raw = String(value || '').trim();
+    const raw = wCssValue(value);
     if (raw.endsWith('%')) return this._esc(raw);
-    const number = Number(raw);
+    const number = Number(raw || Number.NaN);
     if (!Number.isFinite(number)) return '56%';
     return (number <= 1 ? number * 100 : number) + '%';
   }

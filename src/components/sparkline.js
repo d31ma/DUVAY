@@ -41,7 +41,7 @@
  * Not implemented: the tooltip's `titleFormat` / `class` options, which take a
  * JavaScript function and a Vue class binding.
  */
-import { wBoolAttr, wNumberList, wNumberProperty, wValueList } from './utils.js';
+import { wBoolAttr, wNumberList, wNumberProperty, wValueList, wCssValue } from './utils.js';
 
 let sparkUid = 0;
 
@@ -182,10 +182,10 @@ export class WSparkline extends WElement {
   /** @param {string} stroke */
   _rootStyle(stroke) {
     const parts = [
-      `--w-sparkline-color:${stroke}`,
+      `--w-sparkline-color:${wCssValue(stroke)}`,
       `--w-sparkline-width:${this.lineWidth}`,
       `--w-sparkline-draw-duration:${this.autoDrawDuration}ms`,
-      `--w-sparkline-draw-easing:${this.autoDrawEasing}`,
+      `--w-sparkline-draw-easing:${wCssValue(this.autoDrawEasing)}`,
       `--w-sparkline-marker-size:${this.markerSize}`,
     ];
     return ` style="${this._esc(parts.join(';'))}"`;
@@ -218,7 +218,7 @@ export class WSparkline extends WElement {
   // sets instead of snapping.
   _animStyle() {
     const anim = this.animation;
-    return anim ? ` style="transition:d ${Number(anim.duration) || 300}ms ${this._esc(String(anim.easing || 'ease'))}"` : '';
+    return anim ? ` style="transition:d ${Number(anim.duration) || 300}ms ${this._esc(wCssValue(String(anim.easing || 'ease')))}"` : '';
   }
 
   /** @param {SparkPoint[]} pts */

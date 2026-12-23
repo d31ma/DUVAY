@@ -53,6 +53,7 @@
  *   document.body.appendChild(s); s.show();
  */
 
+import { wCssValue } from './utils.js';
 import WIcons from '../icons.js';
 import {
   wBindActivation,
@@ -220,8 +221,8 @@ class WSnackbar extends WElement {
       .concat(this._queueDecls(), this._collapsedDecls(), this._placementDecls());
     const opacity = this.getAttribute('opacity');
     const zIndex = this.getAttribute('z-index');
-    if (opacity) styles.push('opacity: ' + opacity);
-    if (zIndex) styles.push('z-index: ' + zIndex);
+    if (opacity) styles.push('opacity: ' + wCssValue(opacity));
+    if (zIndex) styles.push('z-index: ' + wCssValue(zIndex));
     return styles.length ? ` style="${this._esc(styles.join('; '))}"` : '';
   }
 
@@ -229,7 +230,7 @@ class WSnackbar extends WElement {
     const raw = this._attr('color', '');
     const token = String(raw).trim().toLowerCase();
     if (!token) return [];
-    if (!/** @type {typeof WSnackbar} */ (this.constructor).tokens.includes(token)) return [`--w-snackbar-bg: ${raw}`];
+    if (!/** @type {typeof WSnackbar} */ (this.constructor).tokens.includes(token)) return [`--w-snackbar-bg: ${wCssValue(raw)}`];
     return [
       `--w-snackbar-bg: var(--w-${token}-container)`,
       `--w-snackbar-fg: var(--w-on-${token}-container)`,
@@ -242,7 +243,7 @@ class WSnackbar extends WElement {
     const decls = [];
     const index = this.getAttribute('queue-index');
     const gap = this.getAttribute('queue-gap');
-    if (index) decls.push('--w-snackbar-queue-index: ' + index);
+    if (index) decls.push('--w-snackbar-queue-index: ' + wCssValue(index));
     if (gap) decls.push('--w-snackbar-queue-gap: ' + wOverlayLength(gap));
     return decls;
   }
@@ -279,7 +280,7 @@ class WSnackbar extends WElement {
     const key = String(raw).trim().toLowerCase();
     if (!key || key === 'true') return '';
     const named = /** @type {typeof WSnackbar} */ (this.constructor).tokens.includes(key);
-    return `;background:${this._esc(named ? `var(--w-${key})` : raw)}`;
+    return `;background:${this._esc(named ? `var(--w-${key})` : wCssValue(raw))}`;
   }
 
   _scheduleDismiss() {

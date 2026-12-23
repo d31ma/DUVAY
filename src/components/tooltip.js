@@ -13,6 +13,8 @@
  *   close-on-back        - browser Back closes instead of navigating
  */
 
+import { wCssValue } from './utils.js';
+
 class WTooltip extends WElement {
   static attrs = [
     'open',
@@ -156,14 +158,14 @@ class WTooltip extends WElement {
 
   _contentStyle() {
     const styles = [];
-    if (this.zIndex) styles.push('z-index: ' + this._esc(this.zIndex));
-    if (this.origin) styles.push('transform-origin: ' + this._esc(this.origin.replace(/-/g, ' ')));
+    if (this.zIndex) styles.push('z-index: ' + this._esc(wCssValue(this.zIndex)));
+    if (this.origin) styles.push('transform-origin: ' + this._esc(wCssValue(this.origin.replace(/-/g, ' '))));
     return styles.length ? ` style="${styles.join('; ')}"` : '';
   }
 
   _scrimStyle() {
     const styles = [];
-    if (this.zIndex) styles.push('z-index: ' + this._esc(this.zIndex));
+    if (this.zIndex) styles.push('z-index: ' + this._esc(wCssValue(this.zIndex)));
     if (this.opacity) styles.push('--w-tooltip-scrim-opacity: ' + this._cssPercent(this.opacity));
     if (this.scrimColor) styles.push('--w-tooltip-scrim-color: ' + this.scrimColor);
     return styles.length ? ` style="${styles.join('; ')}"` : '';
@@ -293,7 +295,7 @@ class WTooltip extends WElement {
     if (this.offset) styles.push('--w-tooltip-offset: ' + this._cssValue(this.offset));
     if (this.color) {
       const token = this._classToken(this.color);
-      styles.push('--w-tooltip-bg: var(--w-' + token + ', ' + this._esc(this.color) + ')');
+      styles.push('--w-tooltip-bg: var(--w-' + token + ', ' + this._esc(wCssValue(this.color)) + ')');
       styles.push('--w-tooltip-fg: var(--w-on-' + token + ', var(--w-inverse-on-surface))');
     }
     if (this.cursorTarget && this.__wCursor) {
@@ -348,7 +350,7 @@ class WTooltip extends WElement {
 
   /** @param {string | number} value */
   _cssValue(value) {
-    const raw = String(value || '').trim();
+    const raw = wCssValue(value);
     if (/^-?\d+(\.\d+)?$/.test(raw)) return raw + 'px';
     return this._esc(raw);
   }

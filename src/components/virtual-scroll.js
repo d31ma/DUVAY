@@ -27,7 +27,7 @@
  * Events:
  *   scroll - fires on scroll with detail { start, end } (the rendered range)
  */
-import { wNumberAttr, wParseRecords, wRecordValue, wClamp } from './utils.js';
+import { wNumberAttr, wParseRecords, wRecordValue, wClamp, wCssValue } from './utils.js';
 
 export class WVirtualScroll extends WElement {
   static attrs = ['height', 'items', 'item-height', 'item-title', 'item-key',
@@ -67,14 +67,14 @@ export class WVirtualScroll extends WElement {
     if (!this._items.length) {
       // tabindex so a keyboard-only user can scroll the region; without it the
       // content below the fold is unreachable without a pointer.
-      return `<div class="w-virtual-scroll" tabindex="0" style="max-height:${this._esc(this._heightStyle())}"><slot></slot></div>`;
+      return `<div class="w-virtual-scroll" tabindex="0" style="max-height:${this._esc(wCssValue(this._heightStyle()))}"><slot></slot></div>`;
     }
     this._initSizes();
     // `renderless` drops the scroll box: the parent element scrolls instead.
     if (this.renderless) {
       return `<div class="w-virtual-scroll-container" data-virtual-container role="list"></div>`;
     }
-    return `<div class="w-virtual-scroll" tabindex="0" style="height:${this._esc(this._heightStyle())}" data-virtual-scroll role="list">
+    return `<div class="w-virtual-scroll" tabindex="0" style="height:${this._esc(wCssValue(this._heightStyle()))}" data-virtual-scroll role="list">
       <div class="w-virtual-scroll-container" data-virtual-container></div>
     </div>`;
   }

@@ -44,6 +44,7 @@
  *   default       - action items (w-fab or .w-fab elements)
  */
 
+import { wCssValue } from './utils.js';
 import WIcons from '../icons.js';
 import {
   wBindCloseOnBack,
@@ -120,8 +121,8 @@ export class WSpeedDial extends WElement {
     const zIndex = this.getAttribute('z-index');
     const opacity = this.getAttribute('opacity');
     const scrim = this.getAttribute('scrim');
-    if (zIndex) styles.push('z-index: ' + this._esc(zIndex));
-    if (opacity) styles.push('--w-speed-dial-opacity: ' + this._esc(opacity));
+    if (zIndex) styles.push('z-index: ' + this._esc(wCssValue(zIndex)));
+    if (opacity) styles.push('--w-speed-dial-opacity: ' + this._esc(wCssValue(opacity)));
     if (this.contained) styles.push('position: absolute');
     if (scrim && !W_SCRIM_FLAGS.includes(scrim.toLowerCase())) {
       styles.push('--w-speed-dial-scrim: ' + this._scrimColor(scrim));
@@ -131,7 +132,7 @@ export class WSpeedDial extends WElement {
 
   /** @param {string} value */
   _scrimColor(value) {
-    const raw = String(value).trim();
+    const raw = wCssValue(value);
     return /^[a-z][a-z0-9-]*$/i.test(raw) ? `var(--w-${raw.toLowerCase()}, ${raw})` : this._esc(raw);
   }
 

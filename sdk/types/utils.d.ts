@@ -1,5 +1,6 @@
 export declare function wBoolAttr(host: Element, name: string, fallback?: boolean): boolean
 export declare function wClamp(value: number, min: number, max: number): number
+export declare function wCssValue(value: unknown): string
 
 export declare function wNumberAttr(host: Element, name: string): number | undefined
 export declare function wNumberAttr<Fallback>(host: Element, name: string, fallback: Fallback): number | Fallback

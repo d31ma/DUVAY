@@ -1,5 +1,7 @@
 /* <w-resizable-panel> - resizable pane */
 
+import { wCssValue } from './utils.js';
+
 export class WResizablePanel extends WElement {
   static attrs = ['size', 'min'];
 
@@ -7,7 +9,7 @@ export class WResizablePanel extends WElement {
   get min() { return this._attr('min', '10rem'); }
 
   _template() {
-    return `<div class="w-resizable-panel" style="--w-resizable-size: ${this._esc(this.size)}; --w-resizable-min: ${this._esc(this.min)};"><slot></slot></div>`;
+    return `<div class="w-resizable-panel" style="--w-resizable-size: ${this._esc(wCssValue(this.size))}; --w-resizable-min: ${this._esc(wCssValue(this.min))};"><slot></slot></div>`;
   }
 }
 

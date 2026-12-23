@@ -55,6 +55,8 @@
  *   change - fires when activated, selected, opened, or navigation-index changes
  */
 
+import { wCssValue } from './utils.js';
+
 /** @typedef {{ title: string, value: string, children: TreeNode[], raw: unknown, disabled: boolean, loading: boolean }} TreeNode */
 /** @typedef {{ opened: Set<string>, selected: Set<string>, activated: Set<string> }} TreeCtx */
 /** @typedef {{ tree: Element, rows: HTMLElement[], index: number, li: Element | null, node: TreeNode | null }} KeyState */
@@ -212,12 +214,12 @@ export class WTreeview extends WElement {
       ['--w-treeview-line-opacity', this._attr('indent-lines-opacity', '')],
     ].filter((entry) => entry[1]);
     if (!vars.length) return '';
-    return ` style="${vars.map(([name, value]) => `${name}: ${this._esc(value)}`).join('; ')}"`;
+    return ` style="${vars.map(([name, value]) => `${name}: ${this._esc(wCssValue(value))}`).join('; ')}"`;
   }
 
   /** @param {string} value */
   _size(value) {
-    if (!value) return '';
+    if (!wCssValue(value)) return '';
     return /^-?\d+(\.\d+)?$/.test(String(value)) ? String(value) + 'px' : String(value);
   }
 

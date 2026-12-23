@@ -6,6 +6,8 @@
  *   inline        - render inline instead of block, and stop growing in a flex row
  */
 
+import { wCssValue } from './utils.js';
+
 export class WResponsive extends WElement {
   static attrs = ['aspect-ratio', 'content-class', 'inline'];
 
@@ -14,7 +16,7 @@ export class WResponsive extends WElement {
   get inline() { return this._bool('inline'); }
 
   _rootStyle() {
-    const styles = ['aspect-ratio:' + this._esc(this.aspectRatio)];
+    const styles = ['aspect-ratio:' + this._esc(wCssValue(this.aspectRatio))];
     // `inline` shrinks the box to its content and stops it filling a flex row.
     if (this.inline) styles.push('display:inline-block', 'width:auto', 'flex-grow:0');
     return styles.join(';');

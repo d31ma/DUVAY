@@ -41,7 +41,7 @@
  */
 
 import WIcons from '../icons.js';
-import { wSetValue } from './utils.js';
+import { wSetValue, wCssValue } from './utils.js';
 
 const W_TAB_SIZES = ['x-small', 'small', 'default', 'large', 'x-large'];
 const W_TAB_VARIANTS = ['flat', 'text', 'elevated', 'tonal', 'outlined', 'plain'];
@@ -107,7 +107,7 @@ class WTab extends WElement {
     const size = this.size;
     if (!size || W_TAB_SIZES.includes(size)) return '';
     const length = /^\d+(\.\d+)?$/.test(size) ? size + 'px' : size;
-    return ` style="--w-tab-size:${this._esc(length)}"`;
+    return ` style="--w-tab-size:${this._esc(wCssValue(length))}"`;
   }
 
   /**

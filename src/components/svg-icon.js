@@ -8,6 +8,8 @@
  *   label    - accessible label; omit for a decorative icon
  */
 
+import { wCssValue } from './utils.js';
+
 export class WSvgIcon extends WElement {
   static attrs = ['path', 'icon', 'view-box', 'size', 'label'];
 
@@ -18,7 +20,7 @@ export class WSvgIcon extends WElement {
 
   _template() {
     const aria = this.label ? ` role="img" aria-label="${this._esc(this.label)}"` : ' aria-hidden="true"';
-    const style = this.size ? ` style="font-size:${this._esc(this.size)}"` : '';
+    const style = this.size ? ` style="font-size:${this._esc(wCssValue(this.size))}"` : '';
     const body = this.path ? `<path d="${this._esc(this.path)}"></path>` : '<slot></slot>';
     return `<svg class="w-icon w-svg-icon"${style} viewBox="${this._esc(this.viewBox)}"${aria}>${body}</svg>`;
   }

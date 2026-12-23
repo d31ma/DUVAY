@@ -16,13 +16,13 @@
  *   default - optional label drawn between two rule segments
  */
 
-import { wValueList } from './utils.js';
+import { wValueList, wCssValue } from './utils.js';
 
 const DIVIDER_VARIANTS = ['solid', 'dashed', 'dotted', 'double'];
 
 /* A bare number is px; anything else is already a CSS length. */
 export function wDividerLength(/** @type {unknown} */ value) {
-  const raw = String(value == null ? '' : value).trim();
+  const raw = wCssValue(value);
   if (!raw) return '';
   return /^-?\d+(\.\d+)?$/.test(raw) ? raw + 'px' : raw;
 }

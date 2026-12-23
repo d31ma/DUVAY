@@ -17,6 +17,7 @@ export { WOfflineText } from '../src/components/offline-text.js';
 export {
   wBoolAttr,
   wClamp,
+  wCssValue,
   wNumberAttr,
   wNumberList,
   wNumberProperty,

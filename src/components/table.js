@@ -22,6 +22,7 @@
  *   bottom  - content rendered below the table (footers, pagination)
  */
 
+import { wCssValue } from './utils.js';
 import { WScrollRegion } from './scroll-region.js';
 
 class WTable extends WElement {
@@ -65,7 +66,7 @@ class WTable extends WElement {
     const wrap = ['w-table-wrap', 'w-table-wrap--responsive-' + this.responsive];
     if (this.fixedHeader) wrap.push('w-table-wrap--fixed-header');
     if (this.fixedFooter) wrap.push('w-table-wrap--fixed-footer');
-    const style = this.height ? ` style="max-height: ${this._esc(this.height)};"` : '';
+    const style = this.height ? ` style="max-height: ${this._esc(wCssValue(this.height))};"` : '';
     const top = this._hasSlotted('top') ? '<div class="w-table-top"><slot name="top"></slot></div>' : '';
     const bottom = this._hasSlotted('bottom') ? '<div class="w-table-bottom"><slot name="bottom"></slot></div>' : '';
 

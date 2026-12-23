@@ -34,6 +34,7 @@
  *   close
  */
 
+import { wCssValue } from './utils.js';
 import WIcons from '../icons.js';
 
 class WAlert extends WElement {
@@ -122,7 +123,7 @@ class WAlert extends WElement {
 
     const type = this.contextualType;
     const borderSide = this.borderSide;
-    const styles = this.iconSize ? ` style="--w-alert-icon-size: ${this._esc(this.iconSize)}"` : '';
+    const styles = this.iconSize ? ` style="--w-alert-icon-size: ${this._esc(wCssValue(this.iconSize))}"` : '';
 
     let html = `<div class="${this._classes(type, borderSide)}"${this._liveAttrs(type)}${styles}>`;
     if (borderSide) html += '<div class="w-alert-border" aria-hidden="true"></div>';

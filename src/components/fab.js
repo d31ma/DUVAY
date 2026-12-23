@@ -39,7 +39,7 @@
 
 import WIcons from '../icons.js';
 import { wTransitionClass } from './overlay.js';
-import { wSafeLinkUrl } from './utils.js';
+import { wSafeLinkUrl, wCssValue } from './utils.js';
 
 export class WFab extends WElement {
   static attrs = [
@@ -143,7 +143,7 @@ export class WFab extends WElement {
 
   _styleAttr() {
     const order = this._attr('order', '');
-    return order ? ` style="order: ${this._esc(order)}"` : '';
+    return order ? ` style="order: ${this._esc(wCssValue(order))}"` : '';
   }
 
   _template() {

@@ -11,7 +11,7 @@
  * Clicking a control emits `change` with `{ control, viewMode }`; the chooser
  * buttons additionally toggle `view-mode` and emit `update:view-mode`.
  */
-import { wValueList } from './utils.js';
+import { wValueList, wCssValue } from './utils.js';
 
 const VIEW_FOR = { month: 'months', year: 'year', mode: 'year' };
 const CONTROL_LABELS = { month: 'Select month', year: 'Select year', mode: 'Toggle year selection' };
@@ -37,7 +37,7 @@ export class WDatePickerControls extends WElement {
   }
 
   get controlHeight() {
-    const raw = this._attr('control-height', '').trim();
+    const raw = wCssValue(this._attr('control-height', ''));
     if (!raw) return '';
     return /^-?\d*\.?\d+$/.test(raw) ? `${raw}px` : raw;
   }

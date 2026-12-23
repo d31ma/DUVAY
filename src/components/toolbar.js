@@ -15,6 +15,8 @@
  *   default, extension
  */
 
+import { wCssValue } from './utils.js';
+
 export class WToolbar extends WElement {
   static attrs = [
     'title',
@@ -73,7 +75,7 @@ export class WToolbar extends WElement {
 
   /** @param {string} value */
   _length(value) {
-    return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? this._esc(value) : value + 'px';
+    return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? this._esc(wCssValue(value)) : value + 'px';
   }
 }
 
