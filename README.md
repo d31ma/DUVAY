@@ -3,7 +3,8 @@
 </h1>
 
 <p align="center">
-  A zero-dependency CSS framework with design tokens, theming, and accessible web components.
+  A public web design system: design tokens, themes, a CSS framework,<br>
+  accessible <code>&lt;w-*&gt;</code> web components, and an SDK to build your own.
 </p>
 
 <p align="center">
@@ -11,38 +12,60 @@
   ·
   <a href="https://duvay.dev/docs/getting-started">Docs</a>
   ·
-  <a href="https://github.com/d31ma/DUVAY/issues">Issues</a>
+  <a href="#use-it">Use it</a>
+  ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+  ·
+  <a href="SECURITY.md">Security</a>
   ·
   <a href="https://github.com/d31ma/DUVAY/releases">Releases</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/d31ma/DUVAY/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT">
-  </a>
-  <img src="https://img.shields.io/badge/bun-%3E%3D1.0.0-black?logo=bun" alt="Bun >= 1.0.0">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/zero--dependencies-yes-success" alt="Zero dependencies">
+  <img src="https://img.shields.io/badge/platform_skins-iOS%20%C2%B7%20Android%20%C2%B7%20macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-informational" alt="Platform skins: iOS, Android, macOS, Windows, Linux">
 </p>
 
 ---
 
-<p align="center">
-  Use utility classes for full control, drop-in <code>&lt;w-*&gt;</code> web components for speed — both share the same design system.
-</p>
+## Use it
+
+Save this as an `.html` file and open it. There is nothing to install.
 
 ```html
-<link rel="stylesheet" href="https://d31ma.github.io/DUVAY/latest/duvay.min.css">
-<script type="module" src="https://d31ma.github.io/DUVAY/latest/duvay-wc.min.js"></script>
-
-<button class="w-btn w-btn-filled">Save</button>
-<w-alert variant="success" title="Done!">Your changes are saved.</w-alert>
+<!doctype html>
+<html lang="en" w-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://d31ma.github.io/DUVAY/latest/duvay.min.css">
+  <script type="module" src="https://d31ma.github.io/DUVAY/latest/duvay-wc.min.js"></script>
+</head>
+<body>
+  <button class="w-btn w-btn-filled">Save</button>
+  <w-alert type="success" title="Done!">Your changes are saved.</w-alert>
+</body>
+</html>
 ```
+
+Use a plain class (`w-btn`) or a web component (`<w-alert>`). Both share the
+same design system.
+
+## State
+
+- **Newest release:** [`v26.46.03`](https://github.com/d31ma/DUVAY/releases/tag/v26.46.03),
+  published 2026-11-11. `latest/` in the links above serves a release.
+- **`develop`** has changes that are not released yet. See the
+  `Unreleased` part of the [changelog](CHANGELOG.md).
+- **Web** is the supported platform. The native libraries (Apple, Android,
+  Windows, Linux) implement the Core components but are **not yet published as
+  supported**. See [Native platforms](#native-platforms).
 
 ## What you get
 
 - **Design tokens** — colors, spacing (numeric + t-shirt scales), shape, elevation, motion. Every paint value is a CSS custom property.
 - **Themes** — light, dark, auto (follows `prefers-color-scheme`), and high-contrast. Switch with `w-theme` on `<html>`.
-- **Utility classes** — Tailwind-style helpers for layout, spacing, type, border, radius, position.
+- **Utility classes** — small helpers for layout, spacing, type, border, radius, position.
 - **Component classes** — buttons, inputs, command palettes, menus, overlays, layout primitives, cards, lists, tables, tabs, feedback, typography, and workflow patterns, all token-driven.
 - **Web components** — Light-DOM `<w-*>` elements that render the same DuVay classes. Progressive-enhancement-friendly.
 - **Accessibility** — focus rings, keyboard nav, ARIA, reduced-motion respect, WCAG-AA contrast in default themes.
@@ -162,7 +185,7 @@ See [Platform skins](https://duvay.dev/docs/platform-skins) for the live switche
 
 `tokens/` holds the design tokens as [DTCG](https://tr.designtokens.org/) JSON
 and is the **source of truth**; `src/tokens.css` and `src/themes.css` are
-generated from it by `bun run tokens:build` (a ~100-line Bun script — no Style
+generated from it by `bun run tokens:build` (a small Bun script — no Style
 Dictionary dependency, so the framework stays zero-dependency).
 
 ```sh
@@ -179,25 +202,25 @@ shell. See [CROSS-PLATFORM-PLAN.md](CROSS-PLATFORM-PLAN.md) for scope and status
 
 ```
 tokens/    →  bun run tokens:native  →  apple/ android/ windows/ linux/
-spec/      →  the component contract + 116 conformance vectors
+spec/      →  the component contract + 169 conformance vectors
 ```
 
 Behaviour is shared as **language-neutral JSON test vectors**, not a shared
-runtime. Each platform reimplements the logic idiomatically and must pass the
-same suite; four independent implementations (Swift, Kotlin, Rust, C#) currently
-agree with the JavaScript reference and each other.
+runtime. Each platform reimplements the logic and must pass the same suite.
 
 ```sh
-source /Volumes/ANNEX/toolchains/duvay-env.sh   # toolchains live off-system
-bun run tokens:native                            # regenerate native tokens
-bun run native:verify                            # all four conformance suites
+bun run tokens:native     # regenerate native tokens
+bun run native:verify     # run the native conformance suites
 ```
 
-All five platforms now implement the whole Core contract — **46/46** each. That
-is *implemented*, not *shipped*: a platform is only advertised as supported once
-someone has signed the manual screen-reader pass, and `platform-parity` refuses a
-publishable claim without that record. The live matrix is at
-[/docs/platform-parity](https://duvay.dev/docs/platform-parity).
+`native:verify` needs the Swift, Gradle, Rust and .NET tools. A platform whose
+tool is missing is reported as `skipped`, which is not the same as passing.
+
+All five platforms (web included) implement the whole Core contract, **46/46**
+each. That is *implemented*, not *shipped*: a platform is only advertised as
+supported once someone has signed the manual screen-reader pass, and
+`platform-parity` refuses a publishable claim without that record. The live
+matrix is at [/docs/platform-parity](https://duvay.dev/docs/platform-parity).
 
 ## Accessibility
 
@@ -205,7 +228,7 @@ Contrast, target size and ARIA correctness are build gates rather than review
 steps:
 
 ```sh
-bun run tokens:check    # 100 contrast pairs across four themes
+bun run tokens:check    # 120 contrast pairs across four themes
 bun run test:a11y       # axe over every element, once per platform skin
 bun run test:skins      # the full component suite once per w-os value
 ```
@@ -215,53 +238,21 @@ or control size, so the guarantees verified once carry to every skin by
 construction. Full detail at
 [/docs/features/accessibility](https://duvay.dev/docs/features/accessibility).
 
-## Using with Tailwind
-
-DuVay and Tailwind coexist cleanly — use DuVay components for structure and
-Tailwind utilities for one-off tweaks. DuVay namespaces everything under `w-`
-and `<w-*>` elements, so there are no class collisions, and its reset only
-touches base elements Tailwind's Preflight already handles compatibly.
-
-The one thing to control is **override direction**: DuVay component classes and
-Tailwind utilities share the same specificity, so without help the winner
-depends on load order. Import DuVay into a lower [cascade
-layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) so Tailwind
-utilities always win:
-
-```css
-/* Tailwind v4 */
-@layer duvay, theme, base, components, utilities;
-@import "https://d31ma.github.io/DUVAY/latest/duvay.css" layer(duvay);
-@import "tailwindcss";
-```
-
-```css
-/* Tailwind v3 */
-@layer duvay;
-@import "https://d31ma.github.io/DUVAY/latest/duvay.css" layer(duvay);
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-```
-
-Now `<button class="w-btn w-btn-filled rounded-full">` takes DuVay's button
-styling and Tailwind's radius, regardless of source order. DuVay's few
-`!important` rules (`[hidden]`, reduced-motion) still hold, since `!important`
-inverts layer precedence.
-
 ## Build your own components (SDK)
 
 DuVay's core copies native HTML tags. For anything else, build a component in
 your own project with the SDK, or copy one of DuVay's into your project and keep
-its `w-` name:
+its `w-` name. Keep the DuVay source inside your project, at one pinned commit.
+Your `package.json` needs `"type": "module"`.
 
 ```sh
+git submodule add https://github.com/d31ma/DUVAY vendor/duvay
 bun vendor/duvay/sdk/duvay-sdk.js new file-chip --prefix acme
 bun vendor/duvay/sdk/duvay-sdk.js check
 ```
 
-Keep the DuVay source inside your project, at one pinned commit. Read
-[sdk/AGENTS.md](sdk/AGENTS.md) (written for developers and AI agents).
+`check` also runs your component tests, which need Playwright and axe-core. Read
+[sdk/AGENTS.md](sdk/AGENTS.md) (written for developers and AI agents) first.
 
 ## Project layout
 
@@ -298,24 +289,46 @@ src/
     tooltips.css
     ...
 sdk/                runtime, template, test helper and duvay-sdk tool for custom components
+apple/ android/ windows/ linux/ linux-avalonia/   native libraries
+tests/            component and SDK tests
+docs/             design notes
 website/            docs site (Tachyon, runs at `bun run docs:dev`)
 scripts/build.mjs   resolves CSS imports into dist/duvay.css and syncs the
                     docs site's local copy of the framework
 ```
 
-## Develop
+## Build and test
+
+You need [Bun](https://bun.sh) (CI uses 1.4.3) and, for `verify`, Rust with
+`rustfmt`.
 
 ```sh
-bun run build       # resolves CSS imports, writes dist/, and syncs the docs site
-bun run docs:dev    # docs site at http://localhost:3000
-bun run docs:build  # static export to website/dist/
+git clone https://github.com/d31ma/DUVAY.git && cd DUVAY
+git switch develop
+bun install && (cd website && bun install)
+bun run build            # writes dist/ and syncs the docs site
+bun run verify           # tokens, spec, fixtures, parity, SDK tests
+bun run typecheck        # SDK types
+bun run sizes:check      # the sizes in this README match the build
+
+(cd website && bunx playwright install chromium)    # once
+bun run test:components  # component tests in a browser
+
+bun run docs:dev         # docs site at http://localhost:3000
+bun run docs:build       # static export to website/dist/
 ```
 
 After any change to `src/`, run `bun run build` so the docs site picks it up.
-Branch from `develop` and merge changes back into `develop`; `main` only
-receives release pull requests. Release operators should follow
-[RELEASING.md](RELEASING.md).
+
+## Contribute and report problems
+
+- Work starts from `develop`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Report a security problem privately. See [SECURITY.md](SECURITY.md).
+- Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+- Releases: [RELEASING.md](RELEASING.md). Accessibility record:
+  [ACCESSIBILITY-PASS.md](ACCESSIBILITY-PASS.md). More design notes: [docs/](docs/).
 
 ## License
 
-[MIT](LICENSE) © DELMA
+[MIT](LICENSE) © 2026 The DuVay Contributors. The bundled IBM Plex fonts have
+their own licence, listed in [NOTICE](NOTICE).
