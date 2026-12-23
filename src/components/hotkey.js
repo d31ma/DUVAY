@@ -143,8 +143,8 @@ export class WHotkey extends WElement {
   get platform() {
     const p = this._attr('platform', '');
     if (p) return p;
-    const ua = /** @type {string} */ (typeof navigator !== 'undefined'
-      && ((/** @type {Navigator & {userAgentData?: {platform?: string}}} */ (navigator).userAgentData && /** @type {Navigator & {userAgentData: {platform?: string}}} */ (navigator).userAgentData.platform) || navigator.platform || '')).toLowerCase();
+    const ua = String((typeof navigator !== 'undefined'
+      && ((/** @type {Navigator & {userAgentData?: {platform?: string}}} */ (navigator).userAgentData && /** @type {Navigator & {userAgentData: {platform?: string}}} */ (navigator).userAgentData.platform) || navigator.platform)) || '').toLowerCase();
     return ua.includes('mac') ? 'mac' : 'pc';
   }
 

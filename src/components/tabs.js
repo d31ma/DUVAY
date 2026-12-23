@@ -245,7 +245,7 @@ class WTabs extends WElement {
     const record = this._itemRecord(item);
     const text = String(record.text ?? record.title ?? '');
     const attrs = this._attrs({
-      value: String(record.value ?? text ?? index),
+      value: String(record.value ?? (text || index)),
       disabled: record.disabled === true,
     });
     return `<w-tab${attrs}>${this._esc(text)}</w-tab>`;

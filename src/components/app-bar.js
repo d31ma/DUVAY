@@ -86,20 +86,59 @@ export class WAppBar extends WElement {
   _roundedClass() {
     const rounded = this.rounded;
     if (!rounded) return '';
-    return rounded === 'true' ? ' rounded' : ' rounded-' + rounded;
+    return rounded === 'true' ? ' rounded' : this._cls({ ['rounded-' + rounded]: true });
   }
 
-  // Color / bg-color / sizing via inline CSS custom properties
+  // Color / bg-color / sizing via inline CSS custom properties. Every value is
+  // checked, so an attribute cannot add markup or a second declaration.
   _styleAttr() {
-    const styles = [];
-    if (this.color) styles.push('--w-app-bar-color: var(--w-' + this.color + ');');
-    if (this.bgColor) styles.push('--w-app-bar-bg: var(--w-' + this.bgColor + ');');
-    if (this.height) styles.push('--w-app-bar-height: ' + this._length(this.height) + ';');
-    if (this.image) styles.push('--w-app-bar-image: url(' + this._esc(this.image) + ');');
-    if (this.extensionHeight) styles.push('--w-app-bar-extension-height: ' + this._length(this.extensionHeight) + ';');
-    if (this.order) styles.push('order: ' + this._esc(this.order) + ';');
+    const styles = [
+      this._declaration('--w-app-bar-color', this._tokenColor(this.color)),
+      this._declaration('--w-app-bar-bg', this._tokenColor(this.bgColor)),
+      this._declaration('--w-app-bar-height', this._size(this.height)),
+      this._declaration('--w-app-bar-image', this._imageUrl(this.image)),
+      this._declaration('--w-app-bar-extension-height', this._size(this.extensionHeight)),
+      this._declaration('order', this._integer(this.order)),
+    ].filter(Boolean);
 
-    return styles.length ? ' style="' + styles.join(' ') + '"' : '';
+    return styles.length ? ' style="' + this._esc(styles.join(' ')) + '"' : '';
+  }
+
+  /**
+   * @param {string} property
+   * @param {string} value
+   */
+  _declaration(property, value) {
+    return value ? property + ': ' + value + ';' : '';
+  }
+
+  /** @param {string} name */
+  _tokenColor(name) {
+    return /^[a-z0-9_-]+$/i.test(name) ? 'var(--w-' + name + ')' : '';
+  }
+
+  // A number, a length, or an expression such as calc() or var().
+  /** @param {string} value */
+  _size(value) {
+    return /^(?!.*\/\*)[\w\s.,%+*/()-]+$/.test(value) ? this._length(value) : '';
+  }
+
+  /** @param {string} value */
+  _integer(value) {
+    return /^-?\d+$/.test(value) ? value : '';
+  }
+
+  // A plain address stays unquoted; any other one becomes a CSS string.
+  /** @param {string} value */
+  _imageUrl(value) {
+    const address = value.replace(/^(["'])(.*)\1$/, '$2');
+    if (!address) return '';
+    return /^[^\s"'()\\]+$/.test(address) ? 'url(' + address + ')' : 'url("' + this._cssString(address) + '")';
+  }
+
+  /** @param {string} value */
+  _cssString(value) {
+    return value.replace(/["\\\n\r\f]/g, (character) => '\\' + character.charCodeAt(0).toString(16) + ' ');
   }
 
   /** @param {string} value */

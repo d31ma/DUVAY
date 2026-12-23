@@ -510,3 +510,14 @@ test('w-autocomplete binds its chip close listener once, however often it re-ren
   await expect(page.locator('#ac input[type="hidden"]')).toHaveValue('Blue');
   await expect(page.locator('#ac w-chip')).toHaveCount(1);
 });
+
+test('w-autocomplete value is an empty string after the value attribute is removed', async ({ mount, page }) => {
+  await mount('<w-autocomplete id="ac" items="Apple,Banana" value="Apple"></w-autocomplete>');
+
+  const value = await page.locator('#ac').evaluate((element) => {
+    element.removeAttribute('value');
+    return element.value;
+  });
+
+  expect(value).toBe('');
+});

@@ -318,3 +318,16 @@ test('click delegation drives transition, flip, crossfade, tween, and spring tri
   // A trigger pointing at nothing must not throw.
   await page.click('#missingBtn');
 });
+
+test('rotating an empty flip container does nothing', async ({ mount, page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await mount(`
+    <button id="rotate" w-flip-reorder="empty" w-flip-mode="rotate">Rotate</button>
+    <ul id="empty" w-flip-items="li"></ul>
+  `);
+
+  await page.locator('#rotate').click();
+
+  expect(errors).toEqual([]);
+});

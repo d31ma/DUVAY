@@ -556,7 +556,7 @@
     flip(container, () => {
       const items = flipItems(container, selector);
       const parent = items[0] && items[0].parentElement ? items[0].parentElement : container;
-      const ordered = mode === 'rotate' ? items.slice(1).concat(items[0]) : items.reverse();
+      const ordered = mode === 'rotate' ? items.slice(1).concat(items.slice(0, 1)) : items.reverse();
       ordered.forEach((item) => parent.appendChild(item));
     });
     return true;

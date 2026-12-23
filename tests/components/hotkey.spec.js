@@ -69,3 +69,14 @@ test('w-hotkey key-map normalizes Vuetify map entries and ignores invalid ones',
     null,
   ]);
 });
+
+test('w-hotkey platform falls back to pc without a navigator', async ({ mount, page }) => {
+  await mount('<w-hotkey id="hk" keys="mod+k"></w-hotkey>');
+
+  const platform = await page.locator('#hk').evaluate((element) => {
+    Object.defineProperty(window, 'navigator', { value: undefined, configurable: true });
+    return element.platform;
+  });
+
+  expect(platform).toBe('pc');
+});

@@ -349,3 +349,9 @@ test('w-tabs link tabs mark the current page and nav renders links in a landmark
   await expect(nav.getByRole('link', { name: 'People' })).not.toHaveAttribute('tabindex', /.*/);
   await expect(nav.getByRole('link', { name: 'Mail' })).not.toHaveAttribute('aria-selected', /.*/);
 });
+
+test('w-tabs gives an item with no value and no text its index as value', async ({ mount, page }) => {
+  await mount(`<w-tabs id="tabs" items='[{"value":"a","text":"A"},{}]'></w-tabs>`);
+
+  await expect(page.locator('#tabs w-tab').nth(1)).toHaveAttribute('value', '1');
+});

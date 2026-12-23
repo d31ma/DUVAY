@@ -92,7 +92,7 @@ export class WDefaultsProvider extends WElement {
       const defs = this._parse(provider.getAttribute('defaults'));
       const governs = Object.keys(defs).some((selector) => {
         try {
-          return el.matches(selector)
+          return Element.prototype.matches.call(el, selector)
             && Object.prototype.hasOwnProperty.call(defs[selector] || {}, key);
         } catch (_) {
           return false;

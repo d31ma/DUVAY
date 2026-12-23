@@ -282,3 +282,14 @@ test('toggle opens hidden children, closes visible ones, and reflects aria-hidde
   expect(result.entered).toBe(false);
   expect(result.items).toBe(2);
 });
+
+test('toggle() resolves to a flat list of elements, like enter() and leave()', async ({ page, mount }) => {
+  await mount('<w-fade-transition id="t"><i id="child">child</i></w-fade-transition>');
+
+  const resolved = await page.locator('#t').evaluate(async (element) => {
+    const done = await element.toggle();
+    return done.map((item) => item.id);
+  });
+
+  expect(resolved).toEqual(['child']);
+});

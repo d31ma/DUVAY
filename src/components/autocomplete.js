@@ -195,7 +195,7 @@ export class WAutocomplete extends WElement {
 
   /** @returns {string} */
   get value() {
-    return this._value !== undefined ? this._value : this._attr('value', '');
+    return this._value ?? this._attr('value', '');
   }
   /** @param {string} v */
   set value(v) {

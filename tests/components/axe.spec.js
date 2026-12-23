@@ -49,6 +49,15 @@ const KNOWN = new Set([
   'w-heatmap-cell:color-contrast',
 ]);
 
+/* An entrance fade lowers the contrast of its text until it ends, so a scan that
+ * starts inside it fails by timing. Jump every animation that ends to its last
+ * frame; endless ones, such as spinners, keep running. */
+function finishAnimations() {
+  document.getAnimations()
+    .filter((animation) => animation.effect.getComputedTiming().endTime !== Infinity)
+    .forEach((animation) => animation.finish());
+}
+
 test('every element passes WCAG A/AA in this skin', async ({ page, mount }) => {
   test.setTimeout(180000);
 
@@ -61,6 +70,7 @@ test('every element passes WCAG A/AA in this skin', async ({ page, mount }) => {
 
   for (const tag of tags) {
     await mount(`<${tag}${CONFIGURED}>Body text</${tag}>`);
+    await page.evaluate(finishAnimations);
     const { violations } = await page.evaluate(
       (tagNames) => window.axe.run('#root', { runOnly: { type: 'tag', values: tagNames } }),
       WCAG_AA,

@@ -304,3 +304,31 @@ test('w-app-bar scroll-behavior fade-image dims the background image on scroll',
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(bar).not.toHaveClass(/w-app-bar--image-faded/);
 });
+
+test('w-app-bar attribute values never become markup or extra styles', async ({ mount, page }) => {
+  await mount('<w-app-bar id="bar" extended>Hostile</w-app-bar>');
+
+  for (const name of ['color', 'bg-color', 'height', 'extension-height', 'image', 'order', 'rounded']) {
+    for (const value of ['"><img id="injected">', 'x); position: fixed; --y: (', '1; position: fixed']) {
+      const found = await page.locator('#bar').evaluate((host, [attribute, hostile]) => {
+        host.setAttribute(attribute, hostile);
+        const result = {
+          injected: document.querySelectorAll('#injected').length,
+          position: host.querySelector('.w-app-bar').style.position,
+        };
+        host.removeAttribute(attribute);
+        return result;
+      }, [name, value]);
+      expect(found, `${name}=${value}`).toEqual({ injected: 0, position: '' });
+    }
+  }
+});
+
+test('w-app-bar keeps CSS expressions, order and unusual image URLs', async ({ mount, page }) => {
+  await mount(`<w-app-bar id="bar" extended height="calc(48px + 1rem)" extension-height="var(--w-space-lg, 24px)" order="-1" image="/a picture (1).jpg">Sized</w-app-bar>`);
+
+  const bar = page.locator('#bar > .w-app-bar');
+  await expect(bar).toHaveCSS('--w-app-bar-height', 'calc(48px + 1rem)');
+  await expect(bar).toHaveCSS('order', '-1');
+  await expect(bar).toHaveCSS('--w-app-bar-image', 'url("/a picture (1).jpg")');
+});

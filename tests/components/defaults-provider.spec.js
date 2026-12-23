@@ -81,3 +81,13 @@ test('w-defaults-provider root resolves from the outermost provider', async ({ m
   await expect(page.locator('#inner')).not.toHaveAttribute('color');
   await expect(page.locator('#inner')).not.toHaveAttribute('size');
 });
+
+test('w-defaults-provider applies defaults to w-highlight, which owns a matches property', async ({ mount, page }) => {
+  await mount(`
+    <w-defaults-provider defaults='{"w-highlight":{"query":"nan"}}'>
+      <w-highlight id="mark" text="banana"></w-highlight>
+    </w-defaults-provider>
+  `);
+  await expect(page.locator('#mark')).toHaveAttribute('query', 'nan');
+  await expect(page.locator('#mark mark')).toHaveText('nan');
+});

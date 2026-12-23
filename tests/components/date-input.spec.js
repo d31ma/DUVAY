@@ -666,3 +666,19 @@ test('w-date-input mobile-breakpoint switches the presentation by viewport width
   await expect(page.locator('#wide .w-date-input')).toHaveClass(/w-date-input--mobile/);
   await expect(page.locator('#narrow .w-date-input')).not.toHaveClass(/w-date-input--mobile/);
 });
+
+for (const typed of [
+  '2026-06-13 – 2026-06-15',
+  '2026-06-13 - 2026-06-15',
+  '2026-06-13, 2026-06-15',
+  '06/13/2026-06/15/2026',
+]) {
+  test(`w-date-input parses the typed range ${typed}`, async ({ mount, page }) => {
+    await mount('<w-date-input id="di" mode="range"></w-date-input>');
+
+    await page.locator('#di .w-date-input-field').fill(typed);
+    await page.locator('#di .w-date-input-field').dispatchEvent('change');
+
+    await expect(page.locator('#di')).toHaveAttribute('value', '2026-06-13,2026-06-15');
+  });
+}

@@ -304,9 +304,18 @@ export class WDateInput extends WElement {
     return dates.map(wIsoDate).join(',');
   }
 
+  // A dash, a comma or a spaced hyphen separates the two dates. A bare hyphen
+  // does so only when it is the single one, because ISO dates contain hyphens.
+  /** @param {string} text */
+  _rangeParts(text) {
+    const separated = text.split(/–|—|,|\s-\s/).map((s) => s.trim()).filter(Boolean);
+    const bare = text.split('-').map((s) => s.trim()).filter(Boolean);
+    return separated.length < 2 && bare.length === 2 ? bare : separated;
+  }
+
   /** @param {string} text */
   _parseRange(text) {
-    const parts = text.split(/[–\-–,]/).map((s) => s.trim()).filter(Boolean);
+    const parts = this._rangeParts(text);
     if (parts.length < 2) return this.value;
     const start = this._parseDate(parts[0]);
     const end = this._parseDate(parts[1]);

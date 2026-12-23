@@ -159,7 +159,7 @@ export class WTransition extends WElement {
   /**
    * @param {HTMLElement | null} [element]
    * @param {boolean | null} [open]
-   * @returns {Promise<Array<HTMLElement | HTMLElement[]>>}
+   * @returns {Promise<HTMLElement[]>}
    */
   toggle(element, open) {
     return this._run(element, (item) => this._toggle(item, open));
@@ -225,14 +225,14 @@ export class WTransition extends WElement {
   /**
    * @param {HTMLElement} item
    * @param {boolean | null | undefined} open
-   * @returns {Promise<HTMLElement[]>}
+   * @returns {Promise<HTMLElement>}
    */
   _toggle(item, open) {
     const opening = open == null ? this._hidden(item) : open;
     const phase = opening ? this.enter(item) : this.leave(item);
     return phase.then((done) => {
       item.setAttribute('aria-hidden', String(!opening));
-      return done;
+      return done[0];
     });
   }
 
