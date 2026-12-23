@@ -16,6 +16,7 @@ export declare function wRecordValue<Value>(record: ReadonlyArray<Value> | Reado
 export declare function wRecordValue(record: unknown, key: string, index?: number): any
 export declare function wRows(value: unknown): string[]
 export declare function wSafeImageUrl(value: unknown): string
+export declare function wSafeLinkUrl(value: unknown): string
 export declare function wSafeUrl(value: unknown): string
 export declare function wSetValue(host: Element, value: unknown): void
 

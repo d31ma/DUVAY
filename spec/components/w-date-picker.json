@@ -233,6 +233,10 @@
     {
       "name": "change",
       "detail": "object"
+    },
+    {
+      "name": "update:view",
+      "detail": "object"
     }
   ],
   "slots": [
