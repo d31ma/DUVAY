@@ -740,3 +740,10 @@ test('w-file-upload validation-value supplies required validation state', async 
   await expect(page.locator('#valid .w-field-hint')).toHaveCount(0);
   await expect(page.locator('#valid .w-file-upload-dropzone')).not.toHaveAttribute('aria-invalid');
 });
+
+test('w-file-upload keeps the File objects on element.files, as the docs say', async ({ mount, page }) => {
+  await mount('<w-file-upload id="fu"></w-file-upload>');
+  await page.locator('#fu input[type="file"]').evaluate(addFiles, [{ name: 'x.txt', type: 'text/plain', content: 'x' }]);
+
+  expect(await page.locator('#fu').evaluate((element) => element.files[0] instanceof File)).toBe(true);
+});
