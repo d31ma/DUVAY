@@ -134,3 +134,27 @@ test('w-otp-input spreads an autofilled code like w-otp', async ({ mount, page }
   await expect(page.locator('#otp')).toHaveAttribute('value', 'AB12');
   await expect(page.locator('#otp input').nth(3)).toHaveValue('2');
 });
+
+test('w-otp keeps the native events of its boxes inside the element', async ({ mount, page }) => {
+  await mount('<w-otp id="otp" length="3"></w-otp><button id="next">Next</button>');
+  await recordEvents(page, '#otp', ['input', 'change']);
+
+  await page.locator('#otp input').nth(0).focus();
+  await page.keyboard.type('12');
+  await page.locator('#next').focus();
+
+  const events = await readEvents(page, '#otp');
+  expect(events.filter((event) => !event.detail)).toEqual([]);
+});
+
+test('w-otp boxes shrink to fit a narrow place', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount('<div style="width:280px"><w-otp id="otp" length="6"></w-otp></div>');
+
+  const spill = await page.locator('#otp .w-otp').evaluate((row) => {
+    const outer = row.getBoundingClientRect();
+    const boxes = Array.from(row.querySelectorAll('input'), (input) => input.getBoundingClientRect());
+    return Math.max(outer.left - boxes[0].left, boxes[boxes.length - 1].right - outer.right);
+  });
+  expect(spill).toBeLessThanOrEqual(0.5);
+});

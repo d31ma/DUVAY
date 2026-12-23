@@ -140,6 +140,8 @@ export class WOtp extends WElement {
         this._fillFrom(inputs, index, this._enteredText(event, input));
       });
 
+      input.addEventListener('change', (event) => event.stopPropagation());
+
       input.addEventListener('keydown', (event) => {
         if (event.key === 'Backspace' && !input.value && inputs[index - 1]) {
           inputs[index - 1].focus();
