@@ -682,3 +682,11 @@ for (const typed of [
     await expect(page.locator('#di')).toHaveAttribute('value', '2026-06-13,2026-06-15');
   });
 }
+
+test('w-date-input field is named by its label, its placeholder, or a fallback', async ({ mount, page }) => {
+  await mount('<w-date-input id="a" label="Birth date"></w-date-input><w-date-input id="b" placeholder="Start day"></w-date-input><w-date-input id="c"></w-date-input>');
+
+  await expect(page.locator('#a').getByRole('textbox', { name: 'Birth date' })).toBeVisible();
+  await expect(page.locator('#b').getByRole('textbox', { name: 'Start day' })).toBeVisible();
+  await expect(page.locator('#c').getByRole('textbox', { name: 'Date' })).toBeVisible();
+});

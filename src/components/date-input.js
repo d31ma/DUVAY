@@ -447,7 +447,7 @@ export class WDateInput extends WElement {
 
   _labelMarkup() {
     if (!this.label) return '';
-    return `<label class="w-field-label">${this._esc(this.label)}</label>`;
+    return `<label class="w-field-label" for="${this._inputId()}">${this._esc(this.label)}</label>`;
   }
 
   _toggleMarkup() {
@@ -489,6 +489,8 @@ export class WDateInput extends WElement {
   _fieldMarkup() {
     const sizeClass = this._cls({ [`w-input--${this.size}`]: this.size });
     const attrs = this._attrs({
+      id: this._inputId(),
+      'aria-label': !this.label && (this.placeholder || 'Date'),
       placeholder: this.placeholder,
       value: this.value && this._displayValue(this.value),
       disabled: this.disabled,
@@ -534,6 +536,8 @@ export class WDateInput extends WElement {
   }
 
   /* ── Details, messages, counter ────────────────────────────────────────── */
+
+  _inputId() { return `w-date-input-field-${this._popupUid}`; }
 
   _detailsId() { return `w-date-input-details-${this._popupUid}`; }
 
