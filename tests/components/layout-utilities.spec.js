@@ -42,6 +42,7 @@ const CASES = [
   ['w-z-overlay', { zIndex: '50' }],
   ['inset-x-0', { left: '0px', right: '0px' }],
   ['w-min-h-full', { minHeight: '100%' }],
+  ['justify-start', { justifyContent: 'flex-start' }],
 ];
 
 const LOOKS = [
@@ -89,3 +90,30 @@ test('a full flex basis wins over a flex shorthand', async ({ mount, page }) => 
   await mount('<div id="subject" class="w-flex-1 w-flex-basis-full"></div>');
   expect(await readStyles(page, ['flexBasis'])).toEqual({ flexBasis: '100%' });
 });
+
+const WIDTH_CASES = [
+  ['d-sm-none', 599, 'block'],
+  ['d-sm-none', 600, 'none'],
+  ['d-none d-sm-block', 599, 'none'],
+  ['d-none d-sm-block', 600, 'block'],
+  ['d-none d-sm-flex', 599, 'none'],
+  ['d-none d-sm-flex', 600, 'flex'],
+  ['d-md-none', 959, 'block'],
+  ['d-md-none', 960, 'none'],
+  ['d-none d-md-block', 959, 'none'],
+  ['d-none d-md-block', 960, 'block'],
+  ['d-none d-md-flex', 959, 'none'],
+  ['d-none d-md-flex', 960, 'flex'],
+  ['d-sm-flex d-md-none', 960, 'none'],
+  ['d-sm-none d-md-flex', 960, 'flex'],
+  ['w-row d-sm-none', 600, 'none'],
+  ['w-line-clamp-2 d-sm-none', 600, 'none'],
+];
+
+for (const [classNames, width, display] of WIDTH_CASES) {
+  test(`${classNames} at ${width}px shows ${display}`, async ({ mount, page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await mount(`<div id="subject" class="${classNames}"></div>`);
+    expect(await readStyles(page, ['display'])).toEqual({ display });
+  });
+}

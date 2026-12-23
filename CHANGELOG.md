@@ -12,6 +12,8 @@
   `w-col-start-3`, `w-row-start-1`, `w-row-start-2`, `w-flex-basis-full`, `align-content-start`,
   `w-justify-items-start`, `w-justify-self-start`, `w-text-break-all`, `w-list-none`, `w-list-decimal`,
   `w-invisible`, `w-overscroll-contain`, `w-z-sticky`, `w-z-overlay`, `inset-x-0`, `w-min-h-full`.
+- Display from a screen width: `d-sm-none`, `d-sm-block`, `d-sm-flex` (600px and wider), `d-md-none`,
+  `d-md-block`, `d-md-flex` (960px and wider). Also `justify-start`.
 
 ### Fixed
 

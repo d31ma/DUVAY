@@ -21,6 +21,7 @@
 .align-center    { align-items: center; }
 .align-start     { align-items: flex-start; }
 .align-end       { align-items: flex-end; }
+.justify-start   { justify-content: flex-start; }
 .justify-center  { justify-content: center; }
 .justify-space-between { justify-content: space-between; }
 .justify-end     { justify-content: flex-end; }
@@ -514,4 +515,17 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* ── Display from a screen width ─────────────────────────────────────────── */
+@media (min-width: 600px) {
+  .d-sm-none  { display: none; }
+  .d-sm-block { display: block; }
+  .d-sm-flex  { display: flex; }
+}
+
+@media (min-width: 960px) {
+  .d-md-none  { display: none; }
+  .d-md-block { display: block; }
+  .d-md-flex  { display: flex; }
 }
