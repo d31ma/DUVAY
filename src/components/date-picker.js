@@ -10,6 +10,10 @@
  *
  * `allowed-months` / `allowed-years` receive the value Vuetify passes: a
  * zero-based month index (0 = January) and a full year number.
+ *
+ * Events:
+ *   change       - a day was chosen (detail: { value })
+ *   update:view  - the shown month, year or view moved (detail: { month, year, view })
  */
 import { wDateBetween, wDateInRange, wFormatDate, wIsSameDate, wIsoDate, wNumberList, wParseIsoDate, wSetValue, wValueList } from './utils.js';
 import {
@@ -674,7 +678,7 @@ export class WDatePicker extends WElement {
     if (!this._monthAllowed(month - 1)) return;
     this._silentSet('month', month);
     this._setView('date');
-    this._emit('change', { month, year: this.year, view: 'date' });
+    this._emit('update:view', { month, year: this.year, view: 'date' });
   }
 
   /** @param {number} year */
@@ -682,7 +686,7 @@ export class WDatePicker extends WElement {
     if (!this._yearAllowed(year)) return;
     this._silentSet('year', year);
     this._setView('months');
-    this._emit('change', { month: this.month, year, view: 'months' });
+    this._emit('update:view', { month: this.month, year, view: 'months' });
   }
 
   /** @param {number} delta */
@@ -699,7 +703,7 @@ export class WDatePicker extends WElement {
     }
     this._render();
     this._events();
-    this._emit('change', { month: this.month, year: this.year, view: this.view });
+    this._emit('update:view', { month: this.month, year: this.year, view: this.view });
   }
 
   /**
@@ -735,7 +739,7 @@ export class WDatePicker extends WElement {
       this._silentSet('year', next.getFullYear());
       this._render();
       this._events();
-      this._emit('change', { month: next.getMonth() + 1, year: next.getFullYear(), view: this.view });
+      this._emit('update:view', { month: next.getMonth() + 1, year: next.getFullYear(), view: this.view });
       nextButton = this._q(`[data-date="${nextIso}"]`);
     }
     if (nextButton) nextButton.focus();

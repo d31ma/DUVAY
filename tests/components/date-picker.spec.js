@@ -530,3 +530,16 @@ test('w-date-picker-header applies a named transition', async ({ mount, page }) 
   await mount('<w-date-picker-header id="dph2" header="Enter date"></w-date-picker-header>');
   await expect(page.locator('#dph2 .w-date-picker-header')).not.toHaveAttribute('data-transition', /.*/);
 });
+
+test('w-date-picker sends change only for a chosen day', async ({ mount, page }) => {
+  await mount('<w-date-picker id="dp" year="2026" month="6"></w-date-picker>');
+  await recordEvents(page, '#dp', ['change', 'update:view']);
+
+  await page.locator('#dp .w-date-picker-nav--next').click();
+  await page.locator('#dp [data-date="2026-07-15"]').click();
+
+  expect(await readEvents(page, '#dp')).toEqual([
+    { type: 'update:view', detail: { month: 7, year: 2026, view: 'date' } },
+    { type: 'change', detail: { value: '2026-07-15' } },
+  ]);
+});
