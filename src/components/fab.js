@@ -39,7 +39,7 @@
 
 import WIcons from '../icons.js';
 import { wTransitionClass } from './overlay.js';
-import { wSafeUrl } from './utils.js';
+import { wSafeLinkUrl } from './utils.js';
 
 export class WFab extends WElement {
   static attrs = [
@@ -65,7 +65,7 @@ export class WFab extends WElement {
   get location()  { return this._attr('location', ''); }
   get active()    { return this._bool('active'); }
   get appear()    { return this._bool('appear'); }
-  get href()      { return wSafeUrl(this._attr('href', '')); }
+  get href()      { return wSafeLinkUrl(this._attr('href', '')); }
   get extended()  { return this._bool('extended') || !!this.label; }
   get anchored()  { return this.fixed || this.absolute || this.app; }
   get selectedClass() { return this._attr('selected-class', ''); }

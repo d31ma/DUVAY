@@ -72,11 +72,29 @@ export function wSetValue(host, value) {
  * @returns {string}
  */
 export function wSafeUrl(value) {
+  return wUrlWithProtocol(value, ['http:', 'https:']);
+}
+
+// A link may also open the mail or the phone application.
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function wSafeLinkUrl(value) {
+  return wUrlWithProtocol(value, ['http:', 'https:', 'mailto:', 'tel:']);
+}
+
+/**
+ * @param {unknown} value
+ * @param {string[]} protocols
+ * @returns {string}
+ */
+function wUrlWithProtocol(value, protocols) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw || /[\u0000-\u001f\u007f]/.test(raw)) return '';
   try {
     const protocol = new URL(raw, 'https://duvay.invalid/').protocol.toLowerCase();
-    return protocol === 'http:' || protocol === 'https:' ? raw : '';
+    return protocols.includes(protocol) ? raw : '';
   } catch {
     return '';
   }

@@ -50,7 +50,7 @@
  */
 
 import WIcons from '../icons.js';
-import { wSafeUrl, wSetValue } from './utils.js';
+import { wSafeLinkUrl, wSetValue } from './utils.js';
 export class WBtn extends WElement {
 
   static attrs = ['variant', 'color', 'size', 'disabled', 'href', 'loading', 'icon', 'icon-set', 'prepend-icon', 'append-icon', 'block', 'stacked', 'active', 'aria-label', 'ripple', 'text', 'value', 'flat', 'slim', 'selected-class', 'spaced',
@@ -99,7 +99,7 @@ export class WBtn extends WElement {
   get disabled() { return this._bool('disabled'); }
   set disabled(v) { v ? this.setAttribute('disabled', '') : this.removeAttribute('disabled'); }
 
-  get href()     { return wSafeUrl(this.getAttribute('href')); }
+  get href()     { return wSafeLinkUrl(this.getAttribute('href')); }
   set href(v)    { if (v) this.setAttribute('href', v); else this.removeAttribute('href'); }
 
   get loading()  { return this._bool('loading'); }
@@ -182,10 +182,16 @@ export class WBtn extends WElement {
   }
 
   _template() {
+    this._warnDroppedHref();
     const link = !!this.href && !this.disabled;
     const tag = link ? 'a' : 'button';
     const attrs = this._attrs(this._controlAttrs(link));
     return `<${tag} class="${this._classes()}"${attrs}${this._styleAttr()}>${this._contentMarkup()}</${tag}>`;
+  }
+
+  _warnDroppedHref() {
+    if (!this.getAttribute('href') || this.href) return;
+    console.warn(`${this.localName}: href ignored; only http, https, mailto and tel links are allowed.`);
   }
 
   // Anchors take href; buttons take the form-ish attributes. Subclass extras

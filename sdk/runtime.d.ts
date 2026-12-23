@@ -17,6 +17,7 @@ export {
   wRecordValue,
   wRows,
   wSafeImageUrl,
+  wSafeLinkUrl,
   wSafeUrl,
   wSetValue,
   wValue,

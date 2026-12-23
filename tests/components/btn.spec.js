@@ -93,3 +93,19 @@ test('w-btn disabled and re-enabled does not leave aria-disabled behind', async 
   await expect(page.locator('#b button')).not.toHaveAttribute('aria-disabled', /.*/);
   await expect(page.locator('#b button')).toBeEnabled();
 });
+
+test('w-btn draws a link for mailto: and tel:', async ({ mount, page }) => {
+  await mount('<w-btn id="mail" href="mailto:help@example.com">Mail</w-btn><w-btn id="call" href="tel:+15550100">Call</w-btn>');
+
+  await expect(page.locator('#mail a')).toHaveAttribute('href', 'mailto:help@example.com');
+  await expect(page.locator('#call a')).toHaveAttribute('href', 'tel:+15550100');
+});
+
+test('w-btn warns when it drops an unsafe href', async ({ mount, page }) => {
+  const warnings = [];
+  page.on('console', (message) => { if (message.type() === 'warning') warnings.push(message.text()); });
+  await mount('<w-btn id="bad" href="javascript:alert(1)">Bad</w-btn>');
+
+  await expect(page.locator('#bad a')).toHaveCount(0);
+  await expect.poll(() => warnings.join(' ')).toContain('w-btn: href ignored');
+});

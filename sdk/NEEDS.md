@@ -66,7 +66,7 @@ Beyond Mesail's tags, this covers every one of the 164 leaving tags:
 - `WFocusTarget` (focus), `WOfflineText` and `WLiveAnnouncer` (offline states).
 - From `utils.js`: `wBoolAttr`, `wClamp`, `wNumberAttr`, `wNumberList`, `wNumberProperty`,
   `wParseRecords`, `wPrimitiveBoolAttr`, `wPrimitiveValue`, `wRecordValue`,
-  `wRows`, `wSafeImageUrl`, `wSafeUrl`, `wSetValue`, `wValue`, `wValueList`.
+  `wRows`, `wSafeImageUrl`, `wSafeLinkUrl`, `wSafeUrl`, `wSetValue`, `wValue`, `wValueList`.
 - From `overlay-utils.js`: the 13 shared overlay functions.
 - From `mobile-utils.js`: `wMobileMode`, `wWatchMobile`.
 - From `field-utils.js`: `wFieldClasses`, `wIconHtml`, `wSafeColor`.
