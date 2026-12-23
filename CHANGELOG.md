@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Fixes
+
+- `w-app-bar`: `color`, `bg-color`, `height`, `extension-height`, `image`, `order` and `rounded`
+  can no longer add markup or extra style declarations. A value that is not a token name, a CSS
+  size or a whole number (as the attribute needs) is now ignored.
+- `w-date-input` reads a typed range of ISO dates.
+- `w-defaults-provider` applies defaults to `w-highlight`.
+- `w-autocomplete`: `value` is `''`, not `null`, after the attribute is removed.
+- `w-*-transition`: `toggle()` resolves to a flat list of elements, like `enter()` and `leave()`.
+- `w-tabs`: an item with no value and no text takes its index as value.
+- `w-hotkey` and `w-flip-mode="rotate"` no longer throw without `navigator` or items.
+
 ### Upgrade notes (SDK types)
 
 The SDK now ships type declarations. Nothing changes when the page runs. A project that type
