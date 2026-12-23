@@ -249,3 +249,15 @@ test('w-number-input is read-only with disabled controls and emits change', asyn
     { type: 'change', detail: { value: 4 } },
   ]);
 });
+
+test('w-number-input empties when the app removes the value attribute', async ({ mount, page }) => {
+  await mount('<w-number-input id="set" value="5" label="Set"></w-number-input><w-number-input id="typed" label="Typed"></w-number-input>');
+  await page.locator('#typed input').fill('7');
+  await page.locator('#typed input').press('Tab');
+  await expect(page.locator('#typed')).toHaveAttribute('value', '7');
+
+  await page.evaluate(() => document.querySelectorAll('w-number-input').forEach((field) => field.removeAttribute('value')));
+
+  await expect(page.locator('#set input')).toHaveValue('');
+  await expect(page.locator('#typed input')).toHaveValue('');
+});

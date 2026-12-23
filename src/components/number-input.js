@@ -507,7 +507,8 @@ export class WNumberInput extends WElement {
     const formatted = this._format(rounded);
 
     const input = this._q('input');
-    if (input) input.value = formatted;
+    // The committed value becomes the default, so a redraw does not bring it back.
+    if (input) input.value = input.defaultValue = formatted;
     this._silentSet('value', rounded == null ? null : String(rounded));
     this._syncButtons();
     this._emit('change', { value: rounded });
