@@ -91,7 +91,7 @@ export class SourceTransformer {
   }
 
   /**
-   * @param {Array<{ path: string, text: string }>} entries
+   * @param {Array<{ names: string[], fallback: string, path: string, text: string }>} entries
    * @param {(file: string) => string} part
    * @returns {string[]}
    */

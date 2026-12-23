@@ -13,13 +13,13 @@ import { ProjectOpener } from './project-opener.js';
 export class CheckCommand {
   /** @type {string} */
   static usage = 'check [--no-tests]';
-  /** @type {any[]} */
+  /** @type {import('./types.js').CheckType[]} */
   static checks = [ProjectCheck, NamesCheck, CodeCheck, StylesCheck, SpecCheck, CopiesCheck, SourceCheck];
 
-  /** @type {Record<string, any>} */
+  /** @type {import('./types.js').CommandContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('./types.js').CommandContext} context */
   constructor(context) {
     this.context = context;
   }
@@ -27,7 +27,7 @@ export class CheckCommand {
   /** @returns {number} */
   run() {
     const opened = this.#open();
-    return opened.project ? this.#checkAll({ ...this.context, project: opened.project }) : this.#unreadable(opened.error);
+    return opened.project ? this.#checkAll({ ...this.context, project: opened.project }) : this.#unreadable(/** @type {string} */ (opened.error));
   }
 
   /** @returns {{ project?: import('./project-file.js').ProjectFile, error?: string }} */
@@ -35,7 +35,7 @@ export class CheckCommand {
     try {
       return { project: ProjectOpener.existing(this.context) };
     } catch (error) {
-      return CheckCommand.#openFailure(error);
+      return CheckCommand.#openFailure(/** @type {Error} */ (error));
     }
   }
 
@@ -59,7 +59,7 @@ export class CheckCommand {
   }
 
   /**
-   * @param {Record<string, any>} context
+   * @param {import('./types.js').CheckContext} context
    * @returns {number}
    */
   #checkAll(context) {
@@ -68,8 +68,8 @@ export class CheckCommand {
   }
 
   /**
-   * @param {any} Check
-   * @param {Record<string, any>} context
+   * @param {import('./types.js').CheckType} Check
+   * @param {import('./types.js').CheckContext} context
    * @returns {{ letter: string, title: string, problems: Problem[], skipped: string }}
    */
   #runOne(Check, context) {
@@ -79,7 +79,7 @@ export class CheckCommand {
   }
 
   /**
-   * @param {Record<string, any>} context
+   * @param {import('./types.js').CheckContext} context
    * @param {{ problems: Problem[] }} files
    * @returns {{ letter: string, title: string, problems: Problem[], skipped: string }}
    */
@@ -98,7 +98,7 @@ export class CheckCommand {
   }
 
   /**
-   * @param {any} Check
+   * @param {import('./types.js').CheckType} Check
    * @param {string} reason
    * @returns {{ letter: string, title: string, problems: Problem[], skipped: string }}
    */
@@ -108,20 +108,20 @@ export class CheckCommand {
   }
 
   /**
-   * @param {any} Check
-   * @param {Record<string, any>} context
+   * @param {import('./types.js').CheckType} Check
+   * @param {import('./types.js').CheckContext} context
    * @returns {Problem[]}
    */
   static #safely(Check, context) {
     try {
       return new Check(context).run();
     } catch (error) {
-      return [new Problem(`The check could not run: ${error.message}`)];
+      return [new Problem(`The check could not run: ${/** @type {Error} */ (error).message}`)];
     }
   }
 
   /**
-   * @param {any} Check
+   * @param {import('./types.js').CheckType} Check
    * @param {Problem[]} problems
    * @returns {void}
    */

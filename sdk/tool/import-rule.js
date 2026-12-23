@@ -20,7 +20,7 @@ export class ImportRule {
    * @returns {string}
    */
   entryOf(name) {
-    return this.entries.get(name.split(/\s+/)[0]);
+    return /** @type {string} */ (this.entries.get(name.split(/\s+/)[0]));
   }
 
   /**

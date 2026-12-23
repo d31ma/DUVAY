@@ -28,7 +28,7 @@ export class AccessibilityScan {
    * @returns {Array<Record<string, unknown>>}
    */
   static #without(found, ignored) {
-    return found.filter((problem) => !ignored.includes(problem.id));
+    return found.filter((problem) => !ignored.includes(/** @type {string} */ (problem.id)));
   }
 
   /**
@@ -73,15 +73,15 @@ export class AccessibilityScan {
   static async #scanTheme(page, theme) {
     await AccessibilityScan.#setTheme(page, theme);
     const violations = await page.evaluate(
-      async (rules) => (await window.axe.run('#root', { runOnly: { type: 'tag', values: rules } })).violations,
+      async (/** @type {string[]} */ rules) => (await window.axe.run('#root', { runOnly: { type: 'tag', values: rules } })).violations,
       AccessibilityScan.rules,
     );
-    return violations.map((violation) => AccessibilityScan.#summary(theme, violation));
+    return violations.map((/** @type {import('../../website/node_modules/axe-core/axe.js').Result} */ violation) => AccessibilityScan.#summary(theme, violation));
   }
 
   /**
    * @param {string} theme
-   * @param {Record<string, any>} violation
+   * @param {import('../../website/node_modules/axe-core/axe.js').Result} violation
    * @returns {Record<string, unknown>}
    */
   static #summary(theme, violation) {
@@ -95,6 +95,6 @@ export class AccessibilityScan {
    * @returns {Promise<void>}
    */
   static #setTheme(page, theme) {
-    return page.evaluate((value) => document.documentElement.setAttribute('w-theme', value ?? 'auto'), theme);
+    return page.evaluate((/** @type {string | null} */ value) => document.documentElement.setAttribute('w-theme', value ?? 'auto'), theme);
   }
 }

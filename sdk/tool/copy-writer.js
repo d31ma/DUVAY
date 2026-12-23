@@ -36,7 +36,7 @@ export class CopyWriter {
 
   /**
    * @param {Array<{ file: string, tag: string, defines: string[], needs: string[], core: string[] }>} parts
-   * @returns {Array<Record<string, any>>}
+   * @returns {import('./types.js').CopiedEntry[]}
    */
   write(parts) {
     const fresh = parts.filter((part) => !this.#copiedWith(part.tag));
@@ -52,7 +52,7 @@ export class CopyWriter {
 
   /**
    * @param {string} tag
-   * @returns {Record<string, any> | undefined}
+   * @returns {import('./types.js').CopiedEntry | undefined}
    */
   #copiedWith(tag) {
     return this.project.copied.find((entry) => entry.defines.includes(tag));
@@ -60,7 +60,7 @@ export class CopyWriter {
 
   /**
    * @param {{ file: string, tag: string, defines: string[], needs: string[] }} part
-   * @returns {Record<string, any>}
+   * @returns {import('./types.js').CopiedEntry}
    */
   #entry(part) {
     const folder = relative(this.project.folder, resolve(this.project.folder, this.folder, part.tag)).split(sep).join('/');
@@ -105,8 +105,8 @@ export class CopyWriter {
 
   /**
    * @param {{ file: string, tag: string, needs: string[] }} part
-   * @param {Record<string, any>} entry
-   * @param {Array<Record<string, any>>} all
+   * @param {import('./types.js').CopiedEntry} entry
+   * @param {import('./types.js').CopiedEntry[]} all
    * @returns {void}
    */
   #writeFiles(part, entry, all) {
@@ -124,7 +124,7 @@ export class CopyWriter {
 
   /**
    * @param {Array<{ file: string }>} parts
-   * @param {Array<Record<string, any>>} entries
+   * @param {import('./types.js').CopiedEntry[]} entries
    * @returns {void}
    */
   #writeSpecs(parts, entries) {
@@ -134,12 +134,12 @@ export class CopyWriter {
 
   /**
    * @param {{ file: string }} part
-   * @param {Record<string, any>} entry
+   * @param {import('./types.js').CopiedEntry} entry
    * @param {string[]} attributes
    * @returns {void}
    */
   #writeSpec(part, entry, attributes) {
-    const files = [part.file, ...entry.needs.map((tag) => this.tools.catalog.files.get(tag.slice(2)))];
+    const files = [part.file, ...entry.needs.map((tag) => /** @type {string} */ (this.tools.catalog.files.get(tag.slice(2))))];
     TemplateWriter.save(this.project.fileOf(entry, 'spec.md'), SpecWriter.write({
       tag: entry.tag,
       attributes,
@@ -150,7 +150,7 @@ export class CopyWriter {
   }
 
   /**
-   * @param {Record<string, any>} entry
+   * @param {import('./types.js').CopiedEntry} entry
    * @returns {void}
    */
   #seal(entry) {

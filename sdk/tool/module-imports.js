@@ -30,6 +30,6 @@ export class ModuleImports {
    * @returns {string}
    */
   static fileOf(path) {
-    return path.split('/').at(-1);
+    return /** @type {string} */ (path.split('/').at(-1));
   }
 }

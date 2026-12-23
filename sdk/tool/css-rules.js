@@ -77,7 +77,7 @@ export class CssRules {
    */
   #stringWidth(index, quote) {
     const rest = new RegExp(`^${quote}(?:\\\\.|[^\\\\${quote}])*${quote}?`).exec(this.css.slice(index));
-    return rest[0].length;
+    return /** @type {RegExpExecArray} */ (rest)[0].length;
   }
 
   /**

@@ -9,7 +9,7 @@ import { UpdateCommand } from './update-command.js';
 import { UsageError } from './usage-error.js';
 
 export class DuvaySdkTool {
-  /** @type {Record<string, any>} */
+  /** @type {Record<string, import('./types.js').CommandType>} */
   static commands = { new: NewCommand, copy: CopyCommand, check: CheckCommand, update: UpdateCommand, note: NoteCommand, pin: PinCommand };
   /** @type {number} */
   static failed = 1;
@@ -35,7 +35,7 @@ export class DuvaySdkTool {
     try {
       return await work();
     } catch (error) {
-      return DuvaySdkTool.#explain(error, print);
+      return DuvaySdkTool.#explain(/** @type {Error} */ (error), print);
     }
   }
 
@@ -63,7 +63,7 @@ export class DuvaySdkTool {
 
   /**
    * @param {CommandLine} line
-   * @returns {any}
+   * @returns {import('./types.js').CommandType}
    */
   static #commandFor(line) {
     const found = DuvaySdkTool.commands[line.command];

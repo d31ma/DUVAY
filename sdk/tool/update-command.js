@@ -15,10 +15,10 @@ export class UpdateCommand {
     removed: 'DuVay no longer has it; your copy stays as it is',
   };
 
-  /** @type {Record<string, any>} */
+  /** @type {import('./types.js').CommandContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('./types.js').CommandContext} context */
   constructor(context) {
     this.context = context;
   }
@@ -37,7 +37,7 @@ export class UpdateCommand {
 
   /**
    * @param {import('./project-file.js').ProjectFile} project
-   * @returns {Array<Record<string, any>>}
+   * @returns {import('./types.js').CopiedEntry[]}
    */
   #entries(project) {
     const names = this.context.line.names;
@@ -47,7 +47,7 @@ export class UpdateCommand {
   /**
    * @param {import('./project-file.js').ProjectFile} project
    * @param {string} name
-   * @returns {Record<string, any>}
+   * @returns {import('./types.js').CopiedEntry}
    */
   static #entry(project, name) {
     const found = project.copied.find((entry) => entry.tag === name || entry.defines.includes(name));
@@ -57,7 +57,7 @@ export class UpdateCommand {
 
   /**
    * @param {import('./project-file.js').ProjectFile} project
-   * @param {Array<Record<string, any>>} entries
+   * @param {import('./types.js').CopiedEntry[]} entries
    * @returns {void}
    */
   #requireReady(project, entries) {

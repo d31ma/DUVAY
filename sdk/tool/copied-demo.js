@@ -4,8 +4,8 @@ import { TemplateWriter } from './template-writer.js';
 
 export class CopiedDemo {
   /**
-   * @param {Record<string, any>} entry
-   * @param {Array<Record<string, any>>} all
+   * @param {import('./types.js').CopiedEntry} entry
+   * @param {import('./types.js').CopiedEntry[]} all
    * @param {string} source
    * @param {import('./project-file.js').ProjectFile} project
    * @returns {string}
@@ -18,15 +18,15 @@ export class CopiedDemo {
   }
 
   /**
-   * @param {Record<string, any>} entry
-   * @param {Array<Record<string, any>>} all
+   * @param {import('./types.js').CopiedEntry} entry
+   * @param {import('./types.js').CopiedEntry[]} all
    * @param {Set<string>} seen
-   * @returns {Array<Record<string, any>>}
+   * @returns {import('./types.js').CopiedEntry[]}
    */
   static #order(entry, all, seen) {
     if (seen.has(entry.tag)) return [];
     seen.add(entry.tag);
-    const needed = entry.needs.map((tag) => all.find((other) => other.defines.includes(tag))).flatMap((other) => CopiedDemo.#order(other, all, seen));
+    const needed = entry.needs.map((tag) => /** @type {import('./types.js').CopiedEntry} */ (all.find((other) => other.defines.includes(tag)))).flatMap((other) => CopiedDemo.#order(other, all, seen));
     return [...needed, entry];
   }
 }

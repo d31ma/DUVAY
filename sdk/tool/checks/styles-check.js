@@ -23,10 +23,10 @@ export class StylesCheck {
   /** @type {RegExp} */
   static strings = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\([^)]*\)/g;
 
-  /** @type {Record<string, any>} */
+  /** @type {import('../types.js').CheckContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('../types.js').CheckContext} context */
   constructor(context) {
     this.context = context;
   }

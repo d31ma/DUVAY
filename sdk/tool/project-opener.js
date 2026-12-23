@@ -12,7 +12,7 @@ export class ProjectOpener {
   static existing(context) {
     const folder = ProjectFile.findFolder(context.cwd);
     ProjectOpener.#demand(Boolean(folder), `No ${ProjectFile.fileName} at or above ${context.cwd}. Create one with "duvay-sdk new".`);
-    return ProjectOpener.#checked(ProjectFile.load(folder), context.duvay);
+    return ProjectOpener.#checked(ProjectFile.load(/** @type {string} */ (folder)), context.duvay);
   }
 
   /**
@@ -31,7 +31,7 @@ export class ProjectOpener {
   static #create(context) {
     const prefix = context.line.options.prefix;
     ProjectOpener.#demand(ComponentName.prefixPattern.test(String(prefix)), 'A new project needs --prefix with 2 to 8 lowercase letters.');
-    const project = ProjectFile.create(context.cwd, prefix, DuvayPin.of(context.duvay, context.line.options.commit));
+    const project = ProjectFile.create(context.cwd, /** @type {string} */ (prefix), DuvayPin.of(context.duvay, /** @type {string | undefined} */ (context.line.options.commit)));
     return ProjectOpener.#checked(project, context.duvay);
   }
 

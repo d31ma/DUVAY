@@ -32,6 +32,7 @@ export class ComponentHeader {
 
   /** @returns {Map<string, string>} */
   attributes() {
+    /** @type {Array<{ names: string[], text: string }>} */
     const found = [];
     this.section('Attributes').forEach((line) => ComponentHeader.#collect(found, line));
     return new Map(found.flatMap(({ names, text }) => names.map((name) => [name, text])));

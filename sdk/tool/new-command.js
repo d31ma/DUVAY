@@ -11,10 +11,10 @@ import { UsageError } from './usage-error.js';
 export class NewCommand {
   /** @type {string} */
   static usage = 'new <name> [--prefix <prefix>] [--folder <folder>] [--commit <sha>]';
-  /** @type {Record<string, any>} */
+  /** @type {import('./types.js').CommandContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('./types.js').CommandContext} context */
   constructor(context) {
     this.context = context;
   }
@@ -50,7 +50,7 @@ export class NewCommand {
    * @returns {string}
    */
   #baseFolder(project) {
-    return this.context.line.options.folder || DefaultFolder.of(project, project.components, project.copied);
+    return /** @type {string | undefined} */ (this.context.line.options.folder) || DefaultFolder.of(project, project.components, project.copied);
   }
 
   /**

@@ -68,12 +68,12 @@ export class CommandLine {
 
   /**
    * @param {string} option
-   * @param {string | boolean} value
+   * @param {string | boolean | undefined} value
    * @param {number} used
    * @returns {number}
    */
   #set(option, value, used) {
-    this.options[option] = value;
+    this.options[option] = /** @type {string | boolean} */ (value);
     return used;
   }
 

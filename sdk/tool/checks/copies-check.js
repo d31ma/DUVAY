@@ -9,10 +9,10 @@ export class CopiesCheck {
   /** @type {string} */
   static title = 'copied components: source known, changes noted';
 
-  /** @type {Record<string, any>} */
+  /** @type {import('../types.js').CheckContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('../types.js').CheckContext} context */
   constructor(context) {
     this.context = context;
   }
@@ -24,7 +24,7 @@ export class CopiesCheck {
   }
 
   /**
-   * @param {Record<string, any>} entry
+   * @param {import('../types.js').CopiedEntry} entry
    * @returns {Problem[]}
    */
   static #source(entry) {
@@ -34,7 +34,7 @@ export class CopiesCheck {
 
   /**
    * @param {import('../project-file.js').ProjectFile} project
-   * @param {Record<string, any>} entry
+   * @param {import('../types.js').CopiedEntry} entry
    * @returns {Problem[]}
    */
   static changes(project, entry) {
@@ -44,7 +44,7 @@ export class CopiesCheck {
   }
 
   /**
-   * @param {Record<string, any>} entry
+   * @param {import('../types.js').CopiedEntry} entry
    * @returns {string | undefined}
    */
   static #lastNoted(entry) {

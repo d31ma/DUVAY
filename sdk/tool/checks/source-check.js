@@ -10,10 +10,10 @@ export class SourceCheck {
   /** @type {number} */
   static listed = 5;
 
-  /** @type {Record<string, any>} */
+  /** @type {import('../types.js').CheckContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('../types.js').CheckContext} context */
   constructor(context) {
     this.context = context;
   }

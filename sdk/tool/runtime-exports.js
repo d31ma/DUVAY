@@ -27,6 +27,6 @@ export class RuntimeExports {
    * @returns {string[]}
    */
   static #listed(body) {
-    return body.split(',').map((item) => item.trim().split(/\s+as\s+/).at(-1)).filter(Boolean);
+    return body.split(',').map((item) => /** @type {string} */ (item.trim().split(/\s+as\s+/).at(-1))).filter(Boolean);
   }
 }

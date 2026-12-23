@@ -11,12 +11,12 @@ export class ProjectFile {
 
   /** @type {string} */
   folder;
-  /** @type {Record<string, any>} */
+  /** @type {import('./types.js').ProjectData} */
   data;
 
   /**
    * @param {string} folder
-   * @param {Record<string, any>} data
+   * @param {import('./types.js').ProjectData} data
    */
   constructor(folder, data) {
     this.folder = folder;
@@ -71,17 +71,17 @@ export class ProjectFile {
     return this.data.duvay;
   }
 
-  /** @returns {Array<Record<string, any>>} */
+  /** @returns {import('./types.js').ComponentEntry[]} */
   get components() {
     return ProjectFile.#list(this.data.components);
   }
 
-  /** @returns {Array<Record<string, any>>} */
+  /** @returns {import('./types.js').CopiedEntry[]} */
   get copied() {
     return ProjectFile.#list(this.data.copied);
   }
 
-  /** @returns {Array<Record<string, any>>} */
+  /** @returns {import('./types.js').ComponentEntry[]} */
   entries() {
     return [...this.components, ...this.copied];
   }
@@ -97,7 +97,7 @@ export class ProjectFile {
 
   /**
    * @param {string} tag
-   * @returns {Record<string, any> | undefined}
+   * @returns {import('./types.js').CopiedEntry | undefined}
    */
   copiedEntry(tag) {
     return this.copied.find((entry) => entry.tag === tag);
@@ -109,8 +109,9 @@ export class ProjectFile {
   }
 
   /**
-   * @param {unknown} value
-   * @returns {any[]}
+   * @template Item
+   * @param {Item[] | undefined} value
+   * @returns {Item[]}
    */
   static #list(value) {
     return Array.isArray(value) ? value : [];

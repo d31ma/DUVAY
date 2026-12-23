@@ -14,10 +14,10 @@ export class ProjectCheck {
   /** @type {RegExp} */
   static checksumPattern = /^sha256:[0-9a-f]{64}$/;
 
-  /** @type {Record<string, any>} */
+  /** @type {import('../types.js').CheckContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('../types.js').CheckContext} context */
   constructor(context) {
     this.context = context;
   }
@@ -61,7 +61,8 @@ export class ProjectCheck {
   #entry(entry) {
     const shaped = typeof entry?.tag === 'string' && typeof entry?.folder === 'string';
     if (!shaped) return [new Problem(`Every component needs a tag and a folder: ${JSON.stringify(entry)}`, ProjectFile.fileName)];
-    return [...this.#folder(entry), ...this.#files(entry)];
+    const shape = /** @type {{ tag: string, folder: string }} */ (entry);
+    return [...this.#folder(shape), ...this.#files(shape)];
   }
 
   /**

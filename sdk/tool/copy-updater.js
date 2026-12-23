@@ -30,15 +30,15 @@ export class CopyUpdater {
   }
 
   /**
-   * @param {Array<Record<string, any>>} entries
-   * @returns {Array<{ entry: Record<string, any>, part?: Record<string, any> }>}
+   * @param {import('./types.js').CopiedEntry[]} entries
+   * @returns {Array<{ entry: import('./types.js').CopiedEntry, part?: import('./types.js').Part }>}
    */
   plan(entries) {
     return entries.map((entry) => ({ entry, part: this.#partFor(entry) }));
   }
 
   /**
-   * @param {{ entry: Record<string, any>, part?: Record<string, any> }} planned
+   * @param {{ entry: import('./types.js').CopiedEntry, part?: import('./types.js').Part }} planned
    * @returns {{ tag: string, state: string }}
    */
   apply(planned) {
@@ -46,21 +46,21 @@ export class CopyUpdater {
   }
 
   /**
-   * @param {Record<string, any>} entry
-   * @returns {Record<string, any> | undefined}
+   * @param {import('./types.js').CopiedEntry} entry
+   * @returns {import('./types.js').Part | undefined}
    */
   #partFor(entry) {
-    const file = entry.source.file.split('/').at(-1);
+    const file = /** @type {string} */ (entry.source.file.split('/').at(-1));
     return existsSync(join(this.tools.duvay.componentsFolder, file)) ? this.#planned(entry, file) : undefined;
   }
 
   /**
-   * @param {Record<string, any>} entry
+   * @param {import('./types.js').CopiedEntry} entry
    * @param {string} file
-   * @returns {Record<string, any>}
+   * @returns {import('./types.js').Part}
    */
   #planned(entry, file) {
-    const part = this.tools.plan([entry.tag]).find((candidate) => candidate.file === file);
+    const part = /** @type {import('./types.js').Part} */ (this.tools.plan([entry.tag]).find((candidate) => candidate.file === file));
     this.#requireNeeds(part);
     return part;
   }
@@ -75,8 +75,8 @@ export class CopyUpdater {
   }
 
   /**
-   * @param {Record<string, any>} entry
-   * @param {Record<string, any>} part
+   * @param {import('./types.js').CopiedEntry} entry
+   * @param {import('./types.js').Part} part
    * @returns {{ tag: string, state: string }}
    */
   #merge(entry, part) {
@@ -90,7 +90,7 @@ export class CopyUpdater {
   }
 
   /**
-   * @param {Record<string, any>} entry
+   * @param {import('./types.js').CopiedEntry} entry
    * @param {boolean} conflicted
    * @returns {{ tag: string, state: string }}
    */
@@ -101,7 +101,7 @@ export class CopyUpdater {
   }
 
   /**
-   * @param {Record<string, any>} entry
+   * @param {import('./types.js').CopiedEntry} entry
    * @param {string} extension
    * @param {string} next
    * @returns {boolean}
@@ -117,7 +117,7 @@ export class CopyUpdater {
     CopyUpdater.#requireMerged(result, yours);
     TemplateWriter.save(yours, result.stdout);
     TemplateWriter.save(this.texts.basePath(entry, extension), next);
-    return result.status > 0;
+    return /** @type {number} */ (result.status) > 0;
   }
 
   /**

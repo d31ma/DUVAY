@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "target": "ESNext",
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": [
+      "node"
+    ],
+    "typeRoots": [
+      "website/node_modules/@types"
+    ],
+    "paths": {
+      "@playwright/test": [
+        "./website/node_modules/@playwright/test/index.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "sdk/duvay-sdk.js",
+    "sdk/testing.js",
+    "sdk/release/previous-tag.mjs",
+    "sdk/release/release-name.mjs",
+    "sdk/release/release-version.mjs",
+    "sdk/tool/globals.d.ts"
+  ],
+  "include": [
+    "sdk/tool/**/*.js",
+    "sdk/testing/**/*.js"
+  ]
+}

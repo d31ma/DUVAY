@@ -50,7 +50,7 @@ export class TestServer {
    * @returns {string}
    */
   url(path) {
-    return new URL(path, `http://${TestServer.host}:${this.server.address().port}`).href;
+    return new URL(path, `http://${TestServer.host}:${/** @type {import('node:net').AddressInfo} */ (this.server.address()).port}`).href;
   }
 
   /** @returns {Promise<void>} */
@@ -64,7 +64,7 @@ export class TestServer {
    * @returns {Promise<void>}
    */
   async #answer(request, response) {
-    const path = decodeURIComponent(new URL(request.url, `http://${TestServer.host}`).pathname);
+    const path = decodeURIComponent(new URL(/** @type {string} */ (request.url), `http://${TestServer.host}`).pathname);
     const body = await this.#bodyFor(path).catch(() => null);
     TestServer.#send(response, path, body);
   }

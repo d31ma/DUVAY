@@ -8,10 +8,10 @@ import { UsageError } from './usage-error.js';
 export class CopyCommand {
   /** @type {string} */
   static usage = 'copy <w-name>... [--prefix <prefix>] [--folder <folder>] [--commit <sha>]';
-  /** @type {Record<string, any>} */
+  /** @type {import('./types.js').CommandContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('./types.js').CommandContext} context */
   constructor(context) {
     this.context = context;
   }
@@ -44,7 +44,7 @@ export class CopyCommand {
    * @returns {string}
    */
   #folder(project) {
-    return this.context.line.options.folder || DefaultFolder.of(project, project.copied, project.components);
+    return /** @type {string | undefined} */ (this.context.line.options.folder) || DefaultFolder.of(project, project.copied, project.components);
   }
 
   /**

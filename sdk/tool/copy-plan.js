@@ -39,7 +39,7 @@ export class CopyPlan {
   #fileFor(requested) {
     const tag = requested.replace(/^w-/, '');
     this.#demandCopyable(tag);
-    return this.catalog.files.get(tag);
+    return /** @type {string} */ (this.catalog.files.get(tag));
   }
 
   /**
@@ -78,7 +78,7 @@ export class CopyPlan {
    */
   #refuseUnsupported(file) {
     const blocked = this.catalog.imports(file).filter((entry) => this.rule.kind(entry) === 'unsupported');
-    CopyPlan.#demand(blocked.length === 0, `<w-${this.catalog.primaryTag(file)}> cannot be copied yet: it builds on the DuVay core (${blocked.map((entry) => entry.text).join(' ')}).`);
+    CopyPlan.#demand(blocked.length === 0, `<w-${this.catalog.primaryTag(file)}> cannot be copied yet: it builds on the DuVay core (${blocked.map((entry) => /** @type {{ text: string }} */ (/** @type {unknown} */ (entry)).text).join(' ')}).`);
   }
 
   /**
@@ -87,7 +87,7 @@ export class CopyPlan {
    */
   #partFiles(file) {
     const imported = this.catalog.imports(file).filter((entry) => this.rule.kind(entry) === 'part').map((entry) => ModuleImports.fileOf(entry.path));
-    const referenced = this.catalog.referencedTags(file).map((tag) => this.catalog.files.get(tag));
+    const referenced = this.catalog.referencedTags(file).map((tag) => /** @type {string} */ (this.catalog.files.get(tag)));
     return [...new Set([...imported, ...referenced])].filter((other) => other !== file && !this.catalog.isCoreFile(other));
   }
 

@@ -7,10 +7,10 @@ export class NoteCommand {
   /** @type {string} */
   static usage = 'note <w-name> "<why you changed it>"';
 
-  /** @type {Record<string, any>} */
+  /** @type {import('./types.js').CommandContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('./types.js').CommandContext} context */
   constructor(context) {
     this.context = context;
   }
@@ -38,7 +38,7 @@ export class NoteCommand {
   /**
    * @param {import('./project-file.js').ProjectFile} project
    * @param {string} name
-   * @returns {Record<string, any>}
+   * @returns {import('./types.js').CopiedEntry}
    */
   static #entry(project, name) {
     const found = project.copied.find((entry) => entry.tag === name || entry.defines.includes(name));

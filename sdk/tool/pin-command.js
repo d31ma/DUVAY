@@ -7,10 +7,10 @@ export class PinCommand {
   /** @type {string} */
   static usage = 'pin [--commit <sha>]';
 
-  /** @type {Record<string, any>} */
+  /** @type {import('./types.js').CommandContext} */
   context;
 
-  /** @param {Record<string, any>} context */
+  /** @param {import('./types.js').CommandContext} context */
   constructor(context) {
     this.context = context;
   }
@@ -20,7 +20,7 @@ export class PinCommand {
     const project = ProjectOpener.existing(this.context);
     PinCommand.#requireClean(new GitCheckout(this.context.duvay.root));
     const before = project.duvay;
-    project.data.duvay = DuvayPin.of(this.context.duvay, this.context.line.options.commit);
+    project.data.duvay = DuvayPin.of(this.context.duvay, /** @type {string | undefined} */ (this.context.line.options.commit));
     project.save();
     this.context.print(`Pinned DuVay ${project.duvay.release} (${project.duvay.commit}); it was ${before?.release} (${before?.commit}).`);
     return 0;

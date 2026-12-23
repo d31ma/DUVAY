@@ -75,17 +75,17 @@ export class PageStandIn {
   static #install() {
     const nothing = () => {};
     const element = () => ({ style: {}, classList: { add: nothing, remove: nothing }, setAttribute: nothing, appendChild: nothing });
-    globalThis.window = globalThis;
-    globalThis.HTMLElement = class HTMLElement {};
-    globalThis.Node = { ELEMENT_NODE: 1, TEXT_NODE: 3 };
-    globalThis.addEventListener = nothing;
-    globalThis.removeEventListener = nothing;
-    globalThis.matchMedia = () => ({ matches: false, addEventListener: nothing, removeEventListener: nothing });
-    globalThis.requestAnimationFrame = nothing;
-    globalThis.localStorage = { getItem: () => null, setItem: nothing, removeItem: nothing };
-    globalThis.sessionStorage = globalThis.localStorage;
-    for (const name of ['MutationObserver', 'ResizeObserver', 'IntersectionObserver']) globalThis[name] = PageStandIn.#Observer();
-    globalThis.document = {
+    Object.assign(globalThis, { window: globalThis });
+    Object.assign(globalThis, { HTMLElement: class HTMLElement {} });
+    Object.assign(globalThis, { Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 } });
+    Object.assign(globalThis, { addEventListener: nothing });
+    Object.assign(globalThis, { removeEventListener: nothing });
+    Object.assign(globalThis, { matchMedia: () => ({ matches: false, addEventListener: nothing, removeEventListener: nothing }) });
+    Object.assign(globalThis, { requestAnimationFrame: nothing });
+    Object.assign(globalThis, { localStorage: { getItem: () => null, setItem: nothing, removeItem: nothing } });
+    Object.assign(globalThis, { sessionStorage: globalThis.localStorage });
+    for (const name of ['MutationObserver', 'ResizeObserver', 'IntersectionObserver']) Object.assign(globalThis, { [name]: PageStandIn.#Observer() });
+    Object.assign(globalThis, { document: {
       documentElement: element(),
       body: element(),
       head: element(),
@@ -95,11 +95,11 @@ export class PageStandIn {
       createElement: element,
       querySelector: () => null,
       querySelectorAll: () => [],
-    };
-    globalThis.customElements = {
-      get: (tag) => PageStandIn.registry.get(tag),
-      define: (tag, component) => PageStandIn.registry.set(tag, component),
+    } });
+    Object.assign(globalThis, { customElements: {
+      get: (/** @type {string} */ tag) => PageStandIn.registry.get(tag),
+      define: (/** @type {string} */ tag, /** @type {Function} */ component) => PageStandIn.registry.set(tag, component),
       whenDefined: () => new Promise(nothing),
-    };
+    } });
   }
 }

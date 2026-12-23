@@ -22,8 +22,8 @@ export class CopyTexts {
 
   /**
    * @param {string} file
-   * @param {Record<string, any>} entry
-   * @param {Array<Record<string, any>>} all
+   * @param {import('./types.js').CopiedEntry} entry
+   * @param {import('./types.js').CopiedEntry[]} all
    * @returns {string}
    */
   code(file, entry, all) {
@@ -36,13 +36,13 @@ export class CopyTexts {
 
   /**
    * @param {{ file: string, tag: string }} part
-   * @param {Record<string, any>} entry
-   * @param {Array<Record<string, any>>} all
+   * @param {import('./types.js').CopiedEntry} entry
+   * @param {import('./types.js').CopiedEntry[]} all
    * @returns {{ text: string, note: string }}
    */
   test(part, entry, all) {
     const available = new Set(all.flatMap((other) => other.defines));
-    const urls = new Map(all.map((other) => [other.source.file.split('/').at(-1), `/${other.folder}/${other.tag}.js`]));
+    const urls = new Map(all.map((other) => [/** @type {string} */ (other.source.file.split('/').at(-1)), `/${other.folder}/${other.tag}.js`]));
     const testing = ModulePath.between(this.#folderOf(entry), this.tools.duvay.testingPath);
     return new CopiedTest(this.tools.catalog, available, urls).for(part, testing);
   }
@@ -57,7 +57,7 @@ export class CopyTexts {
   }
 
   /**
-   * @param {Record<string, any>} entry
+   * @param {import('./types.js').CopiedEntry} entry
    * @returns {string}
    */
   #folderOf(entry) {
@@ -66,11 +66,11 @@ export class CopyTexts {
 
   /**
    * @param {string} file
-   * @param {Array<Record<string, any>>} all
+   * @param {import('./types.js').CopiedEntry[]} all
    * @returns {string}
    */
   #partPath(file, all) {
     const tag = `w-${this.tools.catalog.primaryTag(file)}`;
-    return this.project.fileOf(all.find((entry) => entry.defines.includes(tag)), 'js');
+    return this.project.fileOf(/** @type {import('./types.js').CopiedEntry} */ (all.find((entry) => entry.defines.includes(tag))), 'js');
   }
 }
