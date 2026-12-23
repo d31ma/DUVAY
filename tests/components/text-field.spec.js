@@ -403,3 +403,16 @@ test('w-textarea rows="1" auto-grow wraps a long value that w-text-field cannot'
   expect(await control.evaluate((area) => area.scrollHeight <= area.clientHeight + 1)).toBe(true);
   expect(await control.evaluate((area) => area.clientHeight > parseFloat(getComputedStyle(area).lineHeight) * 1.5)).toBe(true);
 });
+
+test('w-text-field shows one focus ring', async ({ mount, page }) => {
+  await mount('<w-text-field id="f" label="Name"></w-text-field><w-text-field id="p" variant="plain" label="Name"></w-text-field>');
+  const input = page.locator('#f input');
+  await input.focus();
+
+  await expect(input).toHaveCSS('outline-style', 'none');
+  await expect(input).toHaveCSS('box-shadow', 'none');
+  await expect(page.locator('#f .w-text-field-control')).not.toHaveCSS('box-shadow', 'none');
+
+  await page.locator('#p input').focus();
+  await expect(page.locator('#p input')).not.toHaveCSS('outline-style', 'none');
+});

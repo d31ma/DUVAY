@@ -372,3 +372,15 @@ w-text-field.w-common-loading::after { content: none; }
   .w-text-field-control { transition: none; }
   .w-text-field-loader::after { animation-duration: 2.5s; }
 }
+
+/* These variants draw the focus on the control, so the input draws no second ring. */
+:is(.w-text-field--outlined, .w-text-field--filled, .w-text-field--underlined, .w-text-field--solo) .w-text-field-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  :is(.w-text-field--outlined, .w-text-field--filled, .w-text-field--underlined, .w-text-field--solo) .w-text-field-control:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
