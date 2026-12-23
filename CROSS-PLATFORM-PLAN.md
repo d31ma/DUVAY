@@ -51,7 +51,7 @@
 > ✓ windows   passed   (dotnet test)
 > ```
 >
-> Run with `bun run native:verify` after `source /Volumes/ANNEX/toolchains/duvay-env.sh`.
+> Run with `bun run native:verify` after you load your toolchain environment.
 >
 > This validates the plan's central architectural bet: **language-neutral JSON
 > test vectors instead of a shared runtime.** Four independent reimplementations
@@ -298,10 +298,9 @@
 >   in camel/Pascal case — a silent collision that emits two constants with one
 >   name. The generator now asserts injectivity for all three casings.
 >
-> **Toolchains** live on the ANNEX drive, not the system:
-> `source /Volumes/ANNEX/toolchains/duvay-env.sh` pins JDK 17 (Temurin, needed
-> because Gradle 8.14 rejects the machine's JDK 25) and redirects SwiftPM,
-> Gradle, cargo and NuGet caches to `/Volumes/ANNEX/build/`.
+> **Toolchains** need a local environment that pins JDK 17 (Temurin, needed
+> because Gradle 8.14 rejects JDK 25). It can also move the SwiftPM, Gradle,
+> cargo and NuGet caches out of the repository.
 >
 > **Resolved blockers**
 > - **WinUI 3 on macOS** — solved by building on a real Windows host over SSH.

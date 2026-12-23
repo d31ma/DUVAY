@@ -53,12 +53,12 @@ to prevent an accidental publish.
 ## Documentation site
 
 Production (`duvay.dev`) is an Amplify Hosting app managed in `d31ma/PaaS`
-(`infra/duvay/amplify`). Staging is hosted in the K3s pilot on
-kestrel and is reachable only on the tailnet and the CITADEL LAN.
+(`infra/duvay/amplify`). Staging is hosted in a private K3s pilot
+and is not reachable from the public internet.
 
 `Publish` builds the site once. It attaches `duvay-site-<version>.zip` (with
 `site-version.json` at its root) and its `.sha256` to the GitHub release, and
-attests the zip. kestrel's pull deployer then deploys that zip to staging,
+attests the zip. A pull deployer on the staging host then deploys that zip to staging,
 probes it, and sets the commit status `site-staging/k3s` on the release
 commit, with the description `<version> <first 12 hex of the zip SHA-256>`.
 

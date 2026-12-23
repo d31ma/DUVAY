@@ -6,8 +6,7 @@
 // and reports the rest as skipped rather than silently passing — a suite that
 // did not run is not a suite that passed.
 //
-// Toolchains live on the ANNEX drive; source its environment first:
-//   source /Volumes/ANNEX/toolchains/duvay-env.sh
+// Load your toolchain environment (JDK, Swift, cargo, .NET) first:
 //   bun scripts/native-verify.mjs
 
 import { $ } from 'bun';

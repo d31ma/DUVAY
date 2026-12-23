@@ -1,6 +1,6 @@
 import { expect, recordEvents, readEvents, test } from '../setup/component-test.js';
 
-const ITEMS = '[Alpha|Ready|Owner: Maya; Beta|Review|Owner: Iyor; Gamma|Queued|Owner: Sora; Delta|Done|Owner: Kai; Echo|Ready|Owner: Lee]';
+const ITEMS = '[Alpha|Ready|Owner: Maya; Beta|Review|Owner: Noor; Gamma|Queued|Owner: Sora; Delta|Done|Owner: Kai; Echo|Ready|Owner: Lee]';
 
 test('w-data-iterator renders a card grid paginated by items-per-page with a footer range', async ({ mount, page }) => {
   await mount(`<w-data-iterator id="di" items="${ITEMS}" items-per-page="2"></w-data-iterator>`);
