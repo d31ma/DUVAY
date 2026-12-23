@@ -26,13 +26,27 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 
+/** @typedef {string[] | Record<string, unknown> | ((iso: string) => unknown) | null} DateEvents */
+/** @typedef {string | Record<string, unknown> | ((iso: string) => unknown)} DateEventColor */
+/** @typedef {string[] | ((iso: string) => unknown) | null} DateRule */
+/** @typedef {number[] | ((value: number) => unknown) | null} NumberRule */
+/** @typedef {{ start: Date, end: Date }} DateSpan */
+/** @typedef {{ type: 'day', date: Date, iso: string, day: number, adjacent: boolean }} DayCell */
+/** @typedef {DayCell | { type: 'spacer' | 'empty' }} MonthCell */
+/** @typedef {{ weekStart: Date, cells: MonthCell[] }} MonthRow */
+
 // Bare numbers mean pixels, matching Vuetify's `string | number` sizing props.
+/** @param {unknown} value */
 function wCssSize(value) {
   const raw = String(value ?? '').trim();
   if (!raw) return '';
   return /^-?\d*\.?\d+$/.test(raw) ? `${raw}px` : raw;
 }
 
+/**
+ * @param {string[]} items
+ * @param {number} columns
+ */
 function wGridRows(items, columns) {
   let html = '';
   for (let index = 0; index < items.length; index += columns) {
@@ -130,31 +144,40 @@ export class WDatePicker extends WElement {
   }
   set weekdays(value) { this._setData('weekdays', value); }
 
+  /** @returns {DateEvents} */
   get events() {
     if (this._eventsInput !== undefined) return this._eventsInput;
-    return wCalendarJson(this.getAttribute('events'), null);
+    return /** @type {DateEvents} */ (wCalendarJson(this.getAttribute('events'), null));
   }
   set events(value) { this._eventsInput = value; this._refresh(); }
 
+  /** @returns {DateEventColor} */
   get eventColor() {
     if (this._eventColorInput !== undefined) return this._eventColorInput;
     const raw = this.getAttribute('event-color');
     if (raw == null) return 'primary';
-    return wCalendarJson(raw, raw);
+    return /** @type {DateEventColor} */ (wCalendarJson(raw, raw));
   }
   set eventColor(value) { this._eventColorInput = value; this._refresh(); }
 
-  get allowedDates() { return this._allowRule('allowed-dates', this._allowedDatesInput, false); }
+  /** @returns {DateRule} */
+  get allowedDates() { return /** @type {DateRule} */ (this._allowRule('allowed-dates', this._allowedDatesInput, false)); }
   set allowedDates(value) { this._allowedDatesInput = value; this._refresh(); }
 
-  get allowedMonths() { return this._allowRule('allowed-months', this._allowedMonthsInput, true); }
+  /** @returns {NumberRule} */
+  get allowedMonths() { return /** @type {NumberRule} */ (this._allowRule('allowed-months', this._allowedMonthsInput, true)); }
   set allowedMonths(value) { this._allowedMonthsInput = value; this._refresh(); }
 
-  get allowedYears() { return this._allowRule('allowed-years', this._allowedYearsInput, true); }
+  /** @returns {NumberRule} */
+  get allowedYears() { return /** @type {NumberRule} */ (this._allowRule('allowed-years', this._allowedYearsInput, true)); }
   set allowedYears(value) { this._allowedYearsInput = value; this._refresh(); }
 
   /* Attribute readers */
 
+  /**
+   * @param {string} name
+   * @param {number} fallback
+   */
   _num(name, fallback) {
     const raw = this.getAttribute(name);
     const value = Number(raw);
@@ -174,6 +197,11 @@ export class WDatePicker extends WElement {
     return raw === 'range' ? 'range' : 'multiple';
   }
 
+  /**
+   * @param {string} name
+   * @param {DateRule | NumberRule | undefined} override
+   * @param {boolean} numeric
+   */
   _allowRule(name, override, numeric) {
     if (override !== undefined) return override;
     const raw = this.getAttribute(name);
@@ -183,13 +211,14 @@ export class WDatePicker extends WElement {
 
   /* Selection state */
 
+  /** @returns {Date[]} */
   _selectedDates() {
     if (this.mode === 'single') {
       const d = wParseIsoDate(this.value);
       return d ? [d] : [];
     }
     if (this.mode === 'multiple') {
-      return this.value.split(',').map((s) => wParseIsoDate(s.trim())).filter(Boolean);
+      return /** @type {Date[]} */ (this.value.split(',').map((s) => wParseIsoDate(s.trim())).filter(Boolean));
     }
     const parts = this.value.split(',').map((s) => s.trim());
     const start = wParseIsoDate(parts[0] || '');
@@ -197,6 +226,7 @@ export class WDatePicker extends WElement {
     return start && end ? [start, end] : start ? [start] : [];
   }
 
+  /** @param {Date} date */
   _isSelected(date) {
     return this._selectedDates().some((d) => wIsSameDate(d, date));
   }
@@ -283,6 +313,7 @@ export class WDatePicker extends WElement {
       + '</div>';
   }
 
+  /** @param {'prev' | 'next'} direction */
   _navButton(direction) {
     const delta = direction === 'prev' ? -1 : 1;
     const icon = direction === 'prev' ? this.prevIcon : this.nextIcon;
@@ -290,6 +321,7 @@ export class WDatePicker extends WElement {
       + ` aria-label="${this._esc(this._navLabel(delta))}">${this._esc(icon)}</button>`;
   }
 
+  /** @param {string} body */
   _bodyTemplate(body) {
     const name = this._transitionName();
     return `<div class="w-date-picker-body${this._cls({ [`w-date-picker-body--transition-${name}`]: name })}"`
@@ -298,7 +330,7 @@ export class WDatePicker extends WElement {
   }
 
   _transitionName() {
-    const name = this._navDelta < 0 ? this.reverseTransition : this.transition;
+    const name = /** @type {number} */ (this._navDelta) < 0 ? this.reverseTransition : this.transition;
     return String(name || '').trim();
   }
 
@@ -312,6 +344,10 @@ export class WDatePicker extends WElement {
     return this._headerDate(dates[0], { weekday: 'short', month: 'short', day: 'numeric' });
   }
 
+  /**
+   * @param {Date} date
+   * @param {Intl.DateTimeFormatOptions} [options]
+   */
   _headerDate(date, options) {
     const format = this._attr('header-date-format', '');
     if (format) return wFormatDate(date, format);
@@ -331,6 +367,7 @@ export class WDatePicker extends WElement {
     return this._modalLabel();
   }
 
+  /** @param {number} delta */
   _navLabel(delta) {
     if (this.view === 'years') return delta < 0 ? 'Previous years' : 'Next years';
     if (this.view === 'months') return delta < 0 ? 'Previous year' : 'Next year';
@@ -378,6 +415,11 @@ export class WDatePicker extends WElement {
       .map((day) => WEEKDAY_LABELS[day]);
   }
 
+  /**
+   * @param {MonthRow} row
+   * @param {DateSpan | null} range
+   * @param {DateSpan | null} preview
+   */
   _rowTemplate(row, range, preview) {
     const number = wCalendarWeekNumber(row.weekStart, this.firstDayOfWeek, this.firstDayOfYear);
     const week = this.showWeek
@@ -387,12 +429,22 @@ export class WDatePicker extends WElement {
     return week + cells;
   }
 
+  /**
+   * @param {MonthCell} cell
+   * @param {DateSpan | null} range
+   * @param {DateSpan | null} preview
+   */
   _cellTemplate(cell, range, preview) {
     if (cell.type === 'spacer') return '<span class="w-date-picker-spacer"></span>';
     if (cell.type !== 'day') return '';
     return this._dayButton(cell, range, preview);
   }
 
+  /**
+   * @param {DayCell} cell
+   * @param {DateSpan | null} range
+   * @param {DateSpan | null} preview
+   */
   _dayButton(cell, range, preview) {
     const date = cell.date;
     const disabled = !this._dateAllowed(cell.iso, date);
@@ -409,10 +461,18 @@ export class WDatePicker extends WElement {
       + ` aria-selected="${selected}">${cell.day}${this._eventDots(cell.iso)}</button>`;
   }
 
+  /**
+   * @param {string} iso
+   * @param {Date} date
+   */
   _dateAllowed(iso, date) {
     return wDateInRange(date, this.min, this.max) && wAllowedBy(this.allowedDates, iso);
   }
 
+  /**
+   * @param {Date} date
+   * @param {DateSpan} range
+   */
   _rangeClasses(date, range) {
     const { start, end } = range;
     const isStart = wIsSameDate(date, start);
@@ -424,6 +484,10 @@ export class WDatePicker extends WElement {
     return classes;
   }
 
+  /**
+   * @param {Date} date
+   * @param {DateSpan} preview
+   */
   _previewClasses(date, preview) {
     if (wIsSameDate(date, preview.end)) return ['preview-end'];
     if (wIsSameDate(date, preview.start)) return [];
@@ -432,6 +496,7 @@ export class WDatePicker extends WElement {
 
   /* Event dots */
 
+  /** @param {string} iso */
   _eventEntry(iso) {
     const source = this.events;
     if (typeof source === 'function') return wCallSafe(source, iso);
@@ -440,6 +505,7 @@ export class WDatePicker extends WElement {
     return false;
   }
 
+  /** @param {string} iso */
   _eventColorEntry(iso) {
     const source = this.eventColor;
     if (typeof source === 'function') return wCallSafe(source, iso);
@@ -447,6 +513,7 @@ export class WDatePicker extends WElement {
     return source;
   }
 
+  /** @param {string} iso */
   _eventColors(iso) {
     const entry = this._eventEntry(iso);
     if (!entry) return [];
@@ -456,6 +523,7 @@ export class WDatePicker extends WElement {
     return fallback.length ? fallback : [wCalendarColor('primary')];
   }
 
+  /** @param {string} iso */
   _eventDots(iso) {
     const colors = this._eventColors(iso);
     if (!colors.length) return '';
@@ -474,6 +542,10 @@ export class WDatePicker extends WElement {
       + wGridRows(buttons, columns) + '</div>';
   }
 
+  /**
+   * @param {string} label
+   * @param {number} index
+   */
   _monthButton(label, index) {
     const selected = index + 1 === this.month;
     const disabled = !this._monthAllowed(index);
@@ -483,11 +555,16 @@ export class WDatePicker extends WElement {
       + `>${label}</button>`;
   }
 
+  /** @param {number} index */
   _monthAllowed(index) {
     if (!wAllowedBy(this.allowedMonths, index)) return false;
     return this._inMonthRange(this.year, index);
   }
 
+  /**
+   * @param {number} year
+   * @param {number} index
+   */
   _inMonthRange(year, index) {
     const min = this.min;
     const max = this.max;
@@ -508,6 +585,7 @@ export class WDatePicker extends WElement {
     return Array.from({ length: 12 }, (_, index) => start + index);
   }
 
+  /** @param {number} year */
   _yearButton(year) {
     const selected = year === this.year;
     const disabled = !this._yearAllowed(year);
@@ -517,6 +595,7 @@ export class WDatePicker extends WElement {
       + `>${year}</button>`;
   }
 
+  /** @param {number} year */
   _yearAllowed(year) {
     if (!wAllowedBy(this.allowedYears, year)) return false;
     const min = this.min;
@@ -566,6 +645,7 @@ export class WDatePicker extends WElement {
     else this._cycleView();
   }
 
+  /** @param {string} view */
   _toggleView(view) {
     this._setView(this.view === view ? 'date' : view);
   }
@@ -575,6 +655,7 @@ export class WDatePicker extends WElement {
     this._setView(next);
   }
 
+  /** @param {string} view */
   _setView(view) {
     this._silentSet('view', view);
     if (this.hasAttribute('view-mode')) this._silentSet('view-mode', this._viewModeFor(view));
@@ -582,11 +663,13 @@ export class WDatePicker extends WElement {
     this._events();
   }
 
+  /** @param {string} view */
   _viewModeFor(view) {
     if (view === 'years') return 'year';
     return view === 'months' ? 'months' : 'month';
   }
 
+  /** @param {number} month */
   _selectMonth(month) {
     if (!this._monthAllowed(month - 1)) return;
     this._silentSet('month', month);
@@ -594,6 +677,7 @@ export class WDatePicker extends WElement {
     this._emit('change', { month, year: this.year, view: 'date' });
   }
 
+  /** @param {number} year */
   _selectYear(year) {
     if (!this._yearAllowed(year)) return;
     this._silentSet('year', year);
@@ -601,6 +685,7 @@ export class WDatePicker extends WElement {
     this._emit('change', { month: this.month, year, view: 'months' });
   }
 
+  /** @param {number} delta */
   _shiftView(delta) {
     this._navDelta = delta;
     if (this.view === 'years') {
@@ -617,6 +702,10 @@ export class WDatePicker extends WElement {
     this._emit('change', { month: this.month, year: this.year, view: this.view });
   }
 
+  /**
+   * @param {KeyboardEvent} event
+   * @param {Element} button
+   */
   _onDayKeyDown(event, button) {
     const current = wParseIsoDate(button.getAttribute('data-date'));
     if (!current) return;
@@ -625,7 +714,7 @@ export class WDatePicker extends WElement {
       this._select(current);
       return;
     }
-    const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 }[event.key];
+    const delta = /** @type {Record<string, number>} */ ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 })[event.key];
     if (!delta) return;
     event.preventDefault();
     const next = new Date(current);
@@ -633,6 +722,10 @@ export class WDatePicker extends WElement {
     this._focusDate(next, delta);
   }
 
+  /**
+   * @param {Date} next
+   * @param {number} delta
+   */
   _focusDate(next, delta) {
     const nextIso = wIsoDate(next);
     let nextButton = this._q(`[data-date="${nextIso}"]`);
@@ -648,6 +741,7 @@ export class WDatePicker extends WElement {
     if (nextButton) nextButton.focus();
   }
 
+  /** @param {string | null} iso */
   _setPreview(iso) {
     if (this.mode !== 'range' || this._selectedDates().length !== 1) return;
     if (this._attr('preview-value', '') === iso) return;
@@ -665,6 +759,7 @@ export class WDatePicker extends WElement {
     });
   }
 
+  /** @param {Date} date */
   _select(date) {
     if (!this._dateAllowed(wIsoDate(date), date)) return;
     const nextValue = this._nextValue(date);
@@ -675,12 +770,14 @@ export class WDatePicker extends WElement {
     this._emit('change', { value: nextValue });
   }
 
+  /** @param {Date} date */
   _nextValue(date) {
     if (this.mode === 'single') return wIsoDate(date);
     if (this.mode === 'multiple') return this._nextMultiple(date);
     return this._nextRange(date);
   }
 
+  /** @param {Date} date */
   _nextMultiple(date) {
     const dates = this._selectedDates();
     const index = dates.findIndex((d) => wIsSameDate(d, date));
@@ -690,6 +787,7 @@ export class WDatePicker extends WElement {
     return dates.map(wIsoDate).join(',');
   }
 
+  /** @param {Date} date */
   _nextRange(date) {
     const dates = this._selectedDates();
     if (dates.length === 0 || dates.length === 2) return wIsoDate(date);

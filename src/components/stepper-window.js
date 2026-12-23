@@ -5,7 +5,7 @@
 
 import './window.js';
 
-class WStepperWindow extends customElements.get('w-window') {}
+class WStepperWindow extends /** @type {{ new (): HTMLElement }} */ (customElements.get('w-window')) {}
 
 if (!customElements.get('w-stepper-window')) {
   customElements.define('w-stepper-window', WStepperWindow);

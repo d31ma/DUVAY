@@ -5,7 +5,7 @@
 
 import './otp.js';
 
-class WOtpInput extends customElements.get('w-otp') {}
+class WOtpInput extends /** @type {CustomElementConstructor} */ (customElements.get('w-otp')) {}
 
 if (!customElements.get('w-otp-input')) {
   customElements.define('w-otp-input', WOtpInput);

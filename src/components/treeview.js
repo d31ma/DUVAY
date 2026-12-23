@@ -55,6 +55,10 @@
  *   change - fires when activated, selected, opened, or navigation-index changes
  */
 
+/** @typedef {{ title: string, value: string, children: TreeNode[], raw: unknown, disabled: boolean, loading: boolean }} TreeNode */
+/** @typedef {{ opened: Set<string>, selected: Set<string>, activated: Set<string> }} TreeCtx */
+/** @typedef {{ tree: Element, rows: HTMLElement[], index: number, li: Element | null, node: TreeNode | null }} KeyState */
+/** @type {Record<string, '_keyNext' | '_keyPrevious' | '_keyFirst' | '_keyLast' | '_keyExpand' | '_keyCollapse' | '_keyActivate'>} */
 const TREEVIEW_KEYS = {
   ArrowDown: '_keyNext',
   ArrowUp: '_keyPrevious',
@@ -211,18 +215,31 @@ export class WTreeview extends WElement {
     return ` style="${vars.map(([name, value]) => `${name}: ${this._esc(value)}`).join('; ')}"`;
   }
 
+  /** @param {string} value */
   _size(value) {
     if (!value) return '';
     return /^-?\d+(\.\d+)?$/.test(String(value)) ? String(value) + 'px' : String(value);
   }
 
   /* ── Markup ───────────────────────────────────────────────────────────── */
+  /**
+   * @param {TreeNode[]} nodes
+   * @param {TreeCtx} ctx
+   * @param {number} level
+   * @returns {string}
+   */
   _treeHtml(nodes, ctx, level) {
     const groupRole = level === 1 ? ' role="presentation"' : ' role="group"';
     const rows = nodes.map((node) => this._nodeHtml(node, ctx, level)).join('');
     return `<ul class="w-treeview-list"${groupRole}>${rows}</ul>`;
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {TreeCtx} ctx
+   * @param {number} level
+   * @returns {string}
+   */
   _nodeHtml(node, ctx, level) {
     const open = this._isOpen(node, ctx.opened);
     const active = ctx.activated.has(node.value);
@@ -236,15 +253,30 @@ export class WTreeview extends WElement {
       + '</li>';
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {Set<string>} opened
+   */
   _isOpen(node, opened) {
     return this.openAll || this._filtering || opened.has(node.value);
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {TreeCtx} ctx
+   * @param {boolean} active
+   */
   _selectedAttr(node, ctx, active) {
     if (!this.selectable) return active ? ' aria-selected="true"' : '';
     return ` aria-selected="${this._nodeState(node, ctx.selected) === 'true'}"`;
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {TreeCtx} ctx
+   * @param {boolean} active
+   * @param {boolean} hasChildren
+   */
   _rowHtml(node, ctx, active, hasChildren) {
     const disabled = node.disabled ? ' aria-disabled="true"' : '';
     return `<div class="${this._rowClass(active)}"${disabled} tabindex="-1">`
@@ -254,11 +286,16 @@ export class WTreeview extends WElement {
       + '</div>';
   }
 
+  /** @param {boolean} active */
   _rowClass(active) {
     if (!active) return 'w-treeview-row';
     return 'w-treeview-row active' + (this.activeClass ? ' ' + this._classList(this.activeClass) : '');
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {boolean} hasChildren
+   */
   _toggleHtml(node, hasChildren) {
     if (this.hideActions) return '<span class="w-treeview-leaf" aria-hidden="true"></span>';
     if (node.loading) {
@@ -268,6 +305,10 @@ export class WTreeview extends WElement {
     return `<button class="w-treeview-toggle" type="button" tabindex="-1" aria-label="Toggle ${this._esc(node.title)}">${this._esc(this.expandIcon)}</button>`;
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {Set<string>} selected
+   */
   _checkboxHtml(node, selected) {
     if (!this.selectable) return '';
     const state = this._nodeState(node, selected);
@@ -275,6 +316,7 @@ export class WTreeview extends WElement {
       + `${this._esc(this._stateIcon(state))}</span>`;
   }
 
+  /** @param {string} state */
   _stateIcon(state) {
     if (state === 'true') return this._attr('true-icon', '');
     if (state === 'mixed') return this._attr('indeterminate-icon', '');
@@ -282,20 +324,33 @@ export class WTreeview extends WElement {
   }
 
   /* ── Filtering ────────────────────────────────────────────────────────── */
+  /**
+   * @param {TreeNode[]} nodes
+   * @returns {TreeNode[]}
+   */
   _applyFilter(nodes) {
     const needle = this.noFilter ? '' : String(this.search || '').trim().toLowerCase();
     this._filtering = !!needle;
     if (!needle) return nodes;
-    return nodes.map((node) => this._filterNode(node, needle)).filter(Boolean);
+    return /** @type {TreeNode[]} */ (nodes.map((node) => this._filterNode(node, needle)).filter(Boolean));
   }
 
   // A hit keeps the whole branch; a miss survives only through matching children.
+  /**
+   * @param {TreeNode} node
+   * @param {string} needle
+   * @returns {TreeNode | null}
+   */
   _filterNode(node, needle) {
     if (this._matches(node, needle)) return node;
-    const kids = node.children.map((child) => this._filterNode(child, needle)).filter(Boolean);
+    const kids = /** @type {TreeNode[]} */ (node.children.map((child) => this._filterNode(child, needle)).filter(Boolean));
     return kids.length ? { ...node, children: kids } : null;
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {string} needle
+   */
   _matches(node, needle) {
     const keys = this.filterKeys;
     if (!keys.length) return String(node.title).toLowerCase().includes(needle);
@@ -303,8 +358,13 @@ export class WTreeview extends WElement {
     return TREEVIEW_ALL_MODES.includes(this.filterMode) ? hits.every(Boolean) : hits.some(Boolean);
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {string} key
+   * @param {string} needle
+   */
   _fieldHit(node, key, needle) {
-    const source = node.raw && typeof node.raw === 'object' ? node.raw : null;
+    const source = node.raw && typeof node.raw === 'object' ? /** @type {Record<string, unknown>} */ (node.raw) : null;
     const raw = source ? source[key] : null;
     const value = raw ?? (key === this.itemTitleKey ? node.title : '');
     return String(value ?? '').toLowerCase().includes(needle);
@@ -328,6 +388,10 @@ export class WTreeview extends WElement {
     this._roveTabIndex(tree);
   }
 
+  /**
+   * @param {Event} event
+   * @param {Element} tree
+   */
   _clickedRow(event, tree) {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return null;
@@ -337,6 +401,10 @@ export class WTreeview extends WElement {
     return node ? { target, li, node } : null;
   }
 
+  /**
+   * @param {Event} event
+   * @param {Element} tree
+   */
   _onClick(event, tree) {
     const row = this._clickedRow(event, tree);
     if (!row) return;
@@ -351,6 +419,10 @@ export class WTreeview extends WElement {
   }
 
   /* ── Open / collapse ──────────────────────────────────────────────────── */
+  /**
+   * @param {Element} li
+   * @param {TreeNode} node
+   */
   _toggleOpen(li, node) {
     const open = !li.classList.contains('open');
     li.classList.toggle('open', open);
@@ -365,6 +437,7 @@ export class WTreeview extends WElement {
 
   // `items-registration="props"` mounts/unmounts branches, so the row markup has
   // to be rebuilt; focus is restored onto the row the user was standing on.
+  /** @param {TreeNode} node */
   _refresh(node) {
     const hadFocus = this.contains(document.activeElement);
     this._render();
@@ -374,10 +447,14 @@ export class WTreeview extends WElement {
     if (row) { this._roveTo(row); row.focus(); }
   }
 
+  /**
+   * @param {string} value
+   * @returns {HTMLElement | null}
+   */
   _rowFor(value) {
     const li = Array.from(this.querySelectorAll('.w-treeview-node'))
       .find((el) => el.getAttribute('data-value') === value);
-    return li ? li.querySelector(':scope > .w-treeview-row') : null;
+    return li ? /** @type {HTMLElement | null} */ (li.querySelector(':scope > .w-treeview-row')) : null;
   }
 
   /* ── Activation ───────────────────────────────────────────────────────── */
@@ -388,12 +465,14 @@ export class WTreeview extends WElement {
   }
 
   // The `leaf` strategies refuse to activate a branch row.
+  /** @param {TreeNode} node */
   _canActivate(node) {
     const strategy = this.activeStrategy;
     if (strategy !== 'leaf' && strategy !== 'single-leaf') return true;
     return node.children.length === 0;
   }
 
+  /** @param {TreeNode} node */
   _nextActivated(node) {
     const current = this.activatedValues;
     const next = this._multiActive()
@@ -403,6 +482,7 @@ export class WTreeview extends WElement {
     return next;
   }
 
+  /** @param {TreeNode} node */
   _activate(node) {
     const activated = this._nextActivated(node);
     if (!activated) return;
@@ -415,11 +495,12 @@ export class WTreeview extends WElement {
     });
   }
 
+  /** @param {Set<string>} activated */
   _syncActivated(activated) {
     const extra = this.activeClass ? this._classList(this.activeClass).split(' ') : [];
     this.querySelectorAll('.w-treeview-node').forEach((li) => {
-      const on = activated.has(li.getAttribute('data-value'));
-      const row = li.querySelector(':scope > .w-treeview-row');
+      const on = activated.has(/** @type {string} */ (li.getAttribute('data-value')));
+      const row = /** @type {Element} */ (li.querySelector(':scope > .w-treeview-row'));
       row.classList.toggle('active', on);
       extra.forEach((name) => row.classList.toggle(name, on));
       if (!this.selectable) li.setAttribute('aria-selected', String(on));
@@ -427,6 +508,7 @@ export class WTreeview extends WElement {
   }
 
   /* ── Selection (with cascade + indeterminate) ─────────────────────────── */
+  /** @param {TreeNode} node */
   _nextSelected(node) {
     const selected = new Set(this.selectedValues);
     if (this.selectStrategy === 'independent') {
@@ -436,10 +518,11 @@ export class WTreeview extends WElement {
     const targets = this.selectStrategy === 'classic' ? this._descendants(node) : this._leaves(node);
     const allOn = targets.every((value) => selected.has(value));
     targets.forEach((value) => (allOn ? selected.delete(value) : selected.add(value)));
-    if (this.selectStrategy === 'classic') this._normalizeClassic(this._tree, selected);
+    if (this.selectStrategy === 'classic') this._normalizeClassic(/** @type {TreeNode[]} */ (this._tree), selected);
     return selected;
   }
 
+  /** @param {TreeNode} node */
   _toggleSelect(node) {
     const selected = this._nextSelected(node);
     if (this.mandatory && !selected.size) return;
@@ -449,6 +532,7 @@ export class WTreeview extends WElement {
     this._emit('change', { value: this._outList(list), name: 'selected', id: node.value });
   }
 
+  /** @param {Set<string>} selected */
   _syncSelected(selected) {
     this.querySelectorAll('.w-treeview-node').forEach((li) => {
       const node = this._nodeByValue(li.getAttribute('data-value'));
@@ -463,6 +547,10 @@ export class WTreeview extends WElement {
     });
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {Set<string>} selected
+   */
   _nodeState(node, selected) {
     if (this.selectStrategy === 'independent') return selected.has(node.value) ? 'true' : 'false';
     const leaves = this._leaves(node);
@@ -471,6 +559,10 @@ export class WTreeview extends WElement {
     return on === leaves.length ? 'true' : 'mixed';
   }
 
+  /**
+   * @param {TreeNode[]} nodes
+   * @param {Set<string>} selected
+   */
   _normalizeClassic(nodes, selected) {
     nodes.forEach((node) => {
       if (!node.children.length) return;
@@ -480,12 +572,20 @@ export class WTreeview extends WElement {
     });
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {string[]} [out]
+   */
   _leaves(node, out = []) {
     if (!node.children.length) out.push(node.value);
     else node.children.forEach((child) => this._leaves(child, out));
     return out;
   }
 
+  /**
+   * @param {TreeNode} node
+   * @param {string[]} [out]
+   */
   _descendants(node, out = []) {
     out.push(node.value);
     node.children.forEach((child) => this._descendants(child, out));
@@ -493,17 +593,23 @@ export class WTreeview extends WElement {
   }
 
   /* ── Emitted payloads ─────────────────────────────────────────────────── */
+  /** @param {string} value */
   _out(value) {
     if (!this.returnObject) return value;
     const node = this._nodeByValue(value);
     return node ? node.raw : value;
   }
 
+  /** @param {string[]} values */
   _outList(values) {
     return values.map((value) => this._out(value));
   }
 
   /* ── Keyboard navigation ──────────────────────────────────────────────── */
+  /**
+   * @param {KeyboardEvent} event
+   * @param {Element} tree
+   */
   _onKeydown(event, tree) {
     const action = TREEVIEW_KEYS[event.key];
     if (!action) return;
@@ -519,11 +625,13 @@ export class WTreeview extends WElement {
     });
   }
 
+  /** @param {HTMLElement[]} rows */
   _cursorIndex(rows) {
     if (this.trackMode) return Math.min(this.navigationIndex, rows.length - 1);
-    return rows.indexOf(document.activeElement);
+    return rows.indexOf(/** @type {HTMLElement} */ (document.activeElement));
   }
 
+  /** @param {HTMLElement[]} rows */
   _focusedNode(rows) {
     if (this.trackMode) {
       const row = rows[this._cursorIndex(rows)];
@@ -533,34 +641,58 @@ export class WTreeview extends WElement {
     return active && active.closest ? active.closest('.w-treeview-node') : null;
   }
 
+  /**
+   * @param {Event} event
+   * @param {KeyState} state
+   */
   _keyNext(event, { rows, index }) {
     event.preventDefault();
     this._focusRow(rows, index < 0 ? 0 : Math.min(index + 1, rows.length - 1));
   }
 
+  /**
+   * @param {Event} event
+   * @param {KeyState} state
+   */
   _keyPrevious(event, { rows, index }) {
     event.preventDefault();
     this._focusRow(rows, index <= 0 ? 0 : index - 1);
   }
 
+  /**
+   * @param {Event} event
+   * @param {KeyState} state
+   */
   _keyFirst(event, { rows }) {
     event.preventDefault();
     this._focusRow(rows, 0);
   }
 
+  /**
+   * @param {Event} event
+   * @param {KeyState} state
+   */
   _keyLast(event, { rows }) {
     event.preventDefault();
     this._focusRow(rows, rows.length - 1);
   }
 
+  /**
+   * @param {Event} event
+   * @param {KeyState} state
+   */
   _keyExpand(event, { tree, li, node }) {
     if (!li || !node || !node.children.length) return;
     event.preventDefault();
     if (!li.classList.contains('open')) { this._toggleOpen(li, node); return; }
     const rows = this._visibleRows(tree);
-    this._focusRow(rows, rows.indexOf(li.querySelector(':scope > .w-treeview-row')) + 1);
+    this._focusRow(rows, rows.indexOf(/** @type {HTMLElement} */ (li.querySelector(':scope > .w-treeview-row'))) + 1);
   }
 
+  /**
+   * @param {Event} event
+   * @param {KeyState} state
+   */
   _keyCollapse(event, { tree, li, node }) {
     if (!li || !node) return;
     event.preventDefault();
@@ -568,9 +700,13 @@ export class WTreeview extends WElement {
     const parent = li.parentElement ? li.parentElement.closest('.w-treeview-node') : null;
     if (!parent) return;
     const rows = this._visibleRows(tree);
-    this._focusRow(rows, rows.indexOf(parent.querySelector(':scope > .w-treeview-row')));
+    this._focusRow(rows, rows.indexOf(/** @type {HTMLElement} */ (parent.querySelector(':scope > .w-treeview-row'))));
   }
 
+  /**
+   * @param {KeyboardEvent} event
+   * @param {KeyState} state
+   */
   _keyActivate(event, { li, node }) {
     if (!node || this.disabled || node.disabled) return;
     // `filterable` hands [space] back to the text input that owns the tree.
@@ -578,14 +714,22 @@ export class WTreeview extends WElement {
     event.preventDefault();
     if (this.selectable) this._toggleSelect(node);
     else if (this.activatable && this._canActivate(node)) this._activate(node);
-    else if (node.children.length) this._toggleOpen(li, node);
+    else if (node.children.length) this._toggleOpen(/** @type {Element} */ (li), node);
   }
 
+  /**
+   * @param {Element} tree
+   * @returns {HTMLElement[]}
+   */
   _visibleRows(tree) {
-    return Array.from(tree.querySelectorAll('.w-treeview-row')).filter((row) =>
+    return Array.from(/** @type {NodeListOf<HTMLElement>} */ (tree.querySelectorAll('.w-treeview-row'))).filter((row) =>
       row.offsetParent !== null || row.getClientRects().length > 0);
   }
 
+  /**
+   * @param {HTMLElement[]} rows
+   * @param {number} index
+   */
   _focusRow(rows, index) {
     const bounded = Math.max(0, Math.min(index, rows.length - 1));
     const row = rows[bounded];
@@ -596,6 +740,10 @@ export class WTreeview extends WElement {
   }
 
   // Track mode: the cursor is a class + aria-activedescendant, never DOM focus.
+  /**
+   * @param {number} index
+   * @param {Element} row
+   */
   _trackTo(index, row) {
     const tree = this._q('.w-treeview');
     this._clearTrack();
@@ -611,12 +759,14 @@ export class WTreeview extends WElement {
       .forEach((el) => el.classList.remove('w-treeview-row--focused'));
   }
 
+  /** @param {Element} tree */
   _roveTabIndex(tree) {
     if (this.trackMode) { this._syncTrack(tree); return; }
     const first = tree.querySelector('.w-treeview-row');
     if (first) this._roveTo(first);
   }
 
+  /** @param {Element} tree */
   _syncTrack(tree) {
     const rows = this._visibleRows(tree);
     rows.forEach((row, index) => { row.id = `${this._uid()}-row-${index}`; });
@@ -635,14 +785,17 @@ export class WTreeview extends WElement {
     return this._wUid;
   }
 
+  /** @param {Element} row */
   _roveTo(row) {
     this.querySelectorAll('.w-treeview-row').forEach((el) => el.setAttribute('tabindex', '-1'));
     row.setAttribute('tabindex', '0');
   }
 
   /* ── Parsing ──────────────────────────────────────────────────────────── */
+  /** @param {string | null} value */
   _nodeByValue(value) {
     if (value == null) return null;
+    /** @type {(nodes: TreeNode[]) => TreeNode | null} */
     const walk = (nodes) => {
       for (const node of nodes) {
         if (node.value === value) return node;
@@ -654,6 +807,10 @@ export class WTreeview extends WElement {
     return walk(this._tree || []);
   }
 
+  /**
+   * @param {unknown} raw
+   * @returns {TreeNode[]}
+   */
   _parseItems(raw) {
     if (!raw) return [];
     const text = String(raw).trim();
@@ -663,13 +820,17 @@ export class WTreeview extends WElement {
       if (parsed.length && parsed.every((item) => typeof item === 'string' && item.includes('>'))) {
         return this._fromPaths(parsed);
       }
-      return parsed.map((item) => this._normalize(item)).filter(Boolean);
+      return /** @type {TreeNode[]} */ (parsed.map((item) => this._normalize(item)).filter(Boolean));
     }
     const list = text.replace(/^\[|\]$/g, '').split(text.includes(';') ? ';' : ',').map((part) => part.trim()).filter(Boolean);
     if (list.some((item) => item.includes('>'))) return this._fromPaths(list);
-    return list.map((item) => this._normalize(item)).filter(Boolean);
+    return /** @type {TreeNode[]} */ (list.map((item) => this._normalize(item)).filter(Boolean));
   }
 
+  /**
+   * @param {string | number | Record<string, unknown> | null | undefined} item
+   * @returns {TreeNode | null}
+   */
   _normalize(item) {
     if (item == null) return null;
     if (typeof item !== 'object') {
@@ -679,13 +840,20 @@ export class WTreeview extends WElement {
     const title = item[this.itemTitleKey] ?? item.title ?? '';
     const value = String(item[this.itemValueKey] ?? item.value ?? title);
     const rawChildren = item[this.itemChildrenKey] || item.children || [];
-    const children = Array.isArray(rawChildren) ? rawChildren.map((child) => this._normalize(child)).filter(Boolean) : [];
+    const children = Array.isArray(rawChildren) ? /** @type {TreeNode[]} */ (rawChildren.map((child) => this._normalize(child)).filter(Boolean)) : [];
     return this._node(String(title), value, children, item);
   }
 
   // `raw` is what `return-object` hands back; `loading` drives the busy glyph.
+  /**
+   * @param {string} title
+   * @param {string} value
+   * @param {TreeNode[]} children
+   * @param {unknown} raw
+   * @returns {TreeNode}
+   */
   _node(title, value, children, raw) {
-    const source = raw && typeof raw === 'object' ? raw : null;
+    const source = raw && typeof raw === 'object' ? /** @type {{ disabled?: unknown, loading?: unknown }} */ (raw) : null;
     return {
       title,
       value,
@@ -696,7 +864,12 @@ export class WTreeview extends WElement {
     };
   }
 
+  /**
+   * @param {unknown[]} paths
+   * @returns {TreeNode[]}
+   */
   _fromPaths(paths) {
+    /** @type {TreeNode[]} */
     const root = [];
     paths.forEach((path) => {
       const parts = String(path).split('>').map((part) => part.trim()).filter(Boolean);
@@ -712,6 +885,10 @@ export class WTreeview extends WElement {
     return root;
   }
 
+  /**
+   * @param {unknown} value
+   * @returns {string[]}
+   */
   _readValues(value) {
     if (Array.isArray(value)) return value.map(String);
     if (!value) return [];
@@ -723,25 +900,32 @@ export class WTreeview extends WElement {
     return text.split(',').map((part) => part.trim()).filter(Boolean);
   }
 
+  /**
+   * @param {string[]} values
+   * @param {string} value
+   */
   _toggleArray(values, value) {
     return values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value];
   }
 
+  /** @param {unknown} value */
   _classToken(value) {
     return String(value).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
   }
 
+  /** @param {unknown} value */
   _classList(value) {
     return String(value).split(/\s+/).map((entry) => this._classToken(entry)).filter(Boolean).join(' ');
   }
 
+  /** @param {string} text */
   _parseStructuredValue(text) {
     try {
       return JSON.parse(text);
     } catch (_) {
       if (!text.includes("'")) return null;
       try {
-        const normalized = text.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (_, value) => JSON.stringify(value.replace(/\\'/g, "'")));
+        const normalized = text.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, /** @param {string} _ @param {string} value */ (_, value) => JSON.stringify(value.replace(/\\'/g, "'")));
         return JSON.parse(normalized);
       } catch (_) {
         return null;

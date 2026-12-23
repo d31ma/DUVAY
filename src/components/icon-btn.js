@@ -26,6 +26,7 @@ import { wRows, wFields } from './utils.js';
 
 // Glyph scale for `icon-size="small"` and friends. Button sizes live in CSS
 // (.w-icon-btn--<size>), so only the named glyph sizes need a table here.
+/** @type {Record<string, string>} */
 const W_ICON_GLYPHS = {
   'x-small': '0.875rem', xs: '0.875rem',
   small: '1rem', sm: '1rem',
@@ -35,6 +36,7 @@ const W_ICON_GLYPHS = {
 };
 
 /* A bare number is pixels; anything else is already a CSS length. */
+/** @param {unknown} value */
 function wLength(value) {
   const raw = String(value ?? '').trim();
   return /^-?\d+(\.\d+)?$/.test(raw) ? raw + 'px' : raw;
@@ -42,6 +44,7 @@ function wLength(value) {
 
 /* A bare word resolves to the matching design token; anything else is used
    verbatim as a CSS colour. */
+/** @param {string} value */
 function wColor(value) {
   const raw = String(value || '').trim();
   if (!raw) return '';
@@ -81,6 +84,7 @@ export class WIconBtn extends WBtn {
     });
   }
 
+  /** @param {boolean} [link] */
   _extraAttrs(link) {
     return {
       type: link ? '' : 'button',
@@ -102,10 +106,12 @@ export class WIconBtn extends WBtn {
     ].filter(Boolean);
   }
 
+  /** @param {string} name @param {string} value */
   _decl(name, value) { return value ? `${name}: ${value}` : ''; }
 
   // `sizes` / `icon-sizes` are tuple lists — wRows/wFields accept both the
   // "name|value,name|value" shorthand and the JSON array of pairs.
+  /** @param {string} attr @param {string} key */
   _tableValue(attr, key) {
     if (!key) return '';
     const pairs = wRows(this.getAttribute(attr)).map((row) => wFields(row));

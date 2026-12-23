@@ -26,6 +26,8 @@
  * validate() hook if JS validators beyond the platform's are ever needed.
  */
 
+/** @typedef {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} FormControl */
+/** @typedef {{ id: string, errorMessages: string[] }} FieldError */
 export class WForm extends WElement {
   static attrs = ['fast-fail', 'validate-on'];
 
@@ -59,6 +61,7 @@ export class WForm extends WElement {
   /* ── Public API (mirrors v-form's exposed ref) ─────────────────────────── */
 
   validate() {
+    /** @type {FieldError[]} */
     const errors = [];
     let valid = true;
 
@@ -84,22 +87,29 @@ export class WForm extends WElement {
 
   resetValidation() {
     this._fields().forEach((el) => this._mark(el, null));
+    /** @type {FieldError[]} */
     this._errors = [];
     this._setValidity(null);
   }
 
   /* ── Internals ─────────────────────────────────────────────────────────── */
 
+  /** @returns {FormControl[]} */
   _fields() {
     // willValidate is false for disabled controls, buttons, fieldsets, etc.
-    return Array.from(this.querySelectorAll('input, select, textarea'))
+    return Array.from(/** @type {NodeListOf<FormControl>} */ (this.querySelectorAll('input, select, textarea')))
       .filter((el) => el.willValidate);
   }
 
+  /**
+   * @param {FormControl} el
+   * @param {number} i
+   */
   _fieldId(el, i) {
     return el.name || el.id || ('field-' + i);
   }
 
+  /** @param {Event} event */
   _onSubmit(event) {
     if (event.target === this) return;
     event.stopImmediatePropagation();
@@ -115,9 +125,13 @@ export class WForm extends WElement {
     event.preventDefault();
   }
 
+  /**
+   * @param {Event} event
+   * @param {string} kind
+   */
   _onFieldEvent(event, kind) {
     if (!this.validateOn.split(/\s+/).includes(kind)) return;
-    const el = event.target;
+    const el = /** @type {FormControl} */ (event.target);
     if (!el || !this._fields().includes(el)) return;
     this._mark(el, el.validity.valid);
     this._refreshValidity();
@@ -133,6 +147,10 @@ export class WForm extends WElement {
   }
 
   // ok === true: valid, false: invalid, null: cleared.
+  /**
+   * @param {Element} el
+   * @param {boolean | null} ok
+   */
   _mark(el, ok) {
     if (ok === null) {
       el.removeAttribute('aria-invalid');
@@ -146,8 +164,10 @@ export class WForm extends WElement {
     if (field) field.classList.toggle('w-field-error', ok === false);
   }
 
+  /** @param {boolean | null} value */
   _setValidity(value) {
     if (this._validity === value) return;
+    /** @type {boolean | null | undefined} */
     this._validity = value;
     this._silentSet('value', value === null ? null : (value ? 'true' : 'false'));
     this._emit('change', { value });
@@ -161,12 +181,17 @@ export class WForm extends WElement {
   _applyState() {
     const dis = this.isDisabled;
     const ro = this.isReadonly;
-    this.querySelectorAll('input, select, textarea, button').forEach((el) => {
+    /** @type {NodeListOf<HTMLElement & { disabled?: boolean, readOnly?: boolean }>} */ (this.querySelectorAll('input, select, textarea, button')).forEach((el) => {
       this._cascade(el, 'disabled', dis);
       if ('readOnly' in el) this._cascade(el, 'readOnly', ro);
     });
   }
 
+  /**
+   * @param {HTMLElement & { disabled?: boolean, readOnly?: boolean }} el
+   * @param {'disabled' | 'readOnly'} prop
+   * @param {boolean} on
+   */
   _cascade(el, prop, on) {
     const flag = 'wForm' + prop;
     if (on) {

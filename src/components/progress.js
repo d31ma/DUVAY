@@ -49,6 +49,9 @@
 import { wBoolAttr, wClamp, wSetValue } from './utils.js';
 import { wCssLength, wSafeColor } from './field-utils.js';
 
+/** @typedef {{value: number, max: number, percent: number}} ProgressContext */
+/** @typedef {Window & typeof globalThis & {WMotion: {tween: (element: Element, options: {from: number, to: number, property: string, duration: number, format?: string}) => unknown}}} MotionWindow */
+
 export class WProgress extends WElement {
 
   static attrs = [
@@ -137,6 +140,7 @@ export class WProgress extends WElement {
     }, this._chunkStyles()));
   }
 
+  /** @param {Record<string, unknown>} map */
   _styleAttr(map) {
     const pairs = Object.keys(map).filter((name) => map[name] !== '' && map[name] != null);
     if (!pairs.length) return '';
@@ -178,6 +182,7 @@ export class WProgress extends WElement {
     return `<div class="w-progress-content">${label ? `<span>${this._esc(label)}</span>` : ''}${value ? `<strong>${this._esc(value)}</strong>` : ''}</div>`;
   }
 
+  /** @returns {string | ((context: ProgressContext) => unknown)} */
   get valueFormat() { return this._valueFormatInput !== undefined ? this._valueFormatInput : this._attr('value-format', ''); }
   set valueFormat(value) { this._valueFormatInput = value; if (this._rendered) { this._render(); this._events(); } }
 
@@ -238,25 +243,29 @@ export class WProgress extends WElement {
     return loc === 'top' || loc === 'bottom' ? loc : '';
   }
 
+  /** @param {unknown} value */
   _resolveSize(value) {
     const raw = String(value || '').trim().toLowerCase();
     if (!raw) return '';
-    if (this.constructor.sizes[raw]) return this.constructor.sizes[raw];
+    if (/** @type {typeof WProgress} */ (this.constructor).sizes[/** @type {keyof typeof WProgress.sizes} */ (raw)]) return /** @type {typeof WProgress} */ (this.constructor).sizes[/** @type {keyof typeof WProgress.sizes} */ (raw)];
     return /^\d+(\.\d+)?$/.test(raw) ? raw : '';
   }
 
+  /** @param {unknown} value */
   _color(value) {
     const t = String(value || '').trim().toLowerCase();
     if (!t) return '';
     if (t === 'surface') return 'var(--w-surface-container-high)';
-    if (this.constructor.tokens.includes(t)) return `var(--w-${t})`;
+    if (/** @type {typeof WProgress} */ (this.constructor).tokens.includes(t)) return `var(--w-${t})`;
     return wSafeColor(value);
   }
 
+  /** @param {unknown} value */
   _cssLength(value) {
     return wCssLength(value);
   }
 
+  /** @param {unknown} value */
   _opacity(value) {
     const raw = String(value == null ? '' : value).trim();
     if (!/^(?:0|1|0?\.\d+|1\.0+)$/.test(raw)) return '';
@@ -264,6 +273,10 @@ export class WProgress extends WElement {
     return number >= 0 && number <= 1 ? String(number) : '';
   }
 
+  /**
+   * @param {unknown} value
+   * @param {{min?: number}} [options]
+   */
   _number(value, { min = -Infinity } = {}) {
     const raw = String(value == null ? '' : value).trim();
     if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(raw)) return '';
@@ -273,6 +286,7 @@ export class WProgress extends WElement {
 
   _pct() { return this._pctOf(this.value); }
 
+  /** @param {number} v */
   _pctOf(v) {
     const max = this.max || 100;
     if (max <= 0) return 0;
@@ -285,18 +299,18 @@ export class WProgress extends WElement {
 
   _events() {
     this._bindClickable();
-    if (!this.tween || this.indeterminate || !window.WMotion) return;
+    if (!this.tween || this.indeterminate || !/** @type {MotionWindow} */ (window).WMotion) return;
     if (this.variant === 'circular') {
       const fill = this._q('.w-progress-fill');
       if (!fill) return;
       const radius = 20;
       const circumference = 2 * Math.PI * radius;
       const to = circumference - (this._pct() / 100) * circumference;
-      window.WMotion.tween(fill, { from: circumference, to, property: 'attr:stroke-dashoffset', duration: this.tweenDuration, format: 'raw' });
+      /** @type {MotionWindow} */ (window).WMotion.tween(fill, { from: circumference, to, property: 'attr:stroke-dashoffset', duration: this.tweenDuration, format: 'raw' });
       return;
     }
     const bar = this._q('.w-progress-bar');
-    if (bar) window.WMotion.tween(bar, { from: 0, to: this._pct(), property: 'inline-size', duration: this.tweenDuration });
+    if (bar) /** @type {MotionWindow} */ (window).WMotion.tween(bar, { from: 0, to: this._pct(), property: 'inline-size', duration: this.tweenDuration });
   }
 
   // `clickable` turns the track into an input: it takes focus and answers to
@@ -311,6 +325,10 @@ export class WProgress extends WElement {
     track.addEventListener('keydown', (event) => this._onClickableKey(event));
   }
 
+  /**
+   * @param {Element} track
+   * @param {MouseEvent} event
+   */
   _setFromPointer(track, event) {
     const rect = track.getBoundingClientRect();
     if (!rect.width) return;
@@ -319,8 +337,9 @@ export class WProgress extends WElement {
     this._setValue(Math.round(wClamp(ratio, 0, 1) * this.max));
   }
 
+  /** @param {KeyboardEvent} event */
   _onClickableKey(event) {
-    const step = WProgress.keySteps[event.key];
+    const step = WProgress.keySteps[/** @type {keyof typeof WProgress.keySteps} */ (event.key)];
     if (!step) return;
     event.preventDefault();
     this._setValue(wClamp(this.value + step, 0, this.max));
@@ -328,6 +347,7 @@ export class WProgress extends WElement {
 
   // Updated in place: a re-render here would drop the element the pointer or
   // the keyboard is still interacting with.
+  /** @param {number} value */
   _setValue(value) {
     this._silentSet(this.hasAttribute('model-value') ? 'model-value' : 'value', String(value));
     const bar = this._q('.w-progress-bar');

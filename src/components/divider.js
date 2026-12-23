@@ -21,7 +21,7 @@ import { wValueList } from './utils.js';
 const DIVIDER_VARIANTS = ['solid', 'dashed', 'dotted', 'double'];
 
 /* A bare number is px; anything else is already a CSS length. */
-export function wDividerLength(value) {
+export function wDividerLength(/** @type {unknown} */ value) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw) return '';
   return /^-?\d+(\.\d+)?$/.test(raw) ? raw + 'px' : raw;
@@ -29,7 +29,7 @@ export function wDividerLength(value) {
 
 /* `content-offset` is one value, or two ("8,4" / "[8,4]") where the second
    shifts the content across the rule. Returns [gap, shift] as CSS lengths. */
-export function wDividerOffset(value) {
+export function wDividerOffset(/** @type {unknown} */ value) {
   const parts = wValueList(value).map(wDividerLength).filter(Boolean);
   return [parts[0] || '', parts[1] || ''];
 }
@@ -85,7 +85,7 @@ export class WDivider extends WElement {
 
   _hasContent() {
     return this._contentNodes().some((node) => (
-      node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+      node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && /** @type {string} */ (node.textContent).trim())
     ));
   }
 
@@ -99,10 +99,12 @@ export class WDivider extends WElement {
 
   _orientation() { return this.vertical ? 'vertical' : 'horizontal'; }
 
+  /** @param {string[]} styles */
   _styleAttr(styles) {
     return styles.length ? ` style="${this._esc(styles.join(';'))}"` : '';
   }
 
+  /** @param {string[]} styles */
   _openTag(styles) {
     return `<div class="${this._rootClass()}" role="separator"`
       + ` aria-orientation="${this._orientation()}"${this._styleAttr(styles)}>`;

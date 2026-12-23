@@ -27,6 +27,7 @@ import { wMobileMode, wWatchMobile } from './data-table-row.js';
 import { WTableContext } from './table-context.js';
 import './grid.js';
 
+/** @typedef {{ key: string, desc: boolean }} SortEntry */
 export class WDataTableHeaders extends WElement {
   static attrs = ['headers', 'sort-by', 'sort-desc', 'multi-sort', 'disable-sort',
     'initial-sort-order', 'sort-icon', 'sort-asc-icon', 'sort-desc-icon', 'fixed-header',
@@ -52,11 +53,13 @@ export class WDataTableHeaders extends WElement {
 
   /* Sort descriptors. `sort-by` / `sort-desc` stay single-valued unless
      `multi-sort` is on, so existing single-column usage is untouched. */
+  /** @returns {SortEntry[]} */
   get sorts() {
     const directions = wValueList(this._attr('sort-desc', ''));
     return wValueList(this.sortBy).map((key, index) => ({ key, desc: this._descAt(directions, index) }));
   }
 
+  /** @param {string[]} directions @param {number} index */
   _descAt(directions, index) {
     const value = directions[index];
     if (value == null) return directions.length ? false : this.sortDesc;
@@ -81,6 +84,7 @@ export class WDataTableHeaders extends WElement {
       + `<input type="checkbox" data-select-all aria-label="${this._esc(this.selectAllLabel)}"></w-col>`;
   }
 
+  /** @param {string} header @param {number} cols */
   _headerHtml(header, cols) {
     const label = this._esc(header);
     if (this.disableSort) return `<w-col cols="${cols}" role="columnheader">${label}</w-col>`;
@@ -90,11 +94,13 @@ export class WDataTableHeaders extends WElement {
       + this._iconHtml(sort) + `</button></w-col>`;
   }
 
+  /** @param {SortEntry | undefined} sort */
   _ariaSort(sort) {
     if (!sort) return 'none';
     return sort.desc ? 'descending' : 'ascending';
   }
 
+  /** @param {SortEntry | undefined} sort */
   _iconHtml(sort) {
     const glyph = sort ? this._directionIcon(sort) : this._attr('sort-icon', '');
     if (!glyph) return '';
@@ -102,6 +108,7 @@ export class WDataTableHeaders extends WElement {
     return `<span class="w-table-sort-icon${inactive}" aria-hidden="true">${this._esc(glyph)}</span>`;
   }
 
+  /** @param {SortEntry} sort */
   _directionIcon(sort) {
     return sort.desc ? this._attr('sort-desc-icon', '↓') : this._attr('sort-asc-icon', '↑');
   }
@@ -110,11 +117,11 @@ export class WDataTableHeaders extends WElement {
     wWatchMobile(this);
     this._ensureTable();
     this._qAll('[data-sort]').forEach((button) => button.addEventListener('click', () => {
-      this._toggleSort(button.getAttribute('data-sort'));
+      this._toggleSort(/** @type {string} */ (button.getAttribute('data-sort')));
     }));
     this._q('[data-select-all]')?.addEventListener('change', (event) => {
       event.stopPropagation();
-      this._emit('update:selected', { selected: event.target.checked });
+      this._emit('update:selected', { selected: /** @type {HTMLInputElement} */ (event.target).checked });
     });
   }
 
@@ -124,6 +131,7 @@ export class WDataTableHeaders extends WElement {
     if (this.headers.length) WTableContext.ensure(this);
   }
 
+  /** @param {string} key */
   _toggleSort(key) {
     const sorts = this.sorts;
     const next = this._nextSorts(sorts, sorts.find((entry) => entry.key === key), key);
@@ -134,6 +142,7 @@ export class WDataTableHeaders extends WElement {
     this._emit('change', { sortBy: key, sortDesc: !!active && active.desc, sorts: next });
   }
 
+  /** @param {SortEntry[]} sorts @param {SortEntry | undefined} existing @param {string} key */
   _nextSorts(sorts, existing, key) {
     if (!existing) {
       const entry = { key, desc: this.initialSortOrder === 'desc' };

@@ -9,7 +9,7 @@
 
 import './breadcrumb.js';
 
-class WBreadcrumbsItem extends customElements.get('w-breadcrumb') {
+class WBreadcrumbsItem extends /** @type {new () => HTMLElement & { active: boolean, disabled: boolean, icon: string, href: string, _attr(name: string, fallback: string): string, _esc(value: unknown): string }} */ (customElements.get('w-breadcrumb')) {
   static attrs = ['title', 'active-class'];
 
   get crumbTitle() { return this._attr('title', ''); }

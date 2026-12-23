@@ -1,5 +1,11 @@
 /* <w-time-picker> — DuVay component module */
 import { wBoolAttr, wNumberList, wSetValue, wValue } from './utils.js';
+/** @typedef {{ hour: number, minute: number, second: number }} TimeParts */
+
+/**
+ * @param {unknown} value
+ * @returns {TimeParts}
+ */
 function parseTime(value) {
   const match = String(value || '').trim().toLowerCase().match(/^(\d{1,2})(?::(\d{1,2}))?(?::(\d{1,2}))?\s*([ap]m)?$/);
   const hour = match ? Math.max(0, Math.min(23, parseInt(match[1], 10) || 0)) : 12;
@@ -13,28 +19,46 @@ function parseTime(value) {
   };
 }
 
+/** @param {string | number} value */
 function pad(value) {
   return String(value).padStart(2, '0');
 }
 
+/**
+ * @param {TimeParts} parts
+ * @param {boolean} [seconds]
+ */
 function formatTime({ hour, minute, second }, seconds = false) {
   return `${pad(hour)}:${pad(minute)}${seconds ? `:${pad(second)}` : ''}`;
 }
 
+/**
+ * @param {number} hour
+ * @param {string} period
+ */
 function to24Hour(hour, period) {
   const normalized = Math.max(1, Math.min(12, Number(hour) || 12));
   return (normalized % 12) + (period === 'pm' ? 12 : 0);
 }
 
+/**
+ * @param {TimeParts} parts
+ * @param {boolean} [seconds]
+ */
 function timeValue(parts, seconds = false) {
   return parts.hour * 3600 + parts.minute * 60 + (seconds ? parts.second : 0);
 }
 
+/**
+ * @param {string | null} value
+ * @param {TimeParts} fallback
+ */
 function parseLimit(value, fallback) {
   if (!value) return fallback;
   return parseTime(value);
 }
 
+/** @param {unknown} value */
 function classToken(value) {
   return String(value || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
 }
@@ -139,11 +163,13 @@ export class WTimePicker extends WElement {
     return this.view === 'seconds' ? 'second' : 'minute';
   }
 
+  /** @param {TimeParts} parts */
   _clockItems(parts) {
     if (this.view === 'hours') return this._hourItems(parts);
     return this._unitItems(this.view === 'seconds' ? parts.second : parts.minute, parts);
   }
 
+  /** @param {boolean} readonly */
   _periodToggle(readonly) {
     if (this.format !== 'ampm') return '';
     const period = this._period();
@@ -176,6 +202,11 @@ export class WTimePicker extends WElement {
     </div>`;
   }
 
+  /**
+   * @param {string} view
+   * @param {string} value
+   * @param {boolean} readonly
+   */
   _fieldButton(view, value, readonly) {
     const active = this.view === view;
     if (this.variant === 'input') {
@@ -187,6 +218,7 @@ export class WTimePicker extends WElement {
     return `<button class="w-time-picker-display${active ? ' active' : ''}" type="button" data-time-view="${view}"${readonly ? ' disabled' : ''}>${this._esc(value)}</button>`;
   }
 
+  /** @param {TimeParts} parts */
   _hourItems(parts) {
     const values = this.format === '24hr'
       ? Array.from({ length: 24 }, (_, index) => index)
@@ -203,6 +235,10 @@ export class WTimePicker extends WElement {
     }).join('');
   }
 
+  /**
+   * @param {number} selectedValue
+   * @param {TimeParts} parts
+   */
   _unitItems(selectedValue, parts) {
     return Array.from({ length: 12 }, (_, index) => index * 5).map((value) => {
       const selected = selectedValue === value;
@@ -211,6 +247,15 @@ export class WTimePicker extends WElement {
     }).join('');
   }
 
+  /**
+   * @param {string} label
+   * @param {number} value
+   * @param {boolean} selected
+   * @param {number} angle
+   * @param {number} radius
+   * @param {string} unit
+   * @param {boolean} [allowed]
+   */
   _clockButton(label, value, selected, angle, radius, unit, allowed = true) {
     const radians = (angle * Math.PI) / 180;
     const x = 50 + Math.sin(radians) * radius;
@@ -231,7 +276,7 @@ export class WTimePicker extends WElement {
     this._qAll('[data-time-view]').forEach((button) => {
       button.addEventListener('click', () => this._setView(button.getAttribute('data-time-view')));
     });
-    this._qAll('[data-time-field]').forEach((input) => {
+    /** @type {NodeListOf<HTMLInputElement>} */ (this._qAll('[data-time-field]')).forEach((input) => {
       input.addEventListener('focus', () => this._setView(input.getAttribute('data-time-field'), false));
       input.addEventListener('change', (event) => {
         event.stopPropagation();
@@ -248,6 +293,10 @@ export class WTimePicker extends WElement {
     this._q('[data-time-scrollable]')?.addEventListener('wheel', (event) => this._onWheel(event));
   }
 
+  /**
+   * @param {string | null} view
+   * @param {boolean} [render]
+   */
   _setView(view, render = true) {
     if (this.disabled || this.readonly) return;
     this._silentSet('view', view);
@@ -259,6 +308,7 @@ export class WTimePicker extends WElement {
     }
   }
 
+  /** @param {string | null} period */
   _setPeriod(period) {
     if (this.disabled || this.readonly) return;
     const nextPeriod = String(period || '').toLowerCase();
@@ -271,6 +321,10 @@ export class WTimePicker extends WElement {
     this._commit(parts);
   }
 
+  /**
+   * @param {string | null} unit
+   * @param {number} value
+   */
   _select(unit, value) {
     if (this.disabled || this.readonly) return;
     const parts = this._parts();
@@ -301,26 +355,37 @@ export class WTimePicker extends WElement {
   }
 
   // 'hours' | 'minutes' | 'seconds' view name to its singular unit.
+  /** @param {string | null} view */
   _unitFor(view) {
     if (view === 'hours') return 'hour';
     return view === 'minutes' ? 'minute' : 'second';
   }
 
+  /**
+   * @param {string} unit
+   * @param {TimeParts} parts
+   */
   _unitValue(unit, parts) {
     if (unit === 'hour') return parts.hour;
     return unit === 'minute' ? parts.minute : parts.second;
   }
 
   // Highest value a typed field accepts before clamping.
+  /** @param {string | null} view */
   _fieldLimit(view) {
     if (view !== 'hours') return 59;
     return this.format === 'ampm' ? 12 : 23;
   }
 
+  /** @param {number} value */
   _fieldHour(value) {
     return this.format === 'ampm' ? to24Hour(value || 12, this.period) : value;
   }
 
+  /**
+   * @param {string | null} view
+   * @param {string} rawValue
+   */
   _setField(view, rawValue) {
     if (this.disabled || this.readonly) return;
     const parts = this._parts();
@@ -337,6 +402,10 @@ export class WTimePicker extends WElement {
     this._commit(parts);
   }
 
+  /**
+   * @param {KeyboardEvent} event
+   * @param {string | null} view
+   */
   _onFieldKey(event, view) {
     if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
     event.preventDefault();
@@ -347,6 +416,7 @@ export class WTimePicker extends WElement {
     this._select(unit, next);
   }
 
+  /** @param {WheelEvent} event */
   _onWheel(event) {
     if (!this.scrollable || this.disabled || this.readonly) return;
     event.preventDefault();
@@ -357,6 +427,7 @@ export class WTimePicker extends WElement {
     this._select(unit, next);
   }
 
+  /** @param {TimeParts} parts */
   _commit(parts) {
     const value = formatTime(parts, this.useSeconds);
     const changed = value !== this.value;
@@ -366,11 +437,17 @@ export class WTimePicker extends WElement {
     if (changed) this._emit('change', { value });
   }
 
+  /** @param {string} unit */
   _allowedList(unit) {
     const attr = unit === 'hour' ? 'allowed-hours' : unit === 'minute' ? 'allowed-minutes' : 'allowed-seconds';
     return wNumberList(this.getAttribute(attr), []);
   }
 
+  /**
+   * @param {string} unit
+   * @param {number} value
+   * @param {TimeParts} [parts]
+   */
   _isAllowed(unit, value, parts = this._parts()) {
     const list = this._allowedList(unit);
     if (list.length && !list.includes(value)) return false;
@@ -386,6 +463,10 @@ export class WTimePicker extends WElement {
     return valueSeconds >= timeValue(min, this.useSeconds) && valueSeconds <= timeValue(max, this.useSeconds);
   }
 
+  /**
+   * @param {number} hour
+   * @param {TimeParts} [parts]
+   */
   _commitAbsoluteHour(hour, parts = this._parts()) {
     if (!this._isAllowed('hour', hour, parts)) return;
     parts.hour = hour;
@@ -394,6 +475,13 @@ export class WTimePicker extends WElement {
     this._commit(parts);
   }
 
+  /**
+   * @param {string} unit
+   * @param {number} current
+   * @param {boolean} increment
+   * @param {TimeParts} parts
+   * @param {number} [stepOverride]
+   */
   _nextAllowed(unit, current, increment, parts, stepOverride) {
     const limit = unit === 'hour' ? 24 : 60;
     const step = stepOverride || (unit === 'hour' ? 1 : 5);

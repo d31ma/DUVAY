@@ -105,13 +105,14 @@ class WCard extends WElement {
   }
 
   _events() {
-    const card = this._q('.w-card');
+    const card = /** @type {HTMLElement} */ (this._q('.w-card'));
     if (this.isAction) {
       card.addEventListener('keydown', (event) => this._activateActionFromKeyboard(event, card));
     }
     if (this.hasAttribute('ripple') && !this.isDisabled) this._attachRipple(card);
   }
 
+  /** @param {KeyboardEvent} event @param {HTMLElement} card */
   _activateActionFromKeyboard(event, card) {
     if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
     event.preventDefault();
@@ -209,6 +210,7 @@ class WCard extends WElement {
     </div>`;
   }
 
+  /** @param {string} side */
   _mediaTemplate(side) {
     const avatar = side === 'prepend' ? this.prependAvatar : this.appendAvatar;
     const icon = side === 'prepend' ? this.prependIcon : this.appendIcon;
@@ -237,7 +239,7 @@ class WCard extends WElement {
   _variant() {
     if (this._bool('flat')) return 'flat';
     const variant = this._attr('variant', 'elevated');
-    return this.constructor.variants.includes(variant) ? variant : 'elevated';
+    return /** @type {typeof WCard} */ (this.constructor).variants.includes(variant) ? variant : 'elevated';
   }
 
   _roundedClass() {
@@ -246,13 +248,15 @@ class WCard extends WElement {
     return 'w-card--rounded-' + value;
   }
 
+  /** @param {string | null} value */
   _normalizeColor(value) {
     const token = String(value || '').toLowerCase();
     if (!token) return '';
     if (token === 'danger') return 'error';
-    return this.constructor.colors.includes(token) ? token : 'primary';
+    return /** @type {typeof WCard} */ (this.constructor).colors.includes(token) ? token : 'primary';
   }
 
+  /** @param {string} name */
   _hasSlot(name) {
     const nodes = Array.from(this.querySelectorAll('[slot="' + name + '"]'));
     return nodes.some((node) => this._ownerComponent(node) === this);
@@ -264,10 +268,10 @@ class WCard extends WElement {
 
   _hasStructuredDefault() {
     return this._defaultNodes().some((node) => {
-      if (node.nodeType !== Node.ELEMENT_NODE || node.hasAttribute('slot')) return false;
-      const tag = node.tagName.toLowerCase();
+      if (node.nodeType !== Node.ELEMENT_NODE || /** @type {Element} */ (node).hasAttribute('slot')) return false;
+      const tag = /** @type {Element} */ (node).tagName.toLowerCase();
       if (tag.indexOf('w-card-') === 0) return true;
-      return Array.from(node.classList || []).some((name) => name.indexOf('w-card-') === 0);
+      return Array.from(/** @type {Element} */ (node).classList || []).some((name) => name.indexOf('w-card-') === 0);
     });
   }
 
@@ -275,7 +279,7 @@ class WCard extends WElement {
     const currentSlot = this._ownDefaultSlot();
     if (currentSlot) return Array.from(currentSlot.childNodes);
     return Array.from(this.childNodes).filter((node) => {
-      return !(node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('slot'));
+      return !(node.nodeType === Node.ELEMENT_NODE && /** @type {Element} */ (node).hasAttribute('slot'));
     });
   }
 
@@ -286,6 +290,7 @@ class WCard extends WElement {
     return slots.find((slot) => this._ownerComponent(slot) === this) || null;
   }
 
+  /** @param {Node} node */
   _ownerComponent(node) {
     let parent = node.parentElement;
     while (parent && parent !== this && parent.tagName.toLowerCase().indexOf('w-') !== 0) {
@@ -294,8 +299,9 @@ class WCard extends WElement {
     return parent;
   }
 
+  /** @param {Node} node */
   _hasMeaningfulNode(node) {
-    return node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    return node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && /** @type {string} */ (node.textContent).trim());
   }
 
 }

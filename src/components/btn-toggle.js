@@ -71,6 +71,7 @@ export class WBtnToggle extends WElement {
     });
   }
 
+  /** @param {Element} btn */
   _toggle(btn) {
     const val = this._btnValue(btn);
     let values = this._values();
@@ -92,6 +93,7 @@ export class WBtnToggle extends WElement {
     this._commit(values);
   }
 
+  /** @param {string[]} values */
   _commit(values) {
     const next = this.multiple ? values.join(',') : (values[0] || '');
     this._silentSet('value', next || null);
@@ -99,6 +101,7 @@ export class WBtnToggle extends WElement {
     this._emit('change', { value: this.multiple ? values : next });
   }
 
+  /** @param {string[]} [values] */
   _sync(values) {
     const selected = new Set(values || this._values());
     this._btns().forEach((btn) => {
@@ -133,6 +136,7 @@ export class WBtnToggle extends WElement {
 
   _btns() { return Array.from(this.querySelectorAll('w-btn')); }
 
+  /** @param {Element} btn */
   _btnValue(btn) { return btn.getAttribute('value') || btn.textContent.trim(); }
 
   // The group's accessible name: a host `aria-labelledby`, else `aria-label`

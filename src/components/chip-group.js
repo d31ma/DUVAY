@@ -17,6 +17,7 @@ import { wBoolAttr, wSetValue } from './utils.js';
 // Screen widths (px) behind the named `mobile-breakpoint` values.
 const W_CHIP_BREAKPOINTS = { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 };
 
+/** @typedef {Element & { _silentSet?: (name: string, value: unknown) => void, _syncPressed?: (selected: boolean) => void }} WChipElement */
 export class WChipGroup extends WElement {
   static attrs = ['value', 'multiple', 'mandatory', 'max', 'disabled', 'selected-class', 'column', 'filter', 'variant', 'color',
     'direction', 'show-arrows', 'prev-icon', 'next-icon', 'center-active', 'scroll-to-active',
@@ -53,7 +54,7 @@ export class WChipGroup extends WElement {
   _mobileQuery() {
     const raw = this._attr('mobile-breakpoint', '');
     if (!raw) return '';
-    const px = raw in W_CHIP_BREAKPOINTS ? W_CHIP_BREAKPOINTS[raw] : Number(raw);
+    const px = raw in W_CHIP_BREAKPOINTS ? W_CHIP_BREAKPOINTS[/** @type {keyof typeof W_CHIP_BREAKPOINTS} */ (raw)] : Number(raw);
     return Number.isFinite(px) && px > 0 ? `(max-width: ${px - 0.02}px)` : '';
   }
 
@@ -88,6 +89,7 @@ export class WChipGroup extends WElement {
       + `</div>`;
   }
 
+  /** @param {string} side */
   _arrow(side) {
     const icon = side === 'prev' ? this.prevIcon : this.nextIcon;
     const label = side === 'prev' ? 'Previous chips' : 'Next chips';
@@ -101,6 +103,7 @@ export class WChipGroup extends WElement {
     });
   }
 
+  /** @param {number} direction */
   _scrollByPage(direction) {
     const scroller = this._q('.w-chip-group');
     if (!scroller) return;
@@ -130,11 +133,11 @@ export class WChipGroup extends WElement {
     this._scrollActiveIntoView();
     const schedule = typeof queueMicrotask === 'function'
       ? queueMicrotask
-      : (callback) => Promise.resolve().then(callback);
+      : (/** @type {VoidFunction} */ callback) => Promise.resolve().then(callback);
     schedule(() => this.isConnected && this._syncChildren());
     if (this.__wChipGroupChange) return;
-    this.__wChipGroupChange = (event) => {
-      const chip = event.target?.closest?.('w-chip');
+    this.__wChipGroupChange = (/** @type {Event & { detail?: { selected?: boolean } }} */ event) => {
+      const chip = /** @type {Element | null} */ (event.target)?.closest?.('w-chip');
       if (!chip || !this.contains(chip) || chip.hasAttribute('disabled') || this.disabled) return;
       event.stopImmediatePropagation();
       this._selectChip(chip, event.detail?.selected !== false);
@@ -149,6 +152,10 @@ export class WChipGroup extends WElement {
     });
   }
 
+  /**
+   * @param {Element} chip
+   * @param {boolean} selected
+   */
   _selectChip(chip, selected) {
     const chipValue = this._chipValue(chip);
     if (!chipValue) return;
@@ -172,6 +179,7 @@ export class WChipGroup extends WElement {
     this._commit(selected ? [chipValue] : []);
   }
 
+  /** @param {string[]} values */
   _commit(values) {
     const next = this.multiple ? values.join(',') : (values[0] || '');
     this._silentSet('value', next || null);
@@ -180,6 +188,7 @@ export class WChipGroup extends WElement {
     this._emit('change', { value: this.multiple ? values : next });
   }
 
+  /** @param {string[]} [values] */
   _syncChildren(values = this._values()) {
     const selected = new Set(values);
     this._chips().forEach((chip) => {
@@ -199,10 +208,12 @@ export class WChipGroup extends WElement {
       .filter(Boolean);
   }
 
+  /** @returns {WChipElement[]} */
   _chips() {
-    return Array.from(this.querySelectorAll('w-chip'));
+    return Array.from(/** @type {NodeListOf<WChipElement>} */ (this.querySelectorAll('w-chip')));
   }
 
+  /** @param {Element} chip */
   _chipValue(chip) {
     return chip.getAttribute('value') || chip.textContent.trim();
   }

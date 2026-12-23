@@ -72,6 +72,11 @@ export class WDatePickerControls extends WElement {
       + this._controlButton('mode', '', 'year');
   }
 
+  /**
+   * @param {keyof typeof CONTROL_LABELS} control
+   * @param {string} label
+   * @param {string} view
+   */
   _controlButton(control, label, view) {
     const expanded = this.viewMode === view;
     const active = expanded || this.activeList.includes(control);
@@ -95,9 +100,10 @@ export class WDatePickerControls extends WElement {
     });
   }
 
+  /** @param {string | null} control */
   _activate(control) {
     this._emit('change', { control, viewMode: this.viewMode });
-    const view = VIEW_FOR[control];
+    const view = VIEW_FOR[/** @type {keyof typeof VIEW_FOR} */ (control)];
     if (!view) return;
     const value = this.viewMode === view ? 'month' : view;
     this._silentSet('view-mode', value);

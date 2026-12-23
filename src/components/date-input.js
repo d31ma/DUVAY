@@ -145,8 +145,11 @@ export class WDateInput extends WElement {
   constructor() {
     super();
     this._popupUid = Math.random().toString(36).slice(2, 9);
+    /** @type {((event: Event) => void) | null} */
     this._outsideClick = null;
+    /** @type {string[]} */
     this._ruleErrors = [];
+    /** @type {string | null} */
     this._pending = null;
   }
 
@@ -212,6 +215,7 @@ export class WDateInput extends WElement {
 
   get showAdjacentMonths() { return this._bool('show-adjacent-months'); }
 
+  /** @param {string} value @returns {string} */
   _displayValue(value) {
     const fmt = this.format;
     if (this.mode === 'single') {
@@ -234,6 +238,7 @@ export class WDateInput extends WElement {
       .join(' – ');
   }
 
+  /** @param {string} text */
   _parseInput(text) {
     const mode = this.mode;
     if (!text.trim()) return '';
@@ -244,6 +249,7 @@ export class WDateInput extends WElement {
   }
 
   // `input-format` first, then ISO, then a few common locale formats.
+  /** @param {string} text */
   _parseDate(text) {
     const masked = this._parseWithMask(text);
     if (masked) return masked;
@@ -254,9 +260,11 @@ export class WDateInput extends WElement {
   }
 
   // Build a regexp from the yyyy / mm / dd pattern in `input-format`.
+  /** @param {string} text */
   _parseWithMask(text) {
     const pattern = this._attr('input-format', '');
     if (!pattern) return null;
+    /** @type {string[]} */
     const order = [];
     const source = pattern
       .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -268,7 +276,9 @@ export class WDateInput extends WElement {
     return match ? this._maskDate(order, match) : null;
   }
 
+  /** @param {string[]} order @param {RegExpMatchArray} match */
   _maskDate(order, match) {
+    /** @type {Record<string, string>} */
     const parts = {};
     order.forEach((token, index) => { parts[token] = match[index + 1]; });
     const year = String(parts.yyyy || '').padStart(4, '0');
@@ -277,11 +287,13 @@ export class WDateInput extends WElement {
     return wParseIsoDate(`${year}-${month}-${day}`);
   }
 
+  /** @param {string} text */
   _parseSingle(text) {
     const d = this._parseDate(text.trim());
     return d ? wIsoDate(d) : this.value;
   }
 
+  /** @param {string} text */
   _parseMultiple(text) {
     const items = text.split(/,|;/).map((s) => s.trim()).filter(Boolean);
     const dates = [];
@@ -292,6 +304,7 @@ export class WDateInput extends WElement {
     return dates.map(wIsoDate).join(',');
   }
 
+  /** @param {string} text */
   _parseRange(text) {
     const parts = text.split(/[–\-–,]/).map((s) => s.trim()).filter(Boolean);
     if (parts.length < 2) return this.value;
@@ -321,6 +334,7 @@ export class WDateInput extends WElement {
 
   _isOpen() { return this.classList.contains('w-date-input--open'); }
 
+  /** @param {boolean} open */
   _setOpen(open) {
     this.classList.toggle('w-date-input--open', open);
     const popup = this._q('.w-date-input-popup');
@@ -336,17 +350,18 @@ export class WDateInput extends WElement {
     const picker = this._q('.w-date-input-popup w-date-picker');
     if (!picker) return;
     const view = this._viewDate();
-    if (view.month) picker.setAttribute('month', view.month);
-    if (view.year) picker.setAttribute('year', view.year);
+    if (view.month) picker.setAttribute('month', /** @type {string} */ (view.month));
+    if (view.year) picker.setAttribute('year', /** @type {string} */ (view.year));
     picker.setAttribute('value', this.value);
     picker.setAttribute('mode', this.mode);
     this._syncPickerBounds(picker);
   }
 
+  /** @param {HTMLElement} picker */
   _syncPickerBounds(picker) {
     picker.setAttribute('min', this.min);
     picker.setAttribute('max', this.max);
-    if (this.firstDayOfWeek) picker.setAttribute('first-day-of-week', this.firstDayOfWeek);
+    if (this.firstDayOfWeek) picker.setAttribute('first-day-of-week', /** @type {string} */ (/** @type {unknown} */ (this.firstDayOfWeek)));
     else picker.removeAttribute('first-day-of-week');
     if (this.showAdjacentMonths) picker.setAttribute('show-adjacent-months', '');
     else picker.removeAttribute('show-adjacent-months');
@@ -409,11 +424,13 @@ export class WDateInput extends WElement {
 
   // Bare token names resolve through the palette; anything else is passed
   // through so `#0f0` / `rgb(...)` keep working.
+  /** @param {string} value */
   _colorValue(value) {
     if (!value || value === 'false') return '';
     return /^[a-z][a-z0-9-]*$/.test(value) ? `var(--w-${value}, ${value})` : value;
   }
 
+  /** @param {string} value */
   _lengthValue(value) {
     if (!value) return '';
     return /^\d+(\.\d+)?$/.test(value) ? `${value}px` : value;
@@ -431,25 +448,30 @@ export class WDateInput extends WElement {
       + `${CALENDAR_SVG}</button>`;
   }
 
+  /** @param {string} kind */
   _affixMarkup(kind) {
     const text = this._attr(kind, '');
     if (!text) return '';
     return `<span class="w-date-input-affix w-date-input-${kind}" aria-hidden="true">${this._esc(text)}</span>`;
   }
 
+  /** @param {string} side */
   _outerIcon(side) {
     return this._iconSlot(this._attr(`${side}-icon`, ''), `w-date-input-${side}`);
   }
 
+  /** @param {string} side */
   _innerIcon(side) {
     return this._iconSlot(this._attr(`${side}-inner-icon`, ''), `w-date-input-${side}-inner`);
   }
 
+  /** @param {string} name @param {string} className */
   _iconSlot(name, className) {
     if (!name) return '';
     return `<span class="${className}" aria-hidden="true">${this._iconHtml(name)}</span>`;
   }
 
+  /** @param {string} name */
   _iconHtml(name) {
     if (!name) return '';
     return WIcons.resolve(name, { iconClass: 'w-icon w-date-input-glyph' });
@@ -557,6 +579,7 @@ export class WDateInput extends WElement {
   }
 
   _fieldText() {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-date-input-field');
     return input ? input.value : this._displayValue(this.value);
   }
@@ -568,6 +591,7 @@ export class WDateInput extends WElement {
     return override === null ? this._fieldText() : override;
   }
 
+  /** @returns {string[]} */
   _runRules() {
     const text = String(this._validationText()).trim();
     if (!text || this.mode !== 'single') return [];
@@ -578,10 +602,12 @@ export class WDateInput extends WElement {
     return [];
   }
 
+  /** @param {Date} date */
   _isAllowedDate(date) {
     return this._dateAllowed(wIsoDate(date), this._allowedSets());
   }
 
+  /** @param {string} trigger */
   _shouldValidate(trigger) {
     const tokens = this._attr('validate-on', 'input').split(/\s+/).filter(Boolean);
     if (trigger === 'mount') return tokens.includes('eager');
@@ -590,6 +616,7 @@ export class WDateInput extends WElement {
     return tokens.includes(trigger) || tokens.includes('invalid-input');
   }
 
+  /** @param {string} trigger */
   _validate(trigger) {
     if (!this._shouldValidate(trigger)) return;
     this._ruleErrors = this._runRules();
@@ -646,7 +673,7 @@ export class WDateInput extends WElement {
       min: this.min,
       max: this.max,
       mode: this.mode,
-      view: VIEW_MODES[this._attr('view-mode', '')] || '',
+      view: VIEW_MODES[/** @type {keyof typeof VIEW_MODES} */ (this._attr('view-mode', ''))] || '',
       year: view.year,
       month: view.month,
       'first-day-of-week': this.firstDayOfWeek || '',
@@ -657,8 +684,10 @@ export class WDateInput extends WElement {
 
   // True when <w-date-picker> observes `name`, i.e. it owns that prop and this
   // component only has to hand it over.
+  /** @param {string} name */
   _pickerHandles(name) {
     if (!this._pickerAttrSet) {
+      /** @type {(CustomElementConstructor & { observedAttributes?: string[] }) | undefined} */
       const ctor = customElements.get('w-date-picker');
       this._pickerAttrSet = new Set(ctor ? ctor.observedAttributes : []);
     }
@@ -666,6 +695,7 @@ export class WDateInput extends WElement {
   }
 
   _forwardedAttrs() {
+    /** @type {Record<string, unknown>} */
     const map = {};
     WDateInput.pickerAttrs.forEach((name) => {
       if (!this.hasAttribute(name) || !this._pickerHandles(name)) return;
@@ -716,11 +746,13 @@ export class WDateInput extends WElement {
       </div>`;
   }
 
+  /** @param {string} kind @param {string} value */
   _headerLine(kind, value) {
     if (!value) return '';
     return `<div class="w-date-input-${kind}">${this._esc(value)}</div>`;
   }
 
+  /** @param {string} fallback @param {string} [value] */
   _headerDate(fallback, value = this.value) {
     const dates = this._selectedDates(value);
     if (!dates.length) return fallback;
@@ -752,7 +784,7 @@ export class WDateInput extends WElement {
     this._mobileMatch = null;
     const raw = this._attr('mobile-breakpoint', '');
     if (!raw || typeof window.matchMedia !== 'function') return;
-    const px = BREAKPOINTS[raw] ?? Number(raw);
+    const px = BREAKPOINTS[/** @type {keyof typeof BREAKPOINTS} */ (raw)] ?? Number(raw);
     if (!Number.isFinite(px)) return;
     this._mobileMatch = window.matchMedia(`(max-width: ${px - 0.02}px)`);
     this._mobileListener = () => this._syncMobile();
@@ -769,6 +801,7 @@ export class WDateInput extends WElement {
 
   /* ── Picker decoration ─────────────────────────────────────────────────── */
 
+  /** @param {HTMLElement} picker */
   _observePicker(picker) {
     if (this._pickerObserver) this._pickerObserver.disconnect();
     this._pickerObserver = new MutationObserver(() => this._decorate());
@@ -799,11 +832,12 @@ export class WDateInput extends WElement {
     };
   }
 
+  /** @param {HTMLElement} picker */
   _decorateAllowed(picker) {
     const sets = this._allowedSets();
     if (!sets.dates.length && !sets.months.length && !sets.years.length) return;
     picker.querySelectorAll('[data-date]').forEach((el) => {
-      this._blockCell(el, this._dateAllowed(el.getAttribute('data-date'), sets));
+      this._blockCell(el, this._dateAllowed(/** @type {string} */ (el.getAttribute('data-date')), sets));
     });
     picker.querySelectorAll('[data-month]').forEach((el) => {
       this._blockCell(el, !sets.months.length || sets.months.includes(Number(el.getAttribute('data-month'))));
@@ -814,6 +848,7 @@ export class WDateInput extends WElement {
   }
 
   // Months are 1-based here, matching DuVay's own `month` attribute.
+  /** @param {string} iso @param {{ dates: string[], months: number[], years: number[] }} sets */
   _dateAllowed(iso, sets) {
     const date = wParseIsoDate(iso);
     if (!date) return true;
@@ -823,6 +858,7 @@ export class WDateInput extends WElement {
     return true;
   }
 
+  /** @param {Element & { disabled?: boolean }} el @param {boolean} allowed */
   _blockCell(el, allowed) {
     if (allowed) return;
     el.disabled = true;
@@ -833,11 +869,13 @@ export class WDateInput extends WElement {
     const raw = this._attr('events', '').trim();
     if (!raw) return null;
     if (raw.startsWith('{')) return this._parseEventObject(raw);
+    /** @type {Record<string, boolean>} */
     const map = {};
     wValueList(raw).forEach((iso) => { map[iso] = true; });
     return map;
   }
 
+  /** @param {string} raw @returns {Record<string, unknown> | null} */
   _parseEventObject(raw) {
     try {
       const parsed = JSON.parse(raw);
@@ -847,18 +885,21 @@ export class WDateInput extends WElement {
     }
   }
 
+  /** @param {HTMLElement} picker */
   _decorateEvents(picker) {
     const map = this._eventMap();
     if (!map) return;
     picker.querySelectorAll('[data-date]').forEach((el) => {
-      const entry = map[el.getAttribute('data-date')];
+      const entry = map[/** @type {string} */ (el.getAttribute('data-date'))];
       if (entry === undefined || entry === false) return;
       el.insertAdjacentHTML('beforeend', this._dotsHtml(entry));
     });
   }
 
+  /** @param {unknown} entry */
   _dotsHtml(entry) {
     const fallback = this._attr('event-color', '') || 'primary';
+    /** @type {unknown[]} */
     const list = Array.isArray(entry) ? entry : [entry];
     const dots = list
       .map((color) => this._colorValue(String(color === true ? fallback : color)) || 'currentColor')
@@ -867,6 +908,7 @@ export class WDateInput extends WElement {
     return `<span class="w-date-input-events" aria-hidden="true">${dots}</span>`;
   }
 
+  /** @param {HTMLElement} picker */
   _decoratePreview(picker) {
     const preview = wParseIsoDate(this._attr('preview-value', ''));
     if (!preview) return;
@@ -880,11 +922,13 @@ export class WDateInput extends WElement {
     });
   }
 
+  /** @param {HTMLElement} picker */
   _viewIndex(picker) {
     return Number(picker.getAttribute('year') || 0) * 12 + Number(picker.getAttribute('month') || 0);
   }
 
   // Paging forward uses `transition`, paging backward `reverse-transition`.
+  /** @param {HTMLElement} picker */
   _applyTransition(picker) {
     const index = this._viewIndex(picker);
     const previous = this._viewIdx;
@@ -895,7 +939,7 @@ export class WDateInput extends WElement {
     const popup = this._q('.w-date-input-popup');
     if (popup) popup.dataset.transition = name;
     const grid = picker.querySelector('.w-date-picker-grid');
-    if (grid && window.WMotion) window.WMotion.enter(grid, name);
+    if (grid && /** @type {Window & { WMotion?: { enter(element: Element, name: string): void } }} */ (window).WMotion) /** @type {{ WMotion: { enter(element: Element, name: string): void } }} */ (/** @type {unknown} */ (window)).WMotion.enter(grid, name);
   }
 
   /* ── Events ────────────────────────────────────────────────────────────── */
@@ -934,6 +978,7 @@ export class WDateInput extends WElement {
   }
 
   _bindInput() {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-date-input-field');
     if (!input) return;
     input.addEventListener('input', (event) => this._onInput(event, input));
@@ -946,6 +991,7 @@ export class WDateInput extends WElement {
     });
   }
 
+  /** @param {Event} event @param {HTMLInputElement} input */
   _onInput(event, input) {
     event.stopPropagation();
     this._touched = true;
@@ -954,6 +1000,7 @@ export class WDateInput extends WElement {
     this._emit('input', { value: input.value, name: this.name });
   }
 
+  /** @param {HTMLInputElement} input */
   _onBlur(input) {
     this._touched = true;
     this._validate('blur');
@@ -962,6 +1009,7 @@ export class WDateInput extends WElement {
     if (list && list.includes('blur')) this._commit(this._parseInput(input.value));
   }
 
+  /** @param {KeyboardEvent} event @param {HTMLInputElement} input */
   _onKeydown(event, input) {
     if (event.key === 'Escape' && this._isOpen()) {
       event.preventDefault();
@@ -995,9 +1043,10 @@ export class WDateInput extends WElement {
     this._decorate();
   }
 
+  /** @param {Event} event */
   _onPickerChange(event) {
     event.stopImmediatePropagation();
-    const next = event.detail && event.detail.value;
+    const next = /** @type {CustomEvent<{ value?: string }>} */ (event).detail && /** @type {CustomEvent<{ value?: string }>} */ (event).detail.value;
     if (next === undefined) return; // month / year navigation, not a selection
     if (!this._hideActions()) {
       this._pending = next;
@@ -1015,6 +1064,7 @@ export class WDateInput extends WElement {
     if (ok) ok.addEventListener('click', () => this._closeActions(true));
   }
 
+  /** @param {boolean} commit */
   _closeActions(commit) {
     if (commit && this._pending !== null) this._commit(this._pending);
     this._pending = null;
@@ -1026,7 +1076,7 @@ export class WDateInput extends WElement {
     if (this._outsideClick) {
       document.removeEventListener('click', this._outsideClick);
     }
-    this._outsideClick = (event) => {
+    this._outsideClick = (/** @type {Event} */ event) => {
       if (!this._isOpen()) return;
       if (event.composedPath().includes(this)) return;
       this._setOpen(false);
@@ -1036,6 +1086,7 @@ export class WDateInput extends WElement {
 
   /* ── Commit ────────────────────────────────────────────────────────────── */
 
+  /** @param {string} nextValue */
   _commit(nextValue) {
     const value = this._clampValue(nextValue);
     const changed = value !== this.value;
@@ -1045,6 +1096,7 @@ export class WDateInput extends WElement {
     if (changed) this._emit('change', { value, name: this.name });
   }
 
+  /** @param {string} next */
   _clampValue(next) {
     if (this.mode === 'multiple') return this._limitMultiple(next);
     if (this.mode !== 'single') return next;
@@ -1053,6 +1105,7 @@ export class WDateInput extends WElement {
     return rejected ? this.value : next;
   }
 
+  /** @param {string} next */
   _limitMultiple(next) {
     const limit = this._multipleLimit();
     if (!limit) return next;
@@ -1060,7 +1113,9 @@ export class WDateInput extends WElement {
     return items.slice(Math.max(0, items.length - limit)).join(',');
   }
 
+  /** @param {string} value */
   _syncField(value) {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-date-input-field');
     if (input) input.value = this._displayValue(value);
     const clear = this._q('.w-date-input-clear');
@@ -1070,6 +1125,7 @@ export class WDateInput extends WElement {
     this._syncMessages();
   }
 
+  /** @param {string} value */
   _syncHeader(value) {
     const header = this._q('.w-date-input-header-date');
     if (header) header.textContent = this._headerDate(this._attr('header', ''), value);

@@ -5,7 +5,7 @@
 
 import './empty.js';
 
-class WEmptyState extends customElements.get('w-empty') {}
+class WEmptyState extends /** @type {CustomElementConstructor} */ (customElements.get('w-empty')) {}
 
 if (!customElements.get('w-empty-state')) {
   customElements.define('w-empty-state', WEmptyState);

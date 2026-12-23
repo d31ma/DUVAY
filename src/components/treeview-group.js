@@ -61,6 +61,7 @@ export class WTreeviewGroup extends WElement {
       + '</div>';
   }
 
+  /** @param {string} panel */
   _activatorHtml(panel) {
     return '<button class="w-treeview-group-activator" type="button"'
       + ` aria-expanded="${this.open}" aria-controls="${this._esc(panel)}"`
@@ -72,6 +73,10 @@ export class WTreeviewGroup extends WElement {
       + '</button>';
   }
 
+  /**
+   * @param {string} side
+   * @param {string} icon
+   */
   _iconHtml(side, icon) {
     if (!icon) return '';
     return `<span class="w-treeview-group-icon w-treeview-group-icon--${side}" aria-hidden="true">${this._esc(icon)}</span>`;
@@ -105,6 +110,7 @@ export class WTreeviewGroup extends WElement {
     return this._wUid;
   }
 
+  /** @param {unknown} value */
   _classToken(value) {
     return String(value).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'group';
   }

@@ -5,6 +5,9 @@ import { wSafeColor } from './file-input.js';
 
 const PIE_COLORS = ['var(--w-primary)', 'var(--w-secondary)', 'var(--w-tertiary)', 'var(--w-success)', 'var(--w-warning)', 'var(--w-error)'];
 
+/** @typedef {Record<string, unknown> & { color?: string }} PieItem */
+/** @typedef {{ raw: PieItem, value: number, color: string, title: string, start?: number, end?: number }} PieEntry */
+
 export class WPie extends WElement {
   static attrs = [
     'title', 'density', 'rounded', 'size', 'gap', 'items', 'bg-color', 'legend',
@@ -12,8 +15,10 @@ export class WPie extends WElement {
     'gauge-cut', 'inner-cut', 'hover-scale', 'animation', 'hide-slice', 'reveal',
   ];
 
+  /** @returns {unknown[]} */
   get items() { return this._itemsValue !== undefined ? this._itemsValue : wParseRecords(this.getAttribute('items')); }
   set items(value) { this._itemsValue = Array.isArray(value) ? value : []; this._refresh(); }
+  /** @returns {Array<string | { color?: string }>} */
   get palette() {
     if (this._paletteValue !== undefined) return this._paletteValue;
     try { const value = JSON.parse(this._attr('palette', '[]')); return Array.isArray(value) ? value : []; }
@@ -25,6 +30,7 @@ export class WPie extends WElement {
     const entries = this._entries();
     const total = entries.reduce((sum, item) => sum + item.value, 0);
     let cursor = Number(this._attr('rotate', '-90')) || -90;
+    /** @type {string[]} */
     const stops = [];
     entries.forEach((entry) => {
       const extent = total > 0 ? entry.value / total * 360 : 0;
@@ -46,11 +52,12 @@ export class WPie extends WElement {
     return `<figure class="w-pie"><div class="w-pie-chart" role="img" aria-label="${this._esc(name)}"${chartStyle}><span class="w-pie-center"><slot></slot></span></div>${legend}</figure>`;
   }
 
+  /** @returns {PieEntry[]} */
   _entries() {
     const titleKey = this._attr('item-title', 'title');
     const valueKey = this._attr('item-value', 'value');
     return this.items.map((item, index) => {
-      const raw = item && typeof item === 'object' ? item : { title: String(item), value: 1 };
+      const raw = /** @type {PieItem} */ (item && typeof item === 'object' ? item : { title: String(item), value: 1 });
       const value = Math.max(0, Number(wRecordValue(raw, valueKey, 1)) || 0);
       const palette = this.palette[index % Math.max(this.palette.length, 1)];
       const paletteColor = palette && typeof palette === 'object' ? palette.color : palette;
@@ -59,6 +66,7 @@ export class WPie extends WElement {
     });
   }
 
+  /** @param {string[]} stops */
   _chartStyle(stops) {
     const styles = [`--w-pie-fill:conic-gradient(from 0deg,${stops.join(',') || 'var(--w-surface-container-high) 0deg 360deg'})`];
     const size = this._size(this._attr('size', ''));
@@ -69,7 +77,9 @@ export class WPie extends WElement {
     if (Number.isFinite(scale) && scale > 0) styles.push(`--w-pie-hover-scale:${scale}`);
     return ` style="${this._esc(styles.join(';'))}"`;
   }
+  /** @param {unknown} value */
   _size(value) { const raw = String(value || '').trim(); return /^\d+(?:\.\d+)?$/.test(raw) ? `${raw}px` : /^\d+(?:\.\d+)?(?:px|rem|em)$/.test(raw) ? raw : ''; }
+  /** @param {unknown} value */
   _percent(value) { const number = Number(value); return Number.isFinite(number) && number >= 0 && number < 100 ? `${number}%` : ''; }
   _refresh() { if (this._rendered) this._render(); }
 }
@@ -90,6 +100,7 @@ export class WPieSegment extends WElement {
 
 export class WPieTooltip extends WElement {
   static attrs = ['model-value', 'transition', 'item', 'target', 'offset', 'title-format', 'subtitle-format'];
+  /** @returns {{ title?: unknown, value?: unknown }} */
   get item() { if (this._itemValue !== undefined) return this._itemValue; try { return JSON.parse(this._attr('item', '{}')); } catch { return {}; } }
   set item(value) { this._itemValue = value && typeof value === 'object' ? value : {}; this._refresh(); }
   _template() {

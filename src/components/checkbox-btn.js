@@ -9,7 +9,7 @@
 
 import './checkbox.js';
 
-const WCheckboxBase = customElements.get('w-checkbox');
+const WCheckboxBase = /** @type {{ new (): HTMLElement & { _detailsHidden(): boolean, _rootClass(): string } }} */ (customElements.get('w-checkbox'));
 
 export class WCheckboxBtn extends WCheckboxBase {
   // No VInput wrapper, so the details row never renders.

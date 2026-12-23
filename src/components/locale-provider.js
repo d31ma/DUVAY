@@ -17,11 +17,12 @@ export class WLocaleProvider extends WElement {
   get locale() { return this._attr('locale', ''); }
   get fallbackLocale() { return this._attr('fallback-locale', ''); }
   get rtl() { return this._bool('rtl'); }
+  /** @returns {Record<string, unknown>} */
   get messages() {
     const raw = this._dataAttr('messages', '{}');
-    if (raw && typeof raw === 'object') return raw;
+    if (raw && typeof raw === 'object') return /** @type {Record<string, unknown>} */ (raw);
     try {
-      const value = JSON.parse(raw);
+      const value = JSON.parse(/** @type {string} */ (raw));
       return value && typeof value === 'object' ? value : {};
     } catch (_) {
       return {};
@@ -31,13 +32,18 @@ export class WLocaleProvider extends WElement {
 
   // Descendants can resolve provider-owned messages without a framework
   // runtime: `element.closest('w-locale-provider').translate('actions.save')`.
+  /**
+   * @param {string} path
+   * @param {Record<string, unknown>} [replacements]
+   */
+  // @ts-expect-error -- the method name hides HTMLElement.translate; a rename would change behaviour
   translate(path, replacements = {}) {
     const messages = this.messages;
     const localeMessages = this._dictionaryFor(messages, this.locale)
       || this._dictionaryFor(messages, this.fallbackLocale)
       || messages;
-    const value = String(path).split('.').reduce((current, part) => (
-      current && typeof current === 'object' ? current[part] : undefined
+    const value = String(path).split('.').reduce((/** @type {unknown} */ current, part) => (
+      current && typeof current === 'object' ? /** @type {Record<string, unknown>} */ (current)[part] : undefined
     ), localeMessages);
     if (value == null || typeof value === 'object') return String(path);
     return String(value).replace(/\{(\w+)\}/g, (match, key) => (
@@ -45,10 +51,15 @@ export class WLocaleProvider extends WElement {
     ));
   }
 
+  /**
+   * @param {Record<string, unknown> | null} messages
+   * @param {string} locale
+   * @returns {Record<string, unknown> | null}
+   */
   _dictionaryFor(messages, locale) {
     if (!locale || !messages || typeof messages !== 'object') return null;
     const dictionary = messages[locale];
-    return dictionary && typeof dictionary === 'object' ? dictionary : null;
+    return dictionary && typeof dictionary === 'object' ? /** @type {Record<string, unknown>} */ (dictionary) : null;
   }
 
   _template() {
@@ -60,4 +71,4 @@ export class WLocaleProvider extends WElement {
   }
 }
 
-if (!customElements.get('w-locale-provider')) customElements.define('w-locale-provider', WLocaleProvider);
+if (!customElements.get('w-locale-provider')) customElements.define('w-locale-provider', /** @type {CustomElementConstructor} */ (/** @type {unknown} */ (WLocaleProvider)));

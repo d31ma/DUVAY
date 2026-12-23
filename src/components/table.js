@@ -58,6 +58,7 @@ class WTable extends WElement {
   get fixedFooter() { return this._bool('fixed-footer'); }
   get height() { return this._attr('height', ''); }
 
+  /** @param {string} name */
   _hasSlotted(name) { return !!this.querySelector('[slot="' + name + '"]'); }
 
   _template() {
@@ -119,6 +120,7 @@ class WTable extends WElement {
   // The grid wrapper holds the 560px minimum width that "scroll" mode keeps.
   // "stack" and "auto" (at a narrow width) drop it, around a native <table>
   // as well as a w-row grid, so stacked rows fit a phone screen.
+  /** @param {HTMLElement | null} grid */
   _markGridResponsive(grid) {
     if (!grid) return;
     grid.classList.remove('w-table-grid--responsive-auto', 'w-table-grid--responsive-stack');
@@ -161,6 +163,7 @@ class WTable extends WElement {
     this._watchCells(grid);
   }
 
+  /** @param {HTMLElement | null} grid */
   _watchCells(grid) {
     this._unwatchCells();
     if (!grid || typeof MutationObserver !== 'function') return;
@@ -171,9 +174,11 @@ class WTable extends WElement {
   _unwatchCells() {
     if (!this._cellObserver) return;
     this._cellObserver.disconnect();
+    /** @type {MutationObserver | null} */
     this._cellObserver = null;
   }
 
+  /** @param {MutationRecord[]} records */
   _onCellsChanged(records) {
     const table = this.querySelector('table');
     const header = table ? 'thead' : WTable.HEADER_ROW;
@@ -181,41 +186,61 @@ class WTable extends WElement {
       this._labelCells();
       return;
     }
+    /** @type {Set<Element>} */
     const rows = new Set();
-    records.forEach((record) => record.addedNodes.forEach((node) => this._rowsOf(node, table).forEach((row) => rows.add(row))));
+    records.forEach((record) => record.addedNodes.forEach((/** @type {Node} */ node) => this._rowsOf(node, table).forEach((row) => rows.add(row))));
     if (table) rows.forEach((row) => this._labelNativeRow(row, this._nativeLabels(table)));
     else this._labelNewGridRows(rows);
   }
 
+  /**
+   * @param {MutationRecord} record
+   * @param {string} header
+   */
   _touchesHeader(record, header) {
     const target = this._elementOf(record.target);
     if (target && target.closest(header)) return true;
     return [...record.addedNodes, ...record.removedNodes].some((node) => (
-      node.nodeType === Node.ELEMENT_NODE && (node.matches(header) || !!node.querySelector(header))
+      node.nodeType === Node.ELEMENT_NODE && (/** @type {Element} */ (node).matches(header) || !!/** @type {Element} */ (node).querySelector(header))
     ));
   }
 
+  /**
+   * @param {Node} node
+   * @returns {Element | null}
+   */
   _elementOf(node) {
-    return node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    return node.nodeType === Node.ELEMENT_NODE ? /** @type {Element} */ (node) : node.parentElement;
   }
 
   // The body rows an added node belongs to or contains.
+  /**
+   * @param {Node} node
+   * @param {HTMLTableElement | null} table
+   * @returns {Element[]}
+   */
   _rowsOf(node, table) {
     if (node.nodeType !== Node.ELEMENT_NODE) return [];
     const selector = table ? 'tr' : WTable.ROW;
-    const row = node.closest(selector);
-    const rows = row ? [row] : Array.from(node.querySelectorAll(selector));
+    const row = /** @type {Element} */ (node).closest(selector);
+    const rows = row ? [row] : Array.from(/** @type {Element} */ (node).querySelectorAll(selector));
     return rows.filter((candidate) => (table ? this._isNativeBodyRow(candidate, table) : this._isGridRow(candidate)));
   }
 
+  /**
+   * @param {Element} row
+   * @param {HTMLTableElement} table
+   */
   _isNativeBodyRow(row, table) {
     return !!row.parentElement && row.parentElement.tagName === 'TBODY' && row.closest('table') === table;
   }
 
+  /** @param {Element} row */
   _isGridRow(row) {
     return !!row.parentElement && row.parentElement.closest(WTable.ROW + ', w-table') === this;
   }
 
+  /** @param {Element} row */
   _decorateGridRow(row) {
     row.setAttribute('role', 'row');
     if (row.hasAttribute('header')) row.classList.add('w-table-header');
@@ -225,6 +250,7 @@ class WTable extends WElement {
     });
   }
 
+  /** @param {Set<Element>} rows */
   _labelNewGridRows(rows) {
     const labels = this._gridLabels(this._gridRows(this._q('.w-table-grid')));
     rows.forEach((row) => {
@@ -233,44 +259,59 @@ class WTable extends WElement {
     });
   }
 
+  /** @param {Element} table */
   _nativeLabels(table) {
     return Array.from(table.querySelectorAll('thead th')).map((cell) => cell.textContent.trim());
   }
 
+  /** @param {Element} table */
   _labelNativeCells(table) {
     const labels = this._nativeLabels(table);
     if (!labels.length) return;
-    table.querySelectorAll('tbody tr').forEach((row) => this._labelNativeRow(row, labels));
+    /** @type {NodeListOf<HTMLTableRowElement>} */ (table.querySelectorAll('tbody tr')).forEach((row) => this._labelNativeRow(row, labels));
   }
 
+  /**
+   * @param {Element} row
+   * @param {string[]} labels
+   */
   _labelNativeRow(row, labels) {
-    if (labels.length) this._labelRow(Array.from(row.cells), labels);
+    if (labels.length) this._labelRow(Array.from(/** @type {HTMLTableRowElement} */ (row).cells), labels);
   }
 
+  /**
+   * @param {Element | null} grid
+   * @returns {Element[]}
+   */
   _gridRows(grid) {
     if (!grid) return [];
     return this._children(grid).filter((row) => row.matches(WTable.ROW));
   }
 
+  /** @param {Element[]} rows */
   _gridLabels(rows) {
     const header = rows.find((row) => this._isHeaderRow(row));
     return header ? this._gridCells(header).map((cell) => cell.textContent.trim()) : [];
   }
 
+  /** @param {Element} row */
   _isHeaderRow(row) {
     return row.hasAttribute('header') || row.classList.contains('w-table-header');
   }
 
   // A rendered w-row keeps its cells inside its own <slot>.
+  /** @param {Element} row */
   _gridCells(row) {
     return this._children(row);
   }
 
+  /** @param {Element} element */
   _children(element) {
     const slot = element.querySelector(':scope > slot');
     return Array.from(slot ? slot.children : element.children);
   }
 
+  /** @param {Element} grid */
   _labelGridCells(grid) {
     const rows = this._gridRows(grid);
     const labels = this._gridLabels(rows);
@@ -278,12 +319,20 @@ class WTable extends WElement {
     rows.filter((row) => !this._isHeaderRow(row)).forEach((row) => this._labelRow(this._gridCells(row), labels));
   }
 
+  /**
+   * @param {Element[]} cells
+   * @param {string[]} labels
+   */
   _labelRow(cells, labels) {
     cells.forEach((cell, index) => this._labelCell(cell, labels[index] || ''));
   }
 
   // An author-set data-label always wins. A label this component set is
   // remembered on the cell, so it follows later header text changes.
+  /**
+   * @param {Element & {_wTableLabel?: string}} cell
+   * @param {string} label
+   */
   _labelCell(cell, label) {
     const current = cell.getAttribute('data-label');
     if (current !== null && current !== cell._wTableLabel) return;

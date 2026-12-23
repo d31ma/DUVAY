@@ -43,6 +43,7 @@ export class WInfiniteScroll extends WElement {
 
   get sides() { return this.side === 'both' ? ['start', 'end'] : [this.side]; }
 
+  /** @param {string} c */
   _color(c) {
     c = String(c).trim();
     return /^[a-z][a-z0-9-]*$/i.test(c) ? `var(--w-${c}, ${c})` : c;
@@ -52,7 +53,7 @@ export class WInfiniteScroll extends WElement {
     const cls = `w-infinite-scroll${this.horizontal ? ' w-infinite-scroll--horizontal' : ''}`;
     const sizeProp = this.horizontal ? 'max-width' : 'max-height';
     const colorVar = this.color ? `;--w-infinite-color:${this._color(this.color)}` : '';
-    const trigger = (side) => `<div class="w-infinite-scroll-trigger" data-side="${side}" role="status">${this._triggerContent()}</div>`;
+    const trigger = /** @param {string} side */ (side) => `<div class="w-infinite-scroll-trigger" data-side="${side}" role="status">${this._triggerContent()}</div>`;
     return `<div class="${cls}" style="${sizeProp}:${this._esc(this.height)}${colorVar}" data-infinite-scroll>
       ${this.sides.includes('start') ? trigger('start') : ''}
       <div class="w-infinite-scroll-content"><slot></slot></div>
@@ -101,7 +102,7 @@ export class WInfiniteScroll extends WElement {
 
   _observeTriggers() {
     if (!this.__io) return;
-    this._qAll('.w-infinite-scroll-trigger').forEach((t) => { this.__io.unobserve(t); this.__io.observe(t); });
+    this._qAll('.w-infinite-scroll-trigger').forEach((t) => { /** @type {IntersectionObserver} */ (this.__io).unobserve(t); /** @type {IntersectionObserver} */ (this.__io).observe(t); });
   }
 
   _checkScroll() {
@@ -114,14 +115,16 @@ export class WInfiniteScroll extends WElement {
     if (this.sides.includes('end') && nearEnd) this._requestLoad('end');
   }
 
+  /** @param {string} side */
   _requestLoad(side) {
     if (this.__loading || this.disabled || this.status === 'empty') return;
     this.__loading = true;
     this.__side = side;
     this._setStatus('loading');
-    this._emit('load', { side, done: (status) => this._done(status) });
+    this._emit('load', { side, done: /** @param {string} [status] */ (status) => this._done(status) });
   }
 
+  /** @param {string} [status] */
   _done(status) {
     this.__loading = false;
     // 'ok' → idle (more available); pass through empty / error.
@@ -134,6 +137,7 @@ export class WInfiniteScroll extends WElement {
 
   // Update status + re-render the trigger content only (never the scroller, so
   // scroll position and slotted content are preserved across loads).
+  /** @param {string} status */
   _setStatus(status) {
     this._silentSet('status', status);
     this._qAll('.w-infinite-scroll-trigger').forEach((t) => { t.innerHTML = this._triggerContent(); });

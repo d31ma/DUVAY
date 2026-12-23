@@ -74,6 +74,10 @@ export class WWindow extends WElement {
     return this.height ? ` style="height: ${this._esc(this.height)};"` : '';
   }
 
+  /**
+   * @param {number} items
+   * @param {number} value
+   */
   _arrowsMarkup(items, value) {
     if (!this.showArrows || items <= 1) return '';
     const prevDisabled = this._arrowDisabled(value <= 0);
@@ -85,15 +89,25 @@ export class WWindow extends WElement {
 
   // An arrow is disabled while the component is, or at the edge of a
   // non-continuous window.
+  /** @param {boolean} atEdge */
   _arrowDisabled(atEdge) {
     return this.disabled || (!this.continuous && atEdge) ? ' disabled' : '';
   }
 
+  /**
+   * @param {string} icon
+   * @param {string} verticalGlyph
+   * @param {string} horizontalGlyph
+   */
   _arrowGlyph(icon, verticalGlyph, horizontalGlyph) {
     if (icon) return this._esc(icon);
     return this._vertical ? verticalGlyph : horizontalGlyph;
   }
 
+  /**
+   * @param {number} items
+   * @param {number} value
+   */
   _dotsMarkup(items, value) {
     let dots = '';
     for (let i = 0; i < items; i++) {
@@ -174,21 +188,25 @@ export class WWindow extends WElement {
 
   // Named addressing only kicks in for non-numeric values, so a plain index
   // never has to scan the items.
+  /** @param {string | null} raw */
   _indexOfValue(raw) {
     if (!raw || /^-?\d+$/.test(raw)) return -1;
     return this._itemElements().findIndex((item) => item.getAttribute('value') === raw);
   }
 
+  /** @param {number} index */
   _valueForIndex(index) {
     const item = this._itemElements()[index];
     return (item && item.getAttribute('value')) || String(index);
   }
 
+  /** @param {number} items */
   _clampedValue(items) {
     if (!items) return 0;
     return Math.max(0, Math.min(this.value, items - 1));
   }
 
+  /** @param {number} delta */
   _step(delta) {
     const items = this._itemCount();
     if (!items) return;
@@ -198,6 +216,7 @@ export class WWindow extends WElement {
     this._setValue(next);
   }
 
+  /** @param {number} value */
   _setValue(value) {
     const items = this._itemCount();
     const next = Math.max(0, Math.min(value, Math.max(0, items - 1)));
@@ -210,6 +229,7 @@ export class WWindow extends WElement {
     this._emit('change', { value: next });
   }
 
+  /** @param {number} value */
   _trackTransform(value) {
     if (this.direction === 'vertical') return `transform: translateY(-${value * 100}%);`;
     const direction = this.reverse ? 1 : -1;
@@ -230,6 +250,10 @@ export class WWindow extends WElement {
 
   // An item's own `selected-class` beats the window's, so a single panel can
   // opt into a different highlight.
+  /**
+   * @param {Element} item
+   * @param {boolean} active
+   */
   _syncItem(item, active) {
     item.classList.toggle('active', active);
     const selectedClass = item.getAttribute('selected-class') || this.selectedClass;

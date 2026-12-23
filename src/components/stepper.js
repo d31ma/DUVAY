@@ -38,6 +38,8 @@ import { wNumberAttr, wParseRecords, wValueList } from './utils.js';
 // Screen widths (px) behind the named `mobile-breakpoint` values.
 const W_STEPPER_BREAKPOINTS = { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 };
 
+/** @typedef {string | unknown[] | Record<string, unknown>} StepItem */
+/** @typedef {Element & { __wStepperProps?: Record<string, string | null> }} StepElement */
 export class WStepper extends WElement {
   static attrs = ['value', 'editable', 'non-linear', 'alt-labels', 'mandatory', 'vertical',
     'flat', 'multiple', 'max', 'items', 'mobile', 'mobile-breakpoint', 'hide-actions',
@@ -68,7 +70,7 @@ export class WStepper extends WElement {
   _mobileQuery() {
     const raw = this._attr('mobile-breakpoint', '');
     if (!raw) return '';
-    const px = raw in W_STEPPER_BREAKPOINTS ? W_STEPPER_BREAKPOINTS[raw] : Number(raw);
+    const px = raw in W_STEPPER_BREAKPOINTS ? W_STEPPER_BREAKPOINTS[/** @type {keyof typeof W_STEPPER_BREAKPOINTS} */ (raw)] : Number(raw);
     return Number.isFinite(px) && px > 0 ? `(max-width: ${px - 0.02}px)` : '';
   }
 
@@ -97,6 +99,7 @@ export class WStepper extends WElement {
     return gap ? ` style="--w-stepper-gap:${gap}"` : '';
   }
 
+  /** @param {unknown} value */
   _cssLength(value) {
     const raw = String(value || '').trim();
     if (/^\d+(\.\d+)?$/.test(raw)) return `${raw}px`;
@@ -108,11 +111,15 @@ export class WStepper extends WElement {
   _itemsMarkup() {
     const items = this.items;
     if (!items.length) return '';
-    const markup = items.map((item, index) => this._itemMarkup(item, index)).join('');
+    const markup = items.map(/** @param {StepItem} item @param {number} index */ (item, index) => this._itemMarkup(item, index)).join('');
     // Only the horizontal layout needs the header row; vertical items stack.
     return this.vertical ? markup : `<div class="w-stepper-header">${markup}</div>`;
   }
 
+  /**
+   * @param {StepItem} item
+   * @param {number} index
+   */
   _itemMarkup(item, index) {
     const record = this._itemRecord(item);
     return `<${this._itemTag()}${this._attrs({
@@ -127,6 +134,10 @@ export class WStepper extends WElement {
 
   _itemTag() { return 'w-stepper-item'; }
 
+  /**
+   * @param {StepItem} item
+   * @returns {Record<string, unknown>}
+   */
   _itemRecord(item) {
     if (typeof item === 'string') return { title: item };
     if (Array.isArray(item)) return { title: item[0], value: item[1] };
@@ -148,6 +159,7 @@ export class WStepper extends WElement {
   _bindMobileQuery() {
     const query = this._mobileQuery();
     if (!query || this.__wMobileBound === query || typeof matchMedia !== 'function') return;
+    /** @type {string | undefined} */
     this.__wMobileBound = query;
     matchMedia(query).addEventListener('change', () => this._rerender());
   }
@@ -158,6 +170,7 @@ export class WStepper extends WElement {
     this._events();
   }
 
+  /** @param {Event} event */
   _onClick(event) {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
@@ -165,6 +178,7 @@ export class WStepper extends WElement {
     this._handleHeader(target);
   }
 
+  /** @param {Element} target */
   _handleAction(target) {
     const action = target.closest('[data-stepper-action]');
     if (!action || !this.contains(action) || action.hasAttribute('disabled')) return false;
@@ -172,6 +186,7 @@ export class WStepper extends WElement {
     return true;
   }
 
+  /** @param {Element} target */
   _handleHeader(target) {
     const header = target.closest('[data-step-header]');
     if (!header || !this.contains(header)) return;
@@ -189,6 +204,10 @@ export class WStepper extends WElement {
       .filter((step) => !step.closest('w-stepper-window'));
   }
 
+  /**
+   * @param {Element} step
+   * @param {number} index
+   */
   _stepValue(step, index) { return step.getAttribute('value') || String(index + 1); }
 
   get activeValue() {
@@ -219,6 +238,7 @@ export class WStepper extends WElement {
   }
 
   /* ── Navigation ──────────────────────────────────────────────────────── */
+  /** @param {number} delta */
   _move(delta) {
     const steps = this._steps();
     const index = this._activeIndex() + delta;
@@ -226,6 +246,7 @@ export class WStepper extends WElement {
     this._goto(this._stepValue(steps[index], index));
   }
 
+  /** @param {string} value */
   _select(value) {
     if (!this.multiple) return this._goto(value);
     this._goto(this._toggled(value).join(','));
@@ -233,6 +254,10 @@ export class WStepper extends WElement {
 
   // `multiple` keeps a list of active steps; `max` caps its length, the oldest
   // entry dropping out first.
+  /**
+   * @param {string} value
+   * @returns {string[]}
+   */
   _toggled(value) {
     const current = this._activeValues();
     if (current.includes(value)) return current.filter((item) => item !== value);
@@ -241,6 +266,7 @@ export class WStepper extends WElement {
     return max > 0 ? next.slice(next.length - max) : next;
   }
 
+  /** @param {string} value */
   _goto(value) {
     if (value === this._currentValue()) return;
     this._silentSet('value', value);
@@ -260,6 +286,13 @@ export class WStepper extends WElement {
     this._syncActions(activeIndex, steps.length);
   }
 
+  /**
+   * @param {Element} step
+   * @param {number} index
+   * @param {string[]} active
+   * @param {number} activeIndex
+   * @param {boolean} clickable
+   */
   _syncStep(step, index, active, activeIndex, clickable) {
     const isActive = active.includes(this._stepValue(step, index));
     const state = this._stepState(step, index, isActive, activeIndex);
@@ -269,6 +302,12 @@ export class WStepper extends WElement {
     this._applyStepProps(step);
   }
 
+  /**
+   * @param {Element} step
+   * @param {number} index
+   * @param {boolean} isActive
+   * @param {number} activeIndex
+   */
   _stepState(step, index, isActive, activeIndex) {
     if (step.hasAttribute('error')) return 'error';
     if (isActive) return 'active';
@@ -276,13 +315,19 @@ export class WStepper extends WElement {
     return '';
   }
 
+  /** @param {StepElement} step */
   _applyStepProps(step) {
     const applied = step.__wStepperProps || (step.__wStepperProps = {});
-    this.constructor.stepProps.forEach((name) => this._applyStepProp(step, applied, name));
+    /** @type {typeof WStepper} */ (this.constructor).stepProps.forEach(/** @param {string} name */ (name) => this._applyStepProp(step, applied, name));
   }
 
   // An attribute the author put on the step always wins; anything the stepper
   // owns is kept in step, including removal.
+  /**
+   * @param {Element} step
+   * @param {Record<string, string | null>} applied
+   * @param {string} name
+   */
   _applyStepProp(step, applied, name) {
     const value = this.getAttribute(name);
     if (step.hasAttribute(name) && applied[name] === undefined) return;
@@ -292,6 +337,7 @@ export class WStepper extends WElement {
     else step.setAttribute(name, value);
   }
 
+  /** @param {number} activeIndex */
   _syncWindow(activeIndex) {
     const win = this.querySelector('w-stepper-window');
     if (win && win.getAttribute('value') !== String(activeIndex)) {
@@ -299,6 +345,10 @@ export class WStepper extends WElement {
     }
   }
 
+  /**
+   * @param {number} activeIndex
+   * @param {number} count
+   */
   _syncActions(activeIndex, count) {
     this.querySelectorAll('w-stepper-actions, w-stepper-vertical-actions')
       .forEach((bar) => this._applyActionText(bar));
@@ -310,6 +360,7 @@ export class WStepper extends WElement {
     });
   }
 
+  /** @param {Element} bar */
   _applyActionText(bar) {
     ['prev-text', 'next-text'].forEach((name) => {
       const value = this.getAttribute(name);

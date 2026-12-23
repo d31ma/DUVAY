@@ -56,6 +56,10 @@ export class WStep extends WElement {
     });
   }
 
+  /**
+   * @param {string} name
+   * @param {string} fallback
+   */
   _glyph(name, fallback) {
     return name ? WIcons.resolve(name, { iconClass: 'w-icon' }) : fallback;
   }
@@ -108,6 +112,10 @@ export class WStep extends WElement {
     header.addEventListener('keydown', (event) => this._onKeydown(event, header));
   }
 
+  /**
+   * @param {KeyboardEvent} event
+   * @param {HTMLElement} header
+   */
   _onKeydown(event, header) {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();

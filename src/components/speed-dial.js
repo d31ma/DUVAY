@@ -129,6 +129,7 @@ export class WSpeedDial extends WElement {
     return styles.length ? ` style="${styles.join('; ')}"` : '';
   }
 
+  /** @param {string} value */
   _scrimColor(value) {
     const raw = String(value).trim();
     return /^[a-z][a-z0-9-]*$/i.test(raw) ? `var(--w-${raw.toLowerCase()}, ${raw})` : this._esc(raw);
@@ -177,6 +178,7 @@ export class WSpeedDial extends WElement {
     wBindCloseOnBack(this);
   }
 
+  /** @param {HTMLElement} trigger */
   _bindTrigger(trigger) {
     trigger.addEventListener('pointerdown', () => {
       this.__wDialPointerFocus = true;
@@ -196,6 +198,7 @@ export class WSpeedDial extends WElement {
     }
   }
 
+  /** @param {HTMLElement} actions */
   _bindActions(actions) {
     if (wOverlayFlag(this, 'close-on-content-click', false)) {
       actions.addEventListener('click', () => this._toggle(false));
@@ -215,26 +218,33 @@ export class WSpeedDial extends WElement {
 
   _bindDocument() {
     if (this.__wKeydown) return;
-    this.__wKeydown = (event) => this._onEscape(event);
-    this.__wOutside = (event) => this._onOutside(event);
+    this.__wKeydown = (/** @type {KeyboardEvent} */ event) => this._onEscape(event);
+    this.__wOutside = (/** @type {Event} */ event) => this._onOutside(event);
     document.addEventListener('keydown', this.__wKeydown);
     document.addEventListener('click', this.__wOutside);
   }
 
   // `submenu` swaps the open/close keys from Down/Up to Right/Left, and the
   // pair flips again under RTL.
+  /** @param {string} key */
   _keyIntent(key) {
     if (!this.submenu) return this._arrowIntent(key, 'ArrowDown', 'ArrowUp');
     const rtl = getComputedStyle(this).direction === 'rtl';
     return this._arrowIntent(key, rtl ? 'ArrowLeft' : 'ArrowRight', rtl ? 'ArrowRight' : 'ArrowLeft');
   }
 
+  /**
+   * @param {string} key
+   * @param {string} openKey
+   * @param {string} closeKey
+   */
   _arrowIntent(key, openKey, closeKey) {
     if (key === openKey) return true;
     if (key === closeKey) return false;
     return null;
   }
 
+  /** @param {KeyboardEvent} event */
   _onTriggerKeydown(event) {
     const intent = this._keyIntent(event.key);
     if (intent === null) return;
@@ -242,6 +252,10 @@ export class WSpeedDial extends WElement {
     this._toggle(intent);
   }
 
+  /**
+   * @param {boolean} nextOpen
+   * @param {number} delay
+   */
   _delayToggle(nextOpen, delay) {
     clearTimeout(this.__wDialTimer);
     if (nextOpen === this.open) return;
@@ -249,6 +263,7 @@ export class WSpeedDial extends WElement {
     else this._toggle(nextOpen);
   }
 
+  /** @param {KeyboardEvent} event */
   _onEscape(event) {
     if (event.key !== 'Escape' || !this.open) return;
     event.preventDefault();
@@ -257,8 +272,9 @@ export class WSpeedDial extends WElement {
     this._q('.w-speed-dial__trigger')?.focus();
   }
 
+  /** @param {Event} event */
   _onOutside(event) {
-    if (!this.open || this.contains(event.target)) return;
+    if (!this.open || this.contains(/** @type {Node} */ (event.target))) return;
     if (this.persistent) return this._bounce();
     this._toggle(false);
   }
@@ -276,6 +292,7 @@ export class WSpeedDial extends WElement {
   show() { this._toggle(true); }
   close() { this._toggle(false); }
 
+  /** @param {boolean} nextOpen */
   _toggle(nextOpen) {
     if (this.open === nextOpen) return;
     if (nextOpen) wPushBackState(this);
@@ -291,7 +308,7 @@ export class WSpeedDial extends WElement {
   disconnectedCallback() {
     if (this.__wKeydown) {
       document.removeEventListener('keydown', this.__wKeydown);
-      document.removeEventListener('click', this.__wOutside);
+      document.removeEventListener('click', /** @type {EventListener} */ (this.__wOutside));
       this.__wKeydown = null;
       this.__wOutside = null;
     }

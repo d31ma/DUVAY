@@ -26,6 +26,8 @@ import { wSetValue } from './utils.js';
  * element only renders; it does not emit on its own.
  */
 
+/** @typedef {{value: string, title: string, subtitle: string, snippet: string, icon: string, avatar: string, tag: string, tagColor: string, shortcut: string, disabled: boolean}} CommandRowFields */
+
 export class WCommandItem extends WElement {
   static attrs = [
     'value', 'subtitle', 'snippet', 'icon', 'prepend-icon', 'prepend-avatar', 'avatar',
@@ -65,6 +67,7 @@ export class WCommandItem extends WElement {
   }
 
   // `fields.title` is markup (a slot or escaped text); every other field is raw text.
+  /** @param {CommandRowFields} fields */
   _rowMarkup(fields) {
     const id = this._rowId();
     const disabled = fields.disabled ? ' disabled aria-disabled="true"' : '';
@@ -87,6 +90,10 @@ export class WCommandItem extends WElement {
     return this._uid;
   }
 
+  /**
+   * @param {CommandRowFields} fields
+   * @param {string} id
+   */
   _describedBy(fields, id) {
     const parts = [
       fields.subtitle && id + '-subtitle',
@@ -98,6 +105,7 @@ export class WCommandItem extends WElement {
     return parts.length ? ` aria-describedby="${parts.join(' ')}"` : '';
   }
 
+  /** @param {CommandRowFields} fields */
   _leadingMarkup(fields) {
     if (fields.avatar) {
       return `<span class="w-command-item-avatar" aria-hidden="true"><w-avatar image="${this._esc(fields.avatar)}" size="small"></w-avatar></span>`;
@@ -105,11 +113,21 @@ export class WCommandItem extends WElement {
     return fields.icon ? `<span class="w-command-item-icon" aria-hidden="true">${this._esc(fields.icon)}</span>` : '';
   }
 
+  /**
+   * @param {string} text
+   * @param {string} className
+   * @param {string} id
+   * @param {string} [tag]
+   */
   _lineMarkup(text, className, id, tag = 'span') {
     if (!text) return '';
     return `<${tag} class="${className}" id="${id}">${this._esc(text)}</${tag}>`;
   }
 
+  /**
+   * @param {string} name
+   * @param {string} id
+   */
   _slotMarkup(name, id) {
     if (!this._hasSlotted(name)) return '';
     return `<span class="w-command-item-${name}" id="${id}-${name}"><slot name="${name}"></slot></span>`;
@@ -117,13 +135,15 @@ export class WCommandItem extends WElement {
 
   // Slotted children sit on the host before the first render and inside this
   // item's own <slot> after it; nested items keep theirs.
+  /** @param {string} name */
   _hasSlotted(name) {
     const nodes = Array.from(this.querySelectorAll('[slot="' + name + '"]'));
-    return nodes.some((node) => node.parentElement.closest(this.localName) === this);
+    return nodes.some((node) => /** @type {Element} */ (node.parentElement).closest(this.localName) === this);
   }
 
+  /** @param {string} value */
   _tagColor(value) {
-    return this.constructor.tagColors.includes(value) ? value : 'primary';
+    return /** @type {typeof WCommandItem} */ (this.constructor).tagColors.includes(value) ? value : 'primary';
   }
 }
 

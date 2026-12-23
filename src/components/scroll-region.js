@@ -9,10 +9,16 @@
  */
 
 export class WScrollRegion {
+  /** @type {WeakMap<object, ResizeObserver>} */
   static observers = new WeakMap();
 
   static ATTRIBUTES = ['tabindex', 'role', 'aria-label'];
 
+  /**
+   * @param {object} host
+   * @param {HTMLElement | null} wrapper
+   * @param {string} label
+   */
   static watch(host, wrapper, label) {
     WScrollRegion.unwatch(host);
     if (!wrapper) return;
@@ -20,11 +26,17 @@ export class WScrollRegion {
     WScrollRegion.observe(host, wrapper, label);
   }
 
+  /** @param {object} host */
   static unwatch(host) {
     WScrollRegion.observers.get(host)?.disconnect();
     WScrollRegion.observers.delete(host);
   }
 
+  /**
+   * @param {object} host
+   * @param {Element} wrapper
+   * @param {string} label
+   */
   static observe(host, wrapper, label) {
     if (typeof ResizeObserver !== 'function') return;
     const observer = new ResizeObserver(() => WScrollRegion.sync(wrapper, label));
@@ -33,23 +45,33 @@ export class WScrollRegion {
     WScrollRegion.observers.set(host, observer);
   }
 
+  /**
+   * @param {Element} wrapper
+   * @param {string} label
+   */
   static sync(wrapper, label) {
     if (WScrollRegion.scrolls(wrapper)) WScrollRegion.mark(wrapper, label);
     else WScrollRegion.clear(wrapper);
   }
 
+  /** @param {Element} wrapper */
   static scrolls(wrapper) {
     const wider = wrapper.scrollWidth > wrapper.clientWidth + 1;
     const taller = wrapper.scrollHeight > wrapper.clientHeight + 1;
     return wider || taller;
   }
 
+  /**
+   * @param {Element} wrapper
+   * @param {string} label
+   */
   static mark(wrapper, label) {
     wrapper.setAttribute('tabindex', '0');
     wrapper.setAttribute('role', 'region');
     wrapper.setAttribute('aria-label', label);
   }
 
+  /** @param {Element} wrapper */
   static clear(wrapper) {
     WScrollRegion.ATTRIBUTES.forEach((name) => wrapper.removeAttribute(name));
   }

@@ -40,7 +40,7 @@ export class WSlideGroup extends WItemGroup {
   _mobileQuery() {
     const raw = this._attr('mobile-breakpoint', '');
     if (!raw) return '';
-    const px = raw in W_SLIDE_BREAKPOINTS ? W_SLIDE_BREAKPOINTS[raw] : Number(raw);
+    const px = raw in W_SLIDE_BREAKPOINTS ? W_SLIDE_BREAKPOINTS[/** @type {keyof typeof W_SLIDE_BREAKPOINTS} */ (raw)] : Number(raw);
     return Number.isFinite(px) && px > 0 ? `(max-width: ${px - 0.02}px)` : '';
   }
   get arrowsAlways() { return this.getAttribute('show-arrows') === 'always'; }
@@ -68,6 +68,7 @@ export class WSlideGroup extends WItemGroup {
   _bindMobileQuery() {
     const query = this._mobileQuery();
     if (!query || this._wMobileBound === query || typeof matchMedia !== 'function') return;
+    /** @type {string | undefined} */
     this._wMobileBound = query;
     matchMedia(query).addEventListener('change', () => this._rerenderGroup());
   }
@@ -95,6 +96,11 @@ export class WSlideGroup extends WItemGroup {
     return 'w-slide-group' + (extra ? ' ' + this._esc(extra) : '');
   }
 
+  /**
+   * @param {string} direction
+   * @param {string} label
+   * @param {string} glyph
+   */
   _arrow(direction, label, glyph) {
     if (!this.showArrows) return '';
     return `<button class="w-slide-group-arrow w-slide-group-arrow--${direction}" type="button" data-slide-scroll="${direction === 'prev' ? -1 : 1}" aria-label="${label}">${this._esc(glyph)}</button>`;
@@ -139,6 +145,7 @@ export class WSlideGroup extends WItemGroup {
     requestAnimationFrame(() => this._updateArrows());
   }
 
+  /** @param {string[]} selected */
   _setSelected(selected) {
     super._setSelected(selected);
     this._scrollActiveIntoView();
@@ -168,12 +175,13 @@ export class WSlideGroup extends WItemGroup {
     // Tolerance absorbs the scroller's scroll-axis padding + scroll-snap rest
     // position (which can leave the top/bottom a few px from 0/max).
     const edge = 4;
-    const prev = this._q('.w-slide-group-arrow--prev');
-    const next = this._q('.w-slide-group-arrow--next');
+    const prev = /** @type {HTMLButtonElement | null} */ (this._q('.w-slide-group-arrow--prev'));
+    const next = /** @type {HTMLButtonElement | null} */ (this._q('.w-slide-group-arrow--next'));
     if (prev) prev.disabled = pos <= edge;
     if (next) next.disabled = pos >= max - edge;
   }
 
+  /** @param {number} direction */
   _scrollByPage(direction) {
     const scroller = this._q('.w-slide-group');
     if (!scroller) return;
@@ -185,6 +193,7 @@ export class WSlideGroup extends WItemGroup {
     });
   }
 
+  /** @param {number} direction */
   _focusSibling(direction) {
     const items = this._items().filter((item) => !item.hasAttribute('disabled'));
     const current = document.activeElement;
@@ -194,9 +203,10 @@ export class WSlideGroup extends WItemGroup {
     this._focusItem(next);
   }
 
+  /** @param {Element | undefined} item */
   _focusItem(item) {
     if (!item) return;
-    const focusTarget = item.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') || item;
+    const focusTarget = /** @type {HTMLElement} */ (item.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') || item);
     focusTarget.focus({ preventScroll: true });
     item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }

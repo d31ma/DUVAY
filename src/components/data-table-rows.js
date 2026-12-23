@@ -56,7 +56,7 @@ export class WDataTableRows extends WElement {
 
   _contentHtml() {
     if (!this.items.length) return this._messageHtml();
-    if (!this.groupBy) return this.items.map((item, index) => this._rowHtml(item, index)).join('');
+    if (!this.groupBy) return this.items.map(/** @param {Record<string, unknown>} item @param {number} index */ (item, index) => this._rowHtml(item, index)).join('');
     return this._groupNames().map((name) => this._groupHtml(name)).join('');
   }
 
@@ -66,6 +66,10 @@ export class WDataTableRows extends WElement {
     return `<div class="w-table-message">${this._esc(this.noDataText)}</div>`;
   }
 
+  /**
+   * @param {Record<string, unknown>} item
+   * @param {number} index
+   */
   _rowHtml(item, index) {
     return `<w-data-table-row index="${index}" headers="${this._esc(JSON.stringify(this.headers))}"`
       + ` item="${this._esc(JSON.stringify(item))}"${this._forwarded()}></w-data-table-row>`;
@@ -84,30 +88,33 @@ export class WDataTableRows extends WElement {
 
   /* ── grouping ───────────────────────────────────────────────────────────── */
 
+  /** @param {Record<string, unknown>} item */
   _groupValue(item) {
     return String(wRecordValue(item, this.groupBy, this.headers.indexOf(this.groupBy)) ?? '');
   }
 
   _groupNames() {
-    return [...new Set(this.items.map((item) => this._groupValue(item)))];
+    return [...new Set(this.items.map(/** @param {Record<string, unknown>} item */ (item) => this._groupValue(item)))];
   }
 
   // No `opened` attribute at all means every group starts open; once the user
   // toggles one, the attribute lists exactly which groups are open.
+  /** @param {string} name */
   _isOpen(name) {
     return this._hasData('opened') ? this.opened.includes(name) : true;
   }
 
+  /** @param {string} name */
   _groupHtml(name) {
     const open = this._isOpen(name);
-    const rows = this.items.map((item, index) => ({ item, index }))
-      .filter((row) => this._groupValue(row.item) === name);
+    const rows = this.items.map(/** @param {Record<string, unknown>} item @param {number} index */ (item, index) => ({ item, index }))
+      .filter(/** @param {{ item: Record<string, unknown>, index: number }} row */ (row) => this._groupValue(row.item) === name);
     return `<div class="w-data-table-group-header-row"><button class="w-data-table-group-btn" type="button"`
       + ` data-group="${this._esc(name)}" aria-expanded="${open}">`
       + `<span aria-hidden="true">${this._esc(open ? this.groupCollapseIcon : this.groupExpandIcon)}</span>`
       + `<span>${this._esc(name)}</span><span class="w-data-table-group-count">(${rows.length})</span></button></div>`
       + `<div class="w-data-table-group-body${this._transitionClass()}" data-group-body="${this._esc(name)}"`
-      + `${open ? '' : ' hidden'}>${rows.map((row) => this._rowHtml(row.item, row.index)).join('')}</div>`;
+      + `${open ? '' : ' hidden'}>${rows.map(/** @param {{ item: Record<string, unknown>, index: number }} row */ (row) => this._rowHtml(row.item, row.index)).join('')}</div>`;
   }
 
   _transitionClass() {
@@ -120,7 +127,7 @@ export class WDataTableRows extends WElement {
     wWatchMobile(this);
     this._ensureTable();
     this._qAll('[data-group]').forEach((button) => button.addEventListener('click', () => {
-      this._toggleGroup(button.getAttribute('data-group'));
+      this._toggleGroup(/** @type {string} */ (button.getAttribute('data-group')));
     }));
   }
 
@@ -130,6 +137,7 @@ export class WDataTableRows extends WElement {
     if (this._q('w-data-table-row')) WTableContext.ensure(this);
   }
 
+  /** @param {string} name */
   _toggleGroup(name) {
     const names = this._groupNames();
     const open = new Set(names.filter((groupName) => this._isOpen(groupName)));

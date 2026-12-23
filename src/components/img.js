@@ -43,20 +43,24 @@ export class WImg extends WElement {
   get src() { return this._attr('src', ''); }
   get alt() { return this._attr('alt', ''); }
 
+  /** @param {unknown} v */
   _len(v) {
     const s = String(v == null ? '' : v).trim();
     if (!s) return '';
     return /^-?\d+(\.\d+)?$/.test(s) ? s + 'px' : s;
   }
 
+  /** @param {string | null} value */
   _color(value) {
     const raw = String(value || '').toLowerCase();
     if (!raw) return '';
+    /** @type {Record<string, string>} */
     const map = { danger: 'error' };
-    if (this.constructor.colors.includes(raw)) return `var(--w-${map[raw] || raw})`;
+    if (/** @type {typeof WImg} */ (this.constructor).colors.includes(raw)) return `var(--w-${map[raw] || raw})`;
     return value;
   }
 
+  /** @param {string} name */
   _hasSlot(name) { return !!this.querySelector('[slot="' + name + '"]'); }
 
   _boxStyle() {
@@ -96,7 +100,7 @@ export class WImg extends WElement {
   static passthrough = ['srcset', 'sizes', 'crossorigin', 'referrerpolicy', 'draggable'];
 
   _imgAttrs() {
-    const parts = this.constructor.passthrough
+    const parts = /** @type {typeof WImg} */ (this.constructor).passthrough
       .filter((name) => this.getAttribute(name) != null)
       .map((name) => ` ${name}="${this._esc(this.getAttribute(name))}"`);
     if (!this._bool('eager')) parts.push(' loading="lazy"');
@@ -106,6 +110,7 @@ export class WImg extends WElement {
   }
 
   // Author-supplied class hooks for the inner elements.
+  /** @param {string} attr */
   _extraClass(attr) {
     const value = this._attr(attr, '');
     return value ? ' ' + this._esc(value) : '';
@@ -140,7 +145,7 @@ export class WImg extends WElement {
   }
 
   _events() {
-    const img = this._q('.w-img__img');
+    const img = /** @type {HTMLImageElement | null} */ (this._q('.w-img__img'));
     if (!img) return;
     const done = () => { this.classList.add('w-img--loaded'); this._emit('load', this.src); };
     img.addEventListener('load', done);

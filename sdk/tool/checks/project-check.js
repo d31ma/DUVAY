@@ -61,8 +61,7 @@ export class ProjectCheck {
   #entry(entry) {
     const shaped = typeof entry?.tag === 'string' && typeof entry?.folder === 'string';
     if (!shaped) return [new Problem(`Every component needs a tag and a folder: ${JSON.stringify(entry)}`, ProjectFile.fileName)];
-    const shape = /** @type {{ tag: string, folder: string }} */ (entry);
-    return [...this.#folder(shape), ...this.#files(shape)];
+    return [...this.#folder(/** @type {{ tag: string, folder: string }} */ (entry)), ...this.#files(/** @type {{ tag: string, folder: string }} */ (entry))];
   }
 
   /**

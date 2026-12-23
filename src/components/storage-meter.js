@@ -57,6 +57,10 @@ export class WStorageMeter extends WElement {
     </div>`;
   }
 
+  /**
+   * @param {string} valueText
+   * @param {string} stateText
+   */
   _meterAttrs(valueText, stateText) {
     return this._attrs({
       'aria-labelledby': this._labelId(),
@@ -67,14 +71,22 @@ export class WStorageMeter extends WElement {
     });
   }
 
+  /**
+   * @param {string} level
+   * @param {string} stateText
+   */
   _headMarkup(level, stateText) {
     const label = this._esc(this._attr('label', WStorageMeter.defaultLabel));
     return `<div class="w-storage-meter-head"><span class="w-storage-meter-label" id="${this._labelId()}">${label}</span>${this._stateMarkup(level, stateText)}</div>`;
   }
 
+  /**
+   * @param {string} level
+   * @param {string} stateText
+   */
   _stateMarkup(level, stateText) {
     if (!stateText) return '';
-    const icon = WStorageMeter.svgStart + WStorageMeter.icons[level] + '</svg>';
+    const icon = WStorageMeter.svgStart + WStorageMeter.icons[/** @type {keyof typeof WStorageMeter.icons} */ (level)] + '</svg>';
     return `<span class="w-storage-meter-state">${icon}${this._esc(stateText)}</span>`;
   }
 
@@ -83,8 +95,8 @@ export class WStorageMeter extends WElement {
   }
 
   _labelId() {
-    this._storageLabelId ??= WStorageMeter.labelPrefix + (WStorageMeter.nextId += 1);
-    return this._storageLabelId;
+    /** @type {WStorageMeter & { _storageLabelId?: string }} */ (this)._storageLabelId ??= WStorageMeter.labelPrefix + (WStorageMeter.nextId += 1);
+    return /** @type {WStorageMeter & { _storageLabelId?: string }} */ (this)._storageLabelId;
   }
 
   _share() {
@@ -102,26 +114,33 @@ export class WStorageMeter extends WElement {
     return '';
   }
 
+  /**
+   * @param {string} name
+   * @param {number} fallback
+   */
   _threshold(name, fallback) {
     const raw = this.getAttribute(name);
     return this._isShare(raw) ? Number(raw) : fallback;
   }
 
+  /** @param {string | null} raw */
   _isShare(raw) {
     const share = Number(raw);
     return raw !== null && raw.trim() !== '' && share >= 0 && share <= 1;
   }
 
+  /** @param {string} level */
   _levelClass(level) {
     return level ? ` w-storage-meter--${level}` : '';
   }
 
+  /** @param {string} level */
   _stateText(level) {
     const texts = {
       warn: this._attr('warn-text', WStorageMeter.defaultWarnText),
       full: this._attr('full-text', WStorageMeter.defaultFullText),
     };
-    return texts[level] || '';
+    return texts[/** @type {keyof typeof texts} */ (level)] || '';
   }
 
   _valueText() {
@@ -130,19 +149,29 @@ export class WStorageMeter extends WElement {
     return this.max > 0 ? this._filledValueText(used, WOfflineText.bytes(this.max, locale)) : used;
   }
 
+  /**
+   * @param {string} used
+   * @param {string} max
+   */
   _filledValueText(used, max) {
     return WOfflineText.fill(this._attr('value-text', WStorageMeter.defaultValueText), { used, max });
   }
 
+  /**
+   * @param {string} valueText
+   * @param {string} stateText
+   */
   _spokenText(valueText, stateText) {
     return stateText ? valueText + WStorageMeter.spokenJoin + this._spokenState(stateText) : valueText;
   }
 
+  /** @param {string} stateText */
   _spokenState(stateText) {
     if (WStorageMeter.startsWithCapitals(stateText)) return stateText;
     return stateText.charAt(0).toLocaleLowerCase(WOfflineText.locale(this)) + stateText.slice(1);
   }
 
+  /** @param {string} text */
   static startsWithCapitals(text) {
     const word = text.split(/\s/, 1)[0];
     return word.length > 1 && word === word.toLocaleUpperCase();

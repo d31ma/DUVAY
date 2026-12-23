@@ -60,6 +60,7 @@ class WSyncStatus extends WElement {
   static variants = ['bar', 'chip'];
   static awayStates = ['offline', 'locked'];
   static busyStates = ['syncing', 'sending'];
+  /** @type {Record<string, string>} */
   static sameLook = { sent: 'online' };
   static hiddenIconValues = ['false', '0', 'none', 'off'];
   static announceWindowMs = 2000;
@@ -68,6 +69,7 @@ class WSyncStatus extends WElement {
   static fullPercent = 100;
   static timePlaceholder = '{time}';
   static separator = '<span class="w-sync-status__separator" aria-hidden="true">·</span>';
+  /** @type {Record<string, string>} */
   static texts = {
     offline: 'Offline',
     syncing: 'Updating…',
@@ -84,6 +86,7 @@ class WSyncStatus extends WElement {
     'back-online': 'Back online',
   };
   static svg = '<svg class="w-sync-status__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  /** @type {Record<string, string>} */
   static icons = {
     offline: '<path d="M22.6 17A5 5 0 0 0 18 10h-1.3A8 8 0 0 0 9.7 4M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><path d="M1 1l22 22"/>',
     syncing: '<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',
@@ -98,6 +101,7 @@ class WSyncStatus extends WElement {
   get attention()  { return this._count('attention'); }
   get sent()       { return this._count('sent'); }
 
+  /** @param {string} name @param {string | null} oldValue @param {string | null} newValue */
   attributeChangedCallback(name, oldValue, newValue) {
     super.attributeChangedCallback(name, oldValue, newValue);
     this._noticeState(name);
@@ -118,6 +122,7 @@ class WSyncStatus extends WElement {
     return `<div class="${classes}"${this._attrs({ hidden: this._isHidden(state) })}>${this._prepend(state)}<span class="w-sync-status__text">${text}</span>${this._actions()}${this._progressLine(state)}</div>`;
   }
 
+  /** @param {string} state */
   _parts(state) {
     return [
       this._stateWords(state),
@@ -151,6 +156,7 @@ class WSyncStatus extends WElement {
     this._render();
   }
 
+  /** @param {boolean} done */
   _endSummaryTimer(done) {
     clearTimeout(this._summaryTimer);
     this._summaryTimer = 0;
@@ -177,18 +183,20 @@ class WSyncStatus extends WElement {
     return line;
   }
 
+  /** @param {string} name */
   _noticeState(name) {
     if (name !== 'state' || !this._rendered || this._windowTimer) return;
     this._windowTimer = setTimeout(() => this._closeWindow(), WSyncStatus.announceWindowMs);
   }
 
   _closeWindow() {
-    const message = this._messageFor(this._heardState, this.state);
+    const message = this._messageFor(/** @type {string} */ (this._heardState), this.state);
     this._windowTimer = 0;
     this._heardState = this.state;
     this._speak(message);
   }
 
+  /** @param {string} from @param {string} to */
   _messageFor(from, to) {
     if (from === to) return '';
     if (to === 'sent' && this.sent) return this._sentAnnouncement();
@@ -201,6 +209,7 @@ class WSyncStatus extends WElement {
     return WOfflineText.fill(template, { count: this._number(this.sent) });
   }
 
+  /** @param {string} state */
   _awayAnnouncement(state) {
     const template = this._attr(`${state}-announce-text`, '');
     const time = this._time();
@@ -208,31 +217,37 @@ class WSyncStatus extends WElement {
     return template && !needsTime ? WOfflineText.fill(template, { time }) : this._text(state);
   }
 
+  /** @param {string} from */
   _backOnlineText(from) {
     return WSyncStatus.awayStates.includes(from) ? this._text('back-online') : '';
   }
 
+  /** @param {string} message */
   _speak(message) {
     if (!message) return;
-    this._line.textContent = '';
-    setTimeout(() => { this._line.textContent = message; }, WSyncStatus.clearGapMs);
+    /** @type {HTMLSpanElement} */ (this._line).textContent = '';
+    setTimeout(() => { /** @type {HTMLSpanElement} */ (this._line).textContent = message; }, WSyncStatus.clearGapMs);
   }
 
+  /** @param {string} state */
   _isHidden(state) {
     return state === 'online' && this.pending === 0 && this.attention === 0 && !this._bool('show-online');
   }
 
+  /** @param {string} state */
   _stateWords(state) {
     const words = this._text(WSyncStatus.sameLook[state] || state);
     return words ? `<span class="w-sync-status__state">${this._esc(words)}</span>` : '';
   }
 
+  /** @param {string} state */
   _updatedWords(state) {
     const time = this._time();
     const template = state === 'syncing' ? this._attr('syncing-updated-text', this._text('updated')) : this._text('updated');
     return time ? this._part(WOfflineText.fill(template, { time })) : '';
   }
 
+  /** @param {string} state */
   _queueWords(state) {
     const queue = WOfflineText.queueParts(this.sent, this.pending);
     if (state !== 'sending' || !queue) return '';
@@ -240,25 +255,30 @@ class WSyncStatus extends WElement {
     return this._part(WOfflineText.fill(template, { current: this._number(queue.current), total: this._number(queue.total) }));
   }
 
+  /** @param {string} state */
   _pendingWords(state) {
     return state === 'sending' ? '' : this._countWords('pending', this.pending);
   }
 
+  /** @param {string} state */
   _sentWords(state) {
     if (state !== 'sent') return '';
     return this._countWords(this.attention ? 'others-sent' : 'sent', this.sent);
   }
 
+  /** @param {string} name @param {number} count */
   _countWords(name, count) {
     if (!count) return '';
     const template = WOfflineText.countText(this, name, count, WSyncStatus.texts[name]);
     return this._part(WOfflineText.fill(template, { count: this._number(count) }));
   }
 
+  /** @param {string} words */
   _part(words) {
     return `<span class="w-sync-status__part">${this._esc(words)}</span>`;
   }
 
+  /** @param {string} state */
   _progressLine(state) {
     const share = this._numberAttr('progress');
     if (!WSyncStatus.busyStates.includes(state) || Number.isNaN(share)) return '';
@@ -266,31 +286,37 @@ class WSyncStatus extends WElement {
     return `<span class="w-sync-status__progress" aria-hidden="true"><span class="w-sync-status__progress-bar" style="inline-size: ${percent}%"></span></span>`;
   }
 
+  /** @param {string} state */
   _prepend(state) {
     if (this._hasSlot('prepend')) return '<span class="w-sync-status__icon"><slot name="prepend"></slot></span>';
     return this._iconBox(this._iconMarkup(state));
   }
 
+  /** @param {string} markup */
   _iconBox(markup) {
     return markup ? `<span class="w-sync-status__icon" aria-hidden="true">${markup}</span>` : '';
   }
 
+  /** @param {string} state */
   _iconMarkup(state) {
     const icon = this.getAttribute('icon');
     if (icon === null) return this._builtInIcon(WSyncStatus.sameLook[state] || state);
     return this._customIcon(icon);
   }
 
+  /** @param {string} icon */
   _customIcon(icon) {
     if (WSyncStatus.hiddenIconValues.includes(icon.toLowerCase())) return '';
     return WIcons.resolve(this._iconName(icon), { iconClass: 'w-icon' });
   }
 
+  /** @param {string} icon */
   _iconName(icon) {
     const iconSet = this.getAttribute('icon-set');
     return iconSet ? `${iconSet}:${icon}` : icon;
   }
 
+  /** @param {string} state */
   _builtInIcon(state) {
     const still = `${WSyncStatus.svg}${WSyncStatus.icons[state]}</svg>`;
     if (!WSyncStatus.busyStates.includes(state)) return still;
@@ -301,6 +327,7 @@ class WSyncStatus extends WElement {
     return this._hasSlot('actions') ? '<span class="w-sync-status__actions"><slot name="actions"></slot></span>' : '';
   }
 
+  /** @param {string} name */
   _text(name) {
     return this._attr(`${name}-text`, WSyncStatus.texts[name]);
   }
@@ -310,24 +337,29 @@ class WSyncStatus extends WElement {
     return WOfflineText.time(this._attr('updated-at', ''), WOfflineText.locale(this), new Date(), hourCycle);
   }
 
+  /** @param {number} count */
   _number(count) {
     return WOfflineText.number(count, WOfflineText.locale(this));
   }
 
+  /** @param {string} name */
   _numberAttr(name) {
     const raw = this._attr(name, '').trim();
     const value = Number(raw);
     return raw && Number.isFinite(value) ? value : NaN;
   }
 
+  /** @param {string} name */
   _count(name) {
     return WOfflineText.wholeNumber(this._attr(name, '0'));
   }
 
+  /** @param {string} value @param {string[]} allowed @returns {string} */
   _oneOf(value, allowed) {
     return allowed.includes(value) ? value : allowed[0];
   }
 
+  /** @param {string} name */
   _hasSlot(name) {
     return !!this.querySelector(`[slot="${name}"]`);
   }

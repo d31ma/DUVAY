@@ -25,13 +25,15 @@
 
 import './checkbox.js';
 
-const WCheckboxBase = customElements.get('w-checkbox');
+/** @typedef {HTMLElement & { name: string, _q(selector: 'input'): HTMLInputElement | null, _events(): void, _modelValue(checked: boolean): unknown }} CheckboxBase */
+const WCheckboxBase = /** @type {{ new (): CheckboxBase }} */ (customElements.get('w-checkbox'));
 
 class WRadio extends WCheckboxBase {
 
   _defaultType() { return 'radio'; }
   _groupSelector() { return 'w-radio'; }
 
+  /** @param {boolean} checked */
   _changeDetail(checked) {
     return { checked, name: this.name, value: this._modelValue(checked) };
   }
@@ -45,11 +47,13 @@ class WRadio extends WCheckboxBase {
   }
 
   // A radio group is exclusive: checking one clears every same-named peer.
+  /** @param {HTMLInputElement} input */
   _clearPeers(input) {
     if (!input.checked || !this.name) return;
-    this.getRootNode().querySelectorAll('w-radio').forEach((radio) => this._clearPeer(radio));
+    /** @type {Document | ShadowRoot} */ (this.getRootNode()).querySelectorAll('w-radio').forEach((/** @type {Element & { _silentSet?: (name: string, value: unknown) => void }} */ radio) => this._clearPeer(radio));
   }
 
+  /** @param {Element & { _silentSet?: (name: string, value: unknown) => void }} radio */
   _clearPeer(radio) {
     if (radio === this || radio.getAttribute('name') !== this.name) return;
     radio._silentSet?.('checked', false);

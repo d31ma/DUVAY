@@ -104,6 +104,10 @@ export class WCarousel extends WElement {
     return styles.length ? ` style="${styles.join(';')}"` : '';
   }
 
+  /**
+   * @param {number} count
+   * @param {number} value
+   */
   _arrows(count, value) {
     if (!this.showArrows || count <= 1) return '';
     const prevDisabled = !this.continuous && value <= 0 ? ' disabled' : '';
@@ -113,6 +117,10 @@ export class WCarousel extends WElement {
       <button class="w-carousel-control next" type="button" aria-label="Next slide" data-carousel-step="1"${nextDisabled}>${this._esc(this.nextIcon)}</button>`;
   }
 
+  /**
+   * @param {number} count
+   * @param {number} value
+   */
   _delimiters(count, value) {
     if (this.hideDelimiters || count <= 1) return '';
     const dIcon = this.delimiterIcon;
@@ -124,11 +132,16 @@ export class WCarousel extends WElement {
       </div>`;
   }
 
+  /**
+   * @param {number} count
+   * @param {number} value
+   */
   _progressBar(count, value) {
     return this.progress && count > 1 ? `<div class="w-carousel-progress" aria-hidden="true"><span style="width:${((value + 1) / count) * 100}%"></span></div>` : '';
   }
 
   // The track slides along the `direction` axis; `reverse` flips its sign.
+  /** @param {number} value */
   _trackTransform(value) {
     if (this._fade) return '';
     const offset = Math.max(0, value) * 100;
@@ -176,7 +189,7 @@ export class WCarousel extends WElement {
     if (root && this.touch) {
       let startX = 0, startY = 0, dragging = false;
       root.addEventListener('pointerdown', (event) => {
-        if (event.target.closest('.w-carousel-control, .w-carousel-delimiter')) return;
+        if (/** @type {Element} */ (event.target).closest('.w-carousel-control, .w-carousel-delimiter')) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         startX = event.clientX; startY = event.clientY; dragging = true;
         this._clearCycle();
@@ -214,16 +227,22 @@ export class WCarousel extends WElement {
   }
 
   // Named addressing only kicks in for non-numeric values.
+  /** @param {string | null} raw */
   _indexOfValue(raw) {
     if (!raw || /^-?\d+$/.test(raw)) return -1;
     return this._itemElements().findIndex((item) => item.getAttribute('value') === raw);
   }
 
+  /** @param {number} index */
   _valueForIndex(index) {
     const item = this._itemElements()[index];
     return (item && item.getAttribute('value')) || String(index);
   }
 
+  /**
+   * @param {number} value
+   * @param {number} count
+   */
   _clamp(value, count) {
     if (!count) return 0;
     return Math.max(0, Math.min(value, count - 1));
@@ -236,6 +255,7 @@ export class WCarousel extends WElement {
     return this._clamp(value, count);
   }
 
+  /** @param {number} delta */
   _step(delta) {
     const count = this._itemCount();
     if (!count) return;
@@ -247,6 +267,7 @@ export class WCarousel extends WElement {
 
   // Delimiter clicks can also *un*select the active slide when `mandatory` is
   // off; arrows and keys always land on a slide.
+  /** @param {number} index */
   _selectIndex(index) {
     if (!this.mandatory && index === this._normalizedValue()) return this._deselect();
     return this._setValue(index);
@@ -259,6 +280,7 @@ export class WCarousel extends WElement {
     this._restartCycle();
   }
 
+  /** @param {number} value */
   _setValue(value) {
     const count = this._itemCount();
     const next = this._clamp(value, count);
@@ -285,14 +307,18 @@ export class WCarousel extends WElement {
     const progress = this._q('.w-carousel-progress span');
     if (progress && count) progress.style.width = `${((value + 1) / count) * 100}%`;
     // Keep the end arrows' disabled state in sync when not looping.
-    const prev = this._q('.w-carousel-control.prev');
-    const next = this._q('.w-carousel-control.next');
+    const prev = /** @type {HTMLButtonElement | null} */ (this._q('.w-carousel-control.prev'));
+    const next = /** @type {HTMLButtonElement | null} */ (this._q('.w-carousel-control.next'));
     if (prev) prev.disabled = !this.continuous && value <= 0;
     if (next) next.disabled = !this.continuous && value >= count - 1;
   }
 
   // The host is display:contents, so the inner box carries the active state
   // that the fade transition (opacity) and any item styling key off.
+  /**
+   * @param {Element} item
+   * @param {boolean} active
+   */
   _syncItem(item, active) {
     item.classList.toggle('active', active);
     const box = item.querySelector('.w-carousel-item');

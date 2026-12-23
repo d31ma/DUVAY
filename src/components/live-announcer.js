@@ -24,12 +24,17 @@
 
 import { WOfflineText } from './offline-text.js';
 
+/** @typedef {{ count: number, render: () => string, timer: ReturnType<typeof setTimeout> | number }} WPendingMessage */
+
 export class WLiveAnnouncer {
   static regionId = 'w-live-announcer';
   static tallyDelayMs = 1000;
   static clearGapMs = 50;
+  /** @type {Map<string, WPendingMessage>} */
   static waiting = new Map();
+  /** @type {string[]} */
   static due = [];
+  /** @type {ReturnType<typeof setTimeout> | number} */
   static writeTimer = 0;
 
   /** @param {string} key @param {string} text @param {number} [delayMs] @returns {void} */
@@ -52,11 +57,11 @@ export class WLiveAnnouncer {
     WLiveAnnouncer.waiting.delete(key);
   }
 
-  /** @param {string} key @param {number} delayMs @returns {{count: number, render: () => string, timer: number}} */
+  /** @param {string} key @param {number} delayMs @returns {WPendingMessage} */
   static entryFor(key, delayMs) {
     const existing = WLiveAnnouncer.waiting.get(key);
     if (existing) return existing;
-    const entry = { count: 0, render: () => '', timer: 0 };
+    const entry = /** @type {WPendingMessage} */ ({ count: 0, render: () => '', timer: 0 });
     entry.timer = setTimeout(() => WLiveAnnouncer.release(key), Math.max(0, Number(delayMs) || 0));
     WLiveAnnouncer.waiting.set(key, entry);
     return entry;

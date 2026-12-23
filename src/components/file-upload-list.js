@@ -38,6 +38,7 @@ import './file-upload-item.js';
 
 let listUid = 0;
 
+/** @typedef {{ title: string, value: string, index: number, file: unknown, children: Entry[], record: unknown }} Entry */
 export class WFileUploadList extends WElement {
   static attrs = [
     'files', 'items', 'show-size', 'clearable', 'nav', 'slim', 'lines', 'variant',
@@ -69,6 +70,7 @@ export class WFileUploadList extends WElement {
   get items() { return wParseRecords(this._dataAttr('items', null) ?? []); }
   set items(value) { this._setData('items', value); }
 
+  /** @param {unknown} value */
   _token(value) {
     return String(value).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
   }
@@ -77,14 +79,24 @@ export class WFileUploadList extends WElement {
 
   _entries() {
     const raw = this._dataAttr('files', null) ?? this._dataAttr('items', '');
-    return wParseRecords(raw).map((record, index) => this._entry(record, index));
+    return /** @type {Record<string, unknown>[]} */ (wParseRecords(raw)).map((record, index) => this._entry(record, index));
   }
 
+  /**
+   * @param {unknown} record
+   * @param {number} index
+   * @returns {Entry}
+   */
   _plainEntry(record, index) {
     const text = String(record ?? '');
     return { title: text, value: text, index, file: null, children: [], record };
   }
 
+  /**
+   * @param {Record<string, unknown>} record
+   * @param {number} index
+   * @returns {Entry}
+   */
   _entry(record, index) {
     if (!record || typeof record !== 'object') return this._plainEntry(record, index);
     const title = String(record.title ?? record.name ?? '');
@@ -95,18 +107,27 @@ export class WFileUploadList extends WElement {
       record,
       value: String(record.value ?? title),
       file: record.name ? record : null,
-      children: children.map((child, i) => this._entry(child, i)),
+      children: children.map(/** @param {Record<string, unknown>} child @param {number} i */ (child, i) => this._entry(child, i)),
     };
   }
 
+  /**
+   * @param {Entry[]} [entries]
+   * @returns {Entry[]}
+   */
   _flat(entries) {
     return (entries || this._entries()).flatMap((entry) => [entry, ...this._flat(entry.children)]);
   }
 
+  /**
+   * @param {string} value
+   * @returns {Entry | null}
+   */
   _entryByValue(value) {
     return this._flat().find((entry) => entry.value === value) || null;
   }
 
+  /** @param {Element} host */
   _entryFor(host) {
     return this._entryByValue(host.getAttribute('value') || '');
   }
@@ -138,6 +159,10 @@ export class WFileUploadList extends WElement {
     });
   }
 
+  /**
+   * @param {Entry} entry
+   * @param {number} depth
+   */
   _itemMarkup(entry, depth) {
     const attrs = this._attrs({
       value: entry.value,
@@ -157,11 +182,16 @@ export class WFileUploadList extends WElement {
     return `<w-file-upload-item${attrs}></w-file-upload-item>`;
   }
 
+  /** @param {boolean} open */
   _groupIcon(open) {
     if (open) return wIconHtml(this, 'collapse-icon', 'w-file-upload-list-icon') || '▾';
     return wIconHtml(this, 'expand-icon', 'w-file-upload-list-icon') || '▸';
   }
 
+  /**
+   * @param {Entry} entry
+   * @param {number} depth
+   */
   _groupMarkup(entry, depth) {
     const open = this._values('opened').includes(entry.value);
     const skip = !open && this._skipCollapsed;
@@ -175,6 +205,11 @@ export class WFileUploadList extends WElement {
       </details>`;
   }
 
+  /**
+   * @param {Entry[]} entries
+   * @param {number} depth
+   * @returns {string}
+   */
   _entriesMarkup(entries, depth) {
     return entries.map((entry) => (
       entry.children.length ? this._groupMarkup(entry, depth) : this._itemMarkup(entry, depth)
@@ -191,6 +226,10 @@ export class WFileUploadList extends WElement {
 
   /* ── Selection and activation ──────────────────────────────────────────── */
 
+  /**
+   * @param {string} name
+   * @returns {string[]}
+   */
   _values(name) {
     const raw = this._attr(name, '');
     if (!raw) return [];
@@ -203,18 +242,28 @@ export class WFileUploadList extends WElement {
     return [];
   }
 
+  /** @param {string} name */
   _strategy(name) {
     if (name === 'selected') return this._attr('select-strategy', 'single-leaf');
     return this._attr('active-strategy', 'single-independent');
   }
 
   // `leaf` strategies only let childless rows take part.
+  /**
+   * @param {string} strategy
+   * @param {Entry} entry
+   */
   _canChoose(strategy, entry) {
     return !strategy.includes('leaf') || !entry.children.length;
   }
 
   // classic / trunk / branch cascade a group's choice onto its children;
   // classic keeps only the leaves in the model, the others keep the parent too.
+  /**
+   * @param {string} strategy
+   * @param {Entry} entry
+   * @returns {string[]}
+   */
   _family(strategy, entry) {
     const children = entry.children.map((child) => child.value);
     if (!children.length || !WFileUploadList.cascading.includes(strategy)) return [entry.value];
@@ -223,6 +272,11 @@ export class WFileUploadList extends WElement {
 
   // `single-…` strategies hold one value at a time; `mandatory` refuses to give
   // up the last one.
+  /**
+   * @param {string[]} current
+   * @param {string[]} family
+   * @param {string} strategy
+   */
   _nextValues(current, family, strategy) {
     const chosen = family.every((value) => current.includes(value));
     if (!chosen) return strategy.startsWith('single') ? family : [...new Set([...current, ...family])];
@@ -230,17 +284,23 @@ export class WFileUploadList extends WElement {
     return next.length || !this._bool('mandatory') ? next : current;
   }
 
+  /** @param {string[]} values */
   _detailValue(values) {
     if (!this._bool('return-object')) return values;
     const flat = this._flat();
     return values.map((value) => (flat.find((entry) => entry.value === value) || {}).record);
   }
 
+  /** @param {Entry} entry */
   _choose(entry) {
     if (this.selectable) this._commit('selected', entry);
     else if (this.activatable) this._commit('activated', entry);
   }
 
+  /**
+   * @param {string} name
+   * @param {Entry} entry
+   */
   _commit(name, entry) {
     const strategy = this._strategy(name);
     if (!this._canChoose(strategy, entry)) return;
@@ -252,12 +312,19 @@ export class WFileUploadList extends WElement {
 
   /* ── Groups ────────────────────────────────────────────────────────────── */
 
+  /**
+   * @param {string[]} current
+   * @param {string} value
+   * @param {boolean} open
+   * @param {string} strategy
+   */
   _nextOpened(current, value, open, strategy) {
     if (!open) return current.filter((entry) => entry !== value);
     if (strategy === 'single' || strategy === 'list') return [value];
     return [...new Set([...current, value])];
   }
 
+  /** @param {HTMLDetailsElement} group */
   _toggleGroup(group) {
     const value = group.getAttribute('data-value') || '';
     const strategy = this._attr('open-strategy', 'multiple');
@@ -291,21 +358,26 @@ export class WFileUploadList extends WElement {
     });
   }
 
+  /** @param {Event} event */
   _onClick(event) {
-    const summary = event.target.closest('summary.w-file-upload-list-group-header');
+    const summary = /** @type {Element} */ (event.target).closest('summary.w-file-upload-list-group-header');
     if (summary && this.contains(summary)) {
-      this._onGroupClick(event, summary.parentElement);
+      this._onGroupClick(event, /** @type {HTMLDetailsElement} */ (summary.parentElement));
       return;
     }
-    if (event.target.closest('.w-file-upload-item-remove')) return;
-    this._chooseFrom(event.target);
+    if (/** @type {Element} */ (event.target).closest('.w-file-upload-item-remove')) return;
+    this._chooseFrom(/** @type {Element} */ (event.target));
   }
 
   // The expander icon always toggles. The rest of the header chooses the group
   // when the list is selectable or activatable, and toggles otherwise.
+  /**
+   * @param {Event} event
+   * @param {HTMLDetailsElement} group
+   */
   _onGroupClick(event, group) {
     event.preventDefault();
-    const onIcon = !!event.target.closest('.w-file-upload-list-group-icon');
+    const onIcon = !!/** @type {Element} */ (event.target).closest('.w-file-upload-list-group-icon');
     if (onIcon || !(this.selectable || this.activatable)) {
       this._toggleGroup(group);
       return;
@@ -314,6 +386,7 @@ export class WFileUploadList extends WElement {
     if (entry) this._choose(entry);
   }
 
+  /** @param {Element} target */
   _chooseFrom(target) {
     const host = target.closest('w-file-upload-item');
     if (!host || !this.contains(host)) return;
@@ -321,15 +394,16 @@ export class WFileUploadList extends WElement {
     if (entry) this._choose(entry);
   }
 
+  /** @param {KeyboardEvent} event */
   _onKeydown(event) {
     // `filterable` hands [space] back to the text input that owns the list.
     if (event.key === ' ' && this._bool('filterable')) return;
     if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
-      this._chooseFrom(event.target);
+      this._chooseFrom(/** @type {Element} */ (event.target));
       return;
     }
-    const delta = WFileUploadList.arrowKeys[event.key];
+    const delta = WFileUploadList.arrowKeys[/** @type {'ArrowDown' | 'ArrowUp'} */ (event.key)];
     if (!delta || this._track) return;
     event.preventDefault();
     this._moveFocus(delta);
@@ -339,14 +413,20 @@ export class WFileUploadList extends WElement {
     return Array.from(this._qAll('w-file-upload-item .w-file-upload-item'));
   }
 
+  /** @param {number} delta */
   _moveFocus(delta) {
     const controls = this._controls();
     if (!controls.length) return;
-    const index = controls.indexOf(document.activeElement);
+    const index = controls.indexOf(/** @type {HTMLElement} */ (document.activeElement));
     const next = index === -1 ? 0 : (index + delta + controls.length) % controls.length;
     controls[next].focus();
   }
 
+  /**
+   * @param {Element & { active?: boolean }} host
+   * @param {string[]} values
+   * @param {boolean} choosable
+   */
   _syncItem(host, values, choosable) {
     const value = host.getAttribute('value') || '';
     const active = values.includes(value);
@@ -365,6 +445,11 @@ export class WFileUploadList extends WElement {
     this._syncNavigation();
   }
 
+  /**
+   * @param {Element} control
+   * @param {number} index
+   * @param {boolean} track
+   */
   _prepareControl(control, index, track) {
     if (!control.id) control.id = `${this._uid}-item-${index}`;
     control.setAttribute('tabindex', track ? '-1' : '0');

@@ -14,7 +14,7 @@
 
 /* Normalise a transition attribute value: '' / 'true' mean "unset", and
    'false' / 'none' both map to the no-animation class. */
-export function wTransitionName(value) {
+export function wTransitionName(/** @type {unknown} */ value) {
   const raw = String(value ?? '').trim();
   if (!raw || raw === 'true') return '';
   return raw === 'false' || raw === 'none' ? 'none' : raw;
@@ -27,6 +27,12 @@ export const W_TRANSITION_PREFIX = 'w-transition--';
 /* Put the in-effect transition class on an item's rendered box. Only the
    active item carries one, so the animation belongs to the incoming panel;
    `forward === false` prefers `reverse-transition`. */
+/**
+ * @param {Element} box
+ * @param {Element} item
+ * @param {boolean} active
+ * @param {boolean} [forward]
+ */
 export function wApplyItemTransition(box, item, active, forward) {
   const prefix = W_TRANSITION_PREFIX;
   Array.from(box.classList).forEach((name) => {

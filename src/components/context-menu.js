@@ -31,23 +31,29 @@ export class WContextMenu extends WElement {
     });
 
     if (this._wDocumentClick) document.removeEventListener('click', this._wDocumentClick);
+    /** @type {((event: MouseEvent) => void) | undefined} */
     this._wDocumentClick = (event) => {
-      if (!this.contains(event.target) && this.open) this._setOpen(false);
+      if (!this.contains(/** @type {Node | null} */ (event.target)) && this.open) this._setOpen(false);
     };
     document.addEventListener('click', this._wDocumentClick);
 
     if (this._wDocumentKeydown) document.removeEventListener('keydown', this._wDocumentKeydown);
+    /** @type {((event: KeyboardEvent) => void) | undefined} */
     this._wDocumentKeydown = (event) => {
       if (event.key === 'Escape' && this.open) this._setOpen(false);
     };
     document.addEventListener('keydown', this._wDocumentKeydown);
 
     this._q('.w-context-menu-content')?.addEventListener('click', (event) => {
-      const item = event.target.closest('button, a, [role="menuitem"]');
+      const item = /** @type {Element} */ (event.target).closest('button, a, [role="menuitem"]');
       if (item) this._setOpen(false);
     });
   }
 
+  /**
+   * @param {boolean} open
+   * @param {{x: number, y: number}} [position]
+   */
   _setOpen(open, position) {
     if (position) {
       this._menuX = Math.max(0, position.x);
@@ -65,8 +71,8 @@ export class WContextMenu extends WElement {
     if (!menu) return;
     const rect = menu.getBoundingClientRect();
     const margin = 8;
-    const x = Math.max(margin, Math.min(this._menuX, window.innerWidth - rect.width - margin));
-    const y = Math.max(margin, Math.min(this._menuY, window.innerHeight - rect.height - margin));
+    const x = Math.max(margin, Math.min(/** @type {number} */ (this._menuX), window.innerWidth - rect.width - margin));
+    const y = Math.max(margin, Math.min(/** @type {number} */ (this._menuY), window.innerHeight - rect.height - margin));
     menu.style.setProperty('--w-menu-x', `${x}px`);
     menu.style.setProperty('--w-menu-y', `${y}px`);
   }

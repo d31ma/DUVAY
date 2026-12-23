@@ -89,8 +89,8 @@ class WTooltip extends WElement {
 
     this.innerHTML = this._shellTemplate(this._hasFocusableNodes(activatorChildren), hasContent);
 
-    const activator = this._q('.w-tooltip-activator');
-    const content = this._q('.w-tooltip-content');
+    const activator = /** @type {HTMLElement} */ (this._q('.w-tooltip-activator'));
+    const content = /** @type {HTMLElement} */ (this._q('.w-tooltip-content'));
     activatorChildren.forEach((node) => {
       this._normalizeSlotNode(node, 'activator');
       activator.appendChild(node);
@@ -105,6 +105,7 @@ class WTooltip extends WElement {
     if (this.open && this.cursorTarget && !this.__wCursor) this._rememberCursor();
   }
 
+  /** @param {boolean} hasFocusableActivator @param {boolean} hasContent */
   _shellTemplate(hasFocusableActivator, hasContent) {
     const contentClass = ['w-tooltip-content', this.contentClass].filter(Boolean).join(' ');
     const fallback = hasContent ? '' : `<span w-tooltip-generated>${this._esc(this.text)}</span>`;
@@ -129,6 +130,7 @@ class WTooltip extends WElement {
     }) + this._transitionClass();
   }
 
+  /** @param {boolean} hasFocusableActivator */
   _triggerAttrs(hasFocusableActivator) {
     return [
       'class="w-tooltip-activator"',
@@ -207,7 +209,7 @@ class WTooltip extends WElement {
     if (scrim) scrim.addEventListener('click', () => this._hide('outside'));
 
     if (!this.__wTooltipKeydown) {
-      this.__wTooltipKeydown = (event) => {
+      this.__wTooltipKeydown = (/** @type {KeyboardEvent} */ event) => {
         if (event.key === 'Escape' && this.open) this._hide('escape');
       };
       document.addEventListener('keydown', this.__wTooltipKeydown);
@@ -232,6 +234,7 @@ class WTooltip extends WElement {
   show() { this._show('programmatic'); }
   close() { this._hide('programmatic'); }
 
+  /** @param {string} reason @param {Event & { clientX?: number, clientY?: number }} [event] */
   _show(reason, event) {
     if (this.disabled) return;
     if (event) this._rememberCursor(event);
@@ -241,6 +244,7 @@ class WTooltip extends WElement {
 
   // `persistent` refuses the dismissal gestures (Escape, scrim, content click)
   // and bounces the surface instead, unless `no-click-animation` is set.
+  /** @param {string} reason */
   _hide(reason) {
     if (this.persistent && ['escape', 'outside', 'content'].includes(reason)) {
       this._animateClick();
@@ -258,6 +262,7 @@ class WTooltip extends WElement {
     content.classList.add('w-tooltip-content--bounce');
   }
 
+  /** @param {boolean} open @param {string} reason */
   _setOpen(open, reason) {
     if (open === this.open) return;
     this._silentSet('open', open ? '' : null);
@@ -298,6 +303,7 @@ class WTooltip extends WElement {
     return styles.length ? ` style="${styles.join('; ')}"` : '';
   }
 
+  /** @param {Event & { clientX?: number, clientY?: number }} [event] */
   _rememberCursor(event) {
     let x = typeof event?.clientX === 'number' ? event.clientX : null;
     let y = typeof event?.clientY === 'number' ? event.clientY : null;
@@ -322,31 +328,37 @@ class WTooltip extends WElement {
     clearTimeout(this.__wCloseTimer);
   }
 
+  /** @param {string} name @param {unknown} detail */
   _dispatch(name, detail) {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
+  /** @param {string} name @param {boolean} fallback */
   _enabledAttr(name, fallback) {
     if (!this.hasAttribute(name)) return fallback;
     const value = String(this.getAttribute(name) || '').trim().toLowerCase();
     return !['false', '0', 'off', 'no'].includes(value);
   }
 
+  /** @param {string} name @param {number} fallback */
   _numberAttr(name, fallback) {
     const value = Number(this.getAttribute(name));
     return Number.isFinite(value) && value >= 0 ? value : fallback;
   }
 
+  /** @param {string | number} value */
   _cssValue(value) {
     const raw = String(value || '').trim();
     if (/^-?\d+(\.\d+)?$/.test(raw)) return raw + 'px';
     return this._esc(raw);
   }
 
+  /** @param {string} value @param {string} [fallback] */
   _classToken(value, fallback = 'top') {
     return String(value || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || fallback;
   }
 
+  /** @param {string | null} value */
   _colorToken(value) {
     const raw = String(value || '').trim();
     if (!/^[a-z][a-z0-9-]*$/i.test(raw)) return '';
@@ -354,6 +366,7 @@ class WTooltip extends WElement {
     return 'var(--w-' + this._esc(raw.toLowerCase()) + ', ' + this._esc(raw) + ')';
   }
 
+  /** @param {string} value */
   _cssPercent(value) {
     const raw = String(value || '').trim();
     if (raw.endsWith('%')) return this._esc(raw);
@@ -363,6 +376,7 @@ class WTooltip extends WElement {
   }
 
   _takeChildren() {
+    /** @type {{ activator: ChildNode[], content: ChildNode[], default: ChildNode[] }} */
     const groups = { activator: [], content: [], default: [] };
     if (this._rendered) {
       const activator = this._q('.w-tooltip-activator');
@@ -376,7 +390,7 @@ class WTooltip extends WElement {
       }
       if (content) {
         Array.from(content.childNodes).forEach((node) => {
-          if (node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('w-tooltip-generated')) return;
+          if (node.nodeType === Node.ELEMENT_NODE && /** @type {Element} */ (node).hasAttribute('w-tooltip-generated')) return;
           groups.content.push(node);
         });
       }
@@ -392,24 +406,27 @@ class WTooltip extends WElement {
     return groups;
   }
 
+  /** @param {Node} node */
   _nodeSlot(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return null;
-    return node.getAttribute('w-slot') || node.getAttribute('slot');
+    return /** @type {Element} */ (node).getAttribute('w-slot') || /** @type {Element} */ (node).getAttribute('slot');
   }
 
+  /** @param {Node} node @param {string} slot */
   _normalizeSlotNode(node, slot) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.getAttribute('slot') === slot) {
-      node.setAttribute('w-slot', slot);
-      node.removeAttribute('slot');
+    if (/** @type {Element} */ (node).getAttribute('slot') === slot) {
+      /** @type {Element} */ (node).setAttribute('w-slot', slot);
+      /** @type {Element} */ (node).removeAttribute('slot');
     }
   }
 
+  /** @param {Node[]} nodes */
   _hasFocusableNodes(nodes) {
     return nodes.some((node) => {
       if (node.nodeType !== Node.ELEMENT_NODE) return false;
-      if (node.matches('button, a[href], input, select, textarea, w-btn, [tabindex], [slot="activator"]')) return true;
-      return !!node.querySelector('button, a[href], input, select, textarea, w-btn, [tabindex]');
+      if (/** @type {Element} */ (node).matches('button, a[href], input, select, textarea, w-btn, [tabindex], [slot="activator"]')) return true;
+      return !!/** @type {Element} */ (node).querySelector('button, a[href], input, select, textarea, w-btn, [tabindex]');
     });
   }
 }

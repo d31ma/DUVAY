@@ -3,6 +3,11 @@
 import { wParseRecords, wRecordValue } from './utils.js';
 import { wSafeColor } from './file-input.js';
 
+/** @typedef {{ color?: string, [key: string]: unknown }} HeatmapItem */
+/** @typedef {string | number | { title?: unknown, value?: unknown } | null | undefined} HeatmapHeader */
+/** @typedef {{ min: number | string, color?: string, label?: string }} Threshold */
+/** @typedef {{ color?: string, title?: string, row?: unknown, column?: unknown, value?: unknown }} CellItem */
+
 export class WHeatmap extends WElement {
   static attrs = [
     'legend', 'items', 'rounded', 'item-value', 'item-props', 'group-by', 'hover',
@@ -11,12 +16,15 @@ export class WHeatmap extends WElement {
     'empty-color', 'rows',
   ];
 
+  /** @returns {HeatmapItem[]} */
   get items() { return this._itemsValue !== undefined ? this._itemsValue : wParseRecords(this.getAttribute('items')); }
-  set items(value) { this._itemsValue = Array.isArray(value) ? value : []; this._refresh(); }
+  set items(/** @type {HeatmapItem[]} */ value) { /** @type {HeatmapItem[] | undefined} */ this._itemsValue = Array.isArray(value) ? value : []; this._refresh(); }
+  /** @returns {HeatmapHeader[]} */
   get rows() { return this._rowsValue !== undefined ? this._rowsValue : this._list('rows'); }
-  set rows(value) { this._rowsValue = Array.isArray(value) ? value : []; this._refresh(); }
+  set rows(/** @type {HeatmapHeader[]} */ value) { /** @type {HeatmapHeader[] | undefined} */ this._rowsValue = Array.isArray(value) ? value : []; this._refresh(); }
+  /** @returns {HeatmapHeader[]} */
   get columns() { return this._columnsValue !== undefined ? this._columnsValue : this._list('columns'); }
-  set columns(value) { this._columnsValue = Array.isArray(value) ? value : []; this._refresh(); }
+  set columns(/** @type {HeatmapHeader[]} */ value) { /** @type {HeatmapHeader[] | undefined} */ this._columnsValue = Array.isArray(value) ? value : []; this._refresh(); }
 
   _template() {
     const rowKey = this._attr('item-row', 'row');
@@ -29,6 +37,12 @@ export class WHeatmap extends WElement {
     return `<figure class="w-heatmap${this._bool('hover') ? ' w-heatmap--hover' : ''}"${this._style(rows, columns)} aria-label="${this._esc(this._attr('aria-label', 'Heatmap'))}"><div class="w-heatmap-column-headers">${columnHeaders}</div><div class="w-heatmap-row-headers">${rowHeaders}</div><div class="w-heatmap-grid">${cells}</div>${this._legend()}</figure>`;
   }
 
+  /**
+   * @param {HeatmapHeader} row
+   * @param {HeatmapHeader} column
+   * @param {string} rowKey
+   * @param {string} columnKey
+   */
   _cell(row, column, rowKey, columnKey) {
     const item = this.items.find((candidate) => this._value(candidate, rowKey, 0) === row && this._value(candidate, columnKey, 1) === column);
     const valueKey = this._attr('item-value', 'value');
@@ -38,27 +52,35 @@ export class WHeatmap extends WElement {
     return `<span class="w-heatmap-cell" role="img" aria-label="${this._esc(label)}"${color ? ` style="--w-heatmap-cell-color:${this._esc(color)}"` : ''}><span class="w-sr-only">${this._esc(label)}</span></span>`;
   }
 
+  /** @param {HeatmapItem} item @param {string} key @param {number} index */
   _value(item, key, index) { return wRecordValue(item, key, index); }
+  /** @param {HeatmapHeader} value */
   _label(value) { return value && typeof value === 'object' ? (value.title ?? value.value ?? '') : String(value ?? ''); }
+  /** @param {string} name */
   _list(name) {
     const raw = this.getAttribute(name);
     if (!raw) return [];
     try { const parsed = JSON.parse(raw); return Array.isArray(parsed) ? parsed : []; }
     catch { return raw.split(',').map((value) => value.trim()).filter(Boolean); }
   }
+  /** @param {string} key @param {number} index */
   _unique(key, index) { return [...new Set(this.items.map((item) => this._value(item, key, index)))]; }
+  /** @returns {Threshold[]} */
   _thresholds() {
     if (this._thresholdValue !== undefined) return this._thresholdValue;
     try { const parsed = JSON.parse(this._attr('thresholds', '[]')); return Array.isArray(parsed) ? parsed : []; }
     catch { return []; }
   }
-  set thresholds(value) { this._thresholdValue = Array.isArray(value) ? value : []; this._refresh(); }
+  /** @param {Threshold[]} value */
+  set thresholds(value) { /** @type {Threshold[] | undefined} */ this._thresholdValue = Array.isArray(value) ? value : []; this._refresh(); }
+  /** @param {number} value @param {{ color?: string } | undefined} item */
   _color(value, item) {
     const direct = wSafeColor(item?.color || '');
     if (direct) return direct;
     const threshold = this._thresholds().filter((entry) => value >= Number(entry.min)).at(-1);
     return wSafeColor(threshold?.color || '') || 'var(--w-primary)';
   }
+  /** @param {unknown[]} rows @param {unknown[]} columns */
   _style(rows, columns) {
     const size = this._size(this._attr('cell-size', ''));
     const gap = this._size(this._attr('gap', ''));
@@ -69,6 +91,7 @@ export class WHeatmap extends WElement {
     if (Number.isFinite(scale) && scale > 0) styles.push(`--w-heatmap-hover-scale:${scale}`);
     return ` style="${styles.join(';')}"`;
   }
+  /** @param {unknown} value */
   _size(value) { const raw = String(value || '').split(',')[0].trim(); return /^\d+(?:\.\d+)?$/.test(raw) ? `${raw}px` : /^\d+(?:\.\d+)?(?:px|rem|em)$/.test(raw) ? raw : ''; }
   _legend() {
     if (!this.hasAttribute('legend') || this.getAttribute('legend') === 'false') return '';
@@ -80,8 +103,9 @@ export class WHeatmap extends WElement {
 
 export class WHeatmapCell extends WElement {
   static attrs = ['disabled', 'height', 'width', 'item', 'cell-props', 'y', 'x'];
+  /** @returns {CellItem} */
   get item() { if (this._itemValue !== undefined) return this._itemValue; try { return JSON.parse(this._attr('item', '{}')); } catch { return {}; } }
-  set item(value) { this._itemValue = value && typeof value === 'object' ? value : {}; this._refresh(); }
+  set item(/** @type {CellItem} */ value) { /** @type {CellItem | undefined} */ this._itemValue = value && typeof value === 'object' ? value : {}; this._refresh(); }
   _template() {
     const item = this.item;
     const color = wSafeColor(item.color || '') || 'var(--w-primary)';

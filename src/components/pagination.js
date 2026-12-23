@@ -48,6 +48,7 @@ class WPagination extends WElement {
     'last-aria-label',
   ];
 
+  /** @type {Record<string, string>} */
   // DuVay's existing wording is the default; `{0}` interpolates the page number.
   static ariaLabels = {
     'aria-label': 'Pagination',
@@ -59,8 +60,12 @@ class WPagination extends WElement {
     'last-aria-label': 'Last page',
   };
 
+  /**
+   * @param {string} name
+   * @param {unknown} [page]
+   */
   _ariaLabel(name, page) {
-    const template = this._attr(name, this.constructor.ariaLabels[name]);
+    const template = this._attr(name, /** @type {typeof WPagination} */ (this.constructor).ariaLabels[name]);
     return String(template).replace(/\{0\}/g, String(page ?? ''));
   }
 
@@ -141,6 +146,11 @@ class WPagination extends WElement {
     });
   }
 
+  /**
+   * @param {(number | string)[]} range
+   * @param {number} page
+   * @param {boolean} disabled
+   */
   _pagesTemplate(range, page, disabled) {
     let html = '';
     for (const item of range) {
@@ -216,6 +226,7 @@ class WPagination extends WElement {
     return html;
   }
 
+  /** @param {boolean} [isActive] */
   _btnColorClasses(isActive) {
     const classes = [];
     const color = this.color;
@@ -245,6 +256,7 @@ class WPagination extends WElement {
     return classes;
   }
 
+  /** @param {{ disabled?: boolean, isActive?: boolean, isNav?: boolean }} state */
   _btnClasses({ disabled, isActive, isNav }) {
     const classes = ['w-page-item'];
 
@@ -263,6 +275,7 @@ class WPagination extends WElement {
     return classes.join(' ');
   }
 
+  /** @param {{ pageVal: number | string, label: string, ariaLabel: string, disabled?: boolean, isActive?: boolean, isNav?: boolean }} button */
   _btnTemplate({ pageVal, label, ariaLabel, disabled, isActive, isNav }) {
     const cls = this._btnClasses({ disabled, isActive, isNav });
     const dis = disabled ? ' disabled' : '';
@@ -274,11 +287,12 @@ class WPagination extends WElement {
 
   _size() {
     const aliases = { xs: 'x-small', sm: 'small', md: 'default', lg: 'large', xl: 'x-large' };
-    const size = aliases[this.size] || this.size;
+    const size = aliases[/** @type {keyof typeof aliases} */ (this.size)] || this.size;
     const valid = ['x-small', 'small', 'default', 'large', 'x-large'];
     return valid.includes(size) ? size : 'default';
   }
 
+  /** @param {unknown} value */
   _normalizeColor(value) {
     const token = String(value || '').toLowerCase();
     if (!token) return '';
@@ -289,7 +303,7 @@ class WPagination extends WElement {
 
   /* ── Events ───────────────────────────────────────────────────────────── */
   _events() {
-    const buttons = this._qAll('[data-page]');
+    const buttons = /** @type {NodeListOf<HTMLButtonElement>} */ (this._qAll('[data-page]'));
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.disabled) return;

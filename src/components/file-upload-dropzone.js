@@ -15,6 +15,7 @@ import { WFileUpload } from './file-upload.js';
 import { wCssLength } from './file-input.js';
 
 // Delays are milliseconds, as they are in Vuetify; a bare number gains the unit.
+/** @param {unknown} value */
 function wMsDelay(value) {
   const text = String(value == null ? '' : value).trim();
   if (!text) return '';
@@ -33,12 +34,13 @@ export class WFileUploadDropzone extends WFileUpload {
       .map(([prop, value]) => `${prop}:${value}`));
   }
 
+  /** @type {[string, string, (value: unknown) => string][]} */
   static styleProps = [
     ['length', '--w-file-upload-divider-length', wCssLength],
     ['thickness', '--w-file-upload-divider-thickness', wCssLength],
     ['open-delay', '--w-file-upload-open-delay', wMsDelay],
     ['close-delay', '--w-file-upload-close-delay', wMsDelay],
-    ['opacity', 'opacity', (value) => String(value).trim()],
+    ['opacity', 'opacity', (/** @type {unknown} */ value) => String(value).trim()],
   ];
 
   _slotMarkup() { return '<slot></slot>'; }

@@ -38,7 +38,7 @@ class WBanner extends WElement {
   get text()    { return this._attr('text', ''); }
   get icon()    { return this._attr('icon', ''); }
   get avatar()  { return this._attr('avatar', ''); }
-  get lines()   { return this.constructor.lines.includes(this._attr('lines', '')) ? this._attr('lines', '') : ''; }
+  get lines()   { return /** @type {typeof WBanner} */ (this.constructor).lines.includes(this._attr('lines', '')) ? this._attr('lines', '') : ''; }
   get sticky()  { return this._bool('sticky'); }
   // Forced by `stacked` / `mobile`, or implied below `mobile-breakpoint`.
   get stacked() { return this._bool('stacked') || wMobileMode(this); }
@@ -77,7 +77,7 @@ class WBanner extends WElement {
   }
 
   _roleAttrs() {
-    const role = this.constructor.liveRoles[this._attr('live', '')];
+    const role = /** @type {typeof WBanner} */ (this.constructor).liveRoles[/** @type {keyof typeof WBanner.liveRoles} */ (this._attr('live', ''))];
     const label = this._esc(this._attr('label', 'Banner'));
     if (role) return ` role="${role}"${this.hasAttribute('label') ? ` aria-label="${label}"` : ''}`;
     return ` role="region" aria-label="${label}"`;
@@ -105,14 +105,16 @@ class WBanner extends WElement {
     return styles.length ? ` style="${styles.join('; ')}"` : '';
   }
 
+  /** @param {string} value */
   _token(value) {
     const t = String(value || '').trim().toLowerCase();
     if (!t) return null;
     if (t === 'surface') return { bg: 'var(--w-surface)', fg: 'var(--w-text)' };
-    if (!this.constructor.tokens.includes(t)) return null;
+    if (!/** @type {typeof WBanner} */ (this.constructor).tokens.includes(t)) return null;
     return { bg: `var(--w-${t}-container)`, fg: `var(--w-on-${t}-container)` };
   }
 
+  /** @param {string} name */
   _hasSlot(name) { return !!this.querySelector('[slot="' + name + '"]'); }
 }
 

@@ -115,12 +115,12 @@ export class WSendStatus extends WElement {
       failed: this._text('failed-text'),
       sent: this._writtenText(this._writtenTime()),
     };
-    return texts[state];
+    return texts[/** @type {keyof typeof texts} */ (state)];
   }
 
   /** @param {string} name @returns {string} */
   _text(name) {
-    return this._attr(name, WSendStatus.defaultTexts[name]);
+    return this._attr(name, WSendStatus.defaultTexts[/** @type {keyof typeof WSendStatus.defaultTexts} */ (name)]);
   }
 
   /** @returns {string} */
@@ -183,7 +183,7 @@ export class WSendStatus extends WElement {
   /** @param {boolean} wasRendered @param {string} name @param {string | null} oldValue @param {string | null} newValue @returns {void} */
   _announceFailure(wasRendered, name, oldValue, newValue) {
     if (!this._isNewFailure(wasRendered, name, oldValue, newValue)) return;
-    const templateFor = (count) => WOfflineText.countText(this, 'failed-announce', count, WSendStatus.defaultTexts['failed-announce-text']);
+    const templateFor = (/** @type {number} */ count) => WOfflineText.countText(this, 'failed-announce', count, WSendStatus.defaultTexts['failed-announce-text']);
     WLiveAnnouncer.tally(WSendStatus.announcerKey, templateFor, WSendStatus.announceDelayMs);
   }
 
@@ -199,7 +199,7 @@ export class WSendStatus extends WElement {
   /** @param {string} state @returns {string} */
   static builtInIcon(state) {
     if (!state) return '';
-    const shape = state === 'sending' ? WSendStatus.spinner() : WSendStatus.svg(WSendStatus.iconShapes[state], '');
+    const shape = state === 'sending' ? WSendStatus.spinner() : WSendStatus.svg(WSendStatus.iconShapes[/** @type {keyof typeof WSendStatus.iconShapes} */ (state)], '');
     return `<span class="w-send-status-icon" aria-hidden="true">${shape}</span>`;
   }
 

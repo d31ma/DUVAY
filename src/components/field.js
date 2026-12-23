@@ -104,6 +104,7 @@ export class WField extends WElement {
     return `<span class="w-label" id="${this._esc(this.labelId)}">${this._esc(this.label)}</span>`;
   }
 
+  /** @param {string} side */
   _iconHtml(side) {
     const icon = wIconHtml(this, side + '-icon', 'w-field-icon');
     return icon ? `<span class="w-field-${side}">${icon}</span>` : '';
@@ -125,6 +126,7 @@ export class WField extends WElement {
 
   /* ── Wiring to the slotted control ────────────────────────────────────── */
 
+  /** @returns {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null} */
   _control() {
     return this._q('.w-field-control input, .w-field-control textarea, .w-field-control select');
   }
@@ -139,6 +141,7 @@ export class WField extends WElement {
 
   // A floated label names the control through aria-labelledby; a single-line
   // field folds the label into the placeholder instead.
+  /** @param {Element} control */
   _applyLabel(control) {
     if (!this.label) return;
     if (!this.singleLine) return control.setAttribute('aria-labelledby', this.labelId);
@@ -146,6 +149,7 @@ export class WField extends WElement {
     if (!control.getAttribute('placeholder')) control.setAttribute('placeholder', this.label);
   }
 
+  /** @param {Element} control */
   _applyDescribedBy(control) {
     const messages = this._q('.w-messages');
     if (!messages || !this.details) return control.removeAttribute('aria-describedby');
@@ -153,6 +157,7 @@ export class WField extends WElement {
     if (this.error) control.setAttribute('aria-invalid', 'true');
   }
 
+  /** @param {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} control */
   _bindClear(control) {
     const button = this._q('.w-field-clear');
     if (!button) return;
@@ -166,6 +171,10 @@ export class WField extends WElement {
     sync();
   }
 
+  /**
+   * @param {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} control
+   * @param {() => void} sync
+   */
   _clear(control, sync) {
     control.value = '';
     sync();

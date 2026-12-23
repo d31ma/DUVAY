@@ -10,7 +10,8 @@ export class WMonthPicker extends WDatePicker {
     'prev-icon', 'reverse-transition', 'readonly', 'disabled',
   ];
 
-  get view() { return this._monthView || 'months'; }
+  /** @returns {'months' | 'years' | 'date'} */
+  get view() { return /** @type {'months' | 'years'} */ (this._monthView || 'months'); }
   get columns() {
     const name = this.view === 'years' ? 'years-columns' : 'months-columns';
     return Math.max(1, Number.parseInt(this._attr(name, '3'), 10) || 3);
@@ -18,12 +19,14 @@ export class WMonthPicker extends WDatePicker {
   set value(v) { wSetValue(this, v); }
   get value() { return this._attr('model-value', this._attr('value', '')); }
 
+  /** @param {string} view */
   _setView(view) {
     this._monthView = view === 'years' ? 'years' : 'months';
     this._render();
     this._events();
   }
 
+  /** @param {number} month */
   _selectMonth(month) {
     if (this._bool('disabled') || this._bool('readonly') || !this._monthAllowed(month - 1)) return;
     const selected = `${this.year}-${String(month).padStart(2, '0')}`;
@@ -46,6 +49,7 @@ export class WMonthPicker extends WDatePicker {
     this._emit('update:modelValue', { value: next });
   }
 
+  /** @param {number} year */
   _selectYear(year) {
     if (!this._yearAllowed(year)) return;
     this._silentSet('year', year);

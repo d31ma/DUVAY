@@ -13,6 +13,16 @@ checks its components (`checkJs`) now gets real types instead of `any`, so it ca
 - Delete your own declaration of `WElement`, if you wrote one.
 - Run `duvay-sdk pin` after you move the DuVay source, as for any update.
 
+### Types for `src/` and the SDK tool
+
+- A component that `duvay-sdk copy` writes now passes a strict type check. The copied test file
+  does not yet pass one. Run `duvay-sdk update` after you move the DuVay source to get the new types.
+- `bun run typecheck` also checks `src/`, `sdk/core.js`, `sdk/testing.js` and the SDK tool code
+  (`tsconfig.check.json`). The YCKR copy `sdk/release/release-version.mjs` is read through its
+  `release-version.d.mts`.
+- `WElement` now declares the optional `disconnectedCallback`.
+- Only type comments changed in `src/`. No behaviour changed.
+
 ### Added
 
 - SDK types: `sdk/runtime.d.ts`, `sdk/transition.d.ts`, `sdk/testing.d.ts` and `sdk/core.d.ts`.

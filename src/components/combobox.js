@@ -22,12 +22,14 @@ export class WCombobox extends WAutocomplete {
 
   _events() {
     super._events();
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     if (!input) return;
     this._delimiterEvents(input);
     this._freeTextEvents(input);
   }
 
+  /** @param {HTMLInputElement} input */
   _delimiterEvents(input) {
     const delimiters = this.delimiters;
     if (!delimiters.length) return;
@@ -41,6 +43,7 @@ export class WCombobox extends WAutocomplete {
   }
 
   // Combobox commits whatever is typed when the field is left.
+  /** @param {HTMLInputElement} input */
   _freeTextEvents(input) {
     input.addEventListener('blur', () => {
       const text = input.value.trim();
@@ -56,6 +59,7 @@ export class WCombobox extends WAutocomplete {
   // list comes back instead — unless `always-filter` asks for suggestions that
   // stay narrowed to the text in the field.
   _filter() {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     if (!input || this.multiple || this.alwaysFilter) return super._filter();
     const selected = this._findItem(this.value);

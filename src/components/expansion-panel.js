@@ -46,9 +46,9 @@ export class WExpansionPanel extends WElement {
   get value() { return this._attr('value', ''); }
   get open() { return this._bool('open'); }
   set open(v) { v ? this.setAttribute('open', '') : this.removeAttribute('open'); }
-  get disabled() { return !!(this._bool('disabled') || this.closest('w-expansion-panels')?._bool?.('disabled')); }
+  get disabled() { return !!(this._bool('disabled') || /** @type {(Element & { _bool?: (name: string) => boolean }) | null} */ (this.closest('w-expansion-panels'))?._bool?.('disabled')); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
-  get readonly() { return !!(this._bool('readonly') || this.closest('w-expansion-panels')?._bool?.('readonly')); }
+  get readonly() { return !!(this._bool('readonly') || /** @type {(Element & { _bool?: (name: string) => boolean }) | null} */ (this.closest('w-expansion-panels'))?._bool?.('readonly')); }
   set readonly(value) { this.toggleAttribute('readonly', !!value); }
   get isStatic() { return this._bool('static'); }
   get hideActions() { return this._bool('hide-actions'); }
@@ -80,6 +80,7 @@ export class WExpansionPanel extends WElement {
     return this.selectedClass.split(/\s+/).filter(Boolean);
   }
 
+  /** @param {string} bodyId */
   _headerTag(bodyId) {
     const dis = this.disabled ? ' disabled' : '';
     const staticClass = this.isStatic ? ' w-expand-header--static' : '';
@@ -122,11 +123,15 @@ export class WExpansionPanel extends WElement {
       const newOpen = !this.open;
       this.setOpen(newOpen);
 
-      const panels = this.closest('w-expansion-panels');
+      const panels = /** @type {(Element & { _onItemToggle: (item: Element) => void }) | null} */ (this.closest('w-expansion-panels'));
       if (panels) panels._onItemToggle(this);
     });
   }
 
+  /**
+   * @param {unknown} open
+   * @param {boolean} [silent]
+   */
   setOpen(open, silent) {
     const next = !!open;
     const btn = this._q('.w-expand-header');
@@ -139,8 +144,8 @@ export class WExpansionPanel extends WElement {
       if (!silent) this._dispatch('toggle', { open: next, value: this._groupValue() });
     };
 
-    if (wrap && window.WMotion && typeof window.WMotion.setExpand === 'function') {
-      window.WMotion.setExpand(wrap, next).then(done);
+    if (wrap && /** @type {Window & { WMotion: { setExpand: (panel: Element, open: boolean) => Promise<unknown> } }} */ (/** @type {unknown} */ (window)).WMotion && typeof /** @type {Window & { WMotion: { setExpand: (panel: Element, open: boolean) => Promise<unknown> } }} */ (/** @type {unknown} */ (window)).WMotion.setExpand === 'function') {
+      /** @type {Window & { WMotion: { setExpand: (panel: Element, open: boolean) => Promise<unknown> } }} */ (/** @type {unknown} */ (window)).WMotion.setExpand(wrap, next).then(done);
     } else {
       if (wrap) wrap.classList.toggle('open', next);
       done();
@@ -154,6 +159,10 @@ export class WExpansionPanel extends WElement {
     return String(Array.from(panels.querySelectorAll('w-expansion-panel')).indexOf(this));
   }
 
+  /**
+   * @param {string} name
+   * @param {object} [detail]
+   */
   _dispatch(name, detail) {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }

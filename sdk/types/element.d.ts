@@ -9,6 +9,7 @@ export declare class WElement extends HTMLElement {
   _skipRender?: boolean
 
   connectedCallback(): void
+  disconnectedCallback?(): void
   attributeChangedCallback(name: string, before: string | null, after: string | null): void
 
   _template?(): string

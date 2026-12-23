@@ -55,6 +55,7 @@ class WInput extends WElement {
 
   get type()        { return this._attr('type', 'text'); }
   get placeholder() { return this._attr('placeholder', ''); }
+  /** @returns {string} */
   get value()       { return this._value !== undefined ? this._value : this._attr('value', ''); }
   set value(v)      {
     this._value = v;
@@ -136,6 +137,7 @@ class WInput extends WElement {
   }
 
   // The outside icons only earn a flex row when one of them is present.
+  /** @param {string} input */
   _outerHtml(input) {
     const before = this._sideIconHtml('prepend', this.prependIcon);
     const after = this._sideIconHtml('append', this.appendIcon);
@@ -147,6 +149,10 @@ class WInput extends WElement {
     return `<span class="w-input-control${cls}"${this._rootStyle()}>${before}${input}${after}</span>`;
   }
 
+  /**
+   * @param {string} side
+   * @param {string} name
+   */
   _sideIconHtml(side, name) {
     if (!name) return '';
     const icon = WIcons.resolve(name, { iconClass: 'w-icon w-input-icon' });
@@ -159,6 +165,7 @@ class WInput extends WElement {
   }
 
   // A bare word is read as a design token, anything else as a literal color.
+  /** @param {unknown} value */
   _colorValue(value) {
     const text = String(value);
     if (/^[a-z][a-z0-9-]*$/i.test(text)) return `var(--w-${text}, ${text})`;
@@ -169,6 +176,7 @@ class WInput extends WElement {
     return !!(this.label || this.hint || this.error || this.direction || this._detailsHtml());
   }
 
+  /** @param {string} control */
   _fieldTemplate(control) {
     return `<div class="w-field${this._fieldClasses()}">`
       + this._labelHtml()
@@ -264,13 +272,20 @@ class WInput extends WElement {
     return errors;
   }
 
+  /** @param {HTMLInputElement} input */
   _bindValidation(input) {
     const triggers = this.validateOn.split(/\s+/).filter(Boolean);
+    /** @type {Record<string, Element | null>} */
     const targets = { input, 'invalid-input': input, blur: input, submit: this.closest('form') };
     INPUT_TRIGGERS.forEach((name) => this._bindTrigger(name, targets[name], triggers));
     if (triggers.includes('eager')) this._markValidated();
   }
 
+  /**
+   * @param {string} name
+   * @param {Element | null} target
+   * @param {string[]} triggers
+   */
   _bindTrigger(name, target, triggers) {
     if (!target || !triggers.includes(name)) return;
     const domEvent = name === 'invalid-input' ? 'input' : name;
@@ -293,6 +308,7 @@ class WInput extends WElement {
     if (input) this._syncInvalid(input);
   }
 
+  /** @param {Element} input */
   _syncInvalid(input) {
     if (this._hasError()) input.setAttribute('aria-invalid', 'true');
     else input.removeAttribute('aria-invalid');

@@ -32,6 +32,8 @@
  */
 import { wValueList, wNumberAttr } from './utils.js';
 
+/** @typedef {HTMLElement & {value: string, active: boolean, disabled: boolean}} WBottomNavItemElement */
+
 export class WBottomNavigation extends WElement {
   static attrs = [
     'value', 'color', 'bg-color', 'grow', 'mode', 'density', 'elevation', 'height',
@@ -78,6 +80,11 @@ export class WBottomNavigation extends WElement {
     if (this._observer) { this._observer.disconnect(); this._observer = null; }
   }
 
+  /**
+   * @param {string} name
+   * @param {string | null} oldVal
+   * @param {string | null} newVal
+   */
   attributeChangedCallback(name, oldVal, newVal) {
     if (!this._rendered) return;
     if (oldVal === newVal) return;
@@ -109,7 +116,7 @@ export class WBottomNavigation extends WElement {
     const styles = [];
     if (this.color) styles.push('--w-bottom-nav-color: var(--w-' + this.color + ');');
     if (this.bgColor) styles.push('--w-bottom-nav-bg: var(--w-' + this.bgColor + ');');
-    if (this.height) styles.push('--w-bottom-nav-height: ' + (isNaN(this.height) ? this.height : this.height + 'px') + ';');
+    if (this.height) styles.push('--w-bottom-nav-height: ' + (isNaN(/** @type {number} */ (/** @type {unknown} */ (this.height))) ? this.height : this.height + 'px') + ';');
     if (this.order) styles.push('order: ' + this._esc(this.order) + ';');
     return styles.length ? ' style="' + styles.join(' ') + '"' : '';
   }
@@ -120,7 +127,7 @@ export class WBottomNavigation extends WElement {
 
     // Delegate clicks from child items
     nav.addEventListener('click', (e) => {
-      const item = e.target.closest('w-bottom-nav-item');
+      const item = /** @type {WBottomNavItemElement | null} */ (/** @type {Element} */ (e.target).closest('w-bottom-nav-item'));
       if (!item || item.disabled) return;
       this._activateItem(item);
     });
@@ -136,8 +143,9 @@ export class WBottomNavigation extends WElement {
     if (first) this._silentSet('value', first.value);
   }
 
+  /** @returns {WBottomNavItemElement[]} */
   _getItemElements() {
-    return Array.from(this.querySelectorAll('w-bottom-nav-item'));
+    return Array.from(/** @type {NodeListOf<WBottomNavItemElement>} */ (this.querySelectorAll('w-bottom-nav-item')));
   }
 
   _values() {
@@ -146,6 +154,7 @@ export class WBottomNavigation extends WElement {
     return raw ? [raw] : [];
   }
 
+  /** @param {string[]} [values] */
   _syncItems(values) {
     const selected = new Set(values || this._values());
     this._getItemElements().forEach((item) => {
@@ -155,6 +164,7 @@ export class WBottomNavigation extends WElement {
     });
   }
 
+  /** @param {WBottomNavItemElement} itemEl */
   _activateItem(itemEl) {
     if (!itemEl || itemEl.disabled) return;
     const next = this._nextValues(itemEl.value);
@@ -164,6 +174,7 @@ export class WBottomNavigation extends WElement {
 
   // Returns the next selection, or null when the click is refused (max reached
   // or the last mandatory item).
+  /** @param {string} value */
   _nextValues(value) {
     const values = this._values();
     const selected = values.includes(value);
@@ -172,16 +183,25 @@ export class WBottomNavigation extends WElement {
     return [value];
   }
 
+  /**
+   * @param {string[]} values
+   * @param {string} value
+   */
   _select(values, value) {
     if (this.max && values.length >= this.max) return null;
     return values.concat(value);
   }
 
+  /**
+   * @param {string[]} values
+   * @param {string} value
+   */
   _deselect(values, value) {
     if (this.mandatory && values.length <= 1) return null;
     return values.filter((item) => item !== value);
   }
 
+  /** @param {string[]} values */
   _commit(values) {
     const next = this.multiple ? values.join(',') : (values[0] || '');
     this._silentSet('value', next || null);

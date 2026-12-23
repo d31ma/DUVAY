@@ -1,6 +1,8 @@
 import { wSetValue } from './utils.js';
 /* <w-native-select> - native option based select */
 
+/** @typedef {{ value: string, label: string, selected: boolean, disabled: boolean }} NativeOption */
+
 export class WNativeSelect extends WElement {
   static attrs = ['value', 'name', 'label', 'hint', 'error', 'size', 'disabled', 'required'];
 
@@ -14,6 +16,7 @@ export class WNativeSelect extends WElement {
   get disabled() { return this._bool('disabled'); }
 
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  /** @returns {NativeOption[]} */
   _readOptions() {
     const options = Array.from(this.querySelectorAll('option')).map((option) => ({
       value: option.getAttribute('value') ?? option.textContent.trim(),
@@ -33,11 +36,13 @@ export class WNativeSelect extends WElement {
     return select;
   }
 
+  /** @param {NativeOption[]} options */
   _selectedValue(options) {
     const preselected = options.find((option) => option.selected);
     return this.value || (preselected ? preselected.value : '');
   }
 
+  /** @param {NativeOption[]} options */
   _selectTemplate(options) {
     const selectedValue = this._selectedValue(options);
     const sizeClass = this._cls({ ['w-select--' + this.size]: this.size });
@@ -51,11 +56,16 @@ export class WNativeSelect extends WElement {
     </select>`;
   }
 
+  /**
+   * @param {NativeOption} option
+   * @param {string} selectedValue
+   */
   _optionTemplate(option, selectedValue) {
     const attrs = this._attrs({ selected: option.value === selectedValue, disabled: option.disabled });
     return `<option value="${this._esc(option.value)}"${attrs}>${this._esc(option.label)}</option>`;
   }
 
+  /** @param {string} select */
   _fieldTemplate(select) {
     return `<div class="w-field${this.error ? ' w-field-error' : ''}">
         ${this.label ? `<span class="w-field-label">${this._esc(this.label)}</span>` : ''}

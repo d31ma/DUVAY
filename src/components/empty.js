@@ -45,7 +45,7 @@ class WEmpty extends WElement {
   get text()       { return this._attr('text', '') || this._attr('subtitle', ''); }
   get icon()       { return this._attr('icon', ''); }
   get image()      { return this._attr('image', ''); }
-  get justify()    { const j = this._attr('justify', ''); return this.constructor.justify.includes(j) ? j : 'center'; }
+  get justify()    { const j = this._attr('justify', ''); return /** @type {typeof WEmpty} */ (this.constructor).justify.includes(j) ? j : 'center'; }
   get actionText() { return this._attr('action-text', ''); }
   get href()       { return this._attr('href', ''); }
 
@@ -97,6 +97,7 @@ class WEmpty extends WElement {
     return WIcons.resolve(iconSet ? `${iconSet}:${this.icon}` : this.icon, { iconClass: 'w-icon' });
   }
 
+  /** @param {string} content */
   _titleMarkup(content) {
     const tag = this._titleTag();
     return `<${tag} class="w-empty-title">${content}</${tag}>`;
@@ -145,20 +146,23 @@ class WEmpty extends WElement {
     return s.length ? ` style="${s.join('; ')}"` : '';
   }
 
+  /** @param {string} value */
   _token(value) {
     const t = String(value || '').trim().toLowerCase();
     if (!t) return null;
     if (t === 'surface') return { solid: 'var(--w-surface)', bg: 'var(--w-surface)', fg: 'var(--w-text)' };
-    if (!this.constructor.tokens.includes(t)) return { solid: value };
+    if (!/** @type {typeof WEmpty} */ (this.constructor).tokens.includes(t)) return { solid: value };
     return { solid: `var(--w-${t})`, bg: `var(--w-${t}-container)`, fg: `var(--w-on-${t}-container)` };
   }
 
+  /** @param {unknown} value */
   _cssLength(value) {
     const raw = String(value || '').trim();
     if (!raw) return '';
     return /^\d+(\.\d+)?$/.test(raw) ? raw + 'px' : raw;
   }
 
+  /** @param {string} name */
   _hasSlot(name) { return !!this.querySelector('[slot="' + name + '"]'); }
 
   _hasDefaultSlot() {

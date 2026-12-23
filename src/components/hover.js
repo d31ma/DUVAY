@@ -25,6 +25,7 @@ export class WHover extends WElement {
     root.addEventListener('focusout', () => this._setHover(false));
   }
 
+  /** @param {boolean} value */
   _setHover(value) {
     clearTimeout(this.__hoverTimer);
     const delay = value ? this.openDelay : this.closeDelay;

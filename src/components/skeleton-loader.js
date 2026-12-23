@@ -7,7 +7,7 @@
 
 import './skeleton.js';
 
-class WSkeletonLoader extends customElements.get('w-skeleton') {}
+class WSkeletonLoader extends /** @type {CustomElementConstructor} */ (customElements.get('w-skeleton')) {}
 
 if (!customElements.get('w-skeleton-loader')) {
   customElements.define('w-skeleton-loader', WSkeletonLoader);

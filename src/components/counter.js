@@ -37,12 +37,12 @@ export class WCounter extends WElement {
   }
 
   _events() {
-    if (!this.tween || !window.WMotion) return;
+    if (!this.tween || !/** @type {Window & { WMotion: { tween: (el: Element, options: object) => unknown } }} */ (/** @type {unknown} */ (window)).WMotion) return;
     const value = Number(this.value);
     if (!Number.isFinite(value)) return;
     const el = this._q('.w-counter');
     if (!el) return;
-    window.WMotion.tween(el, {
+    /** @type {Window & { WMotion: { tween: (el: Element, options: object) => unknown } }} */ (/** @type {unknown} */ (window)).WMotion.tween(el, {
       from: 0,
       to: value,
       duration: 700,

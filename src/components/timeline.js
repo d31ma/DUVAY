@@ -22,16 +22,18 @@
 const TIMELINE_TOKENS = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'info'];
 const TIMELINE_SIZES = { 'x-small': '0.5rem', small: '0.75rem', default: '0.875rem', large: '1.25rem', 'x-large': '1.75rem' };
 
+/** @param {string} value */
 function wTimelineColor(value) {
   const t = String(value || '').trim().toLowerCase();
   if (!t) return '';
   return TIMELINE_TOKENS.includes(t) ? `var(--w-${t})` : value;
 }
 
+/** @param {string} value */
 function wTimelineSize(value) {
   const t = String(value || '').trim().toLowerCase();
   if (!t) return '';
-  if (TIMELINE_SIZES[t]) return TIMELINE_SIZES[t];
+  if (TIMELINE_SIZES[/** @type {keyof typeof TIMELINE_SIZES} */ (t)]) return TIMELINE_SIZES[/** @type {keyof typeof TIMELINE_SIZES} */ (t)];
   return /^\d+(\.\d+)?$/.test(t) ? t + 'px' : t;
 }
 

@@ -77,6 +77,7 @@ export class WSelectionControlBase extends WElement {
     return this.checked ? this.trueIcon : this.falseIcon;
   }
 
+  /** @param {string} iconClass */
   _stateIconHtml(iconClass) {
     const name = this._stateIconName();
     if (!name) return '';
@@ -90,6 +91,7 @@ export class WSelectionControlBase extends WElement {
     return `<input type="hidden" name="${this._esc(this.fieldName)}" value="${this._esc(this.falseValue)}">`;
   }
 
+  /** @returns {HTMLInputElement | null} */
   _controlInput() { return this._q('input:not([type="hidden"])'); }
 
   _syncIndeterminate() {
@@ -99,6 +101,7 @@ export class WSelectionControlBase extends WElement {
 
   // `value` follows the true/false pair so a listener always sees the value the
   // form would submit for the current state.
+  /** @param {HTMLInputElement} input */
   _stateDetail(input) {
     return {
       checked: input.checked,

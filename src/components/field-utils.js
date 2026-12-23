@@ -15,6 +15,10 @@ const FIELD_VARIANTS = [
 ];
 
 // Modifier classes for the surface flags plus `variant`.
+/**
+ * @param {Element} host
+ * @returns {string[]}
+ */
 export function wFieldClasses(host) {
   const names = FIELD_FLAGS
     .filter((flag) => host.hasAttribute(flag))
@@ -27,6 +31,10 @@ export function wFieldClasses(host) {
 // A token name resolves to its custom property (falling back to the literal),
 // so `icon-color="primary"` and `icon-color="#c00"` both work. Characters that
 // could break out of a style attribute are dropped.
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 export function wSafeColor(value) {
   const text = String(value == null ? '' : value).trim().replace(/[^\w#(),.%\s-]/g, '');
   if (!text) return '';
@@ -35,6 +43,12 @@ export function wSafeColor(value) {
 
 // Resolve an icon attribute through the registry, honouring `icon-set`.
 // A literal glyph works too — the default `text` set renders it as-is.
+/**
+ * @param {Element} host
+ * @param {string} attr
+ * @param {string} cls
+ * @returns {string}
+ */
 export function wIconHtml(host, attr, cls) {
   const name = host.getAttribute(attr);
   if (!name || name === 'false') return '';
@@ -43,6 +57,10 @@ export function wIconHtml(host, attr, cls) {
 }
 
 // `length` / `thickness` style values default to pixels, as they do in Vuetify.
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 export function wCssLength(value) {
   const text = String(value == null ? '' : value).trim();
   if (!text) return '';

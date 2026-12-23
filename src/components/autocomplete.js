@@ -76,6 +76,8 @@
 import { wValueList, wParseRecords, wBoolAttr } from './utils.js';
 import WIcons from '../icons.js';
 
+/** @typedef {{ title: string, value: string, subtitle: string, disabled: boolean, fields: Record<string, string> }} AutocompleteItem */
+/** @type {Record<string, '_keyNext' | '_keyPrevious' | '_keyFirst' | '_keyLast' | '_keyEnter' | '_keyEscape' | '_keyTab'>} */
 const AUTOCOMPLETE_KEYS = {
   ArrowDown: '_keyNext',
   ArrowUp: '_keyPrevious',
@@ -191,15 +193,19 @@ export class WAutocomplete extends WElement {
     return this.__uid;
   }
 
+  /** @returns {string} */
   get value() {
     return this._value !== undefined ? this._value : this._attr('value', '');
   }
+  /** @param {string} v */
   set value(v) {
+    /** @type {string} */
     this._value = v;
     this._silentSet('value', v);
     if (this._rendered) this._syncValue();
   }
 
+  /** @param {string} name @param {string | null} oldVal @param {string | null} newVal */
   attributeChangedCallback(name, oldVal, newVal) {
     if (!this._rendered) return;
     if (oldVal === newVal) return;
@@ -222,7 +228,7 @@ export class WAutocomplete extends WElement {
       return;
     }
     if (name === 'value') {
-      if (this._value !== newVal) this._value = newVal;
+      if (this._value !== newVal) this._value = /** @type {string} */ (newVal);
       this._syncValue();
       return;
     }
@@ -230,7 +236,9 @@ export class WAutocomplete extends WElement {
     super.attributeChangedCallback(name, oldVal, newVal);
   }
 
+  /** @param {string | null} text */
   _applySearch(text) {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     if (input) input.value = text || '';
     this._filter();
@@ -275,6 +283,7 @@ export class WAutocomplete extends WElement {
   }
 
   // A bare word is read as a design token, anything else as a literal color.
+  /** @param {string} value */
   _colorValue(value) {
     const text = String(value);
     if (/^[a-z][a-z0-9-]*$/i.test(text)) return `var(--w-${text}, ${text})`;
@@ -283,6 +292,7 @@ export class WAutocomplete extends WElement {
 
   // Outside icons sit beside the control, so they only get a flex row when one
   // of them is actually present.
+  /** @param {string} root */
   _outerMarkup(root) {
     const before = this._sideIconMarkup('prepend', this.prependIcon);
     const after = this._sideIconMarkup('append', this.appendIcon);
@@ -292,20 +302,24 @@ export class WAutocomplete extends WElement {
     return `<div class="w-autocomplete-outer${this._rootClasses()}"${this._rootStyle()}>${before}${root}${after}</div>`;
   }
 
+  /** @param {string} side @param {string} name */
   _sideIconMarkup(side, name) {
     if (!name) return '';
     return `<span class="w-autocomplete-${side}">${this._iconHtml(name)}</span>`;
   }
 
+  /** @param {string} name */
   _iconHtml(name) {
     return WIcons.resolve(name, { iconClass: 'w-icon w-autocomplete-icon' });
   }
 
+  /** @param {string} side @param {string} text */
   _affixMarkup(side, text) {
     if (!text) return '';
     return `<span class="w-autocomplete-affix w-autocomplete-${side}">${this._esc(text)}</span>`;
   }
 
+  /** @param {string} inputId @param {string} listId */
   _wrapMarkup(inputId, listId) {
     const loadingClass = this._cls({ 'w-autocomplete-loading': this.loading });
 
@@ -321,6 +335,7 @@ export class WAutocomplete extends WElement {
     </div>`;
   }
 
+  /** @param {string} inputId @param {string} listId */
   _inputMarkup(inputId, listId) {
     const sizeClass = this._cls({ ['w-input--' + this.size]: this.size });
     return `<input${this._attrs({
@@ -375,6 +390,7 @@ export class WAutocomplete extends WElement {
       + `${this._iconHtml(this.menuIcon)}</button>`;
   }
 
+  /** @param {string} listId */
   _listMarkup(listId) {
     const elevation = this._cls({ [this._commonClass('elevation-', this.menuElevation)]: this.menuElevation });
     return `<div class="w-autocomplete-list${elevation}" id="${listId}" role="listbox" hidden>
@@ -389,6 +405,7 @@ export class WAutocomplete extends WElement {
 
   // Wraps the control in a <w-field> shell only when there is label/hint/error
   // text or a details row to show; a bare autocomplete renders the control alone.
+  /** @param {string} root @param {string} inputId */
   _fieldMarkup(root, inputId) {
     const details = this._detailsMarkup();
     if (!this.label && !this.hint && !this.error && !details) return root;
@@ -400,6 +417,7 @@ export class WAutocomplete extends WElement {
       </div>`;
   }
 
+  /** @param {string} inputId */
   _labelMarkup(inputId) {
     if (!this.label || this.singleLine) return '';
     return `<label class="w-field-label" for="${inputId}">${this._esc(this.label)}</label>`;
@@ -475,6 +493,7 @@ export class WAutocomplete extends WElement {
   }
 
   _counterText() {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     const text = input ? input.value : this.search;
     return `${text.length} / ${this.counterMax}`;
@@ -490,6 +509,7 @@ export class WAutocomplete extends WElement {
   }
 
   _events() {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     const list = this._q('.w-autocomplete-list');
     if (!input || !list) return;
@@ -517,13 +537,15 @@ export class WAutocomplete extends WElement {
     }
 
     list.addEventListener('click', (event) => {
-      const item = event.target.closest('.w-autocomplete-item');
+      /** @type {HTMLButtonElement | null} */
+      const item = /** @type {Element} */ (event.target).closest('.w-autocomplete-item');
       if (!item || item.disabled) return;
       this._selectItem(item);
     });
 
     list.addEventListener('pointermove', (event) => {
-      const item = event.target.closest('.w-autocomplete-item');
+      /** @type {HTMLButtonElement | null} */
+      const item = /** @type {Element} */ (event.target).closest('.w-autocomplete-item');
       if (item && !item.hidden && !item.disabled) this._activate(item);
     });
 
@@ -545,8 +567,9 @@ export class WAutocomplete extends WElement {
     this.addEventListener('close', (event) => this._onChipClose(event));
   }
 
+  /** @param {Event} event */
   _onChipClose(event) {
-    const chip = event.target.closest?.('w-chip');
+    const chip = /** @type {Element} */ (event.target).closest?.('w-chip');
     if (!chip || !this.contains(chip)) return;
     event.stopPropagation();
     this._removeValue(chip.getAttribute('value') || '');
@@ -587,12 +610,14 @@ export class WAutocomplete extends WElement {
     return parsed.map((item) => this._normalizeItem(item));
   }
 
+  /** @param {unknown} item @returns {AutocompleteItem} */
   _normalizeItem(item) {
-    if (item && typeof item === 'object') return this._normalizeRecord(item);
+    if (item && typeof item === 'object') return this._normalizeRecord(/** @type {Record<string, unknown>} */ (item));
     const text = String(item ?? '');
     return { title: text, value: text, subtitle: '', disabled: false, fields: { title: text, value: text } };
   }
 
+  /** @param {Record<string, unknown>} item @returns {AutocompleteItem} */
   _normalizeRecord(item) {
     const title = String(item[this.itemTitle] ?? item.title ?? Object.values(item)[0] ?? '');
     const value = String(item[this.itemValue] ?? item.value ?? Object.values(item)[0] ?? '');
@@ -607,12 +632,15 @@ export class WAutocomplete extends WElement {
 
   // Every own key of the source record stays available so `filter-keys` and
   // `return-object` can address fields the normalized item drops.
+  /** @param {Record<string, unknown>} item @param {string} title @param {string} value @returns {Record<string, string>} */
   _recordFields(item, title, value) {
+    /** @type {Record<string, string>} */
     const fields = { title, value };
     Object.keys(item).forEach((key) => { fields[key] = String(item[key] ?? ''); });
     return fields;
   }
 
+  /** @param {string} value @returns {AutocompleteItem | undefined} */
   _findItem(value) {
     return this._parseItems().find((item) => item.value === value);
   }
@@ -640,8 +668,9 @@ export class WAutocomplete extends WElement {
     return wValueList(this.value);
   }
 
+  /** @param {string | null} value */
   _hasValue(value) {
-    return this._valueArray().includes(value);
+    return this._valueArray().includes(/** @type {string} */ (value));
   }
 
   _renderChips() {
@@ -664,6 +693,7 @@ export class WAutocomplete extends WElement {
     return JSON.stringify(this.multiple ? records : records[0]);
   }
 
+  /** @param {string} value @returns {Record<string, string> | null} */
   _recordFor(value) {
     const item = this._findItem(value);
     if (!item) return null;
@@ -671,12 +701,14 @@ export class WAutocomplete extends WElement {
   }
 
   _syncValue() {
+    /** @type {HTMLInputElement | null} */
     const hidden = this._q('input[type="hidden"]');
     if (hidden) hidden.value = this._hiddenValue();
 
     const chipsEl = this._q('.w-autocomplete-chips');
     if (chipsEl) chipsEl.innerHTML = this._renderChips();
 
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     if (input && !this.multiple && document.activeElement !== input) {
       const item = this._findItem(this.value);
@@ -691,11 +723,13 @@ export class WAutocomplete extends WElement {
     this._syncClear();
   }
 
+  /** @param {string[]} values */
   _commit(values) {
     const next = this.multiple ? values.join(',') : (values[0] || '');
     this.value = next;
   }
 
+  /** @param {string} value */
   _removeValue(value) {
     const values = this._valueArray().filter((v) => v !== value);
     this._commit(values);
@@ -704,6 +738,7 @@ export class WAutocomplete extends WElement {
 
   _clear() {
     this.value = '';
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     if (input) input.value = '';
     this._filter();
@@ -718,6 +753,7 @@ export class WAutocomplete extends WElement {
   /* Filtering */
 
   _filter() {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     const empty = this._q('.w-autocomplete-empty');
     const items = this._qAll('.w-autocomplete-item');
@@ -742,6 +778,7 @@ export class WAutocomplete extends WElement {
     }
   }
 
+  /** @param {HTMLElement} item @param {string} query */
   _applyItemVisibility(item, query) {
     const matchesQuery = this.noFilter || !query || this._matchItem(item, query);
     const selectedAndHidden = this.hideSelected && this._hasValue(item.getAttribute('value') || '');
@@ -749,11 +786,13 @@ export class WAutocomplete extends WElement {
     return !item.hidden;
   }
 
+  /** @param {HTMLElement} item @param {string} query */
   _matchItem(item, query) {
     if (this.filterKeys.length || this.hasAttribute('filter-mode')) return this._modeMatch(item, query);
     return this._domFields(item).join(' ').toLowerCase().includes(query);
   }
 
+  /** @param {HTMLElement} item */
   _domFields(item) {
     const subtitle = item.querySelector('.w-autocomplete-item-subtitle')?.textContent || '';
     return [item.getAttribute('title') || '', subtitle, item.getAttribute('value') || ''];
@@ -761,6 +800,7 @@ export class WAutocomplete extends WElement {
 
   // Field map for the rendered option: the source record when the option came
   // from `items`, otherwise whatever the DOM carries (slotted options).
+  /** @param {HTMLElement} item @returns {Record<string, string>} */
   _itemFields(item) {
     const index = Number(item.getAttribute('data-index'));
     const record = Number.isInteger(index) ? this._parseItems()[index] : null;
@@ -771,10 +811,11 @@ export class WAutocomplete extends WElement {
 
   // `filter-keys` splits the record into keyed columns and the rest;
   // `filter-mode` says how the two results combine (Vuetify semantics).
+  /** @param {HTMLElement} item @param {string} query */
   _modeMatch(item, query) {
     const fields = this._itemFields(item);
     const keys = this.filterKeys;
-    const hit = (text) => String(text).toLowerCase().includes(query);
+    const hit = (/** @type {string} */ text) => String(text).toLowerCase().includes(query);
     const keyed = Object.keys(fields).filter((key) => keys.includes(key)).map((key) => fields[key]);
     const rest = Object.keys(fields).filter((key) => !keys.includes(key)).map((key) => fields[key]);
     return this._combineMatch({
@@ -786,6 +827,7 @@ export class WAutocomplete extends WElement {
     });
   }
 
+  /** @param {{ hasKeys: boolean, keyAll: boolean, keySome: boolean, restAll: boolean, restSome: boolean }} m */
   _combineMatch(m) {
     const modes = {
       every: () => m.restAll && m.keyAll,
@@ -794,42 +836,49 @@ export class WAutocomplete extends WElement {
       some: () => m.restSome || m.keySome,
     };
     if (!m.hasKeys) return this.filterMode === 'every' ? m.restAll : m.restSome;
-    return (modes[this.filterMode] || modes.some)();
+    return (modes[/** @type {keyof typeof modes} */ (this.filterMode)] || modes.some)();
   }
 
   /* Keyboard navigation */
 
+  /** @param {KeyboardEvent} event */
   _onKeydown(event) {
     const action = AUTOCOMPLETE_KEYS[event.key];
     if (!action) return;
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     if (!input) return;
     this[action](event, input);
   }
 
+  /** @param {KeyboardEvent} event */
   _keyNext(event) {
     event.preventDefault();
     this._setOpen(true);
     this._move(1);
   }
 
+  /** @param {KeyboardEvent} event */
   _keyPrevious(event) {
     event.preventDefault();
     this._move(-1);
   }
 
+  /** @param {KeyboardEvent} event */
   _keyFirst(event) {
     event.preventDefault();
     const items = this._visibleItems();
     if (items.length) this._activate(items[0]);
   }
 
+  /** @param {KeyboardEvent} event */
   _keyLast(event) {
     event.preventDefault();
     const items = this._visibleItems();
     if (items.length) this._activate(items[items.length - 1]);
   }
 
+  /** @param {KeyboardEvent} event @param {HTMLInputElement} input */
   _keyEnter(event, input) {
     event.preventDefault();
     if (this._activeEl && !this._activeEl.hidden) {
@@ -839,6 +888,7 @@ export class WAutocomplete extends WElement {
     }
   }
 
+  /** @param {KeyboardEvent} event */
   _keyEscape(event) {
     event.preventDefault();
     this._closeList();
@@ -849,17 +899,19 @@ export class WAutocomplete extends WElement {
   }
 
   _visibleItems() {
-    return Array.from(this._qAll('.w-autocomplete-item')).filter((item) => !item.hidden && !item.disabled);
+    return Array.from(/** @type {NodeListOf<HTMLButtonElement>} */ (this._qAll('.w-autocomplete-item'))).filter((item) => !item.hidden && !item.disabled);
   }
 
+  /** @param {number} delta */
   _move(delta) {
     const items = this._visibleItems();
     if (!items.length) return this._activate(null);
-    let index = items.indexOf(this._activeEl);
+    let index = items.indexOf(/** @type {HTMLButtonElement} */ (this._activeEl));
     index = index < 0 ? (delta > 0 ? 0 : items.length - 1) : (index + delta + items.length) % items.length;
     this._activate(items[index]);
   }
 
+  /** @param {HTMLElement | null | undefined} item */
   _activate(item) {
     this._activeEl = item || null;
     const input = this._q('.w-autocomplete-input');
@@ -876,9 +928,11 @@ export class WAutocomplete extends WElement {
     if (item && !this.noAutoScroll) item.scrollIntoView({ block: 'nearest' });
   }
 
+  /** @param {HTMLElement} item */
   _selectItem(item) {
     const value = item.getAttribute('value') || '';
     const title = item.getAttribute('title') || value;
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
 
     if (this.multiple) {
@@ -897,19 +951,24 @@ export class WAutocomplete extends WElement {
   }
 
   // `clear-on-select` (default on) wipes the search text after each pick.
+  /** @param {HTMLInputElement | null} input */
   _afterMultiSelect(input) {
     if (input && this.clearOnSelect) input.value = '';
     if (input) input.focus();
     this._filter();
   }
 
+  /** @param {string} value @param {string} title */
   _changeDetail(value, title) {
+    /** @type {{ value: string, title: string, name: string, item?: Record<string, string> | null }} */
     const detail = { value: this.value, title, name: this.name };
     if (this.returnObject) detail.item = this._recordFor(value);
     return detail;
   }
 
+  /** @param {string} text */
   _commitFreeText(text) {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
 
     if (this.multiple) {
@@ -928,6 +987,7 @@ export class WAutocomplete extends WElement {
 
   /* Open / close */
 
+  /** @param {boolean} open */
   _setOpen(open) {
     if (this.disabled || this.readonly) return;
     if (open) this._silentSet('open', '');
@@ -955,6 +1015,7 @@ export class WAutocomplete extends WElement {
 
   // `open-text` / `close-text` name the control for screen readers depending on
   // whether the list is showing.
+  /** @param {boolean} open @param {HTMLElement} input */
   _applyMenuText(open, input) {
     const text = open ? this.openText : this.closeText;
     if (!text) return;
@@ -968,8 +1029,8 @@ export class WAutocomplete extends WElement {
 
   _addOutsideListener() {
     if (this.__outsideListener) return;
-    this.__outsideListener = (event) => {
-      if (!this.contains(event.target)) this._closeList();
+    this.__outsideListener = (/** @type {Event} */ event) => {
+      if (!this.contains(/** @type {Node} */ (event.target))) this._closeList();
     };
     document.addEventListener('pointerdown', this.__outsideListener);
   }
@@ -987,6 +1048,7 @@ export class WAutocomplete extends WElement {
 
   _syncClear() {
     const clear = this._q('.w-autocomplete-clear');
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-autocomplete-input');
     if (!clear) return;
     const hasValue = !!this.value || !!(input && input.value);

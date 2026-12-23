@@ -26,6 +26,7 @@ export class WDataTableServer extends WDataTable {
 
   // The server already filtered, sorted, and paginated — render items as-is.
   _filtered() { return this.items; }
+  /** @param {(Record<string, unknown> | unknown[])[]} rows */
   _sorted(rows) { return rows; }
   _visibleRows() { return this.items; }
   get _total() { return this.itemsLength; }

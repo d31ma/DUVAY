@@ -24,6 +24,10 @@
  * only. Moving a focused node drops focus; the caller restores it.
  */
 
+/** @typedef {() => void} WChange */
+/** @typedef {Element | DocumentFragment} WParent */
+/** @typedef {(live: WParent, before: WParent, after: WParent, changes: WChange[]) => boolean} WStep */
+
 export class WRenderPatch {
   static keptSelector = 'a, button, input, select, textarea, slot, [tabindex], [contenteditable]';
 
@@ -34,18 +38,33 @@ export class WRenderPatch {
 
   static stateAttributes = new Set(['disabled', 'readonly']);
 
+  /**
+   * @param {string} name
+   * @returns {boolean}
+   */
   static applies(name) {
     return WRenderPatch.patchedAttributes.has(name);
   }
 
   // `_events()` must run again after these: components bind or skip
   // listeners by them.
+  /**
+   * @param {string} name
+   * @returns {boolean}
+   */
   static changesState(name) {
     return WRenderPatch.stateAttributes.has(name);
   }
 
+  /**
+   * @param {Element} host
+   * @param {string} before
+   * @param {string} after
+   * @returns {boolean}
+   */
   static apply(host, before, after) {
     if (before === after) return true;
+    /** @type {WChange[]} */
     const changes = [];
     const parsed = WRenderPatch._collectChildren(host, WRenderPatch._parse(before), WRenderPatch._parse(after), changes);
     if (!parsed) return false;
@@ -53,6 +72,10 @@ export class WRenderPatch {
     return true;
   }
 
+  /**
+   * @param {string} html
+   * @returns {DocumentFragment}
+   */
   static _parse(html) {
     const template = document.createElement('template');
     template.innerHTML = html;
@@ -62,18 +85,39 @@ export class WRenderPatch {
   // Changes for the children are kept only when every child could be
   // patched; otherwise plain nodes are inserted or removed around the
   // matching ones, and as a last step the child list is rebuilt.
+  /**
+   * @param {WParent} live
+   * @param {WParent} before
+   * @param {WParent} after
+   * @param {WChange[]} changes
+   * @returns {boolean}
+   */
   static _collectChildren(live, before, after, changes) {
     const steps = [WRenderPatch._collectEachChild, WRenderPatch._collectAligned, WRenderPatch._collectRebuild];
     return steps.some((step) => WRenderPatch._tryStep(step, [live, before, after], changes));
   }
 
+  /**
+   * @param {WStep} step
+   * @param {WParent[]} nodes
+   * @param {WChange[]} changes
+   * @returns {boolean}
+   */
   static _tryStep(step, nodes, changes) {
+    /** @type {WChange[]} */
     const local = [];
     if (!step(nodes[0], nodes[1], nodes[2], local)) return false;
     changes.push(...local);
     return true;
   }
 
+  /**
+   * @param {WParent} live
+   * @param {WParent} before
+   * @param {WParent} after
+   * @param {WChange[]} changes
+   * @returns {boolean}
+   */
   static _collectEachChild(live, before, after, changes) {
     const count = before.childNodes.length;
     if (after.childNodes.length !== count || live.childNodes.length !== count) return false;
@@ -84,23 +128,35 @@ export class WRenderPatch {
     return true;
   }
 
+  /**
+   * @param {Node[]} nodes
+   * @param {WChange[]} changes
+   * @returns {boolean}
+   */
   static _collectNode([live, before, after], changes) {
     if (before.isEqualNode(after)) return true;
     if (!WRenderPatch._sameKind(live, before) || !WRenderPatch._sameKind(before, after)) return false;
     if (before.nodeType !== Node.ELEMENT_NODE) {
-      changes.push(() => { live.data = after.data; });
+      changes.push(() => { (/** @type {CharacterData} */ (live)).data = (/** @type {CharacterData} */ (after)).data; });
       return true;
     }
-    WRenderPatch._collectAttributes(live, before, after, changes);
-    if (before.localName === 'textarea') return WRenderPatch._collectDefaultText(live, before, after, changes);
-    if (WRenderPatch._isOpaque(before)) return before.innerHTML === after.innerHTML;
-    return WRenderPatch._collectChildren(live, before, after, changes);
+    WRenderPatch._collectAttributes(/** @type {Element} */ (live), /** @type {Element} */ (before), /** @type {Element} */ (after), changes);
+    if ((/** @type {Element} */ (before)).localName === 'textarea') return WRenderPatch._collectDefaultText(/** @type {HTMLTextAreaElement} */ (live), before, after, changes);
+    if (WRenderPatch._isOpaque(/** @type {Element} */ (before))) return (/** @type {Element} */ (before)).innerHTML === (/** @type {Element} */ (after)).innerHTML;
+    return WRenderPatch._collectChildren(/** @type {Element} */ (live), /** @type {Element} */ (before), /** @type {Element} */ (after), changes);
   }
 
   // Matches old and new children in order (longest common run of the same
   // tag and first class). Matched nodes stay where they are and are patched;
   // the others are added or removed, which is allowed only for nodes that
   // hold no kept node.
+  /**
+   * @param {WParent} live
+   * @param {WParent} before
+   * @param {WParent} after
+   * @param {WChange[]} changes
+   * @returns {boolean}
+   */
   static _collectAligned(live, before, after, changes) {
     const liveNodes = Array.from(live.childNodes);
     const oldNodes = Array.from(before.childNodes);
@@ -114,17 +170,32 @@ export class WRenderPatch {
     return true;
   }
 
+  /**
+   * @param {Node[]} nodes
+   * @param {number[]} matched
+   * @returns {boolean}
+   */
   static _unmatchedArePlain(nodes, matched) {
     return nodes.every((node, index) => matched.includes(index) || !WRenderPatch._holdsKept(node));
   }
 
+  /**
+   * @param {Node} node
+   * @returns {boolean}
+   */
   static _holdsKept(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return false;
-    return WRenderPatch._isKept(node) || WRenderPatch._keptNodes(node).length > 0;
+    return WRenderPatch._isKept(/** @type {Element} */ (node)) || WRenderPatch._keptNodes(/** @type {Element} */ (node)).length > 0;
   }
 
+  /**
+   * @param {Node} live
+   * @param {ChildNode[]} liveNodes
+   * @param {ChildNode[]} newNodes
+   * @param {Array<[number, number]>} pairs
+   */
   static _applyAligned(live, liveNodes, newNodes, pairs) {
-    const kept = new Map(pairs.map(([oldIndex, newIndex]) => [newIndex, liveNodes[oldIndex]]));
+    const kept = new Map(pairs.map(([oldIndex, newIndex]) => /** @type {[number, ChildNode]} */ ([newIndex, liveNodes[oldIndex]])));
     const stay = new Set(kept.values());
     liveNodes.filter((node) => !stay.has(node)).forEach((node) => node.remove());
     let cursor = live.firstChild;
@@ -136,8 +207,14 @@ export class WRenderPatch {
   }
 
   // Longest common subsequence of node signatures; returns [oldIndex, newIndex] pairs in order.
+  /**
+   * @param {Node[]} oldNodes
+   * @param {Node[]} newNodes
+   * @returns {Array<[number, number]>}
+   */
   static _align(oldNodes, newNodes) {
     const table = WRenderPatch._lcsTable(oldNodes.map(WRenderPatch._signature), newNodes.map(WRenderPatch._signature));
+    /** @type {Array<[number, number]>} */
     const pairs = [];
     let oldIndex = oldNodes.length;
     let newIndex = newNodes.length;
@@ -150,11 +227,23 @@ export class WRenderPatch {
     return pairs;
   }
 
+  /**
+   * @param {number[][]} table
+   * @param {Node[]} oldNodes
+   * @param {Node[]} newNodes
+   * @param {number[]} at
+   * @returns {'match' | 'old' | 'new'}
+   */
   static _lcsStep(table, oldNodes, newNodes, [oldIndex, newIndex]) {
     if (WRenderPatch._signature(oldNodes[oldIndex - 1]) === WRenderPatch._signature(newNodes[newIndex - 1])) return 'match';
     return table[oldIndex - 1][newIndex] >= table[oldIndex][newIndex - 1] ? 'old' : 'new';
   }
 
+  /**
+   * @param {string[]} first
+   * @param {string[]} second
+   * @returns {number[][]}
+   */
   static _lcsTable(first, second) {
     const table = Array.from({ length: first.length + 1 }, () => new Array(second.length + 1).fill(0));
     for (let row = 1; row <= first.length; row += 1) {
@@ -165,22 +254,41 @@ export class WRenderPatch {
     return table;
   }
 
+  /**
+   * @param {number[][]} table
+   * @param {boolean} same
+   * @param {number} row
+   * @param {number} column
+   * @returns {number}
+   */
   static _lcsCell(table, same, row, column) {
     if (same) return table[row - 1][column - 1] + 1;
     return Math.max(table[row - 1][column], table[row][column - 1]);
   }
 
+  /**
+   * @param {Node} node
+   * @returns {string}
+   */
   static _signature(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return '#' + node.nodeType;
-    return node.localName + '.' + WRenderPatch._words(node.getAttribute('class'))[0];
+    return (/** @type {Element} */ (node)).localName + '.' + WRenderPatch._words((/** @type {Element} */ (node)).getAttribute('class'))[0];
   }
 
+  /**
+   * @param {WParent} live
+   * @param {WParent} before
+   * @param {WParent} after
+   * @param {WChange[]} changes
+   * @returns {boolean}
+   */
   static _collectRebuild(live, before, after, changes) {
     const kept = WRenderPatch._keptNodes(live);
     if (kept.some((node) => node.parentNode !== live)) return false;
     const oldKept = WRenderPatch._keptNodes(before);
     const newKept = WRenderPatch._keptNodes(after);
     if (!WRenderPatch._sameKeys(kept, oldKept) || !WRenderPatch._sameKeys(oldKept, newKept)) return false;
+    /** @type {WChange[]} */
     const local = [];
     if (!WRenderPatch._collectKept(kept, oldKept, newKept, local)) return false;
     changes.push(...local);
@@ -188,6 +296,13 @@ export class WRenderPatch {
     return true;
   }
 
+  /**
+   * @param {Element[]} kept
+   * @param {Element[]} oldKept
+   * @param {Element[]} newKept
+   * @param {WChange[]} changes
+   * @returns {boolean}
+   */
   static _collectKept(kept, oldKept, newKept, changes) {
     for (let index = 0; index < kept.length; index += 1) {
       const nodes = [kept[index], oldKept[index], newKept[index]];
@@ -196,6 +311,11 @@ export class WRenderPatch {
     return true;
   }
 
+  /**
+   * @param {WParent} live
+   * @param {WParent} after
+   * @param {Element[]} kept
+   */
   static _rebuild(live, after, kept) {
     const copy = document.createDocumentFragment();
     Array.from(after.childNodes).forEach((node) => copy.appendChild(document.importNode(node, true)));
@@ -204,45 +324,89 @@ export class WRenderPatch {
   }
 
   // The outermost kept elements under `root`, in document order.
+  /**
+   * @param {ParentNode} root
+   * @returns {Element[]}
+   */
   static _keptNodes(root) {
     const kept = Array.from(root.querySelectorAll('*')).filter((element) => WRenderPatch._isKept(element));
     return kept.filter((element) => !WRenderPatch._hasKeptAncestor(element, root));
   }
 
+  /**
+   * @param {Element} element
+   * @returns {boolean}
+   */
   static _isKept(element) {
     return element.localName.includes('-') || element.matches(WRenderPatch.keptSelector);
   }
 
+  /**
+   * @param {Node} element
+   * @param {Node} root
+   * @returns {boolean}
+   */
   static _hasKeptAncestor(element, root) {
     for (let parent = element.parentNode; parent && parent !== root; parent = parent.parentNode) {
-      if (WRenderPatch._isKept(parent)) return true;
+      if (WRenderPatch._isKept(/** @type {Element} */ (parent))) return true;
     }
     return false;
   }
 
+  /**
+   * @param {Element[]} first
+   * @param {Element[]} second
+   * @returns {boolean}
+   */
   static _sameKeys(first, second) {
     if (first.length !== second.length) return false;
     return first.every((element, index) => WRenderPatch._key(element) === WRenderPatch._key(second[index]));
   }
 
+  /**
+   * @param {Element} element
+   * @returns {string}
+   */
   static _key(element) {
     return [element.localName, element.getAttribute('type'), element.getAttribute('name'), element.getAttribute('role')].join('|');
   }
 
   // A textarea's text is its default value; the value the user typed stays.
+  /**
+   * @param {HTMLTextAreaElement} live
+   * @param {Node} before
+   * @param {Node} after
+   * @param {WChange[]} changes
+   * @returns {boolean}
+   */
   static _collectDefaultText(live, before, after, changes) {
-    if (before.textContent !== after.textContent) changes.push(() => { live.defaultValue = after.textContent; });
+    if (before.textContent !== after.textContent) changes.push(() => { live.defaultValue = /** @type {string} */ (after.textContent); });
     return true;
   }
 
+  /**
+   * @param {Node} first
+   * @param {Node} second
+   * @returns {boolean}
+   */
   static _sameKind(first, second) {
     return first.nodeType === second.nodeType && first.nodeName === second.nodeName;
   }
 
+  /**
+   * @param {Element} element
+   * @returns {boolean}
+   */
   static _isOpaque(element) {
     return element.localName === 'slot' || element.localName.includes('-');
   }
 
+  /**
+   * @param {Element} live
+   * @param {Element} before
+   * @param {Element} after
+   * @param {WChange[]} changes
+   */
   static _collectAttributes(live, before, after, changes) {
     const names = new Set(before.getAttributeNames().concat(after.getAttributeNames()));
     names.forEach((name) => {
@@ -253,6 +417,12 @@ export class WRenderPatch {
     });
   }
 
+  /**
+   * @param {Element} live
+   * @param {string} name
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   static _setAttribute(live, name, oldValue, newValue) {
     if (name === 'class') {
       WRenderPatch._setClasses(live, oldValue, newValue);
@@ -264,6 +434,11 @@ export class WRenderPatch {
 
   // Only the classes the template added or dropped change; classes the
   // component added at run time stay.
+  /**
+   * @param {Element} live
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   static _setClasses(live, oldValue, newValue) {
     const oldNames = WRenderPatch._words(oldValue);
     const newNames = WRenderPatch._words(newValue);
@@ -271,6 +446,10 @@ export class WRenderPatch {
     newNames.forEach((name) => live.classList.add(name));
   }
 
+  /**
+   * @param {unknown} value
+   * @returns {string[]}
+   */
   static _words(value) {
     return String(value || '').split(/\s+/).filter(Boolean);
   }

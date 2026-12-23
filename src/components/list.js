@@ -36,6 +36,10 @@
  *   update:navigationIndex - fires when the tracked navigation index moves
  */
 
+/** @typedef {HTMLElement & { disabled?: boolean, value?: unknown, active?: boolean, _syncHostRole?: () => void }} ListRow */
+/** @typedef {HTMLElement & { open?: boolean, _silentSet: (name: string, value: unknown) => void, _render?: () => void, _events?: () => void }} ListGroup */
+/** @typedef {Record<string, unknown>} ListItem */
+
 class WList extends WElement {
 
   static nameAttrs = ['aria-label', 'aria-labelledby'];
@@ -151,7 +155,7 @@ class WList extends WElement {
   // Generated items are indexed by value so `return-object` can hand the source
   // object back in the change event.
   _renderRoot() {
-    this._itemIndex = {};
+    /** @type {Record<string, unknown>} */ this._itemIndex = {};
     return this._renderItems(this._parseItems(this.itemsAttr), 0);
   }
 
@@ -181,7 +185,7 @@ class WList extends WElement {
 
     list.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target : null;
-      const item = target ? target.closest('w-list-item') : null;
+      /** @type {ListRow | null} */ const item = target ? target.closest('w-list-item') : null;
       if (!item || item.disabled) return;
       if (!this.selectable && !this.activatable) return;
       if (this.disabled) return;
@@ -193,8 +197,9 @@ class WList extends WElement {
 
   }
 
+  /** @param {Event} event */
   _onGroupToggle(event) {
-    const group = event.target instanceof Element ? event.target.closest('w-list-group') : null;
+    /** @type {ListGroup | null} */ const group = event.target instanceof Element ? event.target.closest('w-list-group') : null;
     if (!group || group === this || !this.contains(group)) return;
     const value = group.getAttribute('value') || group.getAttribute('title') || '';
     if (!value) return;
@@ -214,6 +219,7 @@ class WList extends WElement {
 
   // `single` keeps one group open at a time; `multiple` (and `list`) let any
   // number stay open — `list` differs only in closing everything on selection.
+  /** @param {string} value @param {boolean | undefined} isOpen */
   _nextOpened(value, isOpen) {
     const next = new Set(this.opened);
     if (!isOpen) {
@@ -233,12 +239,14 @@ class WList extends WElement {
 
   // preventDefault as well as stopPropagation: the rows are <button>s, which the
   // browser would otherwise activate on [space] all by itself.
+  /** @param {KeyboardEvent} event */
   _onFilterableKeydown(event) {
     if (event.key !== ' ' && event.key !== 'Spacebar') return;
     event.preventDefault();
     event.stopPropagation();
   }
 
+  /** @param {KeyboardEvent} event */
   _onListKeydown(event) {
     const direction = this._navigationDirection(event.key);
     if (!direction) return;
@@ -253,11 +261,13 @@ class WList extends WElement {
     else focusables[index].focus();
   }
 
+  /** @param {HTMLElement[]} focusables */
   _currentIndex(focusables) {
     if (this.navigationStrategy === 'track') return this.navigationIndex;
-    return focusables.indexOf(document.activeElement);
+    return focusables.indexOf(/** @type {HTMLElement} */ (document.activeElement));
   }
 
+  /** @param {number} index @param {number} length @param {string} direction */
   _stepIndex(index, length, direction) {
     if (direction === 'first') return 0;
     if (direction === 'last') return length - 1;
@@ -265,6 +275,7 @@ class WList extends WElement {
     return (index + (direction === 'next' ? 1 : -1) + length) % length;
   }
 
+  /** @param {number} index @param {HTMLElement[]} focusables */
   _setNavigationIndex(index, focusables) {
     this._silentSet('navigation-index', String(index));
     this._syncNavigation(focusables);
@@ -300,12 +311,13 @@ class WList extends WElement {
     if (!this.mandatory || (!this.selectable && !this.activatable)) return;
     const name = this.selectable ? 'selected' : 'activated';
     if (this._readValues(this._attr(name, '')).length) return;
-    const first = this.querySelector('w-list-item:not([disabled])');
+    /** @type {ListRow | null} */ const first = this.querySelector('w-list-item:not([disabled])');
     const value = first ? String(first.value ?? '') : '';
     if (!value) return;
     this._silentSet(name, this.multiple ? JSON.stringify([value]) : value);
   }
 
+  /** @param {ListRow} item */
   _chooseItem(item) {
     const rawValue = item.value;
     const value = rawValue == null ? '' : String(rawValue);
@@ -320,6 +332,7 @@ class WList extends WElement {
   }
 
   // `return-object` swaps the flat value for the source item it came from.
+  /** @param {string | string[]} value */
   _emitValue(value) {
     if (!this.returnObject) return value;
     const index = this._itemIndex || {};
@@ -330,7 +343,7 @@ class WList extends WElement {
   _scheduleSync() {
     const schedule = typeof queueMicrotask === 'function'
       ? queueMicrotask
-      : (callback) => Promise.resolve().then(callback);
+      : (/** @type {() => void} */ callback) => Promise.resolve().then(callback);
     schedule(() => {
       if (this.isConnected) this._syncItemState();
     });
@@ -339,7 +352,7 @@ class WList extends WElement {
   _syncItemState() {
     const selected = this._readValues(this._attr('selected', ''));
     const activated = this._readValues(this._attr('activated', ''));
-    this.querySelectorAll('w-list-item').forEach((el) => {
+    /** @type {NodeListOf<ListRow>} */ (this.querySelectorAll('w-list-item')).forEach((el) => {
       // The row already knows how to render an active-class; hand it down
       // rather than reaching into its markup.
       if (this.activeClass && !el.hasAttribute('active-class')) el.setAttribute('active-class', this.activeClass);
@@ -351,6 +364,7 @@ class WList extends WElement {
     this._syncNavigation();
   }
 
+  /** @param {ListRow} el @param {string[]} selected @param {string[]} activated */
   _isItemActive(el, selected, activated) {
     const value = String(el.value);
     if (this.selectable) return selected.includes(value);
@@ -358,6 +372,7 @@ class WList extends WElement {
     return el.hasAttribute('active');
   }
 
+  /** @param {ListRow} el @param {boolean} active */
   _syncItemControl(el, active) {
     const control = el.querySelector('.w-list-item');
     if (!control) return;
@@ -369,7 +384,7 @@ class WList extends WElement {
   _syncOpenedGroups() {
     if (!this._hasData('opened')) return;
     const opened = new Set(this.opened);
-    this.querySelectorAll('w-list-group').forEach((group) => {
+    /** @type {NodeListOf<ListGroup>} */ (this.querySelectorAll('w-list-group')).forEach((group) => {
       const value = group.getAttribute('value') || group.getAttribute('title') || '';
       if (!value) return;
       const shouldOpen = opened.has(value);
@@ -382,10 +397,12 @@ class WList extends WElement {
     });
   }
 
+  /** @param {(string | ListItem)[]} items @param {number} depth @returns {string} */
   _renderItems(items, depth) {
     return items.map((item) => this._renderItem(item, depth)).join('');
   }
 
+  /** @param {string | ListItem} item @param {number} depth */
   _renderItem(item, depth) {
     if (typeof item === 'string') return `<w-list-item title="${this._esc(item)}" value="${this._esc(item)}"></w-list-item>`;
     if (!item || typeof item !== 'object') return '';
@@ -398,6 +415,7 @@ class WList extends WElement {
 
   // Non-interactive entries: dividers and subheaders. Returns '' for a
   // regular item so the caller falls through to the item renderers.
+  /** @param {ListItem} item */
   _renderItemBlock(item) {
     const type = item[this.itemTypeKey] || item.type || 'item';
     if (type === 'divider') return '<div class="w-list-divider" role="separator"></div>';
@@ -405,6 +423,7 @@ class WList extends WElement {
     return '';
   }
 
+  /** @param {ListItem} item @param {number} depth */
   _renderObjectItem(item, depth) {
     const title = item[this.itemTitleKey] ?? item.title ?? '';
     const value = item[this.itemValueKey] ?? item.value ?? title;
@@ -417,6 +436,13 @@ class WList extends WElement {
     return this._renderGeneratedItem(item, title, value);
   }
 
+  /**
+   * @param {ListItem} item
+   * @param {unknown} title
+   * @param {unknown} value
+   * @param {(string | ListItem)[]} children
+   * @param {number} depth
+   */
   _renderGroup(item, title, value, children, depth) {
     const open = this.opened.includes(String(value)) || item.open ? ' open' : '';
     const prepend = item.prependIcon || item['prepend-icon'] || '';
@@ -426,6 +452,7 @@ class WList extends WElement {
     return `<w-list-group title="${this._esc(title)}" value="${this._esc(value)}"${prepend ? ` prepend-icon="${this._esc(prepend)}"` : ''}${open}>${body}</w-list-group>`;
   }
 
+  /** @param {ListItem} item @param {unknown} title @param {unknown} value */
   _renderGeneratedItem(item, title, value) {
     const attrs = [
       ['title', title],
@@ -443,6 +470,7 @@ class WList extends WElement {
     return `<w-list-item${attrs}${item.disabled ? ' disabled' : ''}${item.active ? ' active' : ''}></w-list-item>`;
   }
 
+  /** @param {unknown} value */
   _parseItems(value) {
     if (!value) return [];
     const text = String(value).trim();
@@ -451,11 +479,13 @@ class WList extends WElement {
     return text.replace(/^\[|\]$/g, '').split(';').map((part) => part.trim()).filter(Boolean);
   }
 
+  /** @param {unknown} value */
   _readValue(value) {
     const values = this._readValues(value);
     return this.multiple ? values : values[0] || '';
   }
 
+  /** @param {unknown} value */
   _readValues(value) {
     if (Array.isArray(value)) return value.map(String);
     if (!value) return [];
@@ -467,12 +497,14 @@ class WList extends WElement {
     return text.split(',').map((part) => part.trim()).filter(Boolean);
   }
 
+  /** @param {string[]} values @param {string} value */
   _toggleArray(values, value) {
     if (!values.includes(value)) return [...values, value];
     if (this.mandatory && values.length <= 1) return values;
-    return values.filter((entry) => entry !== value);
+    return values.filter((/** @type {string} */ entry) => entry !== value);
   }
 
+  /** @param {string} key */
   _navigationDirection(key) {
     if (key === 'ArrowDown') return 'next';
     if (key === 'ArrowUp') return 'prev';
@@ -482,7 +514,7 @@ class WList extends WElement {
   }
 
   _focusableItems() {
-    return Array.from(this.querySelectorAll('.w-list-item')).filter((el) => {
+    return Array.from(/** @type {NodeListOf<HTMLElement>} */ (this.querySelectorAll('.w-list-item'))).filter((el) => {
       if (!(el instanceof HTMLElement)) return false;
       if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') return false;
       return el.offsetParent !== null || el.getClientRects().length > 0;
@@ -496,17 +528,19 @@ class WList extends WElement {
     return pairs.length ? ` style="${pairs.map(([name, value]) => `${name}: ${this._esc(value)}`).join('; ')}"` : '';
   }
 
+  /** @param {unknown} value */
   _classToken(value) {
     return String(value).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
   }
 
+  /** @param {string} text */
   _parseStructuredValue(text) {
     try {
       return JSON.parse(text);
     } catch (_) {
       if (!text.includes("'")) return null;
       try {
-        const normalized = text.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (_, value) => JSON.stringify(value.replace(/\\'/g, "'")));
+        const normalized = text.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (/** @type {string} */ _, /** @type {string} */ value) => JSON.stringify(value.replace(/\\'/g, "'")));
         return JSON.parse(normalized);
       } catch (_) {
         return null;

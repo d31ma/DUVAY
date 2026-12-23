@@ -147,6 +147,7 @@ class WListItem extends WElement {
       + (this.elevation ? ' w-list-item--elevation-' + this._classToken(this.elevation) : '');
   }
 
+  /** @param {string} tag */
   _controlAttrs(tag) {
     if (tag === 'a') {
       return this._attrs({
@@ -169,7 +170,7 @@ class WListItem extends WElement {
   _roleState() {
     const role = this.itemRole;
     const state = this.active ? 'true' : 'false';
-    if (this.constructor.checkedRoles.includes(role)) return { role, 'aria-checked': state };
+    if (/** @type {typeof WListItem} */ (this.constructor).checkedRoles.includes(role)) return { role, 'aria-checked': state };
     if (role === 'option') return { role, 'aria-selected': state };
     if (role === 'menuitem') return { role };
     if (role === 'button') return {};
@@ -188,7 +189,7 @@ class WListItem extends WElement {
   }
 
   _wantedHostRole() {
-    if (this.constructor.ownedRoles.includes(this.itemRole)) return 'none';
+    if (/** @type {typeof WListItem} */ (this.constructor).ownedRoles.includes(this.itemRole)) return 'none';
     const container = this.parentElement && this.parentElement.closest('[role]');
     return container && container.getAttribute('role') === 'list' ? 'listitem' : '';
   }
@@ -200,6 +201,7 @@ class WListItem extends WElement {
   }
 
   // An avatar wins over an icon on the same side.
+  /** @param {string} side */
   _mediaMarkup(side) {
     const avatar = side === 'prepend' ? this.prependAvatar : this.appendAvatar;
     if (avatar) return this._avatar(avatar, side);
@@ -208,6 +210,7 @@ class WListItem extends WElement {
   }
 
   // Without media or slotted content the adornment stays as an empty spacer.
+  /** @param {string} side */
   _adornment(side) {
     if (this._hasAdornment(side)) {
       return `<span class="w-list-item-${side}">${this._mediaMarkup(side)}<slot name="${side}"></slot></span>`;
@@ -215,10 +218,12 @@ class WListItem extends WElement {
     return this._emptyAdornment(side);
   }
 
+  /** @param {string} side */
   _hasAdornment(side) {
     return Boolean(this._mediaMarkup(side) || this.querySelector(`[slot="${side}"]`));
   }
 
+  /** @param {string} side */
   _emptyAdornment(side) {
     if (side === 'prepend' && this.noPrependSpace) return '';
     return `<span class="w-list-item-${side}" aria-hidden="true"></span>`;
@@ -270,7 +275,7 @@ class WListItem extends WElement {
 
     control.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(/** @type {Element} */ (event.target).tagName)) return;
       event.preventDefault();
       control.click();
     });
@@ -279,11 +284,16 @@ class WListItem extends WElement {
   // `index` only rides along when the author set it, so the default payload
   // stays exactly { value, title }.
   _changeDetail() {
+    /** @type {{ value: string, title: string, index?: number }} */
     const detail = { value: this.value, title: this.itemTitle };
     if (this.itemIndex !== '') detail.index = Number(this.itemIndex);
     return detail;
   }
 
+  /**
+   * @param {unknown} value
+   * @param {string} position
+   */
   _avatar(value, position) {
     const text = String(value);
     const isImage = /^(https?:|\/|\.\/|\.\.\/|data:image\/)/.test(text);
@@ -303,10 +313,12 @@ class WListItem extends WElement {
     return styles.length ? ` style="${styles.map(([name, value]) => `${name}: ${this._esc(value)}`).join('; ')}"` : '';
   }
 
+  /** @param {unknown} value */
   _classToken(value) {
     return String(value).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
   }
 
+  /** @param {unknown} value */
   _classList(value) {
     return String(value).split(/\s+/).map((entry) => this._classToken(entry)).filter(Boolean).join(' ');
   }

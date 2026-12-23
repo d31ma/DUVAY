@@ -62,6 +62,8 @@ const W_FIELDS = ['title', 'subtitle', 'meta'];
 // `transition` names that map onto the framework's entrance animations.
 const W_TRANSITIONS = ['fade', 'scale', 'slide-y', 'slide-x'];
 
+/** @typedef {Record<string, unknown> | unknown[]} Row */
+/** @typedef {{ id: string, key: string, value: string, items: Row[] }} Group */
 export class WDataIterator extends WDataTable {
   static attrs = ['title-field', 'subtitle-field', 'meta-field', 'items-length', 'transition'];
 
@@ -77,6 +79,7 @@ export class WDataIterator extends WDataTable {
   }
 
   // `sort-by="meta"` addresses a slot even when meta-field renames its key.
+  /** @param {string} key */
   _col(key) {
     const columns = this.columns;
     const found = columns.find((column) => column.key === key);
@@ -100,6 +103,7 @@ export class WDataIterator extends WDataTable {
   get _total() { return this._serverSide ? this.itemsLength : super._total; }
 
   // The server already sliced the page, so the rows arrive ready to render.
+  /** @param {Row[]} rows */
   _pagedRows(rows) {
     return this._serverSide ? rows : super._pagedRows(rows);
   }
@@ -109,12 +113,18 @@ export class WDataIterator extends WDataTable {
   // Re-seed the sort state when sort-by / sort-desc are set from outside;
   // toggleSort() reaches the attributes through _silentSet, which never lands
   // here, so a multi-column sort survives its own re-render.
+  /**
+   * @param {string} name
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === 'sort-by' || name === 'sort-desc') this._sortState = null;
     super.attributeChangedCallback(name, oldValue, newValue);
   }
 
   // Vuetify exposes toggleSort through the default slot; here it is a method.
+  /** @param {string} key */
   toggleSort(key) { this._toggleSort(key); }
 
   /* ── template ───────────────────────────────────────────────────────────── */
@@ -141,22 +151,31 @@ export class WDataIterator extends WDataTable {
     </div>`;
   }
 
+  /** @param {Row[]} rows */
   _gridHtml(rows) {
     const start = this._start();
     if (this._groupKey()) return this._groupsHtml(rows, start);
     return `<div class="w-data-iterator-grid">`
-      + rows.map((item, index) => this._itemHtml(item, start + index)).join('') + `</div>`;
+      + rows.map(/** @param {Row} item @param {number} index */ (item, index) => this._itemHtml(item, start + index)).join('') + `</div>`;
   }
 
+  /**
+   * @param {Row[]} rows
+   * @param {number} start
+   */
   _groupsHtml(rows, start) {
     let index = start;
-    return this._groups(rows).map((group) => {
-      const items = group.items.map((item, offset) => this._itemHtml(item, index + offset)).join('');
+    return this._groups(rows).map(/** @param {Group} group */ (group) => {
+      const items = group.items.map(/** @param {Row} item @param {number} offset */ (item, offset) => this._itemHtml(item, index + offset)).join('');
       index += group.items.length;
       return this._groupHtml(group, items);
     }).join('');
   }
 
+  /**
+   * @param {Group} group
+   * @param {string} items
+   */
   _groupHtml(group, items) {
     const open = this._groupOpen(group.id);
     const icon = open ? this.groupCollapseIcon : this.groupExpandIcon;
@@ -179,6 +198,10 @@ export class WDataIterator extends WDataTable {
     return ` w-animate-${name}-in`;
   }
 
+  /**
+   * @param {Row} item
+   * @param {number} index
+   */
   _itemHtml(item, index) {
     const key = this._rowKey(item, index);
     const selected = this.selected.includes(key);
@@ -194,6 +217,11 @@ export class WDataIterator extends WDataTable {
       + `</article>`;
   }
 
+  /**
+   * @param {string} key
+   * @param {number} index
+   * @param {boolean} expanded
+   */
   _cardAttrs(key, index, expanded) {
     return this._attrs({
       'data-index': String(index),
@@ -203,10 +231,18 @@ export class WDataIterator extends WDataTable {
     });
   }
 
+  /**
+   * @param {string} tag
+   * @param {unknown} value
+   */
   _lineHtml(tag, value) {
     return value ? `<${tag}>${this._esc(value)}</${tag}>` : '';
   }
 
+  /**
+   * @param {string} key
+   * @param {boolean} selected
+   */
   _selectHtml(key, selected) {
     if (!this.showSelect) return '';
     const type = this.selectStrategy === 'single' ? 'radio' : 'checkbox';
@@ -214,6 +250,10 @@ export class WDataIterator extends WDataTable {
       + `${selected ? ' checked' : ''} aria-label="Select item"></label>`;
   }
 
+  /**
+   * @param {string} key
+   * @param {boolean} expanded
+   */
   _expandHtml(key, expanded) {
     if (!this.showExpand) return '';
     const icon = expanded ? this.collapseIcon : this.expandIcon;
@@ -221,6 +261,7 @@ export class WDataIterator extends WDataTable {
       + ` aria-expanded="${expanded}" aria-label="Toggle details">${this._esc(icon)}</button>`;
   }
 
+  /** @param {Row} item */
   _detailHtml(item) {
     const rows = this.columns.map((column) =>
       `<div><b>${this._esc(column.title)}:</b> ${this._esc(this._cell(item, column))}</div>`).join('');
@@ -234,10 +275,11 @@ export class WDataIterator extends WDataTable {
     return this.selectStrategy === 'all' ? this._sorted(this._filtered()) : this._visibleRows();
   }
 
+  /** @param {Row[]} rows */
   _selectAllHtml(rows) {
     if (!this.showSelect || this.selectStrategy === 'single') return '';
-    const keys = this._selectableRows().map((item, index) => this._rowKey(item, index));
-    const all = !!keys.length && keys.every((key) => this.selected.includes(key));
+    const keys = this._selectableRows().map(/** @param {Row} item @param {number} index */ (item, index) => this._rowKey(item, index));
+    const all = !!keys.length && keys.every(/** @param {string} key */ (key) => this.selected.includes(key));
     return `<div class="w-data-iterator-toolbar"><label class="w-data-iterator-select-all">`
       + `<input type="checkbox" data-select-all${all ? ' checked' : ''}`
       + ` aria-label="${this._esc(this.selectAllLabel)}"> ${this._esc(this.selectAllLabel)}`
@@ -246,6 +288,10 @@ export class WDataIterator extends WDataTable {
 
   /* ── footer ─────────────────────────────────────────────────────────────── */
 
+  /**
+   * @param {number} count
+   * @param {number} total
+   */
   _iteratorFooterHtml(count, total) {
     const start = this._start();
     return `<div class="w-data-iterator-footer">
@@ -289,7 +335,7 @@ export class WDataIterator extends WDataTable {
   _bindPagination() {
     this.querySelector('w-pagination')?.addEventListener('change', (event) => {
       event.stopPropagation();
-      const page = event.detail.value ?? event.detail.page;
+      const page = /** @type {CustomEvent<{ value?: number, page?: number }>} */ (event).detail.value ?? /** @type {CustomEvent<{ value?: number, page?: number }>} */ (event).detail.page;
       this._silentSet('page', page);
       this._rerender();
       this._emit('change', { value: page });
@@ -299,7 +345,7 @@ export class WDataIterator extends WDataTable {
   _bindPerPage() {
     this.querySelector('[data-per-page]')?.addEventListener('change', (event) => {
       event.stopPropagation();
-      const itemsPerPage = parseInt(event.target.value, 10) || this.itemsPerPage;
+      const itemsPerPage = parseInt(/** @type {HTMLSelectElement} */ (event.target).value, 10) || this.itemsPerPage;
       this._silentSet('items-per-page', itemsPerPage);
       this._silentSet('page', 1);
       this._rerender();
@@ -318,11 +364,19 @@ export class WDataIterator extends WDataTable {
   }
 
   // A card has no <tr> to restyle, so selection re-renders the grid.
+  /**
+   * @param {string} key
+   * @param {boolean} checked
+   */
   _toggleSelect(key, checked) {
     this._commitSelection(this._nextSelection(key, checked));
     this._rerender();
   }
 
+  /**
+   * @param {string} key
+   * @param {boolean} checked
+   */
   _nextSelection(key, checked) {
     if (this.selectStrategy === 'single') return checked ? [key] : [];
     const set = new Set(this.selected);
@@ -331,10 +385,11 @@ export class WDataIterator extends WDataTable {
     return [...set];
   }
 
+  /** @param {boolean} checked */
   _toggleSelectAll(checked) {
-    const keys = this._selectableRows().map((item, index) => this._rowKey(item, index));
+    const keys = this._selectableRows().map(/** @param {Row} item @param {number} index */ (item, index) => this._rowKey(item, index));
     const set = new Set(this.selected);
-    keys.forEach((key) => (checked ? set.add(key) : set.delete(key)));
+    keys.forEach(/** @param {string} key */ (key) => (checked ? set.add(key) : set.delete(key)));
     this._commitSelection([...set]);
     this._rerender();
   }

@@ -125,6 +125,7 @@ export class WFab extends WElement {
     return name ? ' ' + name : '';
   }
 
+  /** @param {string} name @param {string} iconClass */
   _icon(name, iconClass) {
     if (!name) return '';
     const iconSet = this.iconSet;

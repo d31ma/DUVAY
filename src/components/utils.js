@@ -1,18 +1,47 @@
 /* DuVay shared component helpers */
 
+/**
+ * @param {Element} host
+ * @param {string} name
+ * @param {boolean} [fallback]
+ * @returns {boolean}
+ */
 export function wBoolAttr(host, name, fallback = false) {
   const value = host.getAttribute(name);
   if (value == null) return fallback;
   return value !== 'false' && value !== '0';
 }
 
+/**
+ * @template [Fallback=undefined]
+ * @param {Element} host
+ * @param {string} name
+ * @param {Fallback} [fallback]
+ * @returns {number | Fallback}
+ */
 export function wNumberAttr(host, name, fallback) {
   const raw = host.getAttribute(name);
-  if (raw == null || raw === '') return fallback;
+  if (raw == null || raw === '') return /** @type {Fallback} */ (fallback);
   const value = Number(raw);
-  return Number.isFinite(value) ? value : fallback;
+  return Number.isFinite(value) ? value : /** @type {Fallback} */ (fallback);
 }
 
+/**
+ * @overload
+ * @param {Element} host
+ * @returns {string}
+ */
+/**
+ * @template Fallback
+ * @overload
+ * @param {Element} host
+ * @param {Fallback} fallback
+ * @returns {string | Fallback}
+ */
+/**
+ * @param {Element} host
+ * @param {unknown} [fallback]
+ */
 export function wValue(host, fallback = '') {
   return host.getAttribute('value') ?? fallback;
 }
@@ -25,6 +54,10 @@ export function wValue(host, fallback = '') {
  * `disabled`) takes the whole page down with it. Several getters prefer
  * `model-value` over `value`, so write whichever one the getter would read,
  * otherwise the assignment would be silently discarded. */
+/**
+ * @param {Element} host
+ * @param {unknown} value
+ */
 export function wSetValue(host, value) {
   const name = host.hasAttribute('model-value') ? 'model-value' : 'value';
   if (value == null) host.removeAttribute(name);
@@ -34,6 +67,10 @@ export function wSetValue(host, value) {
 // Link attributes accept ordinary web navigation only. Resolving against a
 // fixed HTTPS base handles relative and fragment URLs without trusting the
 // current document's protocol.
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 export function wSafeUrl(value) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw || /[\u0000-\u001f\u007f]/.test(raw)) return '';
@@ -47,6 +84,10 @@ export function wSafeUrl(value) {
 
 // Images use the same web policy, plus browser-minted blob URLs and a narrow
 // raster-data allowlist. SVG and arbitrary data payloads stay rejected.
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 export function wSafeImageUrl(value) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw || /[\u0000-\u001f\u007f]/.test(raw)) return '';
@@ -55,6 +96,10 @@ export function wSafeImageUrl(value) {
   return wSafeUrl(raw);
 }
 
+/**
+ * @param {unknown} value
+ * @returns {string[]}
+ */
 export function wValueList(value) {
   if (Array.isArray(value)) {
     return value.map((item) => String(item ?? '').trim()).filter(Boolean);
@@ -78,6 +123,11 @@ export function wValueList(value) {
   return text.split(',').map((item) => item.trim()).filter(Boolean);
 }
 
+/**
+ * @param {unknown} value
+ * @param {number[]} [fallback]
+ * @returns {number[]}
+ */
 export function wNumberList(value, fallback = []) {
   const values = wValueList(value)
     .map((item) => Number.parseFloat(item))
@@ -89,6 +139,12 @@ export function wNumberList(value, fallback = []) {
    (it is read like the attribute). An array keeps only its finite numbers
    (numeric strings count); any other value becomes an empty list. Bad input
    never throws: it logs one warning naming the element and the property. */
+/**
+ * @param {Element} host
+ * @param {string} name
+ * @param {unknown} value
+ * @returns {number[] | string | null | undefined}
+ */
 export function wNumberProperty(host, name, value) {
   if (value == null || typeof value === 'string') return value;
   if (!Array.isArray(value)) {
@@ -101,12 +157,20 @@ export function wNumberProperty(host, name, value) {
   return numbers;
 }
 
+/**
+ * @param {unknown} item
+ * @returns {boolean}
+ */
 function wIsNumberItem(item) {
   if (typeof item === 'number') return Number.isFinite(item);
   if (typeof item !== 'string' || !item.trim()) return false;
   return Number.isFinite(Number(item));
 }
 
+/**
+ * @param {unknown} value
+ * @returns {string[]}
+ */
 export function wRows(value) {
   if (Array.isArray(value)) {
     return value.map((item) => {
@@ -132,11 +196,20 @@ export function wRows(value) {
   return text.split(separator).map((item) => item.trim()).filter(Boolean);
 }
 
+/**
+ * @param {unknown} row
+ * @returns {string[]}
+ */
 export function wFields(row) {
   if (Array.isArray(row)) return row.map((item) => String(item ?? '').trim());
   return String(row || '').split('|').map((item) => item.trim());
 }
 
+/**
+ * @param {unknown} value
+ * @param {string[]} [headers]
+ * @returns {any[]} rows of caller data; the item shape is not known here
+ */
 export function wParseRecords(value, headers = []) {
   if (Array.isArray(value)) return value;
 
@@ -157,7 +230,7 @@ export function wParseRecords(value, headers = []) {
         return headers.reduce((record, header, index) => {
           record[header] = fields[index] ?? '';
           return record;
-        }, {});
+        }, /** @type {Record<string, string>} */ ({}));
       });
     }
   }
@@ -167,20 +240,34 @@ export function wParseRecords(value, headers = []) {
     return headers.reduce((record, header, index) => {
       record[header] = fields[index] ?? '';
       return record;
-    }, {});
+    }, /** @type {Record<string, string>} */ ({}));
   });
 }
 
+/**
+ * @param {unknown} record
+ * @param {string} key
+ * @param {number} [index]
+ * @returns {any} a value of the caller data; its type is not known here
+ */
 export function wRecordValue(record, key, index = 0) {
   if (Array.isArray(record)) return record[index] ?? '';
-  if (record && typeof record === 'object') return record[key] ?? Object.values(record)[index] ?? '';
+  if (record && typeof record === 'object') return (/** @type {Record<string, unknown>} */ (record))[key] ?? Object.values(record)[index] ?? '';
   return record ?? '';
 }
 
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 export function wEscapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 export function wInitials(value) {
   return String(value || '')
     .split(/\s+/)
@@ -191,6 +278,10 @@ export function wInitials(value) {
     .toUpperCase();
 }
 
+/**
+ * @param {Date} date
+ * @returns {string}
+ */
 export function wIsoDate(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -200,6 +291,10 @@ export function wIsoDate(date) {
 
 /* Parse an ISO date string (YYYY-MM-DD) into a local Date at midnight.
    Returns null if the string is invalid or out of range. */
+/**
+ * @param {unknown} value
+ * @returns {Date | null}
+ */
 export function wParseIsoDate(value) {
   if (!value || typeof value !== 'string') return null;
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -216,9 +311,14 @@ export function wParseIsoDate(value) {
 
 /* Format a Date with a simple token pattern.
    Supported tokens: yyyy/yy, MM/M, dd/d. */
+/**
+ * @param {Date | null | undefined} date
+ * @param {string | null} [format]
+ * @returns {string}
+ */
 export function wFormatDate(date, format) {
   if (!date || !(date instanceof Date) || Number.isNaN(date.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
   const day = date.getDate();
@@ -232,15 +332,24 @@ export function wFormatDate(date, format) {
 }
 
 /* Parse a comma-separated list of ISO dates into Date objects. */
+/**
+ * @param {unknown} value
+ * @returns {Date[]}
+ */
 export function wParseDateList(value) {
   if (!value) return [];
-  return String(value)
+  return /** @type {Date[]} */ (String(value)
     .split(',')
     .map((item) => wParseIsoDate(item.trim()))
-    .filter(Boolean);
+    .filter(Boolean));
 }
 
 /* Compare two Dates by calendar day (year, month, date). */
+/**
+ * @param {Date | null | undefined} a
+ * @param {Date | null | undefined} b
+ * @returns {boolean}
+ */
 export function wIsSameDate(a, b) {
   if (!a || !b) return false;
   return a.getFullYear() === b.getFullYear()
@@ -250,6 +359,12 @@ export function wIsSameDate(a, b) {
 
 /* Check whether a date is within an inclusive min/max range.
    Null bounds are ignored. */
+/**
+ * @param {Date | null | undefined} date
+ * @param {Date | null} [min]
+ * @param {Date | null} [max]
+ * @returns {boolean}
+ */
 export function wDateInRange(date, min, max) {
   if (!date) return false;
   const time = date.getTime();
@@ -259,6 +374,12 @@ export function wDateInRange(date, min, max) {
 }
 
 /* Check whether a date falls strictly between two inclusive bounds. */
+/**
+ * @param {Date | null | undefined} date
+ * @param {Date | null | undefined} start
+ * @param {Date | null | undefined} end
+ * @returns {boolean}
+ */
 export function wDateBetween(date, start, end) {
   if (!date || !start || !end) return false;
   const time = date.getTime();
@@ -267,10 +388,22 @@ export function wDateBetween(date, start, end) {
   return time >= Math.min(s, e) && time <= Math.max(s, e);
 }
 
+/**
+ * @param {number} value
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
 export function wClamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
+/**
+ * @template Value
+ * @param {Value} value
+ * @param {string | null | undefined} mask
+ * @returns {Value | string}
+ */
 export function wMaskValue(value, mask) {
   if (!mask) return value;
   const raw = String(value || '').replace(/\W/g, '');
@@ -297,12 +430,34 @@ export function wMaskValue(value, mask) {
   return output;
 }
 
+/**
+ * @param {Element} host
+ * @param {string} name
+ * @param {boolean} [fallback]
+ * @returns {boolean}
+ */
 export function wPrimitiveBoolAttr(host, name, fallback = false) {
   const value = host.getAttribute(name);
   if (value == null) return fallback;
   return value !== 'false' && value !== '0';
 }
 
+/**
+ * @overload
+ * @param {Element} host
+ * @returns {string}
+ */
+/**
+ * @template Fallback
+ * @overload
+ * @param {Element} host
+ * @param {Fallback} fallback
+ * @returns {string | Fallback}
+ */
+/**
+ * @param {Element} host
+ * @param {unknown} [fallback]
+ */
 export function wPrimitiveValue(host, fallback = '') {
   return host.getAttribute('value') ?? fallback;
 }

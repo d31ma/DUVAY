@@ -102,8 +102,9 @@ export class WAppBar extends WElement {
     return styles.length ? ' style="' + styles.join(' ') + '"' : '';
   }
 
+  /** @param {string} value */
   _length(value) {
-    return isNaN(value) ? value : value + 'px';
+    return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? value : value + 'px';
   }
 
   _template() {
@@ -143,7 +144,7 @@ export class WAppBar extends WElement {
   _scrollOffset() {
     const source = this.__wScrollSource;
     if (!source || source === window) return window.scrollY;
-    return source.scrollTop;
+    return /** @type {Element} */ (source).scrollTop;
   }
 
   disconnectedCallback() {

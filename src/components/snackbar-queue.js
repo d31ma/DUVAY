@@ -35,6 +35,8 @@ const FORWARDED = [
 let wQueueSeq = 0;
 const wQueueId = () => 'wq' + (wQueueSeq += 1) + Math.random().toString(36).slice(2, 6);
 
+/** @typedef {Record<string, unknown> & { message: string, id: unknown }} QueueItem */
+
 export class WSnackbarQueue extends WElement {
   static attrs = [
     'messages', 'text', 'duration', 'timeout', 'color', 'location', 'variant',
@@ -62,6 +64,7 @@ export class WSnackbarQueue extends WElement {
   }
 
   // `text` seeds a single message when no list was given.
+  /** @returns {QueueItem[]} */
   _initialQueue() {
     const listed = this.messages;
     const fallback = this._attr('text', '');
@@ -79,6 +82,12 @@ export class WSnackbarQueue extends WElement {
     return 'w-snackbar-queue' + this._cls({ 'w-snackbar-queue--collapsed': this.collapsed });
   }
 
+  /**
+   * @param {QueueItem} item
+   * @param {number} index
+   * @param {string} forwarded
+   * @param {string | null} gap
+   */
   _item(item, index, forwarded, gap) {
     const stacked = gap ? ` queue-gap="${this._esc(gap)}"` : '';
     return `<w-snackbar open message="${this._esc(item.message)}" timeout="${this.duration}"`
@@ -102,6 +111,10 @@ export class WSnackbarQueue extends WElement {
     });
   }
 
+  /**
+   * @param {string} message
+   * @param {Record<string, unknown>} [options]
+   */
   push(message, options = {}) {
     if (!this.__queue) this.__queue = this._initialQueue();
     this._makeRoom();
@@ -118,11 +131,12 @@ export class WSnackbarQueue extends WElement {
   // show immediately; the default "hold" leaves it queued behind the visible.
   _makeRoom() {
     const limit = this.totalVisible;
-    if (limit <= 0 || this.__queue.length < limit) return;
+    if (limit <= 0 || /** @type {QueueItem[]} */ (this.__queue).length < limit) return;
     if (String(this._attr('display-strategy', 'hold')).toLowerCase() !== 'overflow') return;
-    this.__queue.shift();
+    /** @type {QueueItem[]} */ (this.__queue).shift();
   }
 
+  /** @param {string | null} id */
   _remove(id) {
     this.__queue = (this.__queue || []).filter((item) => item.id !== id);
     this._render();

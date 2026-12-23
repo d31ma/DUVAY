@@ -75,6 +75,7 @@ export class WDataTableRow extends WElement {
     });
   }
 
+  /** @param {string} header @param {number} index @param {number} cols */
   _cellHtml(header, index, cols) {
     const label = this._attrs({ 'data-label': this.mobile ? header : '' });
     return `<w-col cols="${cols}" role="cell"${label}>${this._esc(wRecordValue(this.item, header, index))}</w-col>`;
@@ -99,7 +100,7 @@ export class WDataTableRow extends WElement {
     this._ensureTable();
     this._q('[data-select]')?.addEventListener('change', (event) => {
       event.stopPropagation();
-      this._setSelected(event.target.checked);
+      this._setSelected(/** @type {HTMLInputElement} */ (event.target).checked);
     });
     this._q('[data-expand]')?.addEventListener('click', () => this._toggleExpand());
   }
@@ -110,6 +111,7 @@ export class WDataTableRow extends WElement {
     if (this.headers.length) WTableContext.ensure(this);
   }
 
+  /** @param {boolean} selected */
   _setSelected(selected) {
     this._silentSet('active', selected);
     this._q('w-row')?.classList.toggle('selected', selected);

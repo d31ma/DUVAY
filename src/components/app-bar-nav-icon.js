@@ -25,6 +25,7 @@ class WAppBarNavIcon extends WBtn {
 
   _extraClasses() { return ' w-app-bar-nav-icon w-btn-icon'; }
 
+  /** @param {unknown} [link] */
   _extraAttrs(link) {
     const expanded = this.expanded;
     return {
@@ -48,6 +49,7 @@ class WAppBarNavIcon extends WBtn {
     this._watchDrawer(drawer);
   }
 
+  /** @param {(HTMLElement & {open?: boolean, toggle?: () => void}) | null} drawer */
   _bindToggle(drawer) {
     const button = this._q('button, a');
     if (!button || !drawer) return;
@@ -59,9 +61,11 @@ class WAppBarNavIcon extends WBtn {
 
   // Re-renders replace the control, but the drawer is external — subscribe once
   // per target so the expanded state keeps mirroring it.
+  /** @param {(HTMLElement & {open?: boolean, toggle?: () => void}) | null} drawer */
   _watchDrawer(drawer) {
     if (this.__wDrawerTarget === drawer) return;
     this._unwatchDrawer();
+    /** @type {(HTMLElement & {open?: boolean, toggle?: () => void}) | null | undefined} */
     this.__wDrawerTarget = drawer;
     this.__wDrawerSync = () => this._syncExpanded();
     if (!drawer) return;
@@ -79,6 +83,7 @@ class WAppBarNavIcon extends WBtn {
     this._unwatchDrawer();
   }
 
+  /** @returns {(HTMLElement & {open?: boolean, toggle?: () => void}) | null} */
   _targetDrawer() {
     return this.targetId ? document.getElementById(this.targetId) : null;
   }

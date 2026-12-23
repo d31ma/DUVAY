@@ -7,7 +7,7 @@
 
 import './step.js';
 
-class WStepperItem extends customElements.get('w-step') {}
+class WStepperItem extends /** @type {typeof HTMLElement} */ (customElements.get('w-step')) {}
 
 if (!customElements.get('w-stepper-item')) {
   customElements.define('w-stepper-item', WStepperItem);

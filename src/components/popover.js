@@ -39,6 +39,7 @@ export class WPopover extends WElement {
     });
   }
 
+  /** @param {boolean} open */
   _setOpen(open) {
     this._silentSet('open', open ? '' : null);
     this._render();

@@ -10,14 +10,14 @@
  */
 
 /* A bare number is px; anything else is already a CSS length. */
-export function wLayoutLength(value) {
+export function wLayoutLength(/** @type {unknown} */ value) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw) return '';
   return /^-?\d+(\.\d+)?$/.test(raw) ? raw + 'px' : raw;
 }
 
 /* `order` is a plain integer in CSS; a non-numeric value is dropped. */
-export function wLayoutOrder(value) {
+export function wLayoutOrder(/** @type {unknown} */ value) {
   const raw = String(value == null ? '' : value).trim();
   return raw && Number.isFinite(Number(raw)) ? String(Number(raw)) : '';
 }

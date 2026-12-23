@@ -33,7 +33,12 @@
  */
 import { formatSize, wCssLength, wIconHtml } from './file-input.js';
 import { wSafeImageUrl, wSafeUrl, wSetValue } from './utils.js';
+/** @typedef {{ name?: string, type?: string, size?: number, url?: string }} WUploadFile */
 // The `file` attribute carries a JSON record; the property carries the File.
+/**
+ * @param {unknown} value
+ * @returns {WUploadFile | null}
+ */
 function wFileRecord(value) {
   const text = String(value == null ? '' : value).trim();
   if (!text.startsWith('{')) return null;
@@ -45,6 +50,7 @@ function wFileRecord(value) {
 }
 
 // A real File has no address until one is minted for it.
+/** @param {unknown} file */
 function wObjectUrl(file) {
   if (typeof File === 'undefined' || !(file instanceof File)) return '';
   return URL.createObjectURL(file);
@@ -59,7 +65,9 @@ export class WFileUploadItem extends WElement {
   ];
 
   get file() { return this._file || wFileRecord(this.getAttribute('file')); }
+  /** @param {WUploadFile | null | undefined} value */
   set file(value) {
+    /** @type {WUploadFile | null} */
     this._file = value || null;
     if (this._rendered) this._refresh();
   }
@@ -85,6 +93,7 @@ export class WFileUploadItem extends WElement {
     else this.removeAttribute('active');
   }
 
+  /** @param {unknown} value */
   _token(value) {
     return String(value).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
   }
@@ -106,6 +115,7 @@ export class WFileUploadItem extends WElement {
     }) + this._activeClassNames();
   }
 
+  /** @param {boolean} isLink */
   _rootAttrs(isLink) {
     return this._attrs({
       'data-index': this.index,
@@ -128,7 +138,7 @@ export class WFileUploadItem extends WElement {
     const file = this.file;
     const type = file ? String(file.type || '') : '';
     if (!type.startsWith('image/')) return '';
-    return wSafeImageUrl(file.url || wObjectUrl(file));
+    return wSafeImageUrl(/** @type {WUploadFile} */ (file).url || wObjectUrl(file));
   }
 
   _fileIconMarkup() {
@@ -139,6 +149,7 @@ export class WFileUploadItem extends WElement {
 
   // An avatar wins over an icon on the same side; the leading side falls back
   // to the file's own preview or icon.
+  /** @param {string} side */
   _mediaMarkup(side) {
     const avatar = this._attr(side + '-avatar', '');
     if (avatar) return this._avatarMarkup(avatar);
@@ -147,6 +158,7 @@ export class WFileUploadItem extends WElement {
     return side === 'prepend' ? this._fileIconMarkup() : '';
   }
 
+  /** @param {string} value */
   _avatarMarkup(value) {
     const text = String(value);
     const looksLikeImage = /^(?:https?:|blob:|data:image\/|\/|\.\/|\.\.\/)/i.test(text);
@@ -157,6 +169,7 @@ export class WFileUploadItem extends WElement {
     return `<span class="w-avatar w-avatar-sm" role="img" aria-label="Avatar">${content}</span>`;
   }
 
+  /** @param {string} side */
   _adornment(side) {
     const media = this._mediaMarkup(side);
     if (!media && !this.querySelector(`[slot="${side}"]`)) return '';
@@ -208,7 +221,7 @@ export class WFileUploadItem extends WElement {
     }
 
     root.addEventListener('click', (event) => {
-      if (event.target.closest('.w-file-upload-item-remove')) return;
+      if (/** @type {Element} */ (event.target).closest('.w-file-upload-item-remove')) return;
       this._emit('change', this._detail());
     });
     root.addEventListener('keydown', (event) => {

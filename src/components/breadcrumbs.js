@@ -32,6 +32,7 @@
  * their own and an explicit <w-breadcrumbs-divider> suppresses the auto one.
  */
 
+/** @typedef {{ title?: unknown, text?: unknown, icon?: unknown, href?: unknown, disabled?: unknown }} Crumb */
 export class WBreadcrumbs extends WElement {
 
   static attrs = ['items', 'divider', 'icon', 'color', 'active-color', 'bg-color', 'density', 'rounded', 'disabled', 'active-class'];
@@ -41,7 +42,7 @@ export class WBreadcrumbs extends WElement {
     if (Array.isArray(raw)) return raw;
     if (!raw) return null;
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(/** @type {string} */ (raw));
       return Array.isArray(parsed) ? parsed : null;
     } catch (_) {
       return null;
@@ -82,10 +83,12 @@ export class WBreadcrumbs extends WElement {
   }
 
   // A string (or null) item from the items property is shown as plain text.
+  /** @param {unknown} entry @returns {Crumb} */
   _crumbRecord(entry) {
-    return entry && typeof entry === 'object' ? entry : { title: String(entry ?? '') };
+    return entry && typeof entry === 'object' ? /** @type {Crumb} */ (entry) : { title: String(entry ?? '') };
   }
 
+  /** @param {unknown} entry @param {boolean} isLast */
   _crumb(entry, isLast) {
     const item = this._crumbRecord(entry);
     const label = item.title != null ? item.title : (item.text != null ? item.text : '');
@@ -110,7 +113,7 @@ export class WBreadcrumbs extends WElement {
     const divider = String(this.divider).replace(/[\\"]/g, '\\$&');
     this.style.setProperty('--w-breadcrumb-divider', `"${divider}"`);
     // Palette-token attributes → the strip's local custom properties.
-    const setVar = (prop, attr) => {
+    const setVar = (/** @type {string} */ prop, /** @type {string} */ attr) => {
       const v = this.getAttribute(attr);
       if (v) this.style.setProperty(prop, `var(--w-${v})`);
       else this.style.removeProperty(prop);

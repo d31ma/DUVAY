@@ -53,6 +53,10 @@ export class WAlertDialog extends WElement {
     });
   }
 
+  /**
+   * @param {boolean} open
+   * @param {string} reason
+   */
   _setOpen(open, reason) {
     this._silentSet('open', open ? '' : null);
     this._render();

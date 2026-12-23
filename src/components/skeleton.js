@@ -28,6 +28,7 @@
  * card-avatar, list-item[-avatar][-two-line|-three-line].
  */
 
+/** @type {Record<string, string>} */
 const SKELETON_BASIC = {
   text: '<div class="w-skeleton w-skeleton-text"></div>',
   heading: '<div class="w-skeleton w-skeleton-heading"></div>',
@@ -42,6 +43,7 @@ const SKELETON_BASIC = {
   block: '<div class="w-skeleton w-skeleton-block"></div>',
 };
 
+/** @type {Record<string, string>} */
 const SKELETON_COMPOSITE = {
   sentences: 'text@2',
   paragraph: 'text@3',
@@ -52,6 +54,7 @@ const SKELETON_COMPOSITE = {
 };
 
 // [hasAvatar, textLines]
+/** @type {Record<string, [boolean, number]>} */
 const SKELETON_LIST = {
   'list-item': [false, 1],
   'list-item-two-line': [false, 2],
@@ -103,10 +106,18 @@ class WSkeleton extends WElement {
   }
 
   /* ── Bone resolution ──────────────────────────────────────────────────── */
+  /**
+   * @param {string} list
+   * @returns {string}
+   */
   _resolveList(list) {
     return String(list).split(',').map((t) => this._resolveToken(t.trim())).join('');
   }
 
+  /**
+   * @param {string} token
+   * @returns {string}
+   */
   _resolveToken(token) {
     if (!token) return '';
     const at = token.indexOf('@');
@@ -124,6 +135,10 @@ class WSkeleton extends WElement {
     return SKELETON_BASIC[token] || SKELETON_BASIC.text;
   }
 
+  /**
+   * @param {boolean} hasAvatar
+   * @param {number} lines
+   */
   _listItem(hasAvatar, lines) {
     const avatar = hasAvatar ? SKELETON_BASIC.avatar : '';
     const text = Array.from({ length: lines }, () => SKELETON_BASIC.text).join('');
@@ -140,13 +155,15 @@ class WSkeleton extends WElement {
   }
 
   /* ── Helpers ──────────────────────────────────────────────────────────── */
+  /** @param {string | null} value */
   _color(value) {
     const t = String(value || '').trim().toLowerCase();
     if (!t) return '';
-    if (this.constructor.tokens.includes(t)) return `var(--w-${t})`;
+    if (/** @type {typeof WSkeleton} */ (this.constructor).tokens.includes(t)) return `var(--w-${t})`;
     return value;
   }
 
+  /** @param {string | null} value */
   _cssLength(value) {
     const raw = String(value || '').trim();
     if (!raw) return '';

@@ -129,11 +129,20 @@ class WChip extends WElement {
   // popup it opens toggles aria-expanded.
   static forwardedAria = ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-expanded', 'aria-controls', 'aria-current'];
 
+  /**
+   * @param {string} name
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   attributeChangedCallback(name, oldValue, newValue) {
     if (!WChip.forwardedAria.includes(name)) return super.attributeChangedCallback(name, oldValue, newValue);
     this._syncAria(name, newValue);
   }
 
+  /**
+   * @param {string} name
+   * @param {string | null} value
+   */
   _syncAria(name, value) {
     const control = this._control();
     if (!control || control.localName === 'span') return;
@@ -163,6 +172,12 @@ class WChip extends WElement {
     return this._mode() === 'static' ? '' : WChip.overlay;
   }
 
+  /**
+   * @param {string} tag
+   * @param {string} className
+   * @param {string} attrs
+   * @param {string} inner
+   */
   _element(tag, className, attrs, inner) {
     return `<${tag} class="${className}"${attrs}>${inner}</${tag}>`;
   }
@@ -182,9 +197,10 @@ class WChip extends WElement {
 
   _tag() {
     const tags = { static: 'span', link: 'a' };
-    return tags[this._mode()] || 'button';
+    return tags[/** @type {keyof typeof tags} */ (this._mode())] || 'button';
   }
 
+  /** @param {string} tag */
   _controlAttrs(tag) {
     if (tag === 'span') return '';
     const own = tag === 'a' ? this._linkAttrs() : this._buttonAttrs();
@@ -254,6 +270,7 @@ class WChip extends WElement {
     return `<span class="w-chip__filter" aria-hidden="true">${this._hasSlot('filter') ? '<slot name="filter"></slot>' : this._glyph('filter-icon', '✓')}</span>`;
   }
 
+  /** @param {string} side */
   _mediaTemplate(side) {
     const media = this._mediaMarkup(side);
     const slot = this._hasSlot(side) ? `<slot name="${side}"></slot>` : '';
@@ -261,6 +278,7 @@ class WChip extends WElement {
     return `<span class="w-chip__${side}">${media}${slot}</span>`;
   }
 
+  /** @param {string} side */
   _mediaMarkup(side) {
     const avatar = this.getAttribute(side + '-avatar');
     if (avatar) return `<span class="w-avatar w-avatar--x-small"><img src="${this._esc(avatar)}" alt=""></span>`;
@@ -269,12 +287,17 @@ class WChip extends WElement {
 
   // Icon names resolve through WIcons, like <w-btn>; the default text set
   // renders the same aria-hidden span as before.
+  /** @param {string | null} name */
   _iconMarkup(name) {
     if (!name) return '';
     const iconSet = this.getAttribute('icon-set') || '';
     return WIcons.resolve(iconSet ? `${iconSet}:${name}` : name, { iconClass: 'w-chip__icon' });
   }
 
+  /**
+   * @param {string} name
+   * @param {unknown} fallback
+   */
   _glyph(name, fallback) {
     return this.hasAttribute(name) ? this._iconMarkup(this.getAttribute(name)) : this._esc(fallback);
   }
@@ -308,6 +331,7 @@ class WChip extends WElement {
 
   // Enter and Space reach here as native button clicks, so the keyboard and
   // the pointer share one path.
+  /** @param {Event} event */
   _onClick(event) {
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest('.w-chip__close')) return this._onClose(event);
@@ -318,6 +342,7 @@ class WChip extends WElement {
     return this._mode() === 'toggle' || this._mode() === 'link';
   }
 
+  /** @param {Event} event */
   _onClose(event) {
     event.preventDefault();
     event.stopPropagation();
@@ -335,16 +360,23 @@ class WChip extends WElement {
     this._dispatch('change', { selected, value: this.value });
   }
 
+  /** @param {boolean} selected */
   _syncPressed(selected) {
     const control = this._control();
     if (control?.hasAttribute('aria-pressed')) control.setAttribute('aria-pressed', selected ? 'true' : 'false');
   }
 
+  /**
+   * @param {Element | null | undefined} el
+   * @param {unknown} value
+   * @param {boolean} on
+   */
   _toggleTokens(el, value, on) {
     if (!el || !value) return;
     String(value).split(/\s+/).filter(Boolean).forEach((name) => el.classList.toggle(name, on));
   }
 
+  /** @param {Event} event */
   _close(event) {
     this._dispatch('close', { value: this.value });
     if (this.removable) {
@@ -356,18 +388,22 @@ class WChip extends WElement {
     if (typeof this._events === 'function') this._events();
   }
 
+  /**
+   * @param {string} name
+   * @param {unknown} detail
+   */
   _dispatch(name, detail) {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
   _variant() {
-    return this.constructor.variants.includes(this.variant) ? this.variant : 'tonal';
+    return /** @type {typeof WChip} */ (this.constructor).variants.includes(this.variant) ? this.variant : 'tonal';
   }
 
   _size() {
     const aliases = { xs: 'x-small', sm: 'small', md: 'default', lg: 'large', xl: 'x-large' };
-    const size = aliases[this.size] || this.size;
-    return this.constructor.sizes.includes(size) ? size : 'default';
+    const size = aliases[/** @type {keyof typeof aliases} */ (this.size)] || this.size;
+    return /** @type {typeof WChip} */ (this.constructor).sizes.includes(size) ? size : 'default';
   }
 
   _roundedClass() {
@@ -376,13 +412,15 @@ class WChip extends WElement {
     return 'w-chip--rounded-' + value;
   }
 
+  /** @param {unknown} value */
   _normalizeColor(value) {
     const token = String(value || '').toLowerCase();
     if (!token) return '';
     if (token === 'danger') return 'error';
-    return this.constructor.colors.includes(token) ? token : 'primary';
+    return /** @type {typeof WChip} */ (this.constructor).colors.includes(token) ? token : 'primary';
   }
 
+  /** @param {string} name */
   _hasSlot(name) {
     return !!this.querySelector('[slot="' + name + '"]');
   }

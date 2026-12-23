@@ -7,6 +7,7 @@
 /* Shared by <w-card-subtitle> and <w-card-text>: Vuetify's `opacity` prop is a
    plain number, so anything that is not a finite 0–1 value is ignored rather
    than injected into the style attribute. */
+/** @param {Element} host @returns {string} */
 export function wCardOpacityStyle(host) {
   const raw = host.getAttribute('opacity');
   if (raw == null || raw === '') return '';

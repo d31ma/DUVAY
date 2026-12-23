@@ -42,6 +42,7 @@ export class WPicker extends WElement {
 
   // The slot is always rendered — a hidden header keeps its children alive so
   // toggling the flag back restores them.
+  /** @param {boolean} visible */
   _headerHtml(visible) {
     const title = this.hideTitle ? '' : this._esc(this.title);
     const shell = visible ? 'class="w-card-header"' : 'class="w-picker-header" hidden';

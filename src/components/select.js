@@ -109,6 +109,7 @@ const MENU_TRANSITIONS = {
 
 // Modifier classes for the surface flags plus `variant`, as an array so both
 // a template string and classList.add(...) can consume it.
+/** @param {InstanceType<typeof WElement>} host */
 function wFieldClasses(host) {
   const names = FIELD_FLAGS
     .filter((flag) => host.hasAttribute(flag))
@@ -121,6 +122,7 @@ function wFieldClasses(host) {
 // A token name resolves to its custom property (falling back to the literal),
 // so `icon-color="primary"` and `icon-color="#c00"` both work. Characters that
 // could break out of a style attribute are dropped.
+/** @param {unknown} value */
 function wSafeColor(value) {
   const text = String(value == null ? '' : value).trim().replace(/[^\w#(),.%\s-]/g, '');
   if (!text) return '';
@@ -129,6 +131,11 @@ function wSafeColor(value) {
 
 // Resolve an icon attribute through the registry, honouring `icon-set`.
 // A literal glyph works too — the default `text` set renders it as-is.
+/**
+ * @param {InstanceType<typeof WElement>} host
+ * @param {string} attr
+ * @param {string} cls
+ */
 function wIconHtml(host, attr, cls) {
   const name = host.getAttribute(attr);
   if (!name || name === 'false') return '';
@@ -137,6 +144,7 @@ function wIconHtml(host, attr, cls) {
 }
 
 // `messages` / `error-messages` accept a single string or a JSON array.
+/** @param {unknown} value */
 function wMessageList(value) {
   const text = String(value == null ? '' : value).trim();
   if (!text) return [];
@@ -144,18 +152,24 @@ function wMessageList(value) {
 }
 
 // The `error` attribute and `error-messages`, capped by `max-errors` (1).
+/** @param {InstanceType<typeof WElement>} host */
 function wErrorTexts(host, error = '') {
   const all = (error ? [error] : []).concat(wMessageList(host.getAttribute('error-messages')));
   const max = Number(host.getAttribute('max-errors'));
   return all.slice(0, Number.isFinite(max) && max > 0 ? max : 1);
 }
 
+/** @param {InstanceType<typeof WElement>} host */
 function wHideDetails(host) {
   return host.hasAttribute('hide-details') && host.getAttribute('hide-details') !== 'auto';
 }
 
 // `validate-on` only carries a lazy/eager distinction here: `lazy` withholds
 // the error state until the user has interacted with the field.
+/**
+ * @param {InstanceType<typeof WElement>} host
+ * @param {boolean | undefined} touched
+ */
 function wSuppressErrors(host, touched) {
   const mode = host.getAttribute('validate-on') || '';
   return mode.includes('lazy') && !touched;
@@ -163,6 +177,10 @@ function wSuppressErrors(host, touched) {
 
 // Everything in the details row after the primary message: the remaining
 // error messages, `messages`, a persistent hint, and the counter.
+/**
+ * @param {InstanceType<typeof WElement>} host
+ * @param {{ error?: string, hint?: string, counter?: string, suppress?: boolean, skipFirst?: boolean }} [options]
+ */
 function wFieldExtrasHtml(host, { error = '', hint = '', counter = '', suppress = false, skipFirst = false } = {}) {
   const errors = suppress ? [] : wErrorTexts(host, error);
   const rows = errors.slice(skipFirst ? 1 : 0).map((text) => ({ text, error: true }))
@@ -176,6 +194,10 @@ function wFieldExtrasHtml(host, { error = '', hint = '', counter = '', suppress 
 
 // The full details row content: primary message (error first, else the hint)
 // followed by the extras above.
+/**
+ * @param {InstanceType<typeof WElement>} host
+ * @param {{ error?: string, hint?: string, counter?: string, suppress?: boolean }} [options]
+ */
 function wDetailsHtml(host, options = {}) {
   const { error = '', hint = '', counter = '', suppress = false } = options;
   const errors = suppress ? [] : wErrorTexts(host, error);
@@ -184,6 +206,7 @@ function wDetailsHtml(host, options = {}) {
   return primaryHtml + wFieldExtrasHtml(host, { error, hint, counter, suppress, skipFirst: !!errors[0] });
 }
 
+/** @param {InstanceType<typeof WElement>} host */
 function wFilterKeys(host) {
   return wValueList(host.getAttribute('filter-keys') || '');
 }
@@ -191,25 +214,34 @@ function wFilterKeys(host) {
 // Match a record against a lower-cased query. `filter-keys` narrows the search
 // to specific item keys; `filter-mode` decides whether one key matching is
 // enough (some / union) or all of them must match (every / intersection).
+/**
+ * @param {InstanceType<typeof WElement>} host
+ * @param {unknown} record
+ * @param {string[]} haystack
+ * @param {string} query
+ */
 function wQueryMatches(host, record, haystack, query) {
   if (!query) return true;
   const keys = wFilterKeys(host);
   const fields = keys.length ? keys.map((key) => String(wRecordValue(record, key) ?? '')) : haystack;
   const mode = host.getAttribute('filter-mode') || 'some';
-  const hit = (text) => String(text == null ? '' : text).toLowerCase().includes(query);
+  const hit = (/** @type {unknown} */ text) => String(text == null ? '' : text).toLowerCase().includes(query);
   return mode === 'every' || mode === 'intersection' ? fields.every(hit) : fields.some(hit);
 }
 
 // Elevation step for a dropdown menu, as an `elevation-N` utility class.
+/** @param {InstanceType<typeof WElement>} host */
 function wMenuElevationClass(host) {
   const step = host.getAttribute('menu-elevation') || '';
   return /^\d+$/.test(step) ? 'elevation-' + step : '';
 }
 
+/** @param {InstanceType<typeof WElement>} host */
 function wMenuTransitionClass(host) {
-  return MENU_TRANSITIONS[host.getAttribute('transition')] || '';
+  return MENU_TRANSITIONS[/** @type {keyof typeof MENU_TRANSITIONS} */ (host.getAttribute('transition'))] || '';
 }
 
+/** @typedef {{ value: string, label: string, disabled: boolean, raw: unknown }} WSelectOption */
 class WSelect extends WElement {
   static attrs = ['value', 'disabled', 'readonly', 'name', 'label', 'hint',
     'error', 'placeholder', 'size', 'multiple', 'chips', 'closable-chips', 'clearable', 'open',
@@ -277,7 +309,7 @@ class WSelect extends WElement {
         // Only react to authored <w-option> changes — ignore our own internal
         // DOM updates (chips, item states) so selection doesn't trigger a storm.
         const touchesOptions = mutations.some((m) =>
-          [...m.addedNodes, ...m.removedNodes].some((n) => n.nodeType === 1 && n.tagName === 'W-OPTION'));
+          [...m.addedNodes, ...m.removedNodes].some((n) => n.nodeType === 1 && /** @type {Element} */ (n).tagName === 'W-OPTION'));
         if (!touchesOptions) return;
         this._render();
         this._events();
@@ -301,11 +333,15 @@ class WSelect extends WElement {
     if (authored.length) {
       this._wOptions = authored.map((opt) => this._authoredOption(opt));
     } else if (this._hasData('items')) {
-      this._wOptions = wParseRecords(this._dataAttr('items', null)).map((record) => this._recordOption(record));
+      this._wOptions = wParseRecords(this._dataAttr('items', null)).map((/** @type {Record<string, unknown> | string} */ record) => this._recordOption(record));
     }
     return this._wOptions || [];
   }
 
+  /**
+   * @param {Element} opt
+   * @returns {WSelectOption}
+   */
   _authoredOption(opt) {
     const label = opt.textContent.trim();
     const value = opt.getAttribute('value') ?? label;
@@ -315,6 +351,10 @@ class WSelect extends WElement {
 
   // Object items read their text/value through item-title / item-value (string
   // keys only — Vuetify's function form has no attribute equivalent).
+  /**
+   * @param {Record<string, unknown> | string | null | undefined} record
+   * @returns {WSelectOption}
+   */
   _recordOption(record) {
     if (record && typeof record === 'object') {
       const first = Object.values(record)[0];
@@ -326,29 +366,33 @@ class WSelect extends WElement {
     return { value: text, label: text, disabled: false, raw: text };
   }
 
+  /** @param {string} value */
   _labelFor(value) {
-    const opt = (this._wOptions || []).find((o) => o.value === value);
+    const opt = (this._wOptions || []).find((/** @type {WSelectOption} */ o) => o.value === value);
     return opt ? opt.label : value;
   }
 
+  /** @param {string} value */
   _rawFor(value) {
-    const opt = (this._wOptions || []).find((o) => o.value === value);
+    const opt = (this._wOptions || []).find((/** @type {WSelectOption} */ o) => o.value === value);
     return opt ? opt.raw : value;
   }
 
+  /** @param {string[]} values */
   _selectionHtml(values) {
     const placeholder = this._placeholderHtml(values);
     if (values.length && this.chips) {
       const closable = this.closableChips || this.clearable ? ' closable' : '';
-      return placeholder + values.map((v) =>
+      return placeholder + values.map((/** @type {string} */ v) =>
         `<w-chip class="w-select-chip" size="small" value="${this._esc(v)}"${closable}>${this._esc(this._labelFor(v))}</w-chip>`).join('');
     }
     if (values.length) {
-      return placeholder + `<span class="w-select-value">${this._esc(values.map((v) => this._labelFor(v)).join(', '))}</span>`;
+      return placeholder + `<span class="w-select-value">${this._esc(values.map((/** @type {string} */ v) => this._labelFor(v)).join(', '))}</span>`;
     }
     return placeholder;
   }
 
+  /** @param {string[]} values */
   _placeholderHtml(values) {
     const text = this.placeholderText;
     if (!text) return '';
@@ -372,6 +416,7 @@ class WSelect extends WElement {
 
   // `prepend-icon` / `append-icon` sit outside the control, so they only add a
   // wrapper row when one of them is set.
+  /** @param {string} control */
   _outerMarkup(control) {
     const before = wIconHtml(this, 'prepend-icon', 'w-field-prepend');
     const after = wIconHtml(this, 'append-icon', 'w-field-append');
@@ -379,6 +424,10 @@ class WSelect extends WElement {
     return `<div class="w-select-outer">${before}${control}${after}</div>`;
   }
 
+  /**
+   * @param {string[]} values
+   * @param {string} listId
+   */
   _triggerMarkup(values, listId) {
     const classes = this._cls({ [`w-select--${this.size}`]: this.size })
       + wFieldClasses(this).map((name) => ' ' + name).join('');
@@ -405,11 +454,13 @@ class WSelect extends WElement {
 
   // A host `aria-labelledby` names the combobox by its visible label, so it
   // wins over every generated name; a host `aria-label` wins over the rest.
+  /** @param {string} menuText */
   _accessibleLabel(menuText) {
     if (this.getAttribute('aria-labelledby')) return '';
     return this.getAttribute('aria-label') || menuText || this.label || this.placeholderText || 'Select option';
   }
 
+  /** @param {boolean} open */
   _menuText(open) {
     return this._attr(open ? 'open-text' : 'close-text', '');
   }
@@ -419,6 +470,7 @@ class WSelect extends WElement {
     return color ? ` style="--w-field-icon-color:${color}"` : '';
   }
 
+  /** @param {string} kind */
   _affixHtml(kind) {
     const text = this._attr(kind, '');
     return text ? `<span class="w-field-affix w-field-${kind}">${this._esc(text)}</span>` : '';
@@ -431,6 +483,7 @@ class WSelect extends WElement {
     return html ? `<span class="w-select-chevron" aria-hidden="true">${html}</span>` : '';
   }
 
+  /** @param {string[]} values */
   _clearMarkup(values) {
     if (!this.clearable || this.disabled || this.readonly) return '';
     const glyph = wIconHtml(this, 'clear-icon', 'w-select-clear-icon') || '&#x2715;';
@@ -438,6 +491,11 @@ class WSelect extends WElement {
     return `<button class="w-select-clear" type="button" aria-label="Clear" tabindex="-1"${shown ? '' : ' hidden'}>${glyph}</button>`;
   }
 
+  /**
+   * @param {WSelectOption[]} options
+   * @param {string[]} values
+   * @param {string} listId
+   */
   _listMarkup(options, values, listId) {
     const items = options.map((opt, index) => this._itemMarkup(opt, values, `${listId}-option-${index}`)).join('');
     const visible = options.filter((opt) => !this._itemHidden(opt, values)).length;
@@ -449,6 +507,7 @@ class WSelect extends WElement {
       + this._emptyMarkup(visible) + items + `</div>`;
   }
 
+  /** @param {number} visible */
   _emptyMarkup(visible) {
     if (this._bool('hide-no-data')) return '';
     return `<div class="w-select-empty"${visible ? ' hidden' : ''}>${this._esc(this.noDataText)}</div>`;
@@ -456,12 +515,21 @@ class WSelect extends WElement {
 
   // An option drops out of the menu when it is filtered away by `search` or
   // already selected under `hide-selected`.
+  /**
+   * @param {WSelectOption} opt
+   * @param {string[]} values
+   */
   _itemHidden(opt, values) {
     if (this.hideSelected && values.includes(opt.value)) return true;
     const query = this.noFilter ? '' : this.search.trim().toLowerCase();
     return !wQueryMatches(this, opt.raw, [opt.label, opt.value], query);
   }
 
+  /**
+   * @param {WSelectOption} opt
+   * @param {string[]} values
+   * @param {string} id
+   */
   _itemMarkup(opt, values, id) {
     const selected = values.includes(opt.value);
     return `<button class="w-select-item" type="button" role="option" id="${id}" value="${this._esc(opt.value)}"`
@@ -482,6 +550,7 @@ class WSelect extends WElement {
 
   // Wraps the control in a <w-field> shell only when there is a label or a
   // details row to show; a bare select renders the control alone.
+  /** @param {string} control */
   _fieldMarkup(control) {
     const label = this._labelMarkup();
     const details = this._detailsMarkup();
@@ -543,7 +612,7 @@ class WSelect extends WElement {
     if (!trigger || !list) return;
 
     trigger.addEventListener('click', (event) => {
-      if (event.target.closest('.w-select-clear')) return;
+      if (/** @type {Element} */ (event.target).closest('.w-select-clear')) return;
       if (this.disabled || this.readonly) return;
       this._setOpen(!this.hasAttribute('open'));
     });
@@ -569,14 +638,17 @@ class WSelect extends WElement {
     });
   }
 
+  /** @param {HTMLElement} list */
   _listEvents(list) {
     list.addEventListener('mousedown', (event) => event.preventDefault()); // keep focus on the trigger
     list.addEventListener('click', (event) => {
-      const item = event.target.closest('.w-select-item');
+      /** @type {HTMLButtonElement | null} */
+      const item = /** @type {Element} */ (event.target).closest('.w-select-item');
       if (item && !item.disabled) this._selectItem(item);
     });
     list.addEventListener('pointermove', (event) => {
-      const item = event.target.closest('.w-select-item');
+      /** @type {HTMLButtonElement | null} */
+      const item = /** @type {Element} */ (event.target).closest('.w-select-item');
       if (item && !item.disabled) this._activate(item);
     });
   }
@@ -586,7 +658,7 @@ class WSelect extends WElement {
     if (this.__chipListeners) return;
     this.__chipListeners = true;
     this.addEventListener('close', (event) => {
-      const chip = event.target.closest?.('w-chip');
+      const chip = /** @type {Element} */ (event.target).closest?.('w-chip');
       if (!chip || !this.contains(chip)) return;
       event.stopPropagation();
       this._removeValue(chip.getAttribute('value') || '');
@@ -595,6 +667,7 @@ class WSelect extends WElement {
 
   // `autofocus` and `menu` are one-shot: they set the initial state without
   // re-asserting it on every re-render.
+  /** @param {HTMLElement} trigger */
   _applyStartState(trigger) {
     if (this._bool('autofocus') && !this.__autofocused) {
       this.__autofocused = true;
@@ -606,6 +679,7 @@ class WSelect extends WElement {
     }
   }
 
+  /** @param {KeyboardEvent} event */
   _onKeydown(event) {
     if (this.disabled || this.readonly) return;
 
@@ -617,7 +691,7 @@ class WSelect extends WElement {
       return;
     }
 
-    const handler = this._keyHandlers()[event.key];
+    const handler = this._keyHandlers()[/** @type {keyof ReturnType<WSelect['_keyHandlers']>} */ (event.key)];
     if (!handler) return;
     if (event.key !== 'Tab') event.preventDefault();
     handler();
@@ -640,17 +714,19 @@ class WSelect extends WElement {
   }
 
   _items() {
-    return Array.from(this._qAll('.w-select-item')).filter((el) => !el.disabled && !el.hidden);
+    return Array.from(/** @type {NodeListOf<HTMLButtonElement>} */ (this._qAll('.w-select-item'))).filter((el) => !el.disabled && !el.hidden);
   }
 
+  /** @param {number} dir */
   _move(dir) {
     const items = this._items();
     if (!items.length) return;
-    const idx = items.indexOf(this._activeEl);
+    const idx = items.indexOf(/** @type {HTMLButtonElement} */ (this._activeEl));
     const next = idx === -1 ? (dir > 0 ? 0 : items.length - 1) : (idx + dir + items.length) % items.length;
     this._activate(items[next]);
   }
 
+  /** @param {HTMLButtonElement | null} item */
   _activate(item) {
     this._activeEl = item || null;
     this._qAll('.w-select-item').forEach((el) => el.classList.toggle('active', el === item));
@@ -660,6 +736,7 @@ class WSelect extends WElement {
 
   // WAI-ARIA combobox pattern: focus stays on the combobox, which names the
   // active option through aria-activedescendant.
+  /** @param {HTMLButtonElement | null} item */
   _pointTriggerAt(item) {
     const trigger = this._q('.w-select-field');
     if (!trigger) return;
@@ -667,6 +744,7 @@ class WSelect extends WElement {
     else trigger.removeAttribute('aria-activedescendant');
   }
 
+  /** @param {HTMLButtonElement} item */
   _selectItem(item) {
     const value = item.getAttribute('value') || '';
     if (this.multiple) {
@@ -679,10 +757,12 @@ class WSelect extends WElement {
     }
   }
 
+  /** @param {string} value */
   _removeValue(value) {
     this._commit(this.values.filter((v) => v !== value), { keepOpen: this.hasAttribute('open') });
   }
 
+  /** @param {string[]} values */
   _commit(values, { keepOpen = false } = {}) {
     const next = this.multiple ? values.join(',') : (values[0] || '');
     this._silentSet('value', next);
@@ -694,6 +774,7 @@ class WSelect extends WElement {
 
   // `validate-on="blur …"` waits for the field to be left; every other mode
   // counts a selection as the interaction that reveals validation.
+  /** @param {string} source */
   _markTouched(source) {
     const mode = this._attr('validate-on', '');
     if (mode.includes('blur') && source !== 'blur') return;
@@ -702,6 +783,10 @@ class WSelect extends WElement {
   }
 
   // `return-object` reports the whole item on `change` instead of its value.
+  /**
+   * @param {string} name
+   * @param {{ value: string, name?: string }} [detail]
+   */
   _emit(name, detail) {
     if (name !== 'change' || !this._bool('return-object') || !detail) {
       super._emit(name, detail);
@@ -710,6 +795,7 @@ class WSelect extends WElement {
     super._emit(name, { ...detail, value: this._objectValue(detail.value) });
   }
 
+  /** @param {string} value */
   _objectValue(value) {
     const objects = wValueList(value).map((v) => this._rawFor(v));
     if (this.multiple) return objects;
@@ -729,6 +815,7 @@ class WSelect extends WElement {
     this._syncDetails();
   }
 
+  /** @param {string[]} values */
   _syncItems(values) {
     const options = this._wOptions || [];
     let visible = 0;
@@ -750,10 +837,11 @@ class WSelect extends WElement {
   }
 
   _syncValue() {
-    const hidden = this._q('input[type="hidden"]');
+    const hidden = /** @type {HTMLInputElement | null} */ (this._q('input[type="hidden"]'));
     if (hidden) hidden.value = this.value;
   }
 
+  /** @param {boolean} open */
   _setOpen(open) {
     if (this.disabled || this.readonly) return;
     if (open) this._silentSet('open', '');
@@ -782,6 +870,10 @@ class WSelect extends WElement {
     }
   }
 
+  /**
+   * @param {HTMLElement} trigger
+   * @param {boolean} open
+   */
   _applyMenuText(trigger, open) {
     const text = this._menuText(open);
     if (!text) return;
@@ -791,7 +883,7 @@ class WSelect extends WElement {
 
   _addOutsideListener() {
     if (this.__outside) return;
-    this.__outside = (event) => { if (!this.contains(event.target)) this._setOpen(false); };
+    this.__outside = (/** @type {Event} */ event) => { if (!this.contains(/** @type {Node} */ (event.target))) this._setOpen(false); };
     document.addEventListener('pointerdown', this.__outside);
   }
 

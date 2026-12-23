@@ -41,6 +41,7 @@
  *   close  - fires when drawer closes (detail: { open, reason })
  */
 
+/** @type {Record<string, number>} */
 const W_DRAWER_BREAKPOINTS = { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 };
 
 export class WNavigationDrawer extends WElement {
@@ -83,6 +84,7 @@ export class WNavigationDrawer extends WElement {
     }
     super.connectedCallback();
     if (!this.__wDrawerResize) {
+      /** @type {boolean} */
       this.__wCompact = this._isCompact();
       this.__wDrawerResize = () => this._onResize();
       window.addEventListener('resize', this.__wDrawerResize);
@@ -167,8 +169,9 @@ export class WNavigationDrawer extends WElement {
     return styles.length ? ' style="' + styles.join(' ') + '"' : '';
   }
 
+  /** @param {string} value */
   _length(value) {
-    return isNaN(value) ? value : value + 'px';
+    return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? value : value + 'px';
   }
 
   _elevationClass() {
@@ -188,20 +191,22 @@ export class WNavigationDrawer extends WElement {
     }
 
     if (!this.__wDrawerKeydown) {
-      this.__wDrawerKeydown = (event) => {
+      this.__wDrawerKeydown = (/** @type {KeyboardEvent} */ event) => {
         if (event.key === 'Escape' && this.open) this._dismiss('escape');
       };
       document.addEventListener('keydown', this.__wDrawerKeydown);
     }
   }
 
+  /** @param {Event} event */
   _onDrawerClick(event) {
     if (!this.closeOnNavigation || !this._isCompact()) return;
-    if (event.target.closest('a[href], [w-drawer-close]')) this.close('navigation');
+    if (/** @type {Element} */ (event.target).closest('a[href], [w-drawer-close]')) this.close('navigation');
   }
 
   // Rail expansion honours open-delay / close-delay, matching the overlay
   // components' hover timing contract.
+  /** @param {HTMLElement} drawer */
   _bindHover(drawer) {
     if (!this.expandOnHover || !this.rail) return;
     drawer.addEventListener('mouseenter', () => this._scheduleExpand(true, this.openDelay));
@@ -210,18 +215,21 @@ export class WNavigationDrawer extends WElement {
     drawer.addEventListener('focusout', () => this._scheduleExpand(false, this.closeDelay));
   }
 
+  /** @param {HTMLElement} drawer */
   _bindTouch(drawer) {
     if (this.touchless) return;
     drawer.addEventListener('touchstart', (event) => this._onTouchStart(event), { passive: true });
     drawer.addEventListener('touchend', (event) => this._onTouchEnd(event), { passive: true });
   }
 
+  /** @param {TouchEvent} event */
   _onTouchStart(event) {
     const touch = event.changedTouches?.[0];
     this.__wTouchX = touch ? touch.clientX : null;
   }
 
   // A swipe away from the drawer's own edge dismisses it.
+  /** @param {TouchEvent} event */
   _onTouchEnd(event) {
     const touch = event.changedTouches?.[0];
     const start = this.__wTouchX;
@@ -232,6 +240,7 @@ export class WNavigationDrawer extends WElement {
     if (away) this._dismiss('swipe');
   }
 
+  /** @param {KeyboardEvent} event */
   _onDrawerKeydown(event) {
     if (event.key !== 'Tab' || !this.retainFocus) return;
     const items = this._focusable();
@@ -249,6 +258,10 @@ export class WNavigationDrawer extends WElement {
       .filter((item) => item instanceof HTMLElement);
   }
 
+  /**
+   * @param {boolean} expand
+   * @param {number} delay
+   */
   _scheduleExpand(expand, delay) {
     clearTimeout(this.__wExpandTimer);
     if (!delay) {
@@ -300,11 +313,16 @@ export class WNavigationDrawer extends WElement {
 
   // Dismissal gestures (scrim, Escape, swipe) are refused by persistent and
   // permanent drawers.
+  /** @param {string} reason */
   _dismiss(reason) {
     if (this.persistent) return;
     this.close(reason);
   }
 
+  /**
+   * @param {boolean} open
+   * @param {string} reason
+   */
   _setOpen(open, reason) {
     if (open === this.open) return;
     this._silentSet('open', open);
@@ -315,6 +333,7 @@ export class WNavigationDrawer extends WElement {
     if (!open) this._emit('close', { open, reason });
   }
 
+  /** @returns {boolean} */
   _isCompact() {
     if (this.mobile || this.temporary) return true;
     return window.matchMedia('(max-width: ' + this.mobileBreakpoint + 'px)').matches;
@@ -328,6 +347,7 @@ export class WNavigationDrawer extends WElement {
     return Number.isFinite(value) ? value : 1024;
   }
 
+  /** @param {string} name */
   _delay(name) {
     const value = Number(this.getAttribute(name));
     return Number.isFinite(value) && value > 0 ? value : 0;
@@ -340,6 +360,7 @@ export class WNavigationDrawer extends WElement {
     return this.scrim;
   }
 
+  /** @param {boolean} expand */
   _expandRail(expand) {
     const drawer = this._q('.w-navigation-drawer');
     if (!drawer) return;

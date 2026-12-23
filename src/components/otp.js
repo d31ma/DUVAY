@@ -39,6 +39,7 @@ export class WOtp extends WElement {
     'error', 'variant', 'pattern', 'autofocus', 'label', 'merged', 'focus-all', 'masked'];
 
   // Vuetify's named character classes; anything else is read as a regex source.
+  /** @type {Record<string, RegExp>} */
   static patterns = {
     numeric: /[0-9]/,
     alpha: /[a-zA-Z]/,
@@ -78,6 +79,7 @@ export class WOtp extends WElement {
     return this.__uid;
   }
 
+  /** @param {string} text */
   _filter(text) {
     const pattern = this.pattern;
     if (!pattern) return text;
@@ -93,6 +95,7 @@ export class WOtp extends WElement {
     });
   }
 
+  /** @param {number} index @param {string} char */
   _box(index, char) {
     const attrs = this._attrs({
       class: 'w-otp-input',
@@ -125,7 +128,7 @@ export class WOtp extends WElement {
   }
 
   _events() {
-    const inputs = Array.from(this._qAll('.w-otp input'));
+    const inputs = Array.from(/** @type {NodeListOf<HTMLInputElement>} */ (this._qAll('.w-otp input')));
     this._bindFocusAll(inputs);
     this._autofocus(inputs);
     inputs.forEach((input, index) => {
@@ -159,6 +162,7 @@ export class WOtp extends WElement {
   }
 
   // `focus-all` lights every box while focus is anywhere inside the row.
+  /** @param {HTMLInputElement[]} inputs */
   _bindFocusAll(inputs) {
     const root = this._q('.w-otp');
     if (!this.focusAll || !root || !inputs.length) return;
@@ -169,6 +173,7 @@ export class WOtp extends WElement {
   }
 
   // Autofocus once per element: a re-render must not steal focus back.
+  /** @param {HTMLInputElement[]} inputs */
   _autofocus(inputs) {
     if (!this._bool('autofocus') || this.__autofocused || !inputs.length) return;
     this.__autofocused = true;
@@ -178,6 +183,7 @@ export class WOtp extends WElement {
   // A typed key counts as the one character it inserted, so it overwrites the
   // box wherever the caret was. Anything else (autofill, a password manager,
   // a dropped or replaced value) is read from the box as a whole.
+  /** @param {Event & { inputType?: string, data?: string | null }} event @param {HTMLInputElement} input */
   _enteredText(event, input) {
     const typed = event.inputType === 'insertText' ? this._filter(event.data || '') : '';
     return typed || this._filter(input.value);
@@ -185,6 +191,7 @@ export class WOtp extends WElement {
 
   // One character stays in its box; a longer text spreads across this box and
   // the ones after it, then focus moves to the box after the last character.
+  /** @param {HTMLInputElement[]} inputs @param {number} index @param {string} text */
   _fillFrom(inputs, index, text) {
     if (text.length <= 1) {
       this._fillOne(inputs, index, text);
@@ -196,12 +203,14 @@ export class WOtp extends WElement {
     inputs[Math.min(index + chars.length, inputs.length - 1)].focus();
   }
 
+  /** @param {HTMLInputElement[]} inputs @param {number} index @param {string} char */
   _fillOne(inputs, index, char) {
     inputs[index].value = char;
     this._sync(inputs);
     if (char && inputs[index + 1]) inputs[index + 1].focus();
   }
 
+  /** @param {HTMLInputElement[]} inputs */
   _sync(inputs) {
     const value = inputs.map((el) => el.value).join('');
     this._silentSet('value', value);

@@ -222,6 +222,7 @@ class WDialog extends WElement {
     });
   }
 
+  /** @param {string} titleId */
   _labelledBy(titleId) {
     const hasTitle = this.dialogTitle || this._hasSlot('title');
     return hasTitle ? ` aria-labelledby="${titleId}"` : '';
@@ -229,6 +230,7 @@ class WDialog extends WElement {
 
   // A host `aria-describedby` wins (empty turns the description off);
   // otherwise the body describes the dialog when it has content.
+  /** @param {string} bodyId */
   _describedBy(bodyId) {
     const own = this.getAttribute('aria-describedby');
     if (own !== null) return own.trim() ? ` aria-describedby="${this._esc(own.trim())}"` : '';
@@ -242,12 +244,13 @@ class WDialog extends WElement {
   _bodyNodes() {
     const slot = this._q('.w-dialog-body > slot');
     if (slot) return Array.from(slot.childNodes);
-    return Array.from(this.childNodes).filter((node) => !node.getAttribute?.('slot'));
+    return Array.from(this.childNodes).filter((node) => !/** @type {Element} */ (node).getAttribute?.('slot'));
   }
 
+  /** @param {Node} node */
   _isMeaningful(node) {
     if (node.nodeType === Node.ELEMENT_NODE) return true;
-    return node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '';
+    return node.nodeType === Node.TEXT_NODE && /** @type {string} */ (node.textContent).trim() !== '';
   }
 
   _titleContent() {
@@ -262,6 +265,11 @@ class WDialog extends WElement {
             </button>`;
   }
 
+  /**
+   * @param {string} name
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === 'title' && newValue !== null) {
       this._adoptTitle();
@@ -273,12 +281,14 @@ class WDialog extends WElement {
 
   // The app removed `open`: undo what opening did, as close() would. close()
   // itself changes the attribute silently and does this on its own.
+  /** @param {string | null} oldValue */
   _afterOpenAttribute(oldValue) {
     if (!this._closedByAttribute(oldValue)) return;
     this._releaseScrollBlock();
     this._restoreLostFocus();
   }
 
+  /** @param {string | null} oldValue */
   _closedByAttribute(oldValue) {
     const wasOpen = oldValue !== null && this._rendered;
     return wasOpen && !this.open && !this._skipRender;
@@ -296,7 +306,7 @@ class WDialog extends WElement {
     this._adoptTitle();
     super.connectedCallback();
     if (!this._keyHandler) {
-      this._keyHandler = (event) => this._onDocumentKeydown(event);
+      this._keyHandler = (/** @type {KeyboardEvent} */ event) => this._onDocumentKeydown(event);
       document.addEventListener('keydown', this._keyHandler);
     }
     if (!this.__wPopstate) {
@@ -335,6 +345,7 @@ class WDialog extends WElement {
 
   // Click always activates unless `open-on-click="false"`; hover and focus are
   // opt-in and honour open-delay/close-delay.
+  /** @param {Element} activator */
   _bindActivator(activator) {
     const controls = [activator, ...activator.querySelectorAll('button, a, w-btn')];
     controls.forEach((control) => {
@@ -349,11 +360,13 @@ class WDialog extends WElement {
     }
   }
 
+  /** @param {Event} event */
   _onActivatorClick(event) {
     if (!this.openOnClick) return;
     this._activate(event);
   }
 
+  /** @param {Event} event */
   _delayedOpen(event) {
     this._clearTimer();
     this.__wTimer = setTimeout(() => this._activate(event), this.openDelay);
@@ -365,17 +378,19 @@ class WDialog extends WElement {
   }
 
   _clearTimer() {
-    clearTimeout(this.__wTimer);
+    clearTimeout(/** @type {ReturnType<typeof setTimeout> | undefined} */ (this.__wTimer));
     this.__wTimer = null;
   }
 
+  /** @param {Event} [event] */
   _activate(event) {
     if (this.disabled) return;
-    this._rememberCursor(event);
+    this._rememberCursor(/** @type {MouseEvent | undefined} */ (event));
     this._opener = event?.target instanceof HTMLElement ? event.target : document.activeElement;
     this.show();
   }
 
+  /** @param {MouseEvent} [event] */
   _rememberCursor(event) {
     if (!event || typeof event.clientX !== 'number') return;
     this.__wCursor = { x: event.clientX, y: event.clientY };
@@ -429,6 +444,7 @@ class WDialog extends WElement {
     else this.close('back');
   }
 
+  /** @param {Event} event */
   _onOutside(event) {
     if (!this.open) return;
     if (this.persistent) {
@@ -438,6 +454,7 @@ class WDialog extends WElement {
     this.close('outside');
   }
 
+  /** @param {KeyboardEvent} event */
   _onDocumentKeydown(event) {
     if (!this.open) return;
     if (event.key === 'Escape') {
@@ -447,6 +464,7 @@ class WDialog extends WElement {
     }
   }
 
+  /** @param {KeyboardEvent} event */
   _trapFocus(event) {
     if (event.key !== 'Tab') return;
     if (!this.retainFocus) return;
@@ -477,6 +495,7 @@ class WDialog extends WElement {
     if (this._outsideSurface(document.activeElement)) this._opener = document.activeElement;
   }
 
+  /** @param {Element | null} element */
   _outsideSurface(element) {
     if (!(element instanceof HTMLElement) || element === document.body) return false;
     return !this._q('.w-dialog-wrapper')?.contains(element);
@@ -519,6 +538,7 @@ class WDialog extends WElement {
     return element ? element.getBoundingClientRect() : null;
   }
 
+  /** @param {string} target */
   _targetPoint(target) {
     if (target === 'cursor') return this.__wCursor || null;
     const parts = target.replace(/[[\]]/g, '').split(',').map((part) => Number(part.trim()));
@@ -526,6 +546,7 @@ class WDialog extends WElement {
     return { x: parts[0], y: parts[1] };
   }
 
+  /** @param {string} target */
   _targetElement(target) {
     if (target === 'parent') return this.parentElement;
     try {
@@ -535,10 +556,14 @@ class WDialog extends WElement {
     }
   }
 
+  /**
+   * @param {string} [scope]
+   * @returns {HTMLElement[]}
+   */
   _focusable(scope = '.w-dialog') {
     const selector = WDialog.FOCUSABLE.map((item) => scope + ' ' + item).join(', ');
-    return Array.from(this.querySelectorAll(selector))
-      .filter((el) => el instanceof HTMLElement && !el.hidden && el.offsetParent !== null);
+    return /** @type {HTMLElement[]} */ (Array.from(this.querySelectorAll(selector))
+      .filter((el) => el instanceof HTMLElement && !el.hidden && el.offsetParent !== null));
   }
 
   _restoreFocus() {
@@ -606,10 +631,12 @@ class WDialog extends WElement {
     return this._styleAttr(styles);
   }
 
+  /** @param {string[]} styles */
   _styleAttr(styles) {
     return styles.length ? ` style="${styles.join('; ')}"` : '';
   }
 
+  /** @param {unknown} value */
   _cssLength(value) {
     const raw = String(value || '').trim();
     if (!raw) return '';
@@ -618,12 +645,14 @@ class WDialog extends WElement {
     return '';
   }
 
+  /** @param {unknown} value */
   _cssSize(value) {
     const raw = String(value || '').trim();
     if (/^-?\d+(\.\d+)?$/.test(raw)) return raw + 'px';
     return this._esc(raw);
   }
 
+  /** @param {unknown} value */
   _cssPercent(value) {
     const raw = String(value || '').trim();
     if (raw.endsWith('%')) return this._esc(raw);
@@ -632,25 +661,36 @@ class WDialog extends WElement {
     return (number <= 1 ? number * 100 : number) + '%';
   }
 
+  /**
+   * @param {string} name
+   * @param {boolean} fallback
+   */
   _enabled(name, fallback) {
     if (!this.hasAttribute(name)) return fallback;
     const value = String(this.getAttribute(name) || '').trim().toLowerCase();
     return !['false', '0', 'off', 'no'].includes(value);
   }
 
+  /** @param {string} name */
   _delay(name) {
     const value = Number(this.getAttribute(name));
     return Number.isFinite(value) && value > 0 ? value : 0;
   }
 
+  /** @param {unknown} value */
   _token(value) {
     return String(value || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
   }
 
+  /** @param {string} name */
   _hasSlot(name) {
     return !!this.querySelector('[slot="' + name + '"]');
   }
 
+  /**
+   * @param {string} name
+   * @param {object} [detail]
+   */
   _dispatch(name, detail) {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }

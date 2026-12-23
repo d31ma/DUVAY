@@ -14,17 +14,35 @@
  * listeners as usual.
  */
 
+/** @typedef {typeof EventTarget.prototype.addEventListener} WAddListener */
+/** @typedef {boolean | AddEventListenerOptions | undefined} WListenerOptions */
+/** @typedef {{ host: Node, skipRepeats: boolean, originalAdd: WAddListener }} WLedgerRun */
+
 export class WListenerLedger {
   static loadAdd = EventTarget.prototype.addEventListener;
+  /** @type {WeakMap<EventTarget, Set<string>>} */
   static seen = new WeakMap();
+  /** @type {WLedgerRun | null} */
   static active = null;
 
+  /**
+   * @this {EventTarget}
+   * @param {string} type
+   * @param {EventListenerOrEventListenerObject | null} listener
+   * @param {WListenerOptions} [options]
+   * @returns {void}
+   */
   static trackingAdd = function trackingAdd(type, listener, options) {
     return WListenerLedger.add(this, type, listener, options);
   };
 
   // The add method in place when the outermost run started is restored after
   // it, so a wrapper another library installed stays.
+  /**
+   * @param {Node} host
+   * @param {boolean} skipRepeats
+   * @param {() => void} callback
+   */
   static run(host, skipRepeats, callback) {
     const previous = WListenerLedger.active;
     const originalAdd = previous ? previous.originalAdd : EventTarget.prototype.addEventListener;
@@ -38,6 +56,13 @@ export class WListenerLedger {
     }
   }
 
+  /**
+   * @param {EventTarget} target
+   * @param {string} type
+   * @param {EventListenerOrEventListenerObject | null} listener
+   * @param {WListenerOptions} [options]
+   * @returns {void}
+   */
   static add(target, type, listener, options) {
     const active = WListenerLedger.active;
     if (!active) return WListenerLedger.loadAdd.call(target, type, listener, options);
@@ -49,21 +74,41 @@ export class WListenerLedger {
     return active.originalAdd.call(target, type, listener, options);
   }
 
+  /**
+   * @param {WLedgerRun | null} previous
+   * @param {WAddListener} originalAdd
+   */
   static _restoreAdd(previous, originalAdd) {
     if (previous) return;
     EventTarget.prototype.addEventListener = originalAdd;
   }
 
+  /**
+   * @param {WLedgerRun} active
+   * @param {EventTarget} target
+   * @param {EventListenerOrEventListenerObject | null} listener
+   * @returns {boolean}
+   */
   static _tracks(active, target, listener) {
     if (typeof listener !== 'function' || !(target instanceof Node)) return false;
     return target !== active.host && active.host.contains(target);
   }
 
+  /**
+   * @param {EventTarget} target
+   * @returns {Set<string>}
+   */
   static _keysOf(target) {
     if (!WListenerLedger.seen.has(target)) WListenerLedger.seen.set(target, new Set());
-    return WListenerLedger.seen.get(target);
+    return /** @type {Set<string>} */ (WListenerLedger.seen.get(target));
   }
 
+  /**
+   * @param {string} type
+   * @param {EventListenerOrEventListenerObject | null} listener
+   * @param {WListenerOptions} [options]
+   * @returns {string}
+   */
   static _key(type, listener, options) {
     const capture = typeof options === 'boolean' ? options : !!(options && options.capture);
     return type + '|' + capture + '|' + String(listener);

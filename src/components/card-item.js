@@ -35,6 +35,7 @@ class WCardItem extends WElement {
     </div>`;
   }
 
+  /** @param {string} side */
   _sideTemplate(side) {
     const media = this._mediaTemplate(side);
     if (!media && !this._hasSlot(side)) return '';
@@ -43,6 +44,11 @@ class WCardItem extends WElement {
     return `<span class="w-card-item__${side}">${content}</span>`;
   }
 
+  /**
+   * @param {string} name
+   * @param {string} className
+   * @param {string} text
+   */
   _lineTemplate(name, className, text) {
     if (!text && !this._hasSlot(name)) return '';
     const content = text
@@ -51,6 +57,7 @@ class WCardItem extends WElement {
     return `<span class="${className}">${content}</span>`;
   }
 
+  /** @param {string} side */
   _mediaTemplate(side) {
     const avatar = side === 'prepend' ? this.prependAvatar : this.appendAvatar;
     const icon = side === 'prepend' ? this.prependIcon : this.appendIcon;
@@ -59,6 +66,7 @@ class WCardItem extends WElement {
     return '';
   }
 
+  /** @param {string} name */
   _hasSlot(name) {
     return !!this.querySelector('[slot="' + name + '"]');
   }

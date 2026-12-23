@@ -63,12 +63,17 @@ export * from './field-utils.js';
 
 const SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
 
+/** @param {number | null | undefined} bytes */
 export function formatSize(bytes) {
   if (bytes == null || bytes === 0) return '0 B';
   const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), SIZE_UNITS.length - 1);
   return `${(bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0)} ${SIZE_UNITS[i]}`;
 }
 
+/**
+ * @param {string} name
+ * @param {number} [len]
+ */
 export function truncateName(name, len = 22) {
   if (!len || name.length <= len) return name;
   const first = Math.floor((len - 1) / 2);
@@ -76,6 +81,7 @@ export function truncateName(name, len = 22) {
   return name.slice(0, first) + '…' + name.slice(name.length - last);
 }
 
+/** @param {File[]} files */
 function toFileList(files) {
   try {
     const dt = new DataTransfer();
@@ -95,6 +101,7 @@ function toFileList(files) {
  */
 
 // `messages` / `error-messages` accept a single string or a JSON array.
+/** @param {unknown} value */
 export function wMessageList(value) {
   const text = String(value == null ? '' : value).trim();
   if (!text) return [];
@@ -102,6 +109,10 @@ export function wMessageList(value) {
 }
 
 // The host's own error text plus `error-messages`, capped by `max-errors` (1).
+/**
+ * @param {Element} host
+ * @param {string} [error]
+ */
 export function wErrorTexts(host, error = '') {
   const all = (error ? [error] : []).concat(wMessageList(host.getAttribute('error-messages')));
   const max = Number(host.getAttribute('max-errors'));
@@ -111,6 +122,10 @@ export function wErrorTexts(host, error = '') {
 // Vuetify's `validation-value` lets a wrapper validate a serializable stand-in
 // for an opaque FileList. JSON arrays use their length; null/false/empty values
 // are empty; all other values count as present.
+/**
+ * @param {Element} host
+ * @param {File[]} [files]
+ */
 export function wFileValidationHasValue(host, files = []) {
   if (!host.hasAttribute('validation-value')) return files.length > 0;
   const raw = String(host.getAttribute('validation-value') ?? '').trim();
@@ -124,18 +139,27 @@ export function wFileValidationHasValue(host, files = []) {
   }
 }
 
+/**
+ * @param {Element} host
+ * @param {File[]} [files]
+ */
 export function wFileRequiredError(host, files = []) {
   return host.hasAttribute('required') && !wFileValidationHasValue(host, files)
     ? 'Please select a file.'
     : '';
 }
 
+/** @param {Element} host */
 export function wHideDetails(host) {
   return host.hasAttribute('hide-details') && host.getAttribute('hide-details') !== 'auto';
 }
 
 // `validate-on` carries a lazy/eager distinction: `lazy` withholds the error
 // state until the user has interacted with the field.
+/**
+ * @param {Element} host
+ * @param {boolean | undefined} touched
+ */
 export function wSuppressErrors(host, touched) {
   const mode = host.getAttribute('validate-on') || '';
   return mode.includes('lazy') && !touched;
@@ -143,6 +167,11 @@ export function wSuppressErrors(host, touched) {
 
 // Everything in the details row after the primary message: the remaining error
 // messages, `messages`, and a hint kept alongside an error by `persistent-hint`.
+/**
+ * @param {Element & { _esc(value: unknown): string }} host
+ * @param {string[]} [errors]
+ * @param {string} [hint]
+ */
 export function wFieldExtras(host, errors = [], hint = '') {
   const rows = errors.slice(1).map((text) => ({ text, error: true }))
     .concat(wMessageList(host.getAttribute('messages')).map((text) => ({ text, error: false })));
@@ -157,6 +186,10 @@ export function wFieldExtras(host, errors = [], hint = '') {
 
 // A file matches a `filter-by-type` token when the token is its extension
 // (".png"), a wildcard family ("image/*"), or its exact MIME type.
+/**
+ * @param {File} file
+ * @param {string} token
+ */
 export function wFileMatchesType(file, token) {
   const type = String(file.type || '').toLowerCase();
   const name = String(file.name || '').toLowerCase();
@@ -166,6 +199,10 @@ export function wFileMatchesType(file, token) {
 }
 
 // Split a selection into the files `filter-by-type` lets through and the rest.
+/**
+ * @param {Element} host
+ * @param {File[]} files
+ */
 export function wFilterByType(host, files) {
   const tokens = wValueList(host.getAttribute('filter-by-type') || '')
     .map((token) => token.toLowerCase());
@@ -175,6 +212,7 @@ export function wFilterByType(host, files) {
 }
 
 // The serialisable shape every file event carries.
+/** @param {File} file */
 export function wFileDetail(file) {
   return { name: file.name, size: file.size, type: file.type };
 }
@@ -207,6 +245,7 @@ export class WFileInput extends WElement {
 
   constructor() {
     super();
+    /** @type {File[]} */
     this._files = [];
   }
 
@@ -243,7 +282,9 @@ export class WFileInput extends WElement {
     return this.singleLine ? this.label : '';
   }
 
+  /** @returns {File[]} */
   get files() { return Array.from(this._files); }
+  /** @param {FileList | File[] | null | undefined} value */
   set files(value) {
     this._files = value ? Array.from(value) : [];
     if (this._rendered) this._refresh();
@@ -320,6 +361,7 @@ export class WFileInput extends WElement {
 
   // `prepend-icon` / `append-icon` sit outside the control, so they only add a
   // wrapper row when one of them is set.
+  /** @param {string} control */
   _outerMarkup(control) {
     const before = wIconHtml(this, 'prepend-icon', 'w-field-prepend');
     const after = wIconHtml(this, 'append-icon', 'w-field-append');
@@ -393,6 +435,10 @@ export class WFileInput extends WElement {
     return `${count} file${count !== 1 ? 's' : ''}${total ? ` (${formatSize(total)})` : ''}`;
   }
 
+  /**
+   * @param {File} file
+   * @param {number} index
+   */
   _chipMarkup(file, index) {
     const size = this.showSize ? `<span class="w-chip__append">${this._esc(formatSize(file.size))}</span>` : '';
     return `<span class="w-chip w-chip-tonal ${this._chipSize} w-file-input-chip" data-index="${index}">
@@ -421,12 +467,13 @@ export class WFileInput extends WElement {
   }
 
   _inputEvents() {
+    /** @type {HTMLInputElement | null} */
     const input = this._q('input[type="file"]');
     if (!input) return;
 
     input.addEventListener('change', (event) => {
       event.stopPropagation();
-      this._setFiles(Array.from(event.target.files || []));
+      this._setFiles(Array.from(/** @type {HTMLInputElement} */ (event.target).files || []));
     });
     input.addEventListener('click', (event) => {
       if (this.readonly) event.preventDefault();
@@ -468,11 +515,11 @@ export class WFileInput extends WElement {
 
   _chipEvents() {
     this._qAll('.w-file-input-chip .w-chip-close').forEach((btn) => {
-      const onActivate = (event) => {
+      const onActivate = (/** @type {Event} */ event) => {
         event.preventDefault();
         event.stopPropagation();
         const chip = btn.closest('.w-file-input-chip');
-        const index = parseInt(chip?.getAttribute('data-index'), 10);
+        const index = parseInt(/** @type {string} */ (chip?.getAttribute('data-index')), 10);
         if (!Number.isNaN(index)) this._removeFile(index);
       };
       btn.addEventListener('click', onActivate);
@@ -492,6 +539,7 @@ export class WFileInput extends WElement {
 
   // `validate-on="blur …"` waits for the field to be left; every other mode
   // counts a selection as the interaction that reveals validation.
+  /** @param {string} source */
   _markTouched(source) {
     const mode = this._attr('validate-on', '');
     if (mode.includes('blur') && source !== 'blur') return;
@@ -500,6 +548,7 @@ export class WFileInput extends WElement {
 
   // The single path every selection takes: `filter-by-type` first, then the
   // re-render and the change/input pair.
+  /** @param {File[]} files */
   _setFiles(files) {
     const { accepted, rejected } = wFilterByType(this, files);
     this._files = accepted;
@@ -516,11 +565,13 @@ export class WFileInput extends WElement {
     this._applyCommonProps();
   }
 
+  /** @param {string} eventName */
   _emitFiles(eventName) {
     const files = this.files.map(wFileDetail);
     this._emit(eventName, { files, value: files });
   }
 
+  /** @param {number} index */
   _removeFile(index) {
     this._files.splice(index, 1);
     this._refresh();

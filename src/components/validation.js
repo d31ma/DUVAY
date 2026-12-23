@@ -21,6 +21,7 @@
 
 import { wValueList } from './utils.js';
 
+/** @type {('input' | 'invalid-input' | 'blur' | 'submit')[]} */
 const VALIDATION_TRIGGERS = ['input', 'invalid-input', 'blur', 'submit'];
 
 let validationUid = 0;
@@ -53,6 +54,7 @@ export class WValidation extends WElement {
   _labelId() { return this._uid() + '-label'; }
   _messagesId() { return this._uid() + '-messages'; }
 
+  /** @returns {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null} */
   _control() { return this._q('input, textarea, select'); }
 
   /* ── Template ─────────────────────────────────────────────────────────── */
@@ -99,11 +101,13 @@ export class WValidation extends WElement {
 
   // An explicit `validation-value` replaces the control's own value, so the
   // native constraint check (which can only see the control) is stood down.
+  /** @param {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} control */
   _nativeErrors(control) {
     if (this.hasAttribute('validation-value')) return [];
     return control.checkValidity() ? [] : [control.validationMessage];
   }
 
+  /** @param {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} control */
   _bindValidation(control) {
     const triggers = this.validateOn.split(/\s+/).filter(Boolean);
     const targets = { input: control, 'invalid-input': control, blur: control, submit: this.closest('form') };
@@ -111,6 +115,7 @@ export class WValidation extends WElement {
     if (triggers.includes('eager')) this._markValidated();
   }
 
+  /** @param {string} name @param {EventTarget | null} target @param {string[]} triggers */
   _bindTrigger(name, target, triggers) {
     if (!target || !triggers.includes(name)) return;
     const domEvent = name === 'invalid-input' ? 'input' : name;
@@ -133,11 +138,13 @@ export class WValidation extends WElement {
     if (control) this._syncControl(control, errors);
   }
 
+  /** @param {Element} control @param {string[]} errors */
   _syncControl(control, errors) {
     if (this._hasError()) control.setAttribute('aria-invalid', 'true');
     else control.removeAttribute('aria-invalid');
     const key = errors.join('|');
     if (key === this.__errorKey) return;
+    /** @type {string | undefined} */
     this.__errorKey = key;
     if (errors.length) this._emit('invalid', { errors });
   }
@@ -150,6 +157,7 @@ export class WValidation extends WElement {
     control.setAttribute('aria-describedby', this._messagesId());
     // The control is slotted, so it survives re-renders — bind its triggers once.
     if (this.__boundControl !== control) {
+      /** @type {Element | undefined} */
       this.__boundControl = control;
       this._bindValidation(control);
     }

@@ -31,6 +31,7 @@ export class WNavigationMenu extends WElement {
     });
   }
 
+  /** @returns {(Element & { __wNavigationMenu?: object })[]} */
   _items() {
     const nav = this._q('.w-navigation-menu') || this;
     const slot = nav.querySelector(':scope > slot');
@@ -38,6 +39,7 @@ export class WNavigationMenu extends WElement {
     return children.filter((item) => item.nodeType === Node.ELEMENT_NODE);
   }
 
+  /** @param {Element} item */
   _itemValue(item) {
     return item.getAttribute('value')
       || item.getAttribute('data-value')
@@ -46,6 +48,7 @@ export class WNavigationMenu extends WElement {
       || item.textContent.trim();
   }
 
+  /** @param {string} value */
   _setSelected(value) {
     this._silentSet('value', value);
     this._syncItems();

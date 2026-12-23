@@ -10,6 +10,7 @@
  */
 
 export class WNoSsr extends WElement {
+  /** @param {string} name */
   _hasSlot(name) { return !!this.querySelector('[slot="' + name + '"]'); }
 
   _template() {

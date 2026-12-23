@@ -53,6 +53,7 @@ class WBadge extends WElement {
 
   static colors = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'danger', 'info'];
   static variants = ['filled', 'outlined', 'text', 'plain', 'tonal'];
+  /** @type {Record<string, string>} */
   static locations = {
     'top-end': 'top-end',
     'top end': 'top-end',
@@ -82,7 +83,7 @@ class WBadge extends WElement {
   get offsetX()    { return this._attr('offset-x', ''); }
   get offsetY()    { return this._attr('offset-y', ''); }
   get bordered()   { return this._bool('bordered'); }
-  get labelStyle() { return this.hasAttribute('label') && ['', 'true'].includes(this.getAttribute('label')); }
+  get labelStyle() { return this.hasAttribute('label') && ['', 'true'].includes(/** @type {string} */ (this.getAttribute('label'))); }
 
   get active() {
     // `model-value` (Vuetify) and `active` both toggle the badge bubble.
@@ -168,12 +169,12 @@ class WBadge extends WElement {
   }
 
   _location() {
-    return this.constructor.locations[String(this.location || '').toLowerCase()] || 'top-end';
+    return /** @type {typeof WBadge} */ (this.constructor).locations[String(this.location || '').toLowerCase()] || 'top-end';
   }
 
   _variant() {
     const variant = this.dot ? 'filled' : this.variant;
-    return this.constructor.variants.includes(variant) ? variant : 'filled';
+    return /** @type {typeof WBadge} */ (this.constructor).variants.includes(variant) ? variant : 'filled';
   }
 
   _roundedClass() {
@@ -182,6 +183,7 @@ class WBadge extends WElement {
     return 'w-badge-rounded-' + value;
   }
 
+  /** @param {unknown} value */
   _cssLength(value) {
     const raw = String(value || '').trim();
     if (!raw) return '';
@@ -190,13 +192,15 @@ class WBadge extends WElement {
     return '';
   }
 
+  /** @param {unknown} value */
   _normalizeColor(value) {
     const token = String(value || '').toLowerCase();
     if (!token) return '';
     if (token === 'danger') return 'error';
-    return this.constructor.colors.includes(token) ? token : 'primary';
+    return /** @type {typeof WBadge} */ (this.constructor).colors.includes(token) ? token : 'primary';
   }
 
+  /** @param {string} name */
   _hasSlot(name) {
     return !!this.querySelector('[slot="' + name + '"]');
   }

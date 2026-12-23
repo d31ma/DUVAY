@@ -145,12 +145,12 @@ export class WBtn extends WElement {
 
   // Map variant to CSS class
   get _variantClass() {
-    const variant = WBtn.variantAliases[this.variant] || this.variant;
+    const variant = WBtn.variantAliases[/** @type {keyof typeof WBtn.variantAliases} */ (this.variant)] || this.variant;
     return this._cls({ ['w-btn-' + variant]: variant && variant !== 'text' });
   }
 
   _sizeToken() {
-    const alias = WBtn.sizeAliases[this.size];
+    const alias = WBtn.sizeAliases[/** @type {keyof typeof WBtn.sizeAliases} */ (this.size)];
     return alias === undefined ? this.size : alias;
   }
 
@@ -174,6 +174,7 @@ export class WBtn extends WElement {
       + this._extraClasses();
   }
 
+  /** @param {string} name @param {string} iconClass */
   _iconMarkup(name, iconClass) {
     if (!name) return '';
     const iconSet = this.getAttribute('icon-set') || '';
@@ -190,6 +191,7 @@ export class WBtn extends WElement {
   // Anchors take href; buttons take the form-ish attributes. Subclass extras
   // are merged after the shared ones so they can override them; an authored
   // `type` is merged last so it also wins over a subclass default.
+  /** @param {boolean} link */
   _controlAttrs(link) {
     const own = link ? this._linkAttrs() : this._buttonAttrs();
     const aria = WBtn.forwardedAria.concat(link ? [] : WBtn.forwardedButtonAria);
@@ -208,6 +210,7 @@ export class WBtn extends WElement {
     return { disabled: this.disabled, value: this.value };
   }
 
+  /** @param {boolean} link */
   _authoredType(link) {
     return link || !this.type ? {} : { type: this.type };
   }
@@ -229,8 +232,10 @@ export class WBtn extends WElement {
     return styles.length ? ` style="${styles.join('; ')}"` : '';
   }
 
+  /** @returns {string[]} */
   _styles() { return []; }
   _extraClasses() { return ''; }
+  /** @type {(link: boolean) => Record<string, unknown>} */
   _extraAttrs() { return {}; }
 
   _events() {
@@ -248,6 +253,7 @@ export class WBtn extends WElement {
 
   // Stop the activation at the control, before it reaches listeners on the
   // host, the form's submit, or the link's navigation.
+  /** @param {Event} event */
   _blockSoftDisabled(event) {
     if (!this.softDisabled) return;
     event.preventDefault();
@@ -276,6 +282,7 @@ export class WBtn extends WElement {
     return this.getAttribute('aria-disabled');
   }
 
+  /** @param {string | null} authored */
   _restoreAriaDisabled(authored) {
     if (authored !== null) this.setAttribute('aria-disabled', authored);
   }

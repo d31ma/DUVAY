@@ -15,10 +15,13 @@
 import { wValueList } from './utils.js';
 
 const ROW_BREAKPOINTS = ['', 'sm', 'md', 'lg', 'xl', 'xxl'];
+/** @type {Record<string, number>} */
 const ROW_BREAKPOINT_PX = { sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 };
+/** @type {Record<string, string>} */
 const JUSTIFY_ALIASES = { between: 'space-between', around: 'space-around', evenly: 'space-evenly' };
 
 /* A bare number is px; anything else is already a CSS length. */
+/** @param {unknown} value */
 function rowLength(value) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw) return '';
@@ -68,8 +71,10 @@ export class WRow extends WElement {
     this._watchBreakpoints();
   }
 
+  /** @param {string} value */
   _normJustify(value) { return JUSTIFY_ALIASES[value] || value; }
 
+  /** @param {string} bp */
   _matches(bp) {
     return typeof matchMedia === 'function' && matchMedia(`(min-width: ${ROW_BREAKPOINT_PX[bp]}px)`).matches;
   }
@@ -109,11 +114,21 @@ export class WRow extends WElement {
     this.style.setProperty('row-gap', (row || column) || '');
   }
 
+  /**
+   * @param {string[]} classes
+   * @param {string} bp
+   * @param {string} value
+   */
   _alignClass(classes, bp, value) {
     if (!value) return;
     classes.push(bp ? `w-grid-row--align-${bp}-${value}` : `w-grid-row--align-${value}`);
   }
 
+  /**
+   * @param {string[]} classes
+   * @param {string} bp
+   * @param {string} value
+   */
   _justifyClass(classes, bp, value) {
     if (!value) return;
     const v = this._normJustify(value);
@@ -127,6 +142,7 @@ export class WRow extends WElement {
       return;
     }
 
+    /** @type {Record<string, string>} */
     const map = {
       none: '0px',
       0: '0px',
@@ -140,6 +156,7 @@ export class WRow extends WElement {
     this._wInlineGutter = true;
   }
 
+  /** @param {string[]} classes */
   _syncGridClasses(classes) {
     (this._wGridClasses || []).forEach((name) => this.classList.remove(name));
     classes.forEach((name) => this.classList.add(name));

@@ -27,17 +27,42 @@
  * back, as with native controls.
  */
 
+/**
+ * The focused or changed control. Members only an input or textarea has are
+ * undefined when the focused element is something else.
+ * @typedef {HTMLInputElement} WControl
+ */
+/** @typedef {[number, number, ('forward' | 'backward' | 'none')?]} WSelection */
+/** @typedef {Element & { _activate?(option: Element): void }} WRenderHost */
+/**
+ * @typedef {object} WControlRecord
+ * @property {WControl} node
+ * @property {WControl[]} peers
+ * @property {string} value
+ * @property {boolean} checked
+ * @property {string} defaultValue
+ * @property {boolean} defaultChecked
+ * @property {WSelection | null} selection
+ * @property {number} scrollTop
+ * @property {number} scrollLeft
+ * @property {string | null} activeDescendant
+ */
+
 export class WRenderState {
   static controlSelector = 'input, textarea';
   static skippedTypes = new Set(['button', 'file', 'hidden', 'image', 'reset', 'submit']);
   static checkedTypes = new Set(['checkbox', 'radio']);
   static focusEvents = ['focus', 'blur', 'focusin', 'focusout'];
 
+  /**
+   * @param {WRenderHost} host
+   * @param {boolean} keepValues
+   */
   constructor(host, keepValues) {
     this.host = host;
     this.focused = this._focusedRecord();
     this.controls = keepValues ? this._dirtyControls() : [];
-    this.guard = (event) => event.stopImmediatePropagation();
+    this.guard = (/** @type {Event} */ event) => event.stopImmediatePropagation();
     this._setGuard(true);
   }
 
@@ -52,23 +77,37 @@ export class WRenderState {
 
   /* ── Capture ──────────────────────────────────────────────────────────── */
 
+  /**
+   * @returns {WControlRecord | null}
+   */
   _focusedRecord() {
     const active = document.activeElement;
     if (!active || active === this.host || !this.host.contains(active)) return null;
-    return this._record(active);
+    return this._record(/** @type {WControl} */ (active));
   }
 
+  /**
+   * @returns {WControlRecord[]}
+   */
   _dirtyControls() {
-    const controls = Array.from(this.host.querySelectorAll(WRenderState.controlSelector));
+    const controls = /** @type {WControl[]} */ (Array.from(this.host.querySelectorAll(WRenderState.controlSelector)));
     return controls.filter((control) => this._isDirty(control)).map((control) => this._record(control));
   }
 
+  /**
+   * @param {WControl} control
+   * @returns {boolean}
+   */
   _isDirty(control) {
     if (WRenderState.skippedTypes.has(control.type)) return false;
     if (WRenderState.checkedTypes.has(control.type)) return control.checked !== control.defaultChecked;
     return control.value !== control.defaultValue;
   }
 
+  /**
+   * @param {WControl} node
+   * @returns {WControlRecord}
+   */
   _record(node) {
     return {
       node,
@@ -84,25 +123,40 @@ export class WRenderState {
     };
   }
 
+  /**
+   * @param {WControl} node
+   * @returns {WSelection | null}
+   */
   _selection(node) {
     try {
       if (typeof node.selectionStart !== 'number') return null;
-      return [node.selectionStart, node.selectionEnd, node.selectionDirection];
+      return /** @type {WSelection} */ ([node.selectionStart, node.selectionEnd, node.selectionDirection]);
     } catch {
       return null;
     }
   }
 
+  /**
+   * @param {WControl} node
+   * @returns {WControl[]}
+   */
   _peers(node) {
     const key = this._key(node);
-    const all = Array.from(this.host.getElementsByTagName(node.localName));
+    const all = /** @type {WControl[]} */ (Array.from(this.host.getElementsByTagName(node.localName)));
     return all.filter((peer) => this._key(peer) === key);
   }
 
+  /**
+   * @param {Element} node
+   * @returns {string}
+   */
   _key(node) {
     return [node.getAttribute('type'), node.getAttribute('name'), node.getAttribute('role')].join('|');
   }
 
+  /**
+   * @param {boolean} on
+   */
   _setGuard(on) {
     if (!this.focused) return;
     const method = on ? 'addEventListener' : 'removeEventListener';
@@ -112,20 +166,32 @@ export class WRenderState {
   /* ── Restore ──────────────────────────────────────────────────────────── */
 
   // The node itself when it survived the render, else its new copy.
+  /**
+   * @param {WControlRecord} record
+   * @returns {WControl | null}
+   */
   _target(record) {
     if (record.node.isConnected && this.host.contains(record.node)) return record.node;
     return this._byId(record) || this._byPosition(record);
   }
 
+  /**
+   * @param {WControlRecord} record
+   * @returns {WControl | null}
+   */
   _byId(record) {
     const id = record.node.id;
     if (!id) return null;
-    const match = this.host.querySelector('#' + CSS.escape(id));
+    const match = /** @type {WControl | null} */ (this.host.querySelector('#' + CSS.escape(id)));
     return match && match.localName === record.node.localName ? match : null;
   }
 
   // Matches the n-th replaced peer to the n-th new peer, only when the counts
   // agree, so a template that adds or drops a control never shifts focus.
+  /**
+   * @param {WControlRecord} record
+   * @returns {WControl | null}
+   */
   _byPosition(record) {
     const gone = record.peers.filter((peer) => !peer.isConnected || !this.host.contains(peer));
     const fresh = this._peers(record.node).filter((peer) => !record.peers.includes(peer));
@@ -133,6 +199,9 @@ export class WRenderState {
     return fresh[gone.indexOf(record.node)] || null;
   }
 
+  /**
+   * @param {WControlRecord} record
+   */
   _restoreValue(record) {
     const target = this._target(record);
     if (!target || target === record.node) return;
@@ -140,11 +209,19 @@ export class WRenderState {
     else this._restoreText(target, record);
   }
 
+  /**
+   * @param {WControl} target
+   * @param {WControlRecord} record
+   */
   _restoreChecked(target, record) {
     if (target.defaultChecked !== record.defaultChecked) return;
     target.checked = record.checked;
   }
 
+  /**
+   * @param {WControl} target
+   * @param {WControlRecord} record
+   */
   _restoreText(target, record) {
     if (target.defaultValue !== record.defaultValue) return;
     target.value = record.value;
@@ -162,6 +239,10 @@ export class WRenderState {
     this._scheduleActiveOption(target, this.focused.activeDescendant);
   }
 
+  /**
+   * @param {WControl} target
+   * @param {WSelection | null} selection
+   */
   _restoreSelection(target, selection) {
     if (!selection || typeof target.setSelectionRange !== 'function') return;
     try {
@@ -173,11 +254,19 @@ export class WRenderState {
 
   // The component's `_events()` runs after the render and may move the active
   // option back to the first one; a microtask runs after it.
+  /**
+   * @param {WControl} target
+   * @param {string | null} id
+   */
   _scheduleActiveOption(target, id) {
     if (!id) return;
     queueMicrotask(() => this._restoreActiveOption(target, id));
   }
 
+  /**
+   * @param {WControl} target
+   * @param {string} id
+   */
   _restoreActiveOption(target, id) {
     if (target.getAttribute('aria-activedescendant') === id) return;
     const option = this.host.querySelector('#' + CSS.escape(id));

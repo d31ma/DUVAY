@@ -12,10 +12,12 @@ export class WDateRangePicker extends WDatePicker {
     'allowed-dates', 'allowed-months', 'allowed-years', 'independent-months',
   ];
 
+  /** @returns {'range'} */
   get mode() { return 'range'; }
   set value(v) { wSetValue(this, v); }
   get value() { return this._attr('model-value', this._attr('value', '')); }
 
+  /** @param {Date} date */
   _select(date) {
     if (this._bool('disabled') || this._bool('readonly')) return;
     super._select(date);

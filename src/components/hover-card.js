@@ -71,7 +71,7 @@ export class WHoverCard extends WElement {
   }
 
   _contentHasFocusable() {
-    const selector = this.constructor.focusable;
+    const selector = /** @type {typeof WHoverCard} */ (this.constructor).focusable;
     return !!this.querySelector(`[slot="content"]:is(${selector}), [slot="content"] :is(${selector})`);
   }
 
@@ -79,8 +79,8 @@ export class WHoverCard extends WElement {
     super.connectedCallback();
     if (this.__wDocumentEvents) return;
     this.__wDocumentEvents = {
-      keydown: (event) => this._onDocumentKeydown(event),
-      pointerdown: (event) => this._onDocumentPointer(event),
+      keydown: (/** @type {KeyboardEvent} */ event) => this._onDocumentKeydown(event),
+      pointerdown: (/** @type {Event} */ event) => this._onDocumentPointer(event),
     };
     document.addEventListener('keydown', this.__wDocumentEvents.keydown);
     document.addEventListener('pointerdown', this.__wDocumentEvents.pointerdown);
@@ -115,8 +115,8 @@ export class WHoverCard extends WElement {
   /* The ARIA goes on the element that takes focus: a slotted button or link
    * when there is one, otherwise the wrapper acting as a button. */
   _wireTrigger() {
-    const trigger = this._trigger();
-    const control = trigger.querySelector(this.constructor.focusable) || trigger;
+    const trigger = /** @type {HTMLElement} */ (this._trigger());
+    const control = trigger.querySelector(/** @type {typeof WHoverCard} */ (this.constructor).focusable) || trigger;
     this._setTriggerRole(trigger, control);
     control.setAttribute('aria-haspopup', 'dialog');
     control.setAttribute('aria-controls', this._id + '-content');
@@ -124,6 +124,7 @@ export class WHoverCard extends WElement {
     return control;
   }
 
+  /** @param {Element} trigger @param {Element} control */
   _setTriggerRole(trigger, control) {
     if (control === trigger) trigger.setAttribute('role', 'button');
     else trigger.removeAttribute('tabindex');
@@ -144,7 +145,7 @@ export class WHoverCard extends WElement {
 
   _onPointerLeave() {
     clearTimeout(this.__wCloseTimer);
-    this.__wCloseTimer = setTimeout(() => this._closeUnlessFocused(), this.constructor.closeDelay);
+    this.__wCloseTimer = setTimeout(() => this._closeUnlessFocused(), /** @type {typeof WHoverCard} */ (this.constructor).closeDelay);
   }
 
   _closeUnlessFocused() {
@@ -157,21 +158,25 @@ export class WHoverCard extends WElement {
     this._setOpen(true);
   }
 
+  /** @param {FocusEvent} event */
   _onFocusOut(event) {
-    if (this.contains(event.relatedTarget)) return;
+    if (this.contains(/** @type {Node | null} */ (event.relatedTarget))) return;
     this._setOpen(false);
   }
 
+  /** @param {Event} event */
   _onClick(event) {
     if (!this.__wControl) return;
-    if (this._trigger()?.contains(event.target)) this._setOpen(true);
+    if (this._trigger()?.contains(/** @type {Node | null} */ (event.target))) this._setOpen(true);
   }
 
+  /** @param {Event} event */
   _onDocumentPointer(event) {
-    if (!this.open || this.contains(event.target)) return;
+    if (!this.open || this.contains(/** @type {Node | null} */ (event.target))) return;
     this._setOpen(false);
   }
 
+  /** @param {KeyboardEvent} event */
   _onDocumentKeydown(event) {
     if (event.key !== 'Escape' || !this.open) return;
     const focusInCard = !!this._content()?.contains(document.activeElement);
@@ -186,7 +191,7 @@ export class WHoverCard extends WElement {
   }
 
   /* Open and close without re-rendering, so focus inside the card survives. */
-  _setOpen(open) {
+  _setOpen(/** @type {boolean} */ open) {
     if (open === this.open) return;
     this._silentSet('open', open);
     this._q(':scope > .w-hover-card')?.classList.toggle('open', open);

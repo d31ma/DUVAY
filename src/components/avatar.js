@@ -58,6 +58,7 @@ class WAvatar extends WElement {
     'elevation',
   ];
 
+  /** @type {Record<string, string>} */
   static sizeAliases = {
     xs: 'x-small',
     sm: 'small',
@@ -68,6 +69,7 @@ class WAvatar extends WElement {
 
   static sizes = ['x-small', 'small', 'default', 'large', 'x-large'];
   static variants = ['flat', 'tonal', 'outlined', 'text', 'plain', 'elevated'];
+  /** @type {Record<string, { color: string, label: string }>} */
   static statuses = {
     online: { color: 'success', label: 'Online' },
     away: { color: 'warning', label: 'Away' },
@@ -77,6 +79,7 @@ class WAvatar extends WElement {
     offline: { color: 'secondary', label: 'Offline' },
   };
   static colors = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'danger', 'info'];
+  /** @type {Record<string, string>} */
   static badgeLocations = {
     'top-end': 'top-end',
     'top end': 'top-end',
@@ -148,7 +151,7 @@ class WAvatar extends WElement {
   }
 
   _statusInfo() {
-    return this.constructor.statuses[String(this.status).toLowerCase()] || null;
+    return /** @type {typeof WAvatar} */ (this.constructor).statuses[String(this.status).toLowerCase()] || null;
   }
 
   // A presence dot: `status` with no badge text or badge slot of its own.
@@ -192,7 +195,7 @@ class WAvatar extends WElement {
   }
 
   _badgeLocation() {
-    return this.constructor.badgeLocations[String(this.badgeLocation || '').toLowerCase()] || 'top-end';
+    return /** @type {typeof WAvatar} */ (this.constructor).badgeLocations[String(this.badgeLocation || '').toLowerCase()] || 'top-end';
   }
 
   _badgeAttrColor() {
@@ -203,24 +206,24 @@ class WAvatar extends WElement {
 
   _sizeClass() {
     const normalized = this._normalizedSize();
-    return this.constructor.sizes.includes(normalized) ? 'w-avatar--' + normalized : '';
+    return /** @type {typeof WAvatar} */ (this.constructor).sizes.includes(normalized) ? 'w-avatar--' + normalized : '';
   }
 
   _normalizedSize() {
     const size = String(this.size || 'default').toLowerCase();
-    return this.constructor.sizeAliases[size] || size;
+    return /** @type {typeof WAvatar} */ (this.constructor).sizeAliases[size] || size;
   }
 
   _customSize() {
     const size = String(this.size || '').trim();
-    if (!size || this.constructor.sizes.includes(this._normalizedSize())) return '';
+    if (!size || /** @type {typeof WAvatar} */ (this.constructor).sizes.includes(this._normalizedSize())) return '';
     if (/^\d+(\.\d+)?$/.test(size)) return size + 'px';
     if (/^\d+(\.\d+)?(px|rem|em|%)$/.test(size)) return size;
     return '';
   }
 
   _variant() {
-    return this.constructor.variants.includes(this.variant) ? this.variant : 'flat';
+    return /** @type {typeof WAvatar} */ (this.constructor).variants.includes(this.variant) ? this.variant : 'flat';
   }
 
   _roundedClass() {
@@ -229,12 +232,14 @@ class WAvatar extends WElement {
     return 'w-avatar--rounded-' + value;
   }
 
+  /** @param {unknown} value */
   _normalizeColor(value) {
     const token = String(value || '').toLowerCase();
     if (token === 'danger') return 'error';
-    return this.constructor.colors.includes(token) ? token : 'primary';
+    return /** @type {typeof WAvatar} */ (this.constructor).colors.includes(token) ? token : 'primary';
   }
 
+  /** @param {string} name */
   _hasSlot(name) {
     return !!this.querySelector('[slot="' + name + '"]');
   }
@@ -243,13 +248,14 @@ class WAvatar extends WElement {
     const currentSlot = this.querySelector('slot:not([name])');
     if (currentSlot) return Array.from(currentSlot.childNodes).some((node) => this._hasMeaningfulNode(node));
     return Array.from(this.childNodes).some((node) => {
-      if (node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('slot')) return false;
+      if (node.nodeType === Node.ELEMENT_NODE && /** @type {Element} */ (node).hasAttribute('slot')) return false;
       return this._hasMeaningfulNode(node);
     });
   }
 
+  /** @param {Node} node */
   _hasMeaningfulNode(node) {
-    return node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    return node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && /** @type {string} */ (node.textContent).trim());
   }
 
 }

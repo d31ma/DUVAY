@@ -44,13 +44,13 @@ export class WOfflineText {
   static otherCategory = 'other';
   static hourCycles = ['h11', 'h12', 'h23', 'h24'];
 
-  /** @param {Element | null} element @returns {string} */
+  /** @param {Element | null | undefined} element @returns {string} */
   static locale(element) {
     const owner = element?.closest?.('[lang]');
     return WOfflineText.firstLocale([owner?.getAttribute('lang'), document.documentElement.lang]);
   }
 
-  /** @param {string} iso @param {string} locale @param {Date} [now] @param {string} [hourCycle] @returns {string} */
+  /** @param {string | null | undefined} iso @param {string} locale @param {Date} [now] @param {string} [hourCycle] @returns {string} */
   static time(iso, locale, now = new Date(), hourCycle = '') {
     const date = new Date(iso || '');
     const parts = WOfflineText.partsFor(WOfflineText.timeStyle(date, now), WOfflineText.hourCycle(hourCycle));
@@ -66,7 +66,7 @@ export class WOfflineText {
   static countText(element, name, count, fallback) {
     const category = WOfflineText.pluralCategory(count, WOfflineText.locale(element));
     const found = WOfflineText.textNames(name, category).find((attribute) => element.hasAttribute(attribute));
-    return found ? element.getAttribute(found) : fallback;
+    return found ? /** @type {string} */ (element.getAttribute(found)) : fallback;
   }
 
   /** @param {string[]} names @returns {string[]} */
@@ -89,7 +89,7 @@ export class WOfflineText {
 
   /** @param {unknown} value @returns {string} */
   static hourCycle(value) {
-    return WOfflineText.hourCycles.includes(value) ? value : '';
+    return WOfflineText.hourCycles.includes(/** @type {string} */ (value)) ? /** @type {string} */ (value) : '';
   }
 
   /** @param {number} count @param {string} locale @returns {string} */
@@ -125,7 +125,7 @@ export class WOfflineText {
     return { value, unit: WOfflineText.byteUnits[power], fractionDigits: WOfflineText.fractionDigits(value) };
   }
 
-  /** @param {string} template @param {Record<string, string | number>} values @returns {string} */
+  /** @param {string | null | undefined} template @param {Record<string, string | number | null | undefined>} values @returns {string} */
   static fill(template, values) {
     return String(template ?? '').replace(/\{(\w+)\}/g, (match, name) => WOfflineText.valueFor(values, name, match));
   }
@@ -154,15 +154,18 @@ export class WOfflineText {
 
   /** @param {string} style @param {string} [hourCycle] @returns {Intl.DateTimeFormatOptions | null} */
   static partsFor(style, hourCycle = '') {
+    /** @type {Intl.DateTimeFormatOptions} */
     const clock = { hour: '2-digit', minute: '2-digit', ...WOfflineText.cycleOption(hourCycle) };
+    /** @type {Intl.DateTimeFormatOptions} */
     const date = { day: 'numeric', month: 'short', ...clock };
+    /** @type {Record<string, Intl.DateTimeFormatOptions>} */
     const styles = { clock, weekday: { weekday: 'short', ...clock }, date, 'date-year': { ...date, year: 'numeric' } };
     return styles[style] || null;
   }
 
-  /** @param {string} hourCycle @returns {{hourCycle?: string}} */
+  /** @param {string} hourCycle @returns {Pick<Intl.DateTimeFormatOptions, 'hourCycle'>} */
   static cycleOption(hourCycle) {
-    return hourCycle ? { hourCycle } : {};
+    return hourCycle ? /** @type {Pick<Intl.DateTimeFormatOptions, 'hourCycle'>} */ ({ hourCycle }) : {};
   }
 
   /** @param {Date} date @param {string} locale @param {Intl.DateTimeFormatOptions | null} parts @returns {string} */
@@ -209,7 +212,7 @@ export class WOfflineText {
     }
   }
 
-  /** @param {Record<string, string | number> | undefined} values @param {string} name @param {string} placeholder @returns {string} */
+  /** @param {Record<string, string | number | null | undefined> | undefined} values @param {string} name @param {string} placeholder @returns {string} */
   static valueFor(values, name, placeholder) {
     const value = values?.[name];
     return value === undefined || value === null ? placeholder : String(value);

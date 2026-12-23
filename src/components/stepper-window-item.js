@@ -5,7 +5,7 @@
 
 import './window-item.js';
 
-class WStepperWindowItem extends customElements.get('w-window-item') {}
+class WStepperWindowItem extends /** @type {CustomElementConstructor} */ (customElements.get('w-window-item')) {}
 
 if (!customElements.get('w-stepper-window-item')) {
   customElements.define('w-stepper-window-item', WStepperWindowItem);

@@ -104,6 +104,7 @@ export class WTreeviewItem extends WElement {
     return ' ' + this._classList(this.activeClass);
   }
 
+  /** @param {string} tag */
   _hostAttrs(tag) {
     const anchor = tag === 'a';
     return this._attrs({
@@ -125,6 +126,7 @@ export class WTreeviewItem extends WElement {
     return gap ? ` style="--w-treeview-item-prepend-gap: ${this._esc(gap)}"` : '';
   }
 
+  /** @param {string} value */
   _size(value) {
     if (!value) return '';
     return /^-?\d+(\.\d+)?$/.test(String(value)) ? String(value) + 'px' : String(value);
@@ -147,6 +149,7 @@ export class WTreeviewItem extends WElement {
   }
 
   // An avatar wins over an icon on the same side.
+  /** @param {string} side */
   _mediaMarkup(side) {
     const avatar = side === 'prepend' ? this.prependAvatar : this.appendAvatar;
     if (avatar) return this._avatar(avatar, side);
@@ -154,6 +157,7 @@ export class WTreeviewItem extends WElement {
     return icon ? `<span class="w-treeview-item-icon" aria-hidden="true">${this._esc(icon)}</span>` : '';
   }
 
+  /** @param {string} side */
   _adornment(side) {
     const media = this._mediaMarkup(side);
     const forced = side === 'prepend' && this.hasCustomPrepend;
@@ -171,6 +175,10 @@ export class WTreeviewItem extends WElement {
     return `<span class="w-treeview-item-content">${title}${subtitle}<slot></slot></span>`;
   }
 
+  /**
+   * @param {string} value
+   * @param {string} position
+   */
   _avatar(value, position) {
     const text = String(value);
     const isImage = /^(https?:|\/|\.\/|\.\.\/|data:image\/)/.test(text);
@@ -192,16 +200,18 @@ export class WTreeviewItem extends WElement {
 
     root.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(/** @type {Element} */ (event.target).tagName)) return;
       event.preventDefault();
       root.click();
     });
   }
 
+  /** @param {unknown} value */
   _classToken(value) {
     return String(value).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
   }
 
+  /** @param {unknown} value */
   _classList(value) {
     return String(value).split(/\s+/).map((entry) => this._classToken(entry)).filter(Boolean).join(' ');
   }

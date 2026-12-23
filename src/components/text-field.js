@@ -88,6 +88,7 @@ import { wValueList } from './utils.js';
 
 /* DOM events that can flip the field into its "validated" state. `eager`
    validates straight away; the rest wait for the matching interaction. */
+/** @type {('input' | 'invalid-input' | 'blur' | 'submit')[]} */
 const TF_TRIGGERS = ['input', 'invalid-input', 'blur', 'submit'];
 
 let textFieldUid = 0;
@@ -113,8 +114,11 @@ export class WTextField extends WElement {
   get type()        { return this._attr('type', 'text'); }
   get label()       { return this._attr('label', ''); }
   get placeholder() { return this._attr('placeholder', ''); }
+  /** @returns {string} */
   get value()       { return this._value !== undefined ? this._value : this._attr('value', ''); }
+  /** @param {unknown} v */
   set value(v)      {
+    /** @type {string} */
     this._value = v == null ? '' : String(v);
     const control = this._control();
     if (control) control.value = this._value;
@@ -192,6 +196,7 @@ export class WTextField extends WElement {
 
   _controlSelector() { return 'input'; }
   _controlClass() { return 'w-text-field-input'; }
+  /** @returns {HTMLInputElement | HTMLTextAreaElement | null} */
   _control() { return this._q(this._controlSelector()); }
 
   _controlValue() {
@@ -243,6 +248,7 @@ export class WTextField extends WElement {
   /* ── Icons and affixes ────────────────────────────────────────────────── */
 
   // Resolve an icon name through the registry, honouring an optional icon-set.
+  /** @param {string} name */
   _icon(name) {
     if (!name) return '';
     const value = this.iconSet ? `${this.iconSet}:${name}` : name;
@@ -251,6 +257,7 @@ export class WTextField extends WElement {
 
   // Render an inner adornment only when there's an icon or slotted content, so
   // an unused slot doesn't add a stray flex gap beside the input.
+  /** @param {string} side */
   _innerHtml(side) {
     const icon = this._icon(side === 'prepend' ? this.prependInnerIcon : this.appendInnerIcon);
     const slotName = side + '-inner';
@@ -259,11 +266,13 @@ export class WTextField extends WElement {
     return `<span class="w-text-field-${slotName}">${icon}<slot name="${slotName}"></slot></span>`;
   }
 
+  /** @param {string} side @param {string} name */
   _sideIconHtml(side, name) {
     if (!name) return '';
     return `<span class="w-text-field-${side}">${this._icon(name)}</span>`;
   }
 
+  /** @param {string} kind */
   _affixHtml(kind) {
     const text = kind === 'prefix' ? this.prefix : this.suffix;
     if (!text) return '';
@@ -350,6 +359,7 @@ export class WTextField extends WElement {
   }
 
   // A bare word is read as a design token, anything else as a literal color.
+  /** @param {string} value */
   _colorValue(value) {
     const text = String(value);
     if (/^[a-z][a-z0-9-]*$/i.test(text)) return `var(--w-${text}, ${text})`;
@@ -388,6 +398,7 @@ export class WTextField extends WElement {
 
   // Outside icons sit beside the control, so they only get a flex row when one
   // of them is actually present.
+  /** @param {string} root */
   _outerHtml(root) {
     const before = this._sideIconHtml('prepend', this.prependIcon);
     const after = this._sideIconHtml('append', this.appendIcon);
@@ -455,6 +466,7 @@ export class WTextField extends WElement {
     return this.hint ? [this.hint].concat(this.messages) : this.messages;
   }
 
+  /** @param {string[]} list @param {boolean} isError */
   _messageSpan(list, isError) {
     const cls = this._cls({ 'w-text-field-messages--error': isError });
     const role = isError ? ' role="alert"' : '';
@@ -495,6 +507,7 @@ export class WTextField extends WElement {
     return errors;
   }
 
+  /** @param {HTMLInputElement | HTMLTextAreaElement} control */
   _bindValidation(control) {
     const triggers = this.validateOn.split(/\s+/).filter(Boolean);
     const targets = { input: control, 'invalid-input': control, blur: control, submit: this.closest('form') };
@@ -502,6 +515,7 @@ export class WTextField extends WElement {
     if (triggers.includes('eager')) this._markValidated();
   }
 
+  /** @param {string} name @param {EventTarget | null} target @param {string[]} triggers */
   _bindTrigger(name, target, triggers) {
     if (!target || !triggers.includes(name)) return;
     const domEvent = name === 'invalid-input' ? 'input' : name;
@@ -536,6 +550,7 @@ export class WTextField extends WElement {
     this._sync();
   }
 
+  /** @param {HTMLInputElement | HTMLTextAreaElement} control */
   _bindClear(control) {
     const clearBtn = this._q('.w-text-field-clear');
     if (!clearBtn) return;
@@ -559,6 +574,7 @@ export class WTextField extends WElement {
   }
 
   _syncClear() {
+    /** @type {HTMLButtonElement | null} */
     const clearButton = this._q('.w-text-field-clear');
     if (clearButton) clearButton.disabled = this._clearDisabled();
   }
@@ -572,6 +588,7 @@ export class WTextField extends WElement {
     if (control) this._syncInvalid(control);
   }
 
+  /** @param {Element} control */
   _syncInvalid(control) {
     if (this._hasError()) control.setAttribute('aria-invalid', 'true');
     else control.removeAttribute('aria-invalid');

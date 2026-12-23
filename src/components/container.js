@@ -25,6 +25,7 @@ export class WContainer extends WElement {
     this._syncGridClasses(classes);
   }
 
+  /** @param {string[]} classes */
   _syncGridClasses(classes) {
     (this._wGridClasses || []).forEach((name) => this.classList.remove(name));
     classes.forEach((name) => this.classList.add(name));

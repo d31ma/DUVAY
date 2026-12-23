@@ -24,6 +24,23 @@ import {
   wCalendarWeekNumber,
 } from './calendar-utils.js';
 
+/** @typedef {Record<string, unknown>} CalendarSource */
+/** @typedef {{source: CalendarSource, index: number, start: Date, end: Date, timed: boolean, category: string, name: string, color: string, textColor: string}} CalendarEvent */
+/** @typedef {{start: Date, end: Date}} DateRange */
+/** @typedef {{date: string, year: number, month: number, day: number, weekday: number, present: boolean, past: boolean, future: boolean}} DayScope */
+/** @typedef {{date: string, time: string, hour: number, minute: number, index: number}} IntervalScope */
+/** @typedef {string | {categoryName?: unknown, name?: unknown, value?: unknown, [key: string]: unknown}} Category */
+/** @typedef {{hour?: number | string, minute?: number | string}} ClockTime */
+/** @typedef {Date | string | number | ClockTime | null | undefined} TimeLike */
+/** @typedef {{event?: CalendarEvent, left?: number | string, width?: number | string}} OverlapVisual */
+/** @typedef {(scope: DayScope, events: CalendarEvent[], timedOnly: boolean, reset: boolean) => OverlapVisual[]} OverlapHandler */
+/** @typedef {(events: CalendarEvent[], firstDay: number, threshold: number) => OverlapHandler | OverlapVisual[]} OverlapMode */
+/** @typedef {(source: CalendarSource, timed?: boolean) => unknown} EventAccessor */
+/**
+ * @template Scope
+ * @typedef {(scope: Scope, calendar: WCalendar) => unknown} Renderer
+ */
+
 const VIEW_TYPES = new Set([
   'month',
   'week',
@@ -63,16 +80,19 @@ export class WCalendar extends WElement {
     return VIEW_TYPES.has(value) ? value : 'month';
   }
 
+  /** @returns {CalendarSource[]} */
   get events() {
     if (this._eventsInput !== undefined) return Array.isArray(this._eventsInput) ? this._eventsInput : [];
     const parsed = wCalendarJson(this.getAttribute('events'), []);
     return Array.isArray(parsed) ? parsed : [];
   }
   set events(value) {
+    /** @type {unknown} */
     this._eventsInput = value;
     this._refresh();
   }
 
+  /** @returns {Category[]} */
   get categories() {
     if (this._categoriesInput !== undefined) return this._categoriesInput;
     const value = this.getAttribute('categories');
@@ -81,10 +101,12 @@ export class WCalendar extends WElement {
     return Array.isArray(parsed) ? parsed : wValueList(value);
   }
   set categories(value) {
+    /** @type {Category[] | undefined} */
     this._categoriesInput = Array.isArray(value) ? value : [];
     this._refresh();
   }
 
+  /** @returns {number[]} */
   get weekdays() {
     if (this._weekdaysInput !== undefined) return this._normalizeWeekdays(this._weekdaysInput);
     const value = this.getAttribute('weekdays');
@@ -93,63 +115,88 @@ export class WCalendar extends WElement {
     return this._normalizeWeekdays(Array.isArray(parsed) ? parsed : wValueList(value));
   }
   set weekdays(value) {
+    /** @type {unknown} */
     this._weekdaysInput = value;
     this._refresh();
   }
 
+  /** @returns {((scope: DayScope) => string) | undefined} */
   get dayFormat() { return this._dayFormatInput; }
   set dayFormat(value) { this._dayFormatInput = value; this._refresh(); }
+  /** @returns {((scope: DayScope, short: boolean) => string) | undefined} */
   get weekdayFormat() { return this._weekdayFormatInput; }
   set weekdayFormat(value) { this._weekdayFormatInput = value; this._refresh(); }
+  /** @returns {((scope: DayScope, short: boolean) => string) | undefined} */
   get monthFormat() { return this._monthFormatInput; }
   set monthFormat(value) { this._monthFormatInput = value; this._refresh(); }
+  /** @returns {((scope: IntervalScope) => string) | undefined} */
   get intervalFormat() { return this._intervalFormatInput; }
   set intervalFormat(value) { this._intervalFormatInput = value; this._refresh(); }
+  /** @returns {((scope: IntervalScope) => unknown) | undefined} */
   get intervalStyle() { return this._intervalStyleInput; }
   set intervalStyle(value) { this._intervalStyleInput = value; this._refresh(); }
+  /** @returns {((scope: IntervalScope) => boolean) | undefined} */
   get showIntervalLabel() { return this._showIntervalLabelInput; }
   set showIntervalLabel(value) { this._showIntervalLabelInput = value; this._refresh(); }
+  /** @returns {string | number | ClockTime | null} */
   get firstTime() { return this._firstTimeInput ?? this.getAttribute('first-time'); }
   set firstTime(value) { this._firstTimeInput = value; this._refresh(); }
+  /** @returns {string | number | Date | null} */
   get start() { return this._startInput ?? this.getAttribute('start'); }
   set start(value) { this._startInput = value; this._refresh(); }
+  /** @returns {string | number | Date | null} */
   get end() { return this._endInput ?? this.getAttribute('end'); }
   set end(value) { this._endInput = value; this._refresh(); }
+  /** @returns {string | ((category: Category) => string)} */
   get categoryText() { return this._categoryTextInput ?? this._attr('category-text', 'name'); }
   set categoryText(value) { this._categoryTextInput = value; this._refresh(); }
+  /** @returns {string | EventAccessor} */
   get eventName() { return this._eventNameInput ?? this._attr('event-name', 'name'); }
   set eventName(value) { this._eventNameInput = value; this._refresh(); }
+  /** @returns {string | EventAccessor} */
   get eventColor() { return this._eventColorInput ?? this._attr('event-color', 'primary'); }
   set eventColor(value) { this._eventColorInput = value; this._refresh(); }
+  /** @returns {string | EventAccessor} */
   get eventTextColor() { return this._eventTextColorInput ?? this._attr('event-text-color', ''); }
   set eventTextColor(value) { this._eventTextColorInput = value; this._refresh(); }
+  /** @returns {string | EventAccessor} */
   get eventTimed() { return this._eventTimedInput ?? this._attr('event-timed', 'timed'); }
   set eventTimed(value) { this._eventTimedInput = value; this._refresh(); }
+  /** @returns {string | EventAccessor} */
   get eventCategory() { return this._eventCategoryInput ?? this._attr('event-category', 'category'); }
   set eventCategory(value) { this._eventCategoryInput = value; this._refresh(); }
+  /** @returns {boolean} */
   get eventRipple() {
     if (this._eventRippleInput !== undefined) return this._eventRippleInput;
     return wBoolAttr(this, 'event-ripple', false);
   }
   set eventRipple(value) { this._eventRippleInput = value; this._refresh(); }
   get eventDraggable() { return wBoolAttr(this, 'event-draggable', false); }
+  /** @returns {string | OverlapMode} */
   get eventOverlapMode() {
     if (typeof this._eventOverlapModeInput === 'function') return this._eventOverlapModeInput;
     return this._attr('event-overlap-mode', 'stack') === 'column' ? 'column' : 'stack';
   }
   set eventOverlapMode(value) { this._eventOverlapModeInput = value; this._refresh(); }
+  /** @returns {Renderer<DayScope & {outside: boolean, events: CalendarSource[]}> | undefined} */
   get dayContent() { return this._dayContentInput; }
   set dayContent(value) { this._dayContentInput = value; this._refresh(); }
+  /** @returns {Renderer<DayScope & {intervalRange: number[]}> | undefined} */
   get dayBodyContent() { return this._dayBodyContentInput; }
   set dayBodyContent(value) { this._dayBodyContentInput = value; this._refresh(); }
+  /** @returns {Renderer<DayScope> | undefined} */
   get dayHeaderContent() { return this._dayHeaderContentInput; }
   set dayHeaderContent(value) { this._dayHeaderContentInput = value; this._refresh(); }
+  /** @returns {Renderer<{event: CalendarSource, parsed: CalendarEvent, date: string, timed: boolean, time: string}> | undefined} */
   get eventContent() { return this._eventContentInput; }
   set eventContent(value) { this._eventContentInput = value; this._refresh(); }
+  /** @returns {Renderer<IntervalScope> | undefined} */
   get intervalContent() { return this._intervalContentInput; }
   set intervalContent(value) { this._intervalContentInput = value; this._refresh(); }
+  /** @returns {Renderer<{days: DayScope[], categories?: Category[]}> | undefined} */
   get intervalHeaderContent() { return this._intervalHeaderContentInput; }
   set intervalHeaderContent(value) { this._intervalHeaderContentInput = value; this._refresh(); }
+  /** @returns {Renderer<{date: DayScope, category: Category}> | undefined} */
   get categoryContent() { return this._categoryContentInput; }
   set categoryContent(value) { this._categoryContentInput = value; this._refresh(); }
 
@@ -186,6 +233,10 @@ export class WCalendar extends WElement {
   get categoryHideDynamic() { return wBoolAttr(this, 'category-hide-dynamic', false); }
   get categoryShowAll() { return wBoolAttr(this, 'category-show-all', false); }
 
+  /**
+   * @param {string} name
+   * @param {number} fallback
+   */
   _numberAttr(name, fallback) {
     const raw = this.getAttribute(name);
     if (raw == null || raw === '') return fallback;
@@ -193,10 +244,17 @@ export class WCalendar extends WElement {
     return Number.isFinite(value) ? value : fallback;
   }
 
+  /**
+   * @param {string} name
+   * @param {number} fallback
+   * @param {number} min
+   * @param {number} max
+   */
   _boundedInt(name, fallback, min, max) {
     return Math.min(max, Math.max(min, Math.floor(this._numberAttr(name, fallback))));
   }
 
+  /** @param {unknown} values */
   _normalizeWeekdays(values) {
     const normalized = [...new Set((Array.isArray(values) ? values : [])
       .map(Number)
@@ -204,6 +262,7 @@ export class WCalendar extends WElement {
     return this._orderedWeekdays(normalized.length ? normalized : [0, 1, 2, 3, 4, 5, 6]);
   }
 
+  /** @param {number[]} values */
   _orderedWeekdays(values) {
     return [...values].sort((a, b) => (
       (a - this.firstDayOfWeek + 7) % 7
@@ -224,6 +283,7 @@ export class WCalendar extends WElement {
     return new Date(year, month - 1, Math.min(selected.getDate(), lastDay), 12);
   }
 
+  /** @returns {DateRange} */
   _range() {
     const anchor = this._anchor();
     if (this.type === 'month') {
@@ -248,7 +308,12 @@ export class WCalendar extends WElement {
     return { start, end: end < start ? start : end };
   }
 
+  /** @param {DateRange} range */
   _title(range) {
+    /**
+     * @param {Date} date
+     * @param {'long' | 'short'} [style]
+     */
     const month = (date, style = 'long') => new Intl.DateTimeFormat(this.locale, {
       month: style,
       timeZone: 'UTC',
@@ -293,6 +358,7 @@ export class WCalendar extends WElement {
     </section>`;
   }
 
+  /** @param {DateRange} range */
   _headerTemplate(range) {
     return `<header class="w-calendar-header">
       <div class="w-calendar-header__nav">
@@ -304,6 +370,10 @@ export class WCalendar extends WElement {
     </header>`;
   }
 
+  /**
+   * @param {DateRange} range
+   * @param {CalendarEvent[]} events
+   */
   _monthTemplate(range, events) {
     const weekdays = this.weekdays;
     const monthMode = this.type === 'month';
@@ -315,6 +385,7 @@ export class WCalendar extends WElement {
       : range.end;
     let cursor = wCalendarStartOfWeek(monthStart, this.firstDayOfWeek);
     let finish = wCalendarEndOfWeek(monthEnd, this.firstDayOfWeek);
+    /** @type {Date[][]} */
     const weeks = [];
 
     while (cursor <= finish || weeks.length < this.minWeeks) {
@@ -348,6 +419,11 @@ export class WCalendar extends WElement {
     </div>`;
   }
 
+  /**
+   * @param {Date} date
+   * @param {DateRange} range
+   * @param {CalendarEvent[]} events
+   */
   _monthDayTemplate(date, range, events) {
     const iso = wCalendarIso(date);
     const selected = iso === wCalendarIso(this._anchor());
@@ -387,6 +463,10 @@ export class WCalendar extends WElement {
     </div>`;
   }
 
+  /**
+   * @param {DateRange} range
+   * @param {CalendarEvent[]} events
+   */
   _scheduleTemplate(range, events) {
     const days = this._scheduleDays(range);
     const firstMinute = this._firstMinute();
@@ -441,6 +521,7 @@ export class WCalendar extends WElement {
     </div>`;
   }
 
+  /** @param {DateRange} range */
   _scheduleDays(range) {
     let days;
     if (this.type === 'week') {
@@ -460,6 +541,12 @@ export class WCalendar extends WElement {
     return filtered.length ? filtered : days.slice(0, 1);
   }
 
+  /**
+   * @param {Date} date
+   * @param {CalendarEvent[]} events
+   * @param {number} firstMinute
+   * @param {string} [category]
+   */
   _dayColumnTemplate(date, events, firstMinute, category = '') {
     const iso = wCalendarIso(date);
     const intervals = Array.from({ length: this.intervalCount }, (_, index) => {
@@ -500,10 +587,15 @@ export class WCalendar extends WElement {
     </div>`;
   }
 
+  /**
+   * @param {DateRange} range
+   * @param {CalendarEvent[]} events
+   */
   _categoryTemplate(range, events) {
     const days = wCalendarDays(range.start, range.end, this.categoryDays);
     const categories = this._parsedCategories(events);
     const firstMinute = this._firstMinute();
+    /** @type {{date: Date, category: Category}[]} */
     const columns = [];
 
     days.forEach((date) => {
@@ -561,6 +653,7 @@ export class WCalendar extends WElement {
     </div>`;
   }
 
+  /** @param {CalendarEvent[]} events */
   _parsedCategories(events) {
     const categories = [...this.categories];
     const dynamic = events.map((event) => event.category).filter(Boolean);
@@ -573,12 +666,14 @@ export class WCalendar extends WElement {
     return categories.filter((category) => dynamic.includes(this._categoryValue(category)));
   }
 
+  /** @param {Category} category */
   _categoryValue(category) {
     if (typeof category === 'string') return category;
     if (!category || typeof category !== 'object') return this._attr('category-for-invalid', '');
     return String(category.categoryName ?? category.name ?? category.value ?? this._attr('category-for-invalid', ''));
   }
 
+  /** @param {Category} category */
   _categoryLabel(category) {
     if (typeof this.categoryText === 'function') return this.categoryText(category);
     if (typeof category === 'string') return category;
@@ -588,13 +683,20 @@ export class WCalendar extends WElement {
   // Resolve a per-event option that may be a function accessor, a key on the
   // event source, or a literal fallback — the function-or-prop pattern shared
   // by event-name / event-color / event-text-color / event-category.
+  /**
+   * @param {CalendarSource} source
+   * @param {string | EventAccessor} accessor
+   * @param {unknown} fallback
+   * @param {boolean} [extra]
+   */
   _eventOption(source, accessor, fallback, extra) {
     if (typeof accessor === 'function') return accessor(source, extra);
     return source?.[accessor] ?? fallback;
   }
 
+  /** @returns {CalendarEvent[]} */
   _parsedEvents() {
-    return this.events.map((source, index) => {
+    return /** @type {CalendarEvent[]} */ (this.events.map((source, index) => {
       const startValue = source?.[this._attr('event-start', 'start')];
       const endValue = source?.[this._attr('event-end', 'end')] ?? startValue;
       const start = wCalendarDate(startValue);
@@ -621,14 +723,26 @@ export class WCalendar extends WElement {
         color: wCalendarColor(colorOption, 'primary'),
         textColor: textColorOption ? wCalendarColor(textColorOption, 'on-primary') : 'var(--w-on-primary)',
       };
-    }).filter(Boolean).sort((a, b) => a.start - b.start || a.end - b.end);
+    }).filter(Boolean)).sort((a, b) => /** @type {number} */ (/** @type {unknown} */ (a.start)) - /** @type {number} */ (/** @type {unknown} */ (b.start))
+      || /** @type {number} */ (/** @type {unknown} */ (a.end)) - /** @type {number} */ (/** @type {unknown} */ (b.end)));
   }
 
+  /**
+   * @param {CalendarEvent} event
+   * @param {Date} date
+   */
   _eventOnDate(event, date) {
     const day = wCalendarDay(date);
     return day >= wCalendarDay(event.start) && day <= wCalendarDay(event.end);
   }
 
+  /**
+   * @param {CalendarEvent} event
+   * @param {string} date
+   * @param {boolean} timed
+   * @param {string} [position]
+   * @param {boolean} [showTime]
+   */
   _eventTemplate(event, date, timed, position = '', showTime = timed) {
     const time = showTime ? `${this._formatTime(wCalendarMinutes(event.start))} ` : '';
     const content = this._renderCallback(this.eventContent, {
@@ -655,6 +769,11 @@ export class WCalendar extends WElement {
     >${content}</button>`;
   }
 
+  /**
+   * @param {CalendarEvent[]} events
+   * @param {number} firstMinute
+   * @param {Date} date
+   */
   _eventLayouts(events, firstMinute, date) {
     const visibleStart = firstMinute;
     const visibleEnd = firstMinute + this.intervalCount * this.intervalMinutes;
@@ -663,6 +782,7 @@ export class WCalendar extends WElement {
       && wCalendarMinutes(event.start) < visibleEnd
     ));
 
+    /** @type {OverlapVisual[] | null} */
     let customVisuals = null;
     if (typeof this.eventOverlapMode === 'function') {
       try {
@@ -720,8 +840,8 @@ export class WCalendar extends WElement {
       }
     }
     if (value != null && value !== '') {
-      if (/^\d{1,2}:\d{2}$/.test(value)) {
-        const [hour, minute] = value.split(':').map(Number);
+      if (/^\d{1,2}:\d{2}$/.test(/** @type {string} */ (value))) {
+        const [hour, minute] = /** @type {string} */ (value).split(':').map(Number);
         return Math.min(1440, Math.max(0, hour * 60 + minute));
       }
       const numeric = Number(value);
@@ -730,6 +850,12 @@ export class WCalendar extends WElement {
     return this.firstInterval * this.intervalMinutes;
   }
 
+  /**
+   * @param {Date} date
+   * @param {number} minutes
+   * @param {number} index
+   * @returns {IntervalScope}
+   */
   _intervalScope(date, minutes, index) {
     const normalized = ((minutes % 1440) + 1440) % 1440;
     const hour = Math.floor(normalized / 60);
@@ -743,6 +869,7 @@ export class WCalendar extends WElement {
     };
   }
 
+  /** @param {number} minutes */
   _formatTime(minutes) {
     const normalized = ((minutes % 1440) + 1440) % 1440;
     const scope = this._intervalScope(this._anchor(), normalized, 0);
@@ -755,6 +882,7 @@ export class WCalendar extends WElement {
     }).format(date);
   }
 
+  /** @param {number} weekday */
   _formatWeekday(weekday) {
     const date = new Date(2026, 5, 7 + weekday, 12);
     if (typeof this.weekdayFormat === 'function') return this.weekdayFormat(this._dayScope(date), this.shortWeekdays);
@@ -763,11 +891,13 @@ export class WCalendar extends WElement {
     }).format(date);
   }
 
+  /** @param {Date} date */
   _formatDay(date) {
     if (typeof this.dayFormat === 'function') return this.dayFormat(this._dayScope(date));
     return new Intl.DateTimeFormat(this.locale, { day: 'numeric' }).format(date);
   }
 
+  /** @param {Date} date */
   _formatMonth(date) {
     if (typeof this.monthFormat === 'function') return this.monthFormat(this._dayScope(date), this.shortMonths);
     return new Intl.DateTimeFormat(this.locale, {
@@ -775,12 +905,17 @@ export class WCalendar extends WElement {
     }).format(date);
   }
 
+  /** @param {Date} date */
   _formatDateLabel(date) {
     return new Intl.DateTimeFormat(this.locale, {
       weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
     }).format(date);
   }
 
+  /**
+   * @param {Date} date
+   * @returns {DayScope}
+   */
   _dayScope(date) {
     const iso = wCalendarIso(date);
     const today = wCalendarIso(this._now());
@@ -796,17 +931,20 @@ export class WCalendar extends WElement {
     };
   }
 
+  /** @param {number} count */
   _moreText(count) {
     const template = this._attr('event-more-text', '{count} more');
     return template.includes('{count}') ? template.replace(/\{count\}/g, String(count)) : `${count} ${template}`;
   }
 
+  /** @param {string} iso */
   _dateDisabled(iso) {
     const min = this._attr('min', '');
     const max = this._attr('max', '');
     return Boolean((min && iso < min) || (max && iso > max));
   }
 
+  /** @param {unknown} value */
   _styleValue(value) {
     if (!value) return '';
     if (typeof value === 'string') return value;
@@ -817,6 +955,13 @@ export class WCalendar extends WElement {
     }).join(';');
   }
 
+  /**
+   * @template Scope
+   * @param {Renderer<Scope> | undefined} renderer
+   * @param {Scope} scope
+   * @param {string} [fallback]
+   * @returns {string}
+   */
   _renderCallback(renderer, scope, fallback = '') {
     if (typeof renderer !== 'function') return fallback;
     try {
@@ -828,7 +973,7 @@ export class WCalendar extends WElement {
   }
 
   _events() {
-    this.querySelectorAll('[data-calendar-nav]').forEach((button) => {
+    /** @type {NodeListOf<HTMLButtonElement>} */ (this.querySelectorAll('[data-calendar-nav]')).forEach((button) => {
       button.addEventListener('click', (event) => {
         event.stopPropagation();
         const action = button.getAttribute('data-calendar-nav');
@@ -838,16 +983,16 @@ export class WCalendar extends WElement {
       });
     });
 
-    this.querySelectorAll('[data-date]').forEach((button) => {
+    /** @type {NodeListOf<HTMLButtonElement>} */ (this.querySelectorAll('[data-date]')).forEach((button) => {
       button.addEventListener('click', (event) => {
         if (button.disabled) return;
         event.stopPropagation();
-        this._selectDate(button.getAttribute('data-date'));
+        this._selectDate(/** @type {string} */ (button.getAttribute('data-date')));
       });
       button.addEventListener('keydown', (event) => this._onDateKeydown(event, button));
     });
 
-    this.querySelectorAll('[data-event-index]').forEach((button) => {
+    /** @type {NodeListOf<HTMLButtonElement>} */ (this.querySelectorAll('[data-event-index]')).forEach((button) => {
       button.addEventListener('click', (event) => {
         event.stopPropagation();
         const parsed = this._parsedEvents().find((item) => item.index === Number(button.getAttribute('data-event-index')));
@@ -860,6 +1005,7 @@ export class WCalendar extends WElement {
       });
       if (this.eventDraggable) {
         button.addEventListener('dragstart', (event) => {
+          /** @type {number | null} */
           this._dragEventIndex = Number(button.getAttribute('data-event-index'));
           button.classList.add('w-calendar-event--dragging');
           event.dataTransfer?.setData('text/plain', String(this._dragEventIndex));
@@ -872,7 +1018,7 @@ export class WCalendar extends WElement {
       }
     });
 
-    this.querySelectorAll('[data-more-date]').forEach((button) => {
+    /** @type {NodeListOf<HTMLButtonElement>} */ (this.querySelectorAll('[data-more-date]')).forEach((button) => {
       button.addEventListener('click', (event) => {
         event.stopPropagation();
         const date = button.getAttribute('data-more-date');
@@ -880,12 +1026,12 @@ export class WCalendar extends WElement {
           kind: 'more',
           date,
           hidden: Number(button.getAttribute('data-hidden')),
-          events: this._parsedEvents().filter((item) => this._eventOnDate(item, wCalendarDate(date))),
+          events: this._parsedEvents().filter((item) => this._eventOnDate(item, /** @type {Date} */ (wCalendarDate(date)))),
         });
       });
     });
 
-    this.querySelectorAll('[data-interval]').forEach((button) => {
+    /** @type {NodeListOf<HTMLButtonElement>} */ (this.querySelectorAll('[data-interval]')).forEach((button) => {
       button.addEventListener('click', (event) => {
         event.stopPropagation();
         this._emit('click', {
@@ -911,6 +1057,10 @@ export class WCalendar extends WElement {
     });
   }
 
+  /**
+   * @param {number | null} index
+   * @param {HTMLElement} target
+   */
   _dropEvent(index, target) {
     if (!Number.isInteger(index)) return;
     const parsed = this._parsedEvents().find((event) => event.index === index);
@@ -919,7 +1069,7 @@ export class WCalendar extends WElement {
     const start = wCalendarDate(`${date} ${time}`);
     if (!parsed || !start) return;
 
-    const duration = Math.max(60000, parsed.end - parsed.start);
+    const duration = Math.max(60000, /** @type {number} */ (/** @type {unknown} */ (parsed.end)) - /** @type {number} */ (/** @type {unknown} */ (parsed.start)));
     const end = new Date(start.getTime() + duration);
     const startKey = this._attr('event-start', 'start');
     const endKey = this._attr('event-end', 'end');
@@ -930,7 +1080,7 @@ export class WCalendar extends WElement {
     if (category && typeof this.eventCategory === 'string') parsed.source[this.eventCategory] = category;
     if (this._eventsInput === undefined) {
       const events = this.events;
-      events[index] = parsed.source;
+      events[/** @type {number} */ (index)] = parsed.source;
       this._silentSet('events', JSON.stringify(events));
     }
 
@@ -946,12 +1096,17 @@ export class WCalendar extends WElement {
     });
   }
 
+  /** @param {Date} date */
   _dateTimeValue(date) {
     const hour = String(date.getHours()).padStart(2, '0');
     const minute = String(date.getMinutes()).padStart(2, '0');
     return `${wCalendarIso(date)} ${hour}:${minute}`;
   }
 
+  /**
+   * @param {KeyboardEvent} event
+   * @param {HTMLButtonElement} button
+   */
   _onDateKeydown(event, button) {
     const date = wCalendarDate(button.getAttribute('data-date'));
     if (!date) return;
@@ -969,14 +1124,15 @@ export class WCalendar extends WElement {
     }
     if (!next) return;
     event.preventDefault();
-    const target = this.querySelector(`[data-date="${wCalendarIso(next)}"]:not(:disabled)`);
+    const target = /** @type {HTMLElement | null} */ (this.querySelector(`[data-date="${wCalendarIso(next)}"]:not(:disabled)`));
     target?.focus();
   }
 
+  /** @param {string} value */
   _selectDate(value) {
     const date = wCalendarDate(value);
     if (!date || this._dateDisabled(value)) return;
-    const detail = { kind: 'date', date: value, ...this._dayScope(date) };
+    const detail = { kind: 'date', date: value, .../** @type {Partial<DayScope>} */ (this._dayScope(date)) };
     this._emit('click', detail);
     this._silentSet('value', value);
     if (this.hasAttribute('month')) this._silentSet('month', String(date.getMonth() + 1));
@@ -1014,6 +1170,10 @@ export class WCalendar extends WElement {
   prev(amount = 1) { this.move(-Math.abs(Number(amount) || 1)); }
   today() { this._moveTo(this._now(), 'today'); }
 
+  /**
+   * @param {Date} date
+   * @param {string} reason
+   */
   _moveTo(date, reason) {
     const value = wCalendarIso(date);
     this._silentSet('value', value);
@@ -1036,17 +1196,23 @@ export class WCalendar extends WElement {
     return this.times;
   }
 
+  /** @param {number | string} minutes */
   minutesToPixels(minutes) {
     const value = Number(minutes);
     return Number.isFinite(value) ? value / this.intervalMinutes * this.intervalHeight : false;
   }
 
+  /** @param {TimeLike} value */
   timeDelta(value) {
     const minutes = this._timeMinutes(value);
     if (minutes === false) return false;
     return (minutes - this._firstMinute()) / (this.intervalCount * this.intervalMinutes);
   }
 
+  /**
+   * @param {TimeLike} value
+   * @param {boolean} [clamp]
+   */
   timeToY(value, clamp = false) {
     const delta = this.timeDelta(value);
     if (delta === false) return false;
@@ -1055,6 +1221,7 @@ export class WCalendar extends WElement {
     return clamp ? Math.min(height, Math.max(0, y)) : y;
   }
 
+  /** @param {TimeLike} value */
   _timeMinutes(value) {
     if (value instanceof Date) return wCalendarMinutes(value);
     if (value && typeof value === 'object') {
@@ -1070,11 +1237,12 @@ export class WCalendar extends WElement {
     return Number.isFinite(numeric) ? numeric : false;
   }
 
+  /** @param {TimeLike} value */
   scrollToTime(value) {
     const minutes = this._timeMinutes(value);
     const scroll = this._q('.w-calendar-schedule-scroll');
     if (!scroll || minutes === false) return false;
-    scroll.scrollTop = Math.max(0, this.timeToY(minutes));
+    scroll.scrollTop = Math.max(0, /** @type {number} */ (this.timeToY(minutes)));
     return true;
   }
 

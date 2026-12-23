@@ -95,6 +95,15 @@
 import { wBoolAttr, wClamp, wNumberAttr, wParseRecords, wRecordValue, wValueList } from './utils.js';
 import { WScrollRegion } from './scroll-region.js';
 
+/** @typedef {Record<string, unknown> | unknown[]} Row */
+/** @typedef {{ title: string | number, key: string | number, index: number, align: string, sortable: boolean, width: string | number }} Column */
+/** @typedef {string | Partial<Column>} HeaderInput */
+/** @typedef {{ key: string, desc: boolean }} Sort */
+/** @typedef {{ key: string, order: string }} GroupBy */
+/** @typedef {string | { key?: unknown, order?: string }} GroupByInput */
+/** @typedef {{ id: string, key: string, value: string, items: Row[] }} Group */
+/** @typedef {'first' | 'prev' | 'next' | 'last'} PageAction */
+
 // Screen widths (px) behind the named `mobile-breakpoint` values.
 const W_TABLE_BREAKPOINTS = { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 };
 
@@ -171,7 +180,7 @@ export class WDataTable extends WElement {
   _mobileQuery() {
     const raw = this._attr('mobile-breakpoint', '');
     if (!raw) return '';
-    const px = raw in W_TABLE_BREAKPOINTS ? W_TABLE_BREAKPOINTS[raw] : Number(raw);
+    const px = raw in W_TABLE_BREAKPOINTS ? W_TABLE_BREAKPOINTS[/** @type {keyof typeof W_TABLE_BREAKPOINTS} */ (raw)] : Number(raw);
     return Number.isFinite(px) && px > 0 ? `(max-width: ${px - 0.02}px)` : '';
   }
 
@@ -195,6 +204,7 @@ export class WDataTable extends WElement {
     return wBoolAttr(this, 'show-first-last-page', true) ? 'both' : '';
   }
 
+  /** @param {PageAction} action */
   _pageLabel(action) {
     const labels = {
       first: this._attr('first-page-label', 'First page'),
@@ -218,8 +228,10 @@ export class WDataTable extends WElement {
     }
     return wValueList(raw).map((title, i) => this._normCol(title, i));
   }
+  /** @param {HeaderInput[]} v */
   set headers(v) { this._headersData = v; if (this._rendered) this._rerender(); }
 
+  /** @param {HeaderInput} h @param {number} i */
   _normCol(h, i) {
     if (h && typeof h === 'object') {
       return {
@@ -230,26 +242,30 @@ export class WDataTable extends WElement {
     return { title: h, key: h, index: i, align: 'start', sortable: true, width: '' };
   }
 
+  /** @returns {Row[]} */
   get items() {
     if (this._itemsData !== undefined) return this._itemsData;
-    return wParseRecords(this._attr('items', ''), this.columns.map((c) => c.key));
+    return wParseRecords(this._attr('items', ''), /** @type {string[]} */ (this.columns.map((c) => c.key)));
   }
   // Allow large/remote datasets to be supplied as a JS array (or string) without
   // round-tripping through a huge `items` attribute.
-  set items(v) {
-    this._itemsData = Array.isArray(v) ? v : wParseRecords(v, this.columns.map((c) => c.key));
+  set items(/** @type {Row[] | string} */ v) {
+    /** @type {Row[] | undefined} */ this._itemsData = Array.isArray(v) ? v : wParseRecords(v, /** @type {string[]} */ (this.columns.map((c) => c.key)));
     if (this._rendered) this._rerender();
   }
 
+  /** @param {Row} item @param {{ key: string | number, index: number }} col */
   _cell(item, col) {
     if (Array.isArray(item)) return item[col.index] ?? '';
-    return wRecordValue(item, col.key, col.index);
+    return wRecordValue(item, /** @type {string} */ (col.key), col.index);
   }
 
+  /** @param {string | number} key */
   _col(key) {
     return this.columns.find((c) => c.key === key) || { key, index: 0 };
   }
 
+  /** @param {Row} item @param {number} index */
   _rowKey(item, index) {
     if (this.itemValue) return String(this._cell(item, { key: this.itemValue, index: 0 }));
     return JSON.stringify(item);
@@ -258,10 +274,11 @@ export class WDataTable extends WElement {
   /* ── data pipeline ──────────────────────────────────────────────────────── */
 
   // Multi/single sort state, seeded from sort-by / sort-desc on first read.
+  /** @returns {Sort[]} */
   get _sorts() {
     if (!this._sortState) {
       const key = this._attr('sort-by', '');
-      this._sortState = key ? [{ key, desc: wBoolAttr(this, 'sort-desc') }] : [];
+      /** @type {Sort[] | null | undefined} */ this._sortState = key ? [{ key, desc: wBoolAttr(this, 'sort-desc') }] : [];
     }
     return this._sortState;
   }
@@ -278,16 +295,18 @@ export class WDataTable extends WElement {
 
   _filtered() {
     if (!this.search || this.noFilter) return this.items;
-    return this.items.filter((item) => this._matches(item));
+    return this.items.filter((/** @type {Row} */ item) => this._matches(item));
   }
 
+  /** @param {Row} item */
   _matches(item) {
     const keys = this.filterKeys;
     if (!keys.length) return JSON.stringify(item).toLowerCase().includes(this.search);
-    const hit = (key) => String(this._cell(item, this._col(key))).toLowerCase().includes(this.search);
+    const hit = (/** @type {string} */ key) => String(this._cell(item, this._col(key))).toLowerCase().includes(this.search);
     return this._filterEvery ? keys.every(hit) : keys.some(hit);
   }
 
+  /** @param {Row[]} rows */
   _sorted(rows) {
     if (!this._sorts.length) return rows;
     const cols = this.columns;
@@ -303,6 +322,7 @@ export class WDataTable extends WElement {
 
   /* ── grouping ───────────────────────────────────────────────────────────── */
 
+  /** @returns {GroupBy[]} */
   get groupBy() {
     const raw = this._attr('group-by', '').trim();
     if (raw.startsWith('[') && raw.includes('{')) {
@@ -314,6 +334,7 @@ export class WDataTable extends WElement {
     return wValueList(raw).map((key) => this._normGroup(key));
   }
 
+  /** @param {GroupByInput} g */
   _normGroup(g) {
     if (g && typeof g === 'object') return { key: String(g.key ?? ''), order: g.order === 'desc' ? 'desc' : 'asc' };
     return { key: String(g), order: 'asc' };
@@ -325,15 +346,16 @@ export class WDataTable extends WElement {
     return first ? first.key : '';
   }
 
+  /** @param {Row[]} rows */
   _groups(rows) {
     const key = this._groupKey();
     if (!key) return [];
     const col = this._col(key);
-    const map = new Map();
+    const map = /** @type {Map<string, Group>} */ (new Map());
     rows.forEach((item) => {
       const value = String(this._cell(item, col));
       if (!map.has(value)) map.set(value, { id: value, key, value, items: [] });
-      map.get(value).items.push(item);
+      /** @type {Group} */ (map.get(value)).items.push(item);
     });
     const groups = [...map.values()].sort((a, b) => a.value.localeCompare(b.value, undefined, { numeric: true }));
     return this.groupBy[0].order === 'desc' ? groups.reverse() : groups;
@@ -347,6 +369,7 @@ export class WDataTable extends WElement {
   }
   set opened(value) { this._setData('opened', value); }
 
+  /** @param {string} id */
   _groupOpen(id) { return this.opened.includes(id); }
 
   /* ── pagination ─────────────────────────────────────────────────────────── */
@@ -357,6 +380,7 @@ export class WDataTable extends WElement {
   }
 
   // How many pagination units the dataset holds under the current `page-by`.
+  /** @param {Row[]} rows */
   _countUnits(rows) {
     const mode = this.pageBy;
     if (mode === 'item' || !this._groupKey()) return rows.length;
@@ -370,6 +394,7 @@ export class WDataTable extends WElement {
     return Math.max(1, Math.ceil(this._total / this.itemsPerPage));
   }
 
+  /** @param {Row[]} rows */
   _pagedRows(rows) {
     const perPage = this.itemsPerPage;
     if (perPage <= 0) return rows;
@@ -379,6 +404,7 @@ export class WDataTable extends WElement {
   }
 
   // `auto` pages whole groups; `any` counts each group header as a unit too.
+  /** @param {Row[]} rows @param {number} start @param {number} perPage */
   _pagedGroupRows(rows, start, perPage) {
     const groups = this._groups(rows);
     if (this.pageBy === 'auto') return groups.slice(start, start + perPage).flatMap((g) => g.items);
@@ -440,10 +466,12 @@ export class WDataTable extends WElement {
     </div>`;
   }
 
+  /** @param {Column[]} cols @param {Row[]} rows */
   _headHtml(cols, rows) {
     return `<tr>${this._headLeadHtml(rows)}${cols.map((col) => this._thHtml(col)).join('')}</tr>`;
   }
 
+  /** @param {Row[]} rows */
   _headLeadHtml(rows) {
     let lead = '';
     if (this.showSelect) lead += this._selectAllHtml(rows);
@@ -451,6 +479,7 @@ export class WDataTable extends WElement {
     return lead;
   }
 
+  /** @param {Row[]} rows */
   _selectAllHtml(rows) {
     if (this.selectStrategy === 'single') return `<th class="w-table-select"></th>`;
     const all = rows.length && rows.every((r, i) => this.selected.includes(this._rowKey(r, i)));
@@ -458,6 +487,7 @@ export class WDataTable extends WElement {
       + ` aria-label="${this._esc(this.selectAllLabel)}"></th>`;
   }
 
+  /** @param {Column} col */
   _thHtml(col) {
     const width = col.width ? `width:${this._esc(col.width)};` : '';
     const style = ` style="${width}text-align:${this._align(col)}"`;
@@ -468,11 +498,13 @@ export class WDataTable extends WElement {
       + `${this._esc(col.title)}${this._sortIconHtml(sort)}</button></th>`;
   }
 
+  /** @param {Sort | undefined} sort */
   _ariaSort(sort) {
     if (!sort) return 'none';
     return sort.desc ? 'descending' : 'ascending';
   }
 
+  /** @param {Sort | undefined} sort */
   _sortIconHtml(sort) {
     const icon = sort ? (sort.desc ? this.sortDescIcon : this.sortAscIcon) : this.sortIcon;
     if (!icon) return '';
@@ -480,19 +512,23 @@ export class WDataTable extends WElement {
     return `<span class="w-table-sort-icon${inactive}" aria-hidden="true">${this._esc(icon)}</span>`;
   }
 
+  /** @param {Column} col */
   _align(col) { return col.align === 'end' || col.align === 'right' ? 'right' : col.align === 'center' ? 'center' : 'left'; }
 
+  /** @param {Column[]} cols */
   _span(cols) { return cols.length + (this.showSelect ? 1 : 0) + (this.showExpand ? 1 : 0); }
 
+  /** @param {Column[]} cols @param {Row[]} rows */
   _bodyHtml(cols, rows) {
     if (this.hideDefaultBody) return '';
     const message = this._messageHtml(rows, this._span(cols));
     if (message !== null) return message;
     if (this._groupKey()) return this._groupedBodyHtml(cols, rows);
-    return rows.map((item, i) => this._rowHtml(item, i, cols)).join('');
+    return rows.map((/** @type {Row} */ item, i) => this._rowHtml(item, i, cols)).join('');
   }
 
   // Loading / empty placeholder, or null when there are rows to render.
+  /** @param {Row[]} rows @param {number} span */
   _messageHtml(rows, span) {
     if (this.loading && !rows.length) return `<tr><td colspan="${span}" class="w-table-message">${this._esc(this.loadingText)}</td></tr>`;
     if (rows.length) return null;
@@ -500,6 +536,7 @@ export class WDataTable extends WElement {
     return `<tr><td colspan="${span}" class="w-table-message">${this._esc(this.noDataText)}</td></tr>`;
   }
 
+  /** @param {Column[]} cols @param {Row[]} rows */
   _groupedBodyHtml(cols, rows) {
     const span = this._span(cols);
     let html = '';
@@ -512,6 +549,7 @@ export class WDataTable extends WElement {
     return html;
   }
 
+  /** @param {Group} group @param {number} span */
   _groupHeaderHtml(group, span) {
     const open = this._groupOpen(group.id);
     const icon = open ? this.groupCollapseIcon : this.groupExpandIcon;
@@ -522,6 +560,7 @@ export class WDataTable extends WElement {
       + `</button></td></tr>`;
   }
 
+  /** @param {Row} item @param {number} index @param {Column[]} cols */
   _rowHtml(item, index, cols) {
     const key = this._rowKey(item, index);
     const isSel = this.selected.includes(key);
@@ -536,6 +575,7 @@ export class WDataTable extends WElement {
     return isExp ? main + this._detailHtml(item, cols) : main;
   }
 
+  /** @param {string} key @param {boolean} isSel @param {boolean} isExp */
   _rowLeadHtml(key, isSel, isExp) {
     let lead = '';
     if (this.showSelect) {
@@ -565,6 +605,7 @@ export class WDataTable extends WElement {
     return ' w-data-table-expanded--transition' + custom;
   }
 
+  /** @param {Row} item @param {Column[]} cols */
   _detailHtml(item, cols) {
     const detail = cols.map((col) =>
       `<div><strong>${this._esc(col.title)}:</strong> ${this._esc(this._cell(item, col))}</div>`).join('');
@@ -594,6 +635,7 @@ export class WDataTable extends WElement {
       <select class="w-select" data-per-page>${opts}</select></label>`;
   }
 
+  /** @param {number} total @param {number} page */
   _rangeHtml(total, page) {
     const perPage = this.itemsPerPage <= 0 ? total : this.itemsPerPage;
     const start = total ? (page - 1) * perPage + 1 : 0;
@@ -603,6 +645,7 @@ export class WDataTable extends WElement {
     return `<span class="w-data-table-range">${text}</span>`;
   }
 
+  /** @param {number} page */
   _navHtml(page) {
     const last = this._pageCount;
     const mode = this.showFirstLastPage;
@@ -615,11 +658,13 @@ export class WDataTable extends WElement {
     return parts.join('');
   }
 
+  /** @param {PageAction} action @param {boolean} disabled */
   _navBtn(action, disabled) {
     return `<button class="w-data-table-nav" type="button" data-page-action="${action}"`
       + ` aria-label="${this._esc(this._pageLabel(action))}"${disabled ? ' disabled' : ''}>${this._navIcon(action)}</button>`;
   }
 
+  /** @param {PageAction} action */
   _navIcon(action) {
     const icons = {
       first: this._attr('first-icon', '«'), prev: this._attr('prev-icon', '‹'),
@@ -656,16 +701,16 @@ export class WDataTable extends WElement {
 
   _bindSortEvents() {
     this.querySelectorAll('[data-sort]').forEach((btn) =>
-      btn.addEventListener('click', () => this._toggleSort(btn.getAttribute('data-sort'))));
+      btn.addEventListener('click', () => this._toggleSort(/** @type {string} */ (btn.getAttribute('data-sort')))));
   }
 
   _bindPageEvents() {
     this.querySelectorAll('[data-page-action]').forEach((btn) =>
-      btn.addEventListener('click', () => this._goPage(btn.getAttribute('data-page-action'))));
+      btn.addEventListener('click', () => this._goPage(/** @type {PageAction} */ (btn.getAttribute('data-page-action')))));
 
     this.querySelector('[data-per-page]')?.addEventListener('change', (event) => {
       event.stopPropagation();
-      this._silentSet('items-per-page', parseInt(event.target.value, 10));
+      this._silentSet('items-per-page', parseInt(/** @type {HTMLSelectElement} */ (event.target).value, 10));
       this._silentSet('page', 1);
       this._rerender();
       this._emitOptions();
@@ -675,51 +720,54 @@ export class WDataTable extends WElement {
   _bindSelectEvents() {
     this.querySelector('[data-select-all]')?.addEventListener('change', (event) => {
       event.stopPropagation();
-      this._toggleSelectAll(event.target.checked);
+      this._toggleSelectAll(/** @type {HTMLInputElement} */ (event.target).checked);
     });
     this.querySelectorAll('[data-select]').forEach((box) =>
       box.addEventListener('change', (event) => {
         event.stopPropagation();
-        this._toggleSelect(box.getAttribute('data-select'), event.target.checked);
+        this._toggleSelect(/** @type {string} */ (box.getAttribute('data-select')), /** @type {HTMLInputElement} */ (event.target).checked);
       }));
   }
 
   _bindExpandEvents() {
     this.querySelectorAll('[data-expand]').forEach((btn) =>
-      btn.addEventListener('click', () => this._toggleExpand(btn.getAttribute('data-expand'))));
+      btn.addEventListener('click', () => this._toggleExpand(/** @type {string} */ (btn.getAttribute('data-expand')))));
     if (!this.expandOnClick) return;
     this.querySelectorAll('tr[data-row]').forEach((row) => {
       row.addEventListener('click', (event) => this._rowActivate(row, event));
-      row.addEventListener('keydown', (event) => this._rowKeydown(row, event));
+      row.addEventListener('keydown', (event) => this._rowKeydown(row, /** @type {KeyboardEvent} */ (event)));
     });
   }
 
+  /** @param {Element} row @param {Event} event */
   _rowActivate(row, event) {
-    if (event.target.closest('button, input, a, select, textarea')) return;
-    this._toggleExpand(row.getAttribute('data-row'));
+    if (/** @type {Element} */ (event.target).closest('button, input, a, select, textarea')) return;
+    this._toggleExpand(/** @type {string} */ (row.getAttribute('data-row')));
   }
 
+  /** @param {Element} row @param {KeyboardEvent} event */
   _rowKeydown(row, event) {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
-    this._toggleExpand(row.getAttribute('data-row'));
+    this._toggleExpand(/** @type {string} */ (row.getAttribute('data-row')));
   }
 
   _bindGroupEvents() {
     this.querySelectorAll('[data-group]').forEach((btn) =>
-      btn.addEventListener('click', () => this._toggleGroup(btn.getAttribute('data-group'))));
+      btn.addEventListener('click', () => this._toggleGroup(/** @type {string} */ (btn.getAttribute('data-group')))));
   }
 
   // Re-render when the viewport crosses the mobile breakpoint.
   _bindMobileQuery() {
     const query = this._mobileQuery();
     if (!query || this._mobileBound === query || typeof matchMedia !== 'function') return;
-    this._mobileBound = query;
+    /** @type {string | undefined} */ this._mobileBound = query;
     matchMedia(query).addEventListener('change', () => this._rerender());
   }
 
   _rerender() { this._render(); this._events(); }
 
+  /** @param {string} key */
   _toggleSort(key) {
     const initialDesc = this.initialSortOrder === 'desc';
     const existing = this._sorts.find((s) => s.key === key);
@@ -737,12 +785,14 @@ export class WDataTable extends WElement {
 
   // unsorted → initial order → opposite → unsorted (or back to initial when
   // `must-sort` forbids the unsorted state).
+  /** @param {string} key @param {Sort | undefined} existing @param {boolean} initialDesc */
   _nextSort(key, existing, initialDesc) {
     if (!existing) return [{ key, desc: initialDesc }];
     if (existing.desc === initialDesc) return [{ key, desc: !initialDesc }];
     return this.mustSort ? [{ key, desc: initialDesc }] : [];
   }
 
+  /** @param {string} key @param {Sort | undefined} existing @param {boolean} initialDesc */
   _nextMultiSort(key, existing, initialDesc) {
     const sorts = this._sorts;
     if (!existing) return [...sorts, { key, desc: initialDesc }];
@@ -751,6 +801,7 @@ export class WDataTable extends WElement {
     return sorts.filter((s) => s.key !== key);
   }
 
+  /** @param {PageAction} action */
   _goPage(action) {
     const page = wClamp(this.page, 1, this._pageCount);
     const next = { first: 1, prev: page - 1, next: page + 1, last: this._pageCount }[action];
@@ -761,6 +812,7 @@ export class WDataTable extends WElement {
     this._emitOptions();
   }
 
+  /** @param {boolean} checked */
   _toggleSelectAll(checked) {
     const keys = this._visibleRows().map((r, i) => this._rowKey(r, i));
     const set = new Set(this.selected);
@@ -768,6 +820,7 @@ export class WDataTable extends WElement {
     this._commitSelection([...set]);
   }
 
+  /** @param {string} key @param {boolean} checked */
   _toggleSelect(key, checked) {
     if (this.selectStrategy === 'single') {
       this._commitSelection(checked ? [key] : []);
@@ -779,24 +832,27 @@ export class WDataTable extends WElement {
     this._commitSelection([...set]);
     // keep the header "select all" checkbox in sync without a full re-render
     const all = this._visibleRows().every((r, i) => set.has(this._rowKey(r, i)));
-    const master = this.querySelector('[data-select-all]');
+    /** @type {HTMLInputElement | null} */ const master = this.querySelector('[data-select-all]');
     if (master) master.checked = all && this._visibleRows().length > 0;
     const tr = this.querySelector(`[data-select="${CSS.escape(key)}"]`)?.closest('tr');
     if (tr) tr.classList.toggle('selected', checked);
   }
 
+  /** @param {string[]} keys */
   _commitSelection(keys) {
     this._silentSet('selected', keys.join(','));
     this._emit('update:selected', { selected: this._selectionPayload(keys) });
   }
 
   // `return-object` swaps the identity strings for the matching row objects.
+  /** @param {string[]} keys */
   _selectionPayload(keys) {
     if (!this.returnObject) return keys;
     const byKey = new Map(this.items.map((item, i) => [this._rowKey(item, i), item]));
     return keys.map((key) => (byKey.has(key) ? byKey.get(key) : key));
   }
 
+  /** @param {string} key */
   _toggleExpand(key) {
     const set = new Set(this.expanded);
     const opening = !set.has(key);
@@ -809,6 +865,7 @@ export class WDataTable extends WElement {
     this._emit('update:expanded', { expanded: keys });
   }
 
+  /** @param {string} id */
   _toggleGroup(id) {
     const set = new Set(this.opened);
     set.has(id) ? set.delete(id) : set.add(id);
@@ -820,6 +877,7 @@ export class WDataTable extends WElement {
 
   _emitOptions() {
     const primary = this._sorts[0];
+    /** @type {{ page: number, itemsPerPage: number, sortBy: string, sortDesc: boolean, groupBy?: GroupBy[], pageBy?: string }} */
     const detail = { page: this.page, itemsPerPage: this.itemsPerPage, sortBy: primary ? primary.key : '', sortDesc: !!(primary && primary.desc) };
     // Only reported when configured, so a plain table keeps a minimal payload.
     const groups = this.groupBy;

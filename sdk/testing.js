@@ -9,8 +9,7 @@ import { ProjectFile } from './tool/project-file.js';
 export { expect };
 export const axeSource = AccessibilityScan.source();
 
-/** @type {import('@playwright/test').Fixtures<import('./testing.d.ts').ComponentFixtures, import('./testing.d.ts').ComponentWorkerFixtures, Omit<import('@playwright/test').PlaywrightTestArgs, 'mount'>, import('@playwright/test').PlaywrightWorkerArgs>} */
-const fixtures = {
+export const test = base.extend(/** @type {Parameters<typeof base.extend>[0]} */ (/** @type {unknown} */ (/** @type {import('@playwright/test').Fixtures<import('./testing.d.ts').ComponentFixtures, import('./testing.d.ts').ComponentWorkerFixtures, Omit<import('@playwright/test').PlaywrightTestArgs, 'mount'>, import('@playwright/test').PlaywrightWorkerArgs>} */ ({
   duvayOs: ['', { option: true }],
 
   project: [async ({}, use) => {
@@ -46,11 +45,9 @@ const fixtures = {
   },
 
   accessibilityErrors: async ({ page }, use) => {
-    await use(async (options) => /** @type {import('./testing.d.ts').AccessibilityError[]} */ (/** @type {unknown} */ (await AccessibilityScan.run(page, options))));
+    await use((options) => /** @type {Promise<import('./testing.d.ts').AccessibilityError[]>} */ (/** @type {unknown} */ (AccessibilityScan.run(page, options))));
   },
-};
-
-export const test = base.extend(/** @type {Parameters<typeof base.extend>[0]} */ (/** @type {unknown} */ (fixtures)));
+}))));
 
 /**
  * @param {import('./testing.d.ts').ProjectDetails} project

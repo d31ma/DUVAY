@@ -43,6 +43,7 @@ export class WCarouselItem extends WElement {
 
   // Author-supplied class lists ride along verbatim (escaped) so consumers can
   // hang utility classes off the slide box and the <img>.
+  /** @param {string} name */
   _extraClasses(name) {
     const value = this._attr(name, '').trim();
     return value ? ' ' + this._esc(value) : '';

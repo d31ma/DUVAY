@@ -93,7 +93,7 @@ class WSnackbar extends WElement {
   get open()      { return this._bool('open') || this._truthy('model-value'); }
   set open(v)     { v ? this.setAttribute('open', '') : this.removeAttribute('open'); }
   get inline()    { return this._bool('inline'); }
-  get variant()   { const v = this._attr('variant', ''); return this.constructor.variants.includes(v) ? v : ''; }
+  get variant()   { const v = this._attr('variant', ''); return /** @type {typeof WSnackbar} */ (this.constructor).variants.includes(v) ? v : ''; }
   get multiLine() { return this._bool('multi-line'); }
   get vertical()  { return this._bool('vertical'); }
   get closable()  { return wOverlayFlag(this, 'closable', true); }
@@ -146,6 +146,7 @@ class WSnackbar extends WElement {
     return icon ? `<span class="w-snackbar-icon" aria-hidden="true">${this._iconMarkup(icon)}</span>` : '';
   }
 
+  /** @param {string} icon */
   _iconMarkup(icon) {
     const iconSet = this.getAttribute('icon-set') || '';
     return WIcons.resolve(iconSet ? `${iconSet}:${icon}` : icon, { iconClass: 'w-icon' });
@@ -228,7 +229,7 @@ class WSnackbar extends WElement {
     const raw = this._attr('color', '');
     const token = String(raw).trim().toLowerCase();
     if (!token) return [];
-    if (!this.constructor.tokens.includes(token)) return [`--w-snackbar-bg: ${this._esc(raw)}`];
+    if (!/** @type {typeof WSnackbar} */ (this.constructor).tokens.includes(token)) return [`--w-snackbar-bg: ${this._esc(raw)}`];
     return [
       `--w-snackbar-bg: var(--w-${token}-container)`,
       `--w-snackbar-fg: var(--w-on-${token}-container)`,
@@ -255,6 +256,7 @@ class WSnackbar extends WElement {
     return decls;
   }
 
+  /** @returns {{ width?: string | number, height?: string | number }} */
   _collapsedSize() {
     const raw = String(this._attr('collapsed', '')).trim();
     if (!raw.startsWith('{')) return {};
@@ -276,7 +278,7 @@ class WSnackbar extends WElement {
     const raw = this._attr('timer-color', '') || this._attr('timer', '');
     const key = String(raw).trim().toLowerCase();
     if (!key || key === 'true') return '';
-    const named = this.constructor.tokens.includes(key);
+    const named = /** @type {typeof WSnackbar} */ (this.constructor).tokens.includes(key);
     return `;background:${this._esc(named ? `var(--w-${key})` : raw)}`;
   }
 
@@ -286,11 +288,13 @@ class WSnackbar extends WElement {
     this._timer = setTimeout(() => this.close(), this.duration);
   }
 
+  /** @param {string} name */
   _truthy(name) {
     if (!this.hasAttribute(name)) return false;
     return !['false', '0', 'null'].includes(String(this.getAttribute(name)).toLowerCase());
   }
 
+  /** @param {string} name */
   _hasSlot(name) { return !!this.querySelector('[slot="' + name + '"]'); }
 
   show() {

@@ -31,6 +31,10 @@
 
 import { WFocusTarget } from './focus-target.js';
 
+/**
+ * @typedef {{type?: string, title?: string, text?: string, value?: string, disabled?: boolean, [key: string]: unknown}} CommandItem
+ */
+
 let commandUid = 0;
 
 export class WCommand extends WElement {
@@ -46,6 +50,7 @@ export class WCommand extends WElement {
     return this.__listId;
   }
 
+  /** @returns {CommandItem[]} */
   get items() { return this._items() || []; }
   set items(value) { this._setData('items', value); }
 
@@ -53,13 +58,14 @@ export class WCommand extends WElement {
     const raw = this._dataAttr('items', null);
     if (Array.isArray(raw)) return raw;
     if (!raw) return null;
-    try { const parsed = JSON.parse(raw); return Array.isArray(parsed) ? parsed : null; }
+    try { const parsed = JSON.parse(/** @type {string} */ (raw)); return Array.isArray(parsed) ? parsed : null; }
     catch (_) { return null; }
   }
 
   connectedCallback() {
     super.connectedCallback();
     if (this.hasAttribute('hotkey') && !this._hotkeyHandler) {
+      /** @type {((event: KeyboardEvent) => void) | null | undefined} */
       this._hotkeyHandler = (event) => {
         if (this._matchHotkey(event)) { event.preventDefault(); this.toggle(); }
       };
@@ -74,6 +80,11 @@ export class WCommand extends WElement {
     }
   }
 
+  /**
+   * @param {string} name
+   * @param {string | null} oldVal
+   * @param {string | null} newVal
+   */
   attributeChangedCallback(name, oldVal, newVal) {
     // Toggle the overlay in place so the input value/caret survive open/close.
     if (name === 'open') {
@@ -107,6 +118,7 @@ export class WCommand extends WElement {
     return '<slot></slot>';
   }
 
+  /** @param {CommandItem} item */
   _groupRow(item) {
     if (item.type === 'divider') return '<div class="w-command-divider" role="separator"></div>';
     if (item.type === 'subheader') return `<div class="w-command-subheader">${this._esc(item.title || item.text || '')}</div>`;
@@ -125,21 +137,31 @@ export class WCommand extends WElement {
     ['shortcut', ['shortcut', 'hotkey']],
   ];
 
+  /** @param {CommandItem} item */
   _itemAttrs(item) {
-    const attrs = WCommand.itemFields.map(([name, keys]) => this._itemAttr(name, this._firstField(item, keys)));
+    const attrs = WCommand.itemFields.map(([name, keys]) => this._itemAttr(/** @type {string} */ (name), this._firstField(item, /** @type {string[]} */ (keys))));
     attrs.push(item.disabled ? 'disabled' : '');
     return attrs.filter(Boolean).join(' ');
   }
 
+  /**
+   * @param {CommandItem} item
+   * @param {string[]} keys
+   */
   _firstField(item, keys) {
     const key = keys.find((name) => item[name] != null && item[name] !== '');
     return key ? item[key] : null;
   }
 
+  /**
+   * @param {string} name
+   * @param {unknown} value
+   */
   _itemAttr(name, value) {
     return value == null ? '' : `${name}="${this._esc(value)}"`;
   }
 
+  /** @param {CommandItem} item */
   _renderItem(item) {
     if (!item || typeof item !== 'object') return '';
     const row = this._groupRow(item);
@@ -149,7 +171,7 @@ export class WCommand extends WElement {
   }
 
   _events() {
-    const input = this._q('.w-command-input');
+    const input = /** @type {HTMLInputElement | null} */ (this._q('.w-command-input'));
     const list = this._q('.w-command-list');
     const overlay = this._q('.w-command-overlay');
     if (!input || !list) return;
@@ -170,13 +192,13 @@ export class WCommand extends WElement {
     });
 
     list.addEventListener('click', (event) => {
-      const item = event.target.closest('w-command-item');
+      const item = /** @type {HTMLElement | null} */ (/** @type {Element} */ (event.target).closest('w-command-item'));
       if (!item || item.hasAttribute('disabled')) return;
       this._selectItem(item);
     });
 
     list.addEventListener('pointermove', (event) => {
-      const item = event.target.closest('w-command-item');
+      const item = /** @type {HTMLElement | null} */ (/** @type {Element} */ (event.target).closest('w-command-item'));
       if (item && !item.hidden && !item.hasAttribute('disabled')) this._activate(item);
     });
 
@@ -190,13 +212,13 @@ export class WCommand extends WElement {
   /* Filtering */
 
   _filter() {
-    const input = this._q('.w-command-input');
+    const input = /** @type {HTMLInputElement | null} */ (this._q('.w-command-input'));
     const empty = this._q('.w-command-empty');
     if (!input) return;
     const query = input.value.trim().toLowerCase();
     const keys = (this.getAttribute('filter-keys') || '').split(',').map((k) => k.trim()).filter(Boolean);
     let visible = 0;
-    this.querySelectorAll('w-command-item').forEach((item) => {
+    /** @type {NodeListOf<HTMLElement>} */ (this.querySelectorAll('w-command-item')).forEach((item) => {
       const match = !query || this._haystack(item, keys).includes(query);
       item.hidden = !match;
       if (match) visible += 1;
@@ -205,6 +227,10 @@ export class WCommand extends WElement {
     this._activate(this._visibleItems()[0] || null);
   }
 
+  /**
+   * @param {Element} item
+   * @param {string[]} keys
+   */
   _haystack(item, keys) {
     if (keys.length) {
       return keys.map((key) => {
@@ -219,12 +245,14 @@ export class WCommand extends WElement {
   /* Active item / keyboard navigation */
 
   _visibleItems() {
-    return Array.from(this.querySelectorAll('w-command-item')).filter((item) => !item.hidden && !item.hasAttribute('disabled'));
+    return Array.from(/** @type {NodeListOf<HTMLElement>} */ (this.querySelectorAll('w-command-item'))).filter((item) => !item.hidden && !item.hasAttribute('disabled'));
   }
 
+  /** @param {Element | null} itemEl */
   _activate(itemEl) {
+    /** @type {Element | null} */
     this._activeEl = itemEl || null;
-    const input = this._q('.w-command-input');
+    const input = /** @type {HTMLInputElement | null} */ (this._q('.w-command-input'));
     this.querySelectorAll('w-command-item').forEach((item) => {
       item.querySelector('.w-command-item')?.classList.toggle('active', item === itemEl);
     });
@@ -240,14 +268,16 @@ export class WCommand extends WElement {
     if (itemEl) itemEl.scrollIntoView({ block: 'nearest' });
   }
 
+  /** @param {number} delta */
   _move(delta) {
     const items = this._visibleItems();
     if (!items.length) return this._activate(null);
-    let index = items.indexOf(this._activeEl);
+    let index = items.indexOf(/** @type {HTMLElement} */ (this._activeEl));
     index = index < 0 ? (delta > 0 ? 0 : items.length - 1) : (index + delta + items.length) % items.length;
     this._activate(items[index]);
   }
 
+  /** @param {Element | null | undefined} itemEl */
   _selectItem(itemEl) {
     if (!itemEl || itemEl.hasAttribute('disabled')) return;
     const value = itemEl.getAttribute('value')
@@ -268,9 +298,10 @@ export class WCommand extends WElement {
     if (!overlay) return;
     const open = this.hasAttribute('open');
     overlay.classList.toggle('open', open);
-    const input = this._q('.w-command-input');
+    const input = /** @type {HTMLInputElement | null} */ (this._q('.w-command-input'));
     input?.setAttribute('aria-expanded', String(open));
     if (open) {
+      /** @type {Element | null} */
       this._lastFocus = document.activeElement;
       if (input) { input.value = ''; this._filter(); input.focus(); }
     } else {
@@ -289,6 +320,7 @@ export class WCommand extends WElement {
 
   /* Hotkey parsing */
 
+  /** @param {KeyboardEvent} event */
   _matchHotkey(event) {
     const spec = this.getAttribute('hotkey');
     if (!spec) return false;
@@ -300,6 +332,10 @@ export class WCommand extends WElement {
 
   // Unlisted names are ignored, so only the modifiers named in the spec are
   // required to be held.
+  /**
+   * @param {string[]} mods
+   * @param {KeyboardEvent} event
+   */
   _matchMods(mods, event) {
     const held = {
       mod: event.metaKey || event.ctrlKey,
@@ -309,7 +345,7 @@ export class WCommand extends WElement {
       shift: event.shiftKey,
       alt: event.altKey,
     };
-    return mods.every((name) => held[name] !== false);
+    return mods.every((name) => held[/** @type {keyof typeof held} */ (name)] !== false);
   }
 }
 

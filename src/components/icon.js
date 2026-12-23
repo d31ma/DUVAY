@@ -25,9 +25,10 @@ export class WIcon extends WElement {
 
   _sizeAlias() {
     const raw = String(this.size || '').toLowerCase();
-    return this.constructor.sizeAliases[raw] || raw;
+    return /** @type {typeof WIcon} */ (this.constructor).sizeAliases[/** @type {keyof typeof WIcon.sizeAliases} */ (raw)] || raw;
   }
 
+  /** @param {string} sizeAlias @param {boolean} isNamedSize */
   _classes(sizeAlias, isNamedSize) {
     return [
       this.getAttribute('icon-class') || 'w-icon',
@@ -38,6 +39,7 @@ export class WIcon extends WElement {
     ].filter(Boolean).join(' ');
   }
 
+  /** @param {boolean} isNamedSize */
   _styles(isNamedSize) {
     const styles = [];
     if (this.size && !isNamedSize) styles.push(`font-size: ${this._esc(this.size)}`);
@@ -51,7 +53,7 @@ export class WIcon extends WElement {
   _template() {
     const iconSet = this.getAttribute('icon-set') || '';
     const sizeAlias = this._sizeAlias();
-    const isNamedSize = this.constructor.sizes.includes(sizeAlias);
+    const isNamedSize = /** @type {typeof WIcon} */ (this.constructor).sizes.includes(sizeAlias);
     const classes = this._classes(sizeAlias, isNamedSize);
 
     const value = iconSet ? `${iconSet}:${this.name}` : this.name;
@@ -67,8 +69,8 @@ export class WIcon extends WElement {
   _color() {
     const raw = String(this._attr('color', '')).toLowerCase();
     if (!raw) return '';
-    const map = { danger: 'error' };
-    if (this.constructor.colors.includes(raw)) return `var(--w-${map[raw] || raw})`;
+    /** @type {Record<string, string>} */ const map = { danger: 'error' };
+    if (/** @type {typeof WIcon} */ (this.constructor).colors.includes(raw)) return `var(--w-${map[raw] || raw})`;
     return this.getAttribute('color');
   }
 }

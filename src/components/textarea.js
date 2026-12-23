@@ -66,6 +66,7 @@ class WTextarea extends WTextField {
     ta.style.height = height + 'px';
   }
 
+  /** @param {Element} ta */
   _maxHeight(ta) {
     const cs = getComputedStyle(ta);
     const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;

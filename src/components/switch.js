@@ -124,7 +124,7 @@ class WSwitch extends WSelectionControlBase {
       lazy: !!(this._blurred || this._touched),
     };
     const hit = Object.keys(gates).find((name) => tokens.includes(name));
-    return hit === undefined ? true : gates[hit];
+    return hit === undefined ? true : gates[/** @type {keyof typeof gates} */ (hit)];
   }
 
   _allErrors() {
@@ -156,11 +156,13 @@ class WSwitch extends WSelectionControlBase {
     return this._stateIconHtml('w-switch-icon');
   }
 
+  /** @param {string} side @param {string} name */
   _sideIconMarkup(side, name) {
     if (!name) return '';
     return `<span class="w-switch-${side}">${WIcons.resolve(name, { iconClass: 'w-icon w-switch-side-icon' })}</span>`;
   }
 
+  /** @param {string} control */
   _withSideIcons(control) {
     const before = this._sideIconMarkup('prepend', this.prependIcon);
     const after = this._sideIconMarkup('append', this.appendIcon);
@@ -177,6 +179,7 @@ class WSwitch extends WSelectionControlBase {
   }
 
   // A bare word reads as a design token; anything else as a literal CSS colour.
+  /** @param {string} value */
   _colorValue(value) {
     if (!value) return '';
     const text = String(value);

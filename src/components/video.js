@@ -2,6 +2,8 @@
 
 import { wSafeUrl } from './utils.js';
 
+/** @typedef {WVideoControls & { media: HTMLVideoElement }} MediaHost */
+
 export class WVideo extends WElement {
   static attrs = [
     'type', 'error', 'playing', 'progress', 'src', 'image', 'color', 'density',
@@ -13,7 +15,7 @@ export class WVideo extends WElement {
   ];
 
   get srcObject() { return this._srcObject; }
-  set srcObject(value) { this._srcObject = value; const video = this._q('video'); if (video) video.srcObject = value || null; }
+  set srcObject(/** @type {MediaProvider | null | undefined} */ value) { /** @type {MediaProvider | null | undefined} */ this._srcObject = value; const video = this._q('video'); if (video) video.srcObject = value || null; }
 
   _template() {
     const src = wSafeUrl(this._attr('src', ''));
@@ -40,7 +42,7 @@ export class WVideo extends WElement {
 
   _events() {
     const video = this._q('video');
-    const controls = this._q('w-video-controls');
+    /** @type {MediaHost | null} */ const controls = this._q('w-video-controls');
     if (!video) return;
     if (this._srcObject) video.srcObject = this._srcObject;
     const start = Number(this._attr('start-at', ''));
@@ -80,21 +82,21 @@ export class WVideoControls extends WElement {
   }
 
   _events() {
-    this._q('[data-video-action="play"]')?.addEventListener('click', () => this.media?.paused ? this.media.play() : this.media?.pause());
+    this._q('[data-video-action="play"]')?.addEventListener('click', () => /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media?.paused ? /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.play() : /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media?.pause());
     this._q('[data-video-action="seek"]')?.addEventListener('input', (event) => {
-      if (this.media?.duration) this.media.currentTime = Number(event.target.value) * this.media.duration;
+      if (/** @type {MediaHost} */ (/** @type {unknown} */ (this)).media?.duration) /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.currentTime = Number(/** @type {HTMLInputElement} */ (event.target).value) * /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.duration;
     });
-    this._q('w-video-volume')?.addEventListener('input', (event) => { if (this.media) this.media.volume = event.detail.value; });
+    this._q('w-video-volume')?.addEventListener('input', (event) => { if (/** @type {MediaHost} */ (/** @type {unknown} */ (this)).media) /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.volume = /** @type {CustomEvent<{ value: number }>} */ (/** @type {Event} */ (event)).detail.value; });
     this._q('[data-video-action="fullscreen"]')?.addEventListener('click', () => {
       const target = this.closest('w-video') || this.parentElement;
       if (document.fullscreenElement) document.exitFullscreen?.(); else target?.requestFullscreen?.();
     });
   }
   sync() {
-    if (!this.media) return;
-    const playing = !this.media.paused;
-    const duration = Number.isFinite(this.media.duration) ? this.media.duration : 0;
-    const current = Number.isFinite(this.media.currentTime) ? this.media.currentTime : 0;
+    if (!/** @type {MediaHost} */ (/** @type {unknown} */ (this)).media) return;
+    const playing = !/** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.paused;
+    const duration = Number.isFinite(/** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.duration) ? /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.duration : 0;
+    const current = Number.isFinite(/** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.currentTime) ? /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.currentTime : 0;
     const progress = duration ? current / duration : 0;
     this._syncState(playing, progress, duration);
     if (!this._rendered) return;
@@ -104,32 +106,36 @@ export class WVideoControls extends WElement {
     this._syncVolume();
   }
 
+  /** @param {boolean} playing @param {number} progress @param {number} duration */
   _syncState(playing, progress, duration) {
     this._silentSet('playing', playing);
     this._silentSet('progress', progress);
     this._silentSet('duration', duration);
-    this._silentSet('volume', this.media.volume);
+    this._silentSet('volume', /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.volume);
   }
 
+  /** @param {boolean} playing */
   _syncPlay(playing) {
     const play = this._q('[data-video-action="play"]');
     play?.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     if (play) play.textContent = playing ? '❚❚' : '▶';
   }
 
+  /** @param {number} current @param {number} duration @param {number} progress */
   _syncTimeline(current, duration, progress) {
-    const seek = this._q('[data-video-action="seek"]');
+    /** @type {HTMLInputElement | null} */ const seek = this._q('[data-video-action="seek"]');
     if (seek) seek.value = String(progress);
     const time = this._q('.w-video-time');
     if (time) time.textContent = `${this._time(current)}${this._bool('split-time') ? ` / ${this._time(duration)}` : ''}`;
   }
 
   _syncVolume() {
-    const volume = this._q('w-video-volume');
-    volume?._silentSet('model-value', this.media.volume);
+    /** @type {WVideoVolume | null} */ const volume = this._q('w-video-volume');
+    volume?._silentSet('model-value', /** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.volume);
     const volumeInput = volume?._q('input');
-    if (volumeInput) volumeInput.value = String(this.media.volume);
+    if (volumeInput) volumeInput.value = String(/** @type {MediaHost} */ (/** @type {unknown} */ (this)).media.volume);
   }
+  /** @param {number | string} seconds */
   _time(seconds) { const value = Math.max(0, Number(seconds) || 0); return `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`; }
 }
 
@@ -142,7 +148,7 @@ export class WVideoVolume extends WElement {
   _events() {
     this._q('input')?.addEventListener('input', (event) => {
       event.stopPropagation();
-      const value = Number(event.target.value);
+      const value = Number(/** @type {HTMLInputElement} */ (event.target).value);
       this._silentSet('model-value', value);
       this._emit('input', { value });
       this._emit('update:modelValue', { value });

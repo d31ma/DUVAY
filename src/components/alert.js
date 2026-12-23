@@ -62,9 +62,11 @@ class WAlert extends WElement {
 
   static contextualTypes = ['info', 'success', 'warning', 'error'];
   static styleVariants = ['flat', 'tonal', 'outlined', 'text', 'plain', 'elevated'];
+  /** @type {Record<string, string>} */
   static borderSides = { true: 'start', start: 'start', left: 'start', end: 'end', right: 'end', top: 'top', bottom: 'bottom' };
   static colorTokens = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'danger', 'info'];
   // Vuetify's default icon size scale, overridable per alert via `icon-sizes`.
+  /** @type {[string, number][]} */
   static iconSizes = [['x-small', 10], ['small', 16], ['default', 24], ['large', 28], ['x-large', 40]];
 
   get rawType()     { return this._attr('type', ''); }
@@ -95,7 +97,7 @@ class WAlert extends WElement {
   get styleVariant() {
     const variant = this.rawVariant;
     if (!this.rawType && this._isContextual(variant)) return 'flat';
-    return this.constructor.styleVariants.includes(variant) ? variant : 'flat';
+    return /** @type {typeof WAlert} */ (this.constructor).styleVariants.includes(variant) ? variant : 'flat';
   }
 
   get colorName() {
@@ -108,7 +110,7 @@ class WAlert extends WElement {
     if (!this.hasAttribute('border')) return '';
     const value = this.getAttribute('border');
     const key = !value || value === '' ? 'true' : String(value).toLowerCase();
-    return this.constructor.borderSides[key] || 'start';
+    return /** @type {typeof WAlert} */ (this.constructor).borderSides[key] || 'start';
   }
 
   get borderColor() {
@@ -134,6 +136,7 @@ class WAlert extends WElement {
     return html;
   }
 
+  /** @param {string} type */
   _liveAttrs(type) {
     const live = this._attr('live', 'assertive');
     if (live === 'off') return '';
@@ -152,6 +155,7 @@ class WAlert extends WElement {
       </div>`;
   }
 
+  /** @param {string} type @param {string} borderSide */
   _classes(type, borderSide) {
     return [
       'w-alert',
@@ -224,6 +228,7 @@ class WAlert extends WElement {
       return WIcons.resolve(iconSet ? `${iconSet}:${icon}` : icon, { iconClass: 'w-alert-icon-text' });
     }
 
+    /** @type {Record<string, string>} */
     const icons = {
       info: '<svg class="w-alert-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
       success: '<svg class="w-alert-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
@@ -233,6 +238,7 @@ class WAlert extends WElement {
     return icons[this.contextualType || 'info'];
   }
 
+  /** @param {string} name */
   _hasSlot(name) {
     return !!this.querySelector('[slot="' + name + '"]');
   }
@@ -240,7 +246,7 @@ class WAlert extends WElement {
   // `icon-sizes` is a list of [name, px] tuples; entries that are not a
   // name/number pair are ignored so a malformed override cannot break rendering.
   _iconSizeMap() {
-    const map = new Map(this.constructor.iconSizes);
+    const map = new Map(/** @type {typeof WAlert} */ (this.constructor).iconSizes);
     let parsed;
     try { parsed = JSON.parse(this.getAttribute('icon-sizes') || '[]'); } catch (_) { return map; }
     if (!Array.isArray(parsed)) return map;
@@ -252,20 +258,23 @@ class WAlert extends WElement {
   }
 
   // A named size resolves through the map; anything else is already a CSS length.
+  /** @param {string} value */
   _resolveIconSize(value) {
     if (!value) return '';
     const px = this._iconSizeMap().get(value);
     return px === undefined ? value : px + 'px';
   }
 
+  /** @param {string} value */
   _isContextual(value) {
-    return this.constructor.contextualTypes.includes(value);
+    return /** @type {typeof WAlert} */ (this.constructor).contextualTypes.includes(value);
   }
 
+  /** @param {string | null} value */
   _normalizeColor(value) {
     const token = String(value || '').toLowerCase();
     if (token === 'danger') return 'error';
-    return this.constructor.colorTokens.includes(token) ? token : 'primary';
+    return /** @type {typeof WAlert} */ (this.constructor).colorTokens.includes(token) ? token : 'primary';
   }
 
 }

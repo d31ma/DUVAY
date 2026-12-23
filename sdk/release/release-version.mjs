@@ -123,7 +123,7 @@ export class ReleaseVersion {
     if (!Object.hasOwn(commands, name ?? '')) {
       throw new Error(ReleaseVersion.HELP);
     }
-    return commands[/** @type {keyof typeof commands} */ (name)]();
+    return commands[name]();
   }
 
   /**
@@ -198,7 +198,7 @@ export class ReleaseVersion {
       4: () => ReleaseVersion.#fourPartDate(text, parts),
       3: () => (parts[2].length === 2 ? ReleaseVersion.#oldFormDate(text, parts) : ReleaseVersion.#threePartDate(text, parts)),
     };
-    const shape = shapes[/** @type {keyof typeof shapes} */ (parts.length)];
+    const shape = shapes[parts.length];
     if (!shape) {
       throw ReleaseVersion.#error(text, 'it must have three or four parts');
     }

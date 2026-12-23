@@ -52,10 +52,11 @@ import {
 } from './file-input.js';
 import { wValueList } from './utils.js';
 
+/** @param {File[]} files */
 function toFileList(files) {
   try {
     const dt = new DataTransfer();
-    files.forEach((f) => dt.items.add(f));
+    files.forEach((/** @type {File} */ f) => dt.items.add(f));
     return dt.files;
   } catch (e) {
     return null;
@@ -78,6 +79,7 @@ export class WFileUpload extends WElement {
 
   constructor() {
     super();
+    /** @type {File[]} */
     this._files = [];
   }
 
@@ -147,6 +149,7 @@ export class WFileUpload extends WElement {
 
   // `prepend-icon` / `append-icon` sit outside the dropzone, so they only add a
   // wrapper row when one of them is set.
+  /** @param {string} control */
   _outerMarkup(control) {
     const before = wIconHtml(this, 'prepend-icon', 'w-field-prepend');
     const after = wIconHtml(this, 'append-icon', 'w-field-append');
@@ -193,6 +196,7 @@ export class WFileUpload extends WElement {
         <button class="w-file-upload-browse w-btn w-btn-tonal" type="button"${disabled}>${this._esc(this.browseText)}</button>`;
   }
 
+  /** @param {string} insetList */
   _dropzoneMarkup(insetList) {
     const subtitle = this.subtitle ? `<div class="w-file-upload-subtitle">${this._esc(this.subtitle)}</div>` : '';
     /* `role="button"` may not contain focusable descendants, and the browse
@@ -249,6 +253,7 @@ export class WFileUpload extends WElement {
     });
   }
 
+  /** @param {File} file @param {number} index */
   _itemMarkup(file, index) {
     const size = this.showSize ? `<span class="w-file-upload-item-size">${this._esc(formatSize(file.size))}</span>` : '';
     const remove = this.clearable
@@ -269,29 +274,31 @@ export class WFileUpload extends WElement {
   /* ── Behaviour ─────────────────────────────────────────────────────────── */
 
   _events() {
-    const input = this._q('input[type="file"]');
+    /** @type {HTMLInputElement | null} */ const input = this._q('input[type="file"]');
     this._inputEvents(input);
     this._dropzoneEvents(input);
     this._browseEvents(input);
     this._removeEvents();
   }
 
+  /** @param {HTMLInputElement | null} input */
   _inputEvents(input) {
     if (!input) return;
-    input.addEventListener('change', (event) => {
+    input.addEventListener('change', (/** @type {Event} */ event) => {
       event.stopPropagation();
-      this._addFiles(Array.from(event.target.files || []));
+      this._addFiles(Array.from(/** @type {HTMLInputElement} */ (event.target).files || []));
     });
     const list = toFileList(this._files);
     if (list) input.files = list;
   }
 
+  /** @param {HTMLInputElement | null} input */
   _dropzoneEvents(input) {
     const dropzone = this._q('.w-file-upload-dropzone');
     if (!dropzone) return;
 
     dropzone.addEventListener('click', (event) => {
-      if (event.target.closest('.w-file-upload-browse, .w-file-upload-item-remove')) return;
+      if (/** @type {Element} */ (event.target).closest('.w-file-upload-browse, .w-file-upload-item-remove')) return;
       this._open(input);
     });
 
@@ -305,6 +312,7 @@ export class WFileUpload extends WElement {
     this._dragEvents(dropzone);
   }
 
+  /** @param {HTMLElement} dropzone */
   _dragEvents(dropzone) {
     dropzone.addEventListener('dragover', (event) => {
       event.preventDefault();
@@ -314,7 +322,7 @@ export class WFileUpload extends WElement {
 
     dropzone.addEventListener('dragleave', (event) => {
       event.preventDefault();
-      if (!dropzone.contains(event.relatedTarget)) {
+      if (!dropzone.contains(/** @type {Node | null} */ (event.relatedTarget))) {
         dropzone.classList.remove('w-file-upload-dropzone--dragover');
       }
     });
@@ -335,6 +343,7 @@ export class WFileUpload extends WElement {
     });
   }
 
+  /** @param {HTMLInputElement | null} input */
   _browseEvents(input) {
     const browse = this._q('.w-file-upload-browse');
     if (!browse) return;
@@ -346,10 +355,10 @@ export class WFileUpload extends WElement {
 
   _removeEvents() {
     this._qAll('.w-file-upload-item-remove').forEach((btn) => {
-      const handler = (event) => {
+      const handler = (/** @type {Event} */ event) => {
         event.stopPropagation();
         const item = btn.closest('.w-file-upload-item');
-        const index = parseInt(item?.getAttribute('data-index'), 10);
+        const index = parseInt(/** @type {string} */ (item?.getAttribute('data-index')), 10);
         if (!Number.isNaN(index)) this._removeFile(index);
       };
       btn.addEventListener('click', handler);
@@ -360,6 +369,7 @@ export class WFileUpload extends WElement {
     });
   }
 
+  /** @param {HTMLInputElement | null} input */
   _open(input) {
     if (this.disabled || this.readonly) return;
     input?.click();
@@ -372,12 +382,14 @@ export class WFileUpload extends WElement {
     if (this.__touched) this._refresh();
   }
 
+  /** @param {string} source */
   _markTouched(source) {
     const mode = this._attr('validate-on', '');
     if (mode.includes('blur') && source !== 'blur') return;
     this.__touched = true;
   }
 
+  /** @param {File[]} files */
   _addFiles(files) {
     if (!files.length) return;
     const { accepted, rejected } = wFilterByType(this, files);
@@ -396,12 +408,14 @@ export class WFileUpload extends WElement {
     this._applyCommonProps();
   }
 
+  /** @param {number} index */
   _removeFile(index) {
     this._files.splice(index, 1);
     this._refresh();
     this._emitFiles('change');
   }
 
+  /** @param {string} eventName */
   _emitFiles(eventName) {
     const files = this.files.map(wFileDetail);
     this._emit(eventName, { files, value: files });

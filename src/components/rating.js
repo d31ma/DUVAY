@@ -190,6 +190,7 @@ export class WRating extends WElement {
       </${tag}>`;
   }
 
+  /** @param {{ index: number, selectedValue: number, label: string | undefined, itemSlot: string, itemLabelSlot: string }} item */
   _itemTemplate({ index, selectedValue, label, itemSlot, itemLabelSlot }) {
     const fill = this._fillFor(index, selectedValue);
     const state = this._stateFor(fill);
@@ -236,6 +237,11 @@ export class WRating extends WElement {
       </span>`;
   }
 
+  /**
+   * @param {number} value
+   * @param {number} selectedValue
+   * @param {string} zone
+   */
   _controlTemplate(value, selectedValue, zone) {
     const formattedValue = this._formatValue(value);
     const checked = value === selectedValue;
@@ -279,8 +285,10 @@ export class WRating extends WElement {
 
   // Arrow keys step by one rating unit (half a unit with half-increments);
   // Home/End jump to an edge. Any other key is left to the browser.
+  /** @type {Record<string, number | 'min' | 'max'>} */
   static keySteps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: 'min', End: 'max' };
 
+  /** @param {KeyboardEvent} event */
   _onKeydown(event) {
     if (this._keyBlocked(event)) return;
 
@@ -291,16 +299,19 @@ export class WRating extends WElement {
     this._commit(this._keyValue(move), true);
   }
 
+  /** @param {KeyboardEvent} event */
   _keyBlocked(event) {
     return this.disabled || this.readonly || event.altKey || event.ctrlKey || event.metaKey;
   }
 
+  /** @param {number | 'min' | 'max'} move */
   _keyValue(move) {
     if (move === 'min') return 0;
     if (move === 'max') return this.length;
     return this.value + move * (this.halfIncrements ? 0.5 : 1);
   }
 
+  /** @param {number} nextValue */
   _commit(nextValue, moveFocus = false) {
     const value = this._quantize(this._clamp(nextValue));
     const formattedValue = this._formatValue(value);
@@ -316,6 +327,10 @@ export class WRating extends WElement {
     }
   }
 
+  /**
+   * @param {number} displayValue
+   * @param {boolean} hovering
+   */
   _syncVisual(displayValue, hovering) {
     const root = this._q('.w-rating');
     if (!root) return;
@@ -339,10 +354,12 @@ export class WRating extends WElement {
       control.tabIndex = controlValue === focusValue ? 0 : -1;
     });
 
+    /** @type {HTMLInputElement | null} */
     const input = this._q('.w-rating__input');
     if (input) input.value = this._formatValue(selectedValue);
   }
 
+  /** @param {number} value */
   _itemAriaLabel(value) {
     const template = this._attr('item-aria-label', '{value} of {length}');
     return this._interpolate(template, {
@@ -362,28 +379,34 @@ export class WRating extends WElement {
     }
   }
 
+  /** @param {string} name */
   _slotSource(name) {
     const source = this.querySelector(`[slot="${name}"]`);
     if (!source) return '';
     if (source.tagName === 'TEMPLATE') {
-      const content = source.content.cloneNode(true);
+      const content = /** @type {DocumentFragment} */ (/** @type {HTMLTemplateElement} */ (source).content.cloneNode(true));
       this._stripCloneIds(content);
       const template = document.createElement('template');
       template.content.append(content);
       return template.innerHTML;
     }
 
-    const clone = source.cloneNode(true);
+    const clone = /** @type {Element} */ (source.cloneNode(true));
     clone.removeAttribute('slot');
     this._stripCloneIds(clone);
     return clone.outerHTML;
   }
 
+  /** @param {{ removeAttribute?: (name: string) => void, querySelectorAll?: (selectors: string) => NodeListOf<Element> }} fragment */
   _stripCloneIds(fragment) {
     if (fragment.removeAttribute) fragment.removeAttribute('id');
     fragment.querySelectorAll?.('[id]').forEach((element) => element.removeAttribute('id'));
   }
 
+  /**
+   * @param {string} source
+   * @param {Record<string, unknown>} values
+   */
   _interpolate(source, values) {
     return Object.entries(values).reduce((result, [key, value]) => {
       const escapedValue = this._esc(value);
@@ -393,6 +416,7 @@ export class WRating extends WElement {
     }, source);
   }
 
+  /** @param {string} layer */
   _iconMarkup(layer) {
     const attribute = layer === 'full' ? 'full-icon' : 'empty-icon';
     const customIcon = this._attr(attribute, '');
@@ -402,37 +426,50 @@ export class WRating extends WElement {
     return layer === 'full' ? DEFAULT_FULL_ICON : DEFAULT_EMPTY_ICON;
   }
 
+  /**
+   * @param {number} index
+   * @param {number} value
+   */
   _fillFor(index, value) {
     const rawFill = (value - (index - 1)) * 100;
     return Math.max(0, Math.min(100, rawFill));
   }
 
+  /** @param {number} fill */
   _stateFor(fill) {
     if (fill >= 100) return 'full';
     if (fill > 0) return 'half';
     return 'empty';
   }
 
+  /** @param {number} value */
   _focusValue(value) {
     const step = this.halfIncrements ? 0.5 : 1;
     if (value <= 0) return step;
     return this._quantize(this._clamp(value));
   }
 
+  /** @param {number} value */
   _quantize(value) {
     const step = this.halfIncrements ? 0.5 : 1;
     return Math.round(value / step) * step;
   }
 
+  /** @param {number} value */
   _clamp(value) {
     return Math.max(0, Math.min(this.length, this._number(value, 0)));
   }
 
+  /**
+   * @param {string | number | undefined} value
+   * @param {number} fallback
+   */
   _number(value, fallback) {
-    const number = Number.parseFloat(value);
+    const number = Number.parseFloat(/** @type {string} */ (value));
     return Number.isFinite(number) ? number : fallback;
   }
 
+  /** @param {number} value */
   _formatValue(value) {
     return String(Number(value.toFixed(2)));
   }
@@ -453,16 +490,20 @@ export class WRating extends WElement {
 
   _sizeValue() {
     const size = this._attr('size', 'default').trim().toLowerCase();
-    if (SIZE_VALUES[size]) return SIZE_VALUES[size];
+    if (SIZE_VALUES[/** @type {keyof typeof SIZE_VALUES} */ (size)]) return SIZE_VALUES[/** @type {keyof typeof SIZE_VALUES} */ (size)];
     if (/^\d*\.?\d+$/.test(size)) return `${size}px`;
     if (/^\d*\.?\d+(rem|em|px|%)$/.test(size)) return size;
     return SIZE_VALUES.default;
   }
 
+  /**
+   * @param {string} color
+   * @param {string} fallback
+   */
   _colorValue(color, fallback) {
     const value = String(color || '').trim().toLowerCase();
     if (!value) return fallback;
-    if (TOKEN_COLORS[value]) return `var(--w-${TOKEN_COLORS[value]})`;
+    if (TOKEN_COLORS[/** @type {keyof typeof TOKEN_COLORS} */ (value)]) return `var(--w-${TOKEN_COLORS[/** @type {keyof typeof TOKEN_COLORS} */ (value)]})`;
     if (globalThis.CSS?.supports?.('color', value)) return value;
     return fallback;
   }

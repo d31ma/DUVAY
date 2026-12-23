@@ -59,6 +59,7 @@ class WStepperVertical extends WStepper {
   }
 
   // …and refuses to close the last open item.
+  /** @param {string} value */
   _toggled(value) {
     const next = super._toggled(value);
     if (next.length || !this.mandatory) return next;

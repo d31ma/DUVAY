@@ -18,48 +18,83 @@
  * component never moves focus somewhere the user did not come from.
  */
 
+/** @typedef {HTMLElement & { focusReturnTarget?(): Element | null | undefined }} WMenuOwner */
+
 export class WFocusTarget {
   static TABBABLE = 'button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
   static FOCUSABLE = 'button, a[href], input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
 
+  /**
+   * @param {Element | null | undefined} element
+   * @returns {HTMLElement | null}
+   */
   static of(element) {
     return WFocusTarget._within(element) || WFocusTarget._menuButton(element);
   }
 
+  /**
+   * @param {Element | null | undefined} element
+   * @param {FocusOptions} [options]
+   * @returns {HTMLElement | null}
+   */
   static focus(element, options) {
     const target = WFocusTarget.of(element);
     target?.focus(options);
     return target;
   }
 
+  /**
+   * @param {Element | null | undefined} element
+   * @returns {HTMLElement | null}
+   */
   static _within(element) {
-    return WFocusTarget._candidates(element).find(WFocusTarget._canTakeFocus) || null;
+    return /** @type {HTMLElement | undefined} */ (WFocusTarget._candidates(element).find(WFocusTarget._canTakeFocus)) || null;
   }
 
+  /**
+   * @param {Element | null | undefined} element
+   * @returns {HTMLElement | null}
+   */
   static _menuButton(element) {
     const owner = WFocusTarget._menuOwner(element);
     return owner ? WFocusTarget._within(owner.focusReturnTarget()) : null;
   }
 
+  /**
+   * @param {Element | null | undefined} element
+   * @returns {Required<WMenuOwner> | null}
+   */
   static _menuOwner(element) {
     if (!WFocusTarget._isReturnPoint(element)) return null;
-    let node = element.parentElement;
-    while (node && typeof node.focusReturnTarget !== 'function') node = node.parentElement;
-    return node;
+    let node = /** @type {WMenuOwner | null} */ (element.parentElement);
+    while (node && typeof node.focusReturnTarget !== 'function') node = /** @type {WMenuOwner | null} */ (node.parentElement);
+    return /** @type {Required<WMenuOwner> | null} */ (node);
   }
 
+  /**
+   * @param {Element | null | undefined} element
+   * @returns {Array<Element | null | undefined>}
+   */
   static _candidates(element) {
     if (!WFocusTarget._isReturnPoint(element)) return [];
     const inside = Array.from(element.querySelectorAll(WFocusTarget.TABBABLE));
     return [element, ...inside, element.parentElement?.closest(WFocusTarget.TABBABLE)];
   }
 
+  /**
+   * @param {unknown} element
+   * @returns {element is Element}
+   */
   static _isReturnPoint(element) {
     if (!(element instanceof Element) || !element.isConnected) return false;
     return element !== document.body && element !== document.documentElement;
   }
 
+  /**
+   * @param {unknown} candidate
+   * @returns {boolean}
+   */
   static _canTakeFocus(candidate) {
     if (!(candidate instanceof HTMLElement) || !candidate.matches(WFocusTarget.FOCUSABLE)) return false;
     return !candidate.matches(':disabled') && !candidate.closest('[inert]') && candidate.getClientRects().length > 0;

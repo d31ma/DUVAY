@@ -46,6 +46,7 @@ export class WSelectionControlGroup extends WSelectionControlBase {
     this._qAll('w-selection-control').forEach((child) => this._applyDefaults(child));
   }
 
+  /** @param {Element} child */
   _applyDefaults(child) {
     WSelectionControlGroup.inherited.forEach((name) => {
       const value = this.getAttribute(name);

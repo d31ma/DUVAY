@@ -1,5 +1,8 @@
 /* <w-menubar-item> - menubar item with submenu */
 
+/** @typedef {HTMLElement & { __wMenubarKeyboardNavUntil?: number }} MenubarHost */
+/** @typedef {HTMLElement & { _setOpen?: (open: boolean, emit?: boolean) => void }} MenubarEntry */
+
 const MENUBAR_ITEM_KEYS = {
   ArrowDown: '_keyOpen',
   Enter: '_keyOpen',
@@ -31,9 +34,9 @@ export class WMenubarItem extends WElement {
 
   _events() {
     if (!this.__wMenubarHostKeydown) {
-      this.__wMenubarHostKeydown = (event) => {
-        if (!event.target?.closest?.('.w-menubar-trigger')) return;
-        if (!this.contains(event.target)) return;
+      this.__wMenubarHostKeydown = (/** @type {KeyboardEvent} */ event) => {
+        if (!/** @type {Element | null} */ (event.target)?.closest?.('.w-menubar-trigger')) return;
+        if (!this.contains(/** @type {Node | null} */ (event.target))) return;
         this._onKeydown(event);
       };
       this.addEventListener('keydown', this.__wMenubarHostKeydown);
@@ -47,7 +50,7 @@ export class WMenubarItem extends WElement {
       this._q('.w-menubar-trigger')?.focus();
     });
     trigger.addEventListener('mouseenter', () => {
-      const menubar = this.closest('w-menubar');
+      /** @type {MenubarHost | null} */ const menubar = this.closest('w-menubar');
       if (menubar?.__wMenubarKeyboardNavUntil && Date.now() < menubar.__wMenubarKeyboardNavUntil) return;
       if (this.parentElement?.querySelector('w-menubar-item[open]')) this._setOpen(true);
     });
@@ -64,29 +67,32 @@ export class WMenubarItem extends WElement {
     });
 
     if (!this.__wMenubarDocumentClick) {
-      this.__wMenubarDocumentClick = (event) => {
-        if (this.open && !this.contains(event.target)) this._setOpen(false);
+      this.__wMenubarDocumentClick = (/** @type {Event} */ event) => {
+        if (this.open && !this.contains(/** @type {Node | null} */ (event.target))) this._setOpen(false);
       };
       document.addEventListener('click', this.__wMenubarDocumentClick);
     }
   }
 
+  /** @param {KeyboardEvent & { __wMenubarHandled?: boolean }} event */
   _onKeydown(event) {
     if (event.__wMenubarHandled) return;
     event.__wMenubarHandled = true;
 
-    const action = MENUBAR_ITEM_KEYS[event.key];
+    const action = MENUBAR_ITEM_KEYS[/** @type {keyof typeof MENUBAR_ITEM_KEYS} */ (event.key)];
     const trigger = this._q('.w-menubar-trigger');
     if (!action || !trigger) return;
-    this[action](event, trigger);
+    /** @type {Record<string, (event: KeyboardEvent, trigger: HTMLElement) => void>} */ (/** @type {unknown} */ (this))[action](event, trigger);
   }
 
+  /** @param {KeyboardEvent} event */
   _keyOpen(event) {
     event.preventDefault();
     this._setOpen(true);
     this._q('.w-menubar-content [role="menuitem"]')?.focus();
   }
 
+  /** @param {KeyboardEvent} event @param {HTMLElement} trigger */
   _keyClose(event, trigger) {
     event.preventDefault();
     this._setOpen(false);
@@ -97,6 +103,7 @@ export class WMenubarItem extends WElement {
     return this._q('.w-menubar-trigger');
   }
 
+  /** @param {KeyboardEvent} event */
   _keyMove(event) {
     event.preventDefault();
     const items = this._items();
@@ -104,16 +111,17 @@ export class WMenubarItem extends WElement {
     const delta = event.key === 'ArrowRight' ? 1 : -1;
     const next = items[(index + delta + items.length) % items.length];
     if (!next) return;
-    const menubar = this.closest('w-menubar');
+    /** @type {MenubarHost | null} */ const menubar = this.closest('w-menubar');
     if (menubar) menubar.__wMenubarKeyboardNavUntil = Date.now() + 400;
     if (typeof next._setOpen === 'function') next._setOpen(true);
     else {
       this._setOpen(false, false);
       next.setAttribute('open', '');
     }
-    next.querySelector('.w-menubar-trigger')?.focus();
+    /** @type {HTMLElement | null} */ (next.querySelector('.w-menubar-trigger'))?.focus();
   }
 
+  /** @param {boolean} open */
   _setOpen(open, emit = true) {
     if (open === this.open) return;
     if (open) this._closeSiblings();
@@ -131,9 +139,10 @@ export class WMenubarItem extends WElement {
     });
   }
 
+  /** @returns {MenubarEntry[]} */
   _items() {
-    const menubar = this.closest('w-menubar');
-    return Array.from((menubar || this.parentElement)?.querySelectorAll('w-menubar-item') || []);
+    /** @type {MenubarHost | null} */ const menubar = this.closest('w-menubar');
+    return /** @type {MenubarEntry[]} */ (Array.from((menubar || this.parentElement)?.querySelectorAll('w-menubar-item') || []));
   }
 }
 

@@ -34,22 +34,26 @@ export class WCol extends WElement {
     this._syncGridClasses(classes);
   }
 
+  /** @param {string[]} classes @param {string} bp @param {string} value */
   _colClass(classes, bp, value) {
     if (value === '' || value == null) return;
     const suffix = bp ? '-' + bp : '';
     classes.push(value === 'auto' ? `w-grid-col${suffix}-auto` : `w-grid-col${suffix}-${value}`);
   }
 
+  /** @param {string[]} classes @param {string} bp @param {string} value */
   _offsetClass(classes, bp, value) {
     if (value === '' || value == null) return;
     classes.push(bp ? `w-grid-offset-${bp}-${value}` : `w-grid-offset-${value}`);
   }
 
+  /** @param {string[]} classes @param {string} bp @param {string} value */
   _orderClass(classes, bp, value) {
     if (value === '' || value == null) return;
     classes.push(bp ? `w-grid-order-${bp}-${value}` : `w-grid-order-${value}`);
   }
 
+  /** @param {string[]} classes */
   _syncGridClasses(classes) {
     (this._wGridClasses || []).forEach((name) => this.classList.remove(name));
     classes.forEach((name) => this.classList.add(name));

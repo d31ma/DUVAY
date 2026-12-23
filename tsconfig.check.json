@@ -26,15 +26,19 @@
     }
   },
   "files": [
+    "sdk/core.js",
+    "sdk/runtime.js",
+    "sdk/transition.js",
     "sdk/duvay-sdk.js",
     "sdk/testing.js",
     "sdk/release/previous-tag.mjs",
     "sdk/release/release-name.mjs",
-    "sdk/release/release-version.mjs",
     "sdk/tool/globals.d.ts"
   ],
   "include": [
     "sdk/tool/**/*.js",
-    "sdk/testing/**/*.js"
+    "sdk/testing/**/*.js",
+    "src/**/*.js",
+    "src/**/*.d.ts"
   ]
 }

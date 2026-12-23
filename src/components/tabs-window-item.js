@@ -5,7 +5,7 @@
 
 import './window-item.js';
 
-class WTabsWindowItem extends customElements.get('w-window-item') {}
+class WTabsWindowItem extends /** @type {typeof HTMLElement} */ (customElements.get('w-window-item')) {}
 
 if (!customElements.get('w-tabs-window-item')) {
   customElements.define('w-tabs-window-item', WTabsWindowItem);

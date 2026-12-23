@@ -26,6 +26,10 @@
  */
 
 // token → { mac glyph, pc label, glyph (platform-agnostic symbol), full word }
+/** @typedef {{mac: string, pc: string, symbol: string, text: string}} KeyDef */
+/** @typedef {{text?: unknown, symbol?: unknown}} KeyFields */
+
+/** @type {Record<string, KeyDef>} */
 const KEYS = {
   cmd:     { mac: '⌘', pc: 'Ctrl',  symbol: '⌘', text: 'Command' },
   meta:    { mac: '⌘', pc: 'Ctrl',  symbol: '⌘', text: 'Command' },
@@ -57,10 +61,15 @@ const KEYS = {
   arrowright: { mac: '→', pc: '→', symbol: '→', text: 'Right' },
 };
 
+/**
+ * @param {unknown} value
+ * @returns {KeyFields}
+ */
 function wHotkeyObject(value) {
-  return value && typeof value === 'object' ? value : {};
+  return value && typeof value === 'object' ? /** @type {KeyFields} */ (value) : {};
 }
 
+/** @param {...unknown} values */
 function wHotkeyFirst(...values) {
   for (const value of values) {
     if (value !== undefined && value !== null) return value;
@@ -71,10 +80,14 @@ function wHotkeyFirst(...values) {
 /* Vuetify's key-map entries are { mac?: {symbol,text}, default: {symbol,text} }.
    Flattened here into the internal { mac, pc, symbol, text } shape, with each
    field falling back to whatever the entry does provide. */
+/**
+ * @param {{default?: unknown, mac?: unknown} | null | undefined} entry
+ * @returns {KeyDef | null}
+ */
 export function wHotkeyDef(entry) {
   if (!entry || typeof entry !== 'object') return null;
   const base = wHotkeyObject(entry.default);
-  const mac = Object.keys(wHotkeyObject(entry.mac)).length ? entry.mac : base;
+  const mac = Object.keys(wHotkeyObject(entry.mac)).length ? /** @type {KeyFields} */ (entry.mac) : base;
   const text = String(wHotkeyFirst(base.text, mac.text, base.symbol, mac.symbol));
   if (!text) return null;
   return {
@@ -99,6 +112,7 @@ export class WHotkey extends WElement {
   get inline() { return this._bool('inline'); }
 
   // `key-map` extends (and can override) the built-in table.
+  /** @returns {Record<string, KeyDef>} */
   get keyMap() {
     const raw = this.getAttribute('key-map');
     if (!raw) return {};
@@ -109,9 +123,10 @@ export class WHotkey extends WElement {
       const def = wHotkeyDef(parsed[key]);
       if (def) map[String(key).toLowerCase()] = def;
       return map;
-    }, {});
+    }, /** @type {Record<string, KeyDef>} */ ({}));
   }
 
+  /** @param {string} token */
   _def(token) {
     const key = token.toLowerCase();
     return this.keyMap[key] || KEYS[key] || this._modDef(key);
@@ -119,6 +134,7 @@ export class WHotkey extends WElement {
 
   // `mod` is the platform's main shortcut modifier: Command on a Mac,
   // Control everywhere else.
+  /** @param {string} key */
   _modDef(key) {
     if (key !== 'mod') return undefined;
     return this.platform === 'mac' ? KEYS.cmd : KEYS.ctrl;
@@ -127,8 +143,8 @@ export class WHotkey extends WElement {
   get platform() {
     const p = this._attr('platform', '');
     if (p) return p;
-    const ua = (typeof navigator !== 'undefined'
-      && ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '')).toLowerCase();
+    const ua = /** @type {string} */ (typeof navigator !== 'undefined'
+      && ((/** @type {Navigator & {userAgentData?: {platform?: string}}} */ (navigator).userAgentData && /** @type {Navigator & {userAgentData: {platform?: string}}} */ (navigator).userAgentData.platform) || navigator.platform || '')).toLowerCase();
     return ua.includes('mac') ? 'mac' : 'pc';
   }
 
@@ -138,6 +154,7 @@ export class WHotkey extends WElement {
       .map((step) => step.split('+').map((k) => k.trim()).filter(Boolean));
   }
 
+  /** @param {string} token */
   _label(token) {
     const def = this._def(token);
     if (def) {
@@ -159,12 +176,17 @@ export class WHotkey extends WElement {
 
   // `inline` has no chrome of its own: it borrows the surrounding typography and
   // caps each chip at one line box so wrapped text does not jump.
+  /** @param {'root' | 'key'} part */
   _inlineStyle(part) {
     if (!this.inline) return '';
     if (part === 'root') return ' style="vertical-align:baseline;font-size:inherit;line-height:1"';
     return ' style="height:1lh;min-height:0;padding-block:0;font-size:inherit"';
   }
 
+  /**
+   * @param {'prefix' | 'suffix'} side
+   * @param {string} text
+   */
   _affix(side, text) {
     if (!text) return '';
     return `<span class="w-hotkey-${side}">${this._esc(text)}</span>`;

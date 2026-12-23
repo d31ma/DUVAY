@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { SdkToolTypes } from '../setup/sdk-tool-types.js';
+import { RepositoryTypes } from '../setup/repository-types.js';
 import { SdkTypesProject } from '../setup/sdk-types-project.js';
 
 let project;
@@ -21,9 +21,9 @@ describe('the SDK types', () => {
   });
 });
 
-describe('the SDK tool', () => {
-  test('passes a strict type check', () => {
-    const result = SdkToolTypes.check();
+describe('the SDK tool and the component sources', () => {
+  test('pass a strict type check', () => {
+    const result = RepositoryTypes.check();
 
     expect(result.output).toBe('');
     expect(result.code).toBe(0);

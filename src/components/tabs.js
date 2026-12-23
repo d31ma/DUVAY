@@ -72,6 +72,7 @@ const W_SLIDER_TRANSITIONS = ['shift', 'grow', 'fade'];
 
 const W_TABS_SPACING = ['start', 'end', 'both'];
 
+/** @typedef {HTMLElement & { value: string, active: boolean, disabled: boolean }} WTabElement */
 class WTabs extends WElement {
 
   static attrs = [
@@ -121,7 +122,7 @@ class WTabs extends WElement {
   _mobileQuery() {
     const raw = this._attr('mobile-breakpoint', '');
     if (!raw) return '';
-    const px = raw in W_TABS_BREAKPOINTS ? W_TABS_BREAKPOINTS[raw] : Number(raw);
+    const px = raw in W_TABS_BREAKPOINTS ? W_TABS_BREAKPOINTS[/** @type {keyof typeof W_TABS_BREAKPOINTS} */ (raw)] : Number(raw);
     return Number.isFinite(px) && px > 0 ? `(max-width: ${px - 0.02}px)` : '';
   }
 
@@ -158,6 +159,7 @@ class WTabs extends WElement {
   _bindMobileQuery() {
     const query = this._mobileQuery();
     if (!query || this._wMobileBound === query || typeof matchMedia !== 'function') return;
+    /** @type {string | undefined} */
     this._wMobileBound = query;
     matchMedia(query).addEventListener('change', () => this._rerenderStrip());
   }
@@ -173,6 +175,11 @@ class WTabs extends WElement {
     if (this._resizeObserver) { this._resizeObserver.disconnect(); this._resizeObserver = null; }
   }
 
+  /**
+   * @param {string} name
+   * @param {string | null} oldVal
+   * @param {string | null} newVal
+   */
   attributeChangedCallback(name, oldVal, newVal) {
     // Activating a tab must not rebuild the strip — otherwise the slider can't
     // animate. Reflect value by syncing active state in place.
@@ -217,6 +224,7 @@ class WTabs extends WElement {
     return styles.length ? ` style="${styles.join(';')}"` : '';
   }
 
+  /** @param {unknown} value */
   _length(value) {
     const raw = String(value || '').trim();
     if (!raw) return '';
@@ -226,9 +234,13 @@ class WTabs extends WElement {
   // `items` generates the tab children, so a strip can be driven from data
   // alone; authored <w-tab>s still arrive through the slot alongside them.
   _itemsMarkup() {
-    return this.items.map((item, index) => this._itemMarkup(item, index)).join('');
+    return this.items.map((/** @type {unknown} */ item, /** @type {number} */ index) => this._itemMarkup(item, index)).join('');
   }
 
+  /**
+   * @param {unknown} item
+   * @param {number} index
+   */
   _itemMarkup(item, index) {
     const record = this._itemRecord(item);
     const text = String(record.text ?? record.title ?? '');
@@ -239,12 +251,17 @@ class WTabs extends WElement {
     return `<w-tab${attrs}>${this._esc(text)}</w-tab>`;
   }
 
+  /**
+   * @param {unknown} item
+   * @returns {Record<string, unknown>}
+   */
   _itemRecord(item) {
     if (typeof item === 'string') return { text: item };
     if (Array.isArray(item)) return { text: item[0], value: item[1] };
-    return item || {};
+    return /** @type {Record<string, unknown>} */ (item || {});
   }
 
+  /** @param {string} stripEl */
   _shellTemplate(stripEl) {
     const vert = this._vertical;
     const prevGlyph = this._esc(this.prevIcon || (vert ? '↑' : '‹'));
@@ -284,8 +301,9 @@ class WTabs extends WElement {
 
     // Delegate clicks from child tab buttons / links.
     container.addEventListener('click', (e) => {
-      const btn = e.target.closest('.w-tab');
+      const btn = /** @type {Element} */ (e.target).closest('.w-tab');
       if (!btn) return;
+      /** @type {WTabElement | null} */
       const tabEl = btn.closest('w-tab');
       if (!tabEl || tabEl.disabled) return;
       this._activateTab(tabEl);
@@ -316,10 +334,12 @@ class WTabs extends WElement {
     }
   }
 
+  /** @returns {WTabElement[]} */
   _getTabElements() {
-    return Array.from(this.querySelectorAll('w-tab'));
+    return Array.from(/** @type {NodeListOf<WTabElement>} */ (this.querySelectorAll('w-tab')));
   }
 
+  /** @param {KeyboardEvent} event */
   _onKeydown(event) {
     const move = this._keyMove(event.key);
     if (this.nav || move == null) return;
@@ -327,7 +347,9 @@ class WTabs extends WElement {
     this._moveFocus(move);
   }
 
+  /** @param {string} key */
   _keyMove(key) {
+    /** @type {Record<string, number | 'home' | 'end'>} */
     const moves = this._vertical
       ? { ArrowDown: 1, ArrowUp: -1, Home: 'home', End: 'end' }
       : { ArrowRight: 1, ArrowLeft: -1, Home: 'home', End: 'end' };
@@ -336,6 +358,7 @@ class WTabs extends WElement {
 
   // Single-select strips follow focus (automatic activation); `multiple`
   // strips only move focus, so arrows never change the selection.
+  /** @param {number | 'home' | 'end'} move */
   _moveFocus(move) {
     const tabs = this._getTabElements().filter((t) => !t.disabled);
     if (!tabs.length) return;
@@ -344,6 +367,10 @@ class WTabs extends WElement {
     this._focusTab(nextTab);
   }
 
+  /**
+   * @param {WTabElement[]} tabs
+   * @param {number | 'home' | 'end'} move
+   */
   _targetIndex(tabs, move) {
     if (move === 'home') return 0;
     if (move === 'end') return tabs.length - 1;
@@ -351,20 +378,26 @@ class WTabs extends WElement {
     return (start + move + tabs.length) % tabs.length;
   }
 
+  /** @param {WTabElement[]} tabs */
   _currentIndex(tabs) {
-    const focused = tabs.indexOf(document.activeElement?.closest?.('w-tab'));
+    const focused = tabs.indexOf(/** @type {WTabElement} */ (document.activeElement?.closest?.('w-tab')));
     return focused >= 0 ? focused : tabs.findIndex((t) => t.active);
   }
 
+  /** @param {WTabElement} tab */
   _focusTab(tab) {
     this._focusedTab = tab;
     this._syncRoving();
-    tab.querySelector('.w-tab')?.focus();
+    /** @type {HTMLElement | null} */ (tab.querySelector('.w-tab'))?.focus();
   }
 
   // When focus leaves the strip, the tab stop returns to the active tab.
+  /**
+   * @param {HTMLElement} container
+   * @param {FocusEvent} event
+   */
   _onFocusOut(container, event) {
-    if (container.contains(event.relatedTarget)) return;
+    if (container.contains(/** @type {Node | null} */ (event.relatedTarget))) return;
     this._focusedTab = null;
     this._syncRoving();
   }
@@ -377,12 +410,18 @@ class WTabs extends WElement {
     tabs.forEach((tab) => this._setTabStop(tab, tab === stop));
   }
 
+  /** @param {WTabElement[]} enabled */
   _tabStop(enabled) {
-    if (enabled.includes(this._focusedTab)) return this._focusedTab;
+    if (enabled.includes(/** @type {WTabElement} */ (this._focusedTab))) return this._focusedTab;
     return enabled.find((t) => t.active) || enabled[0];
   }
 
+  /**
+   * @param {WTabElement} tab
+   * @param {boolean} isStop
+   */
   _setTabStop(tab, isStop) {
+    /** @type {HTMLElement | null} */
     const control = tab.querySelector('.w-tab');
     if (control) control.tabIndex = isStop ? 0 : -1;
   }
@@ -393,6 +432,7 @@ class WTabs extends WElement {
     return this.multiple ? wValueList(this.value) : [this.value];
   }
 
+  /** @param {unknown} value */
   _classNames(value) {
     return String(value || '').split(/\s+/).filter(Boolean);
   }
@@ -401,6 +441,7 @@ class WTabs extends WElement {
   // written on a tab directly always wins.
   static tabProps = ['inset', 'spaced', 'direction', 'nav'];
 
+  /** @param {WTabElement} tab */
   _mirrorProps(tab) {
     WTabs.tabProps.forEach((name) => {
       const value = this.getAttribute(name);
@@ -423,6 +464,7 @@ class WTabs extends WElement {
     this._syncRoving();
   }
 
+  /** @param {WTabElement | null} tabEl */
   _activateTab(tabEl) {
     if (!tabEl || tabEl.disabled) return;
     const next = this._nextSelection(tabEl.value);
@@ -430,6 +472,7 @@ class WTabs extends WElement {
     this._setSelection(next);
   }
 
+  /** @param {string} value */
   _nextSelection(value) {
     const selected = this._selectedValues();
     const has = selected.includes(value);
@@ -438,12 +481,18 @@ class WTabs extends WElement {
     return [value];
   }
 
+  /**
+   * @param {string[]} selected
+   * @param {string} value
+   * @param {boolean} has
+   */
   _nextMultiple(selected, value, has) {
     if (!has) return selected.length >= this.max ? null : selected.concat(value);
     if (this.mandatory && selected.length <= 1) return null;
     return selected.filter((item) => item !== value);
   }
 
+  /** @param {string[]} selected */
   _setSelection(selected) {
     const value = this.multiple ? JSON.stringify(selected) : (selected[0] || '');
     if (value === this.value) return;
@@ -451,6 +500,7 @@ class WTabs extends WElement {
     this._emit('change', { value: this.multiple ? selected : value });
   }
 
+  /** @returns {HTMLElement | null} */
   _activeButton() {
     const active = this._getTabElements().find((t) => t.active);
     return active ? active.querySelector('.w-tab') : null;
@@ -458,16 +508,22 @@ class WTabs extends WElement {
 
   // The active tab may restyle the shared indicator, so its slider-* attributes
   // win over the strip's own.
+  /**
+   * @param {WTabElement | null | undefined} active
+   * @param {string} name
+   */
   _sliderSetting(active, name) {
     return (active && active.getAttribute(name)) || this._attr(name, '');
   }
 
+  /** @param {unknown} value */
   _duration(value) {
     const raw = String(value || '').trim();
     if (!raw) return '';
     return /^\d+(\.\d+)?$/.test(raw) ? raw + 'ms' : raw;
   }
 
+  /** @param {HTMLElement} slider */
   _applySliderStyle(slider) {
     const active = this._getTabElements().find((tab) => tab.active);
     const color = this._sliderSetting(active, 'slider-color');
@@ -499,6 +555,7 @@ class WTabs extends WElement {
     }
   }
 
+  /** @param {number} direction */
   _scrollByPage(direction) {
     const strip = this._q('.w-tabs');
     if (!strip) return;
@@ -516,7 +573,9 @@ class WTabs extends WElement {
     if (!this.showArrows) return;
     const strip = this._q('.w-tabs');
     if (!strip) return;
+    /** @type {HTMLButtonElement | null} */
     const prev = this._q('.w-tabs-arrow--prev');
+    /** @type {HTMLButtonElement | null} */
     const next = this._q('.w-tabs-arrow--next');
     const pos = this._vertical ? strip.scrollTop : strip.scrollLeft;
     const max = this._vertical
@@ -529,7 +588,7 @@ class WTabs extends WElement {
   _applyCommonProps() {
     super._applyCommonProps();
     // Map palette-token attribute values to the strip's local custom properties.
-    const setVar = (prop, attr) => {
+    const setVar = (/** @type {string} */ prop, /** @type {string} */ attr) => {
       const v = this.getAttribute(attr);
       if (v) this.style.setProperty(prop, `var(--w-${v})`);
       else this.style.removeProperty(prop);

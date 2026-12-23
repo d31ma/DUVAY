@@ -1,9 +1,11 @@
 /* <w-item-group> — DuVay component module */
 import { wBoolAttr, wNumberAttr, wSetValue, wValue, wValueList } from './utils.js';
+/** @typedef {HTMLElement & { disabled?: boolean, __wItemGroup?: Element, __wKeyboardBound?: Element }} GroupItem */
 export class WItemGroup extends WElement {
   static attrs = ['value', 'multiple', 'mandatory', 'max', 'selected-class', 'active-class', 'disabled'];
 
   // Arrow keys step by one; Home/End jump to an edge. Any other key is ignored.
+  /** @type {Record<string, number | 'home' | 'end'>} */
   static navKeys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 'home', End: 'end' };
 
   set value(v) { wSetValue(this, v); }
@@ -32,7 +34,7 @@ export class WItemGroup extends WElement {
           Array.from(this.children).forEach((child) => {
             // Subclasses may wrap the group (w-slide-group adds a shell with
             // arrows), so skip ancestors of the group as well as its contents.
-            if (child !== group && !group.contains(child) && !child.contains(group)) {
+            if (child !== group && !/** @type {Element} */ (group).contains(child) && !child.contains(group)) {
               slot.appendChild(child);
             }
           });
@@ -65,17 +67,19 @@ export class WItemGroup extends WElement {
     this._bindKeyboardNavigation();
   }
 
+  /** @returns {GroupItem[]} */
   _items() {
     const group = this._q('.w-item-group, .w-slide-group') || this;
     const slot = group.querySelector(':scope > slot');
     const children = slot ? Array.from(slot.children) : Array.from(group.children);
-    return children.filter((item) => item.nodeType === Node.ELEMENT_NODE);
+    return /** @type {GroupItem[]} */ (children.filter((item) => item.nodeType === Node.ELEMENT_NODE));
   }
 
   _enabledItems() {
     return this._items().filter((item) => !this._isItemDisabled(item));
   }
 
+  /** @param {GroupItem} item */
   _isItemDisabled(item) {
     if (this.disabled) return true;
     return item.hasAttribute('disabled')
@@ -83,6 +87,7 @@ export class WItemGroup extends WElement {
       || item.disabled === true;
   }
 
+  /** @param {Element} item @param {number} index */
   _itemValue(item, index) {
     return item.getAttribute('value') || item.getAttribute('data-value') || String(index);
   }
@@ -91,6 +96,7 @@ export class WItemGroup extends WElement {
     return wValueList(this.value);
   }
 
+  /** @param {GroupItem} item */
   _toggleItem(item) {
     if (this._isItemDisabled(item)) return;
 
@@ -115,6 +121,7 @@ export class WItemGroup extends WElement {
     this._setSelected(selected);
   }
 
+  /** @param {string[]} selected */
   _setSelected(selected) {
     const value = this.multiple ? JSON.stringify(selected) : (selected[0] || '');
     if (value === this.value) return;
@@ -188,12 +195,13 @@ export class WItemGroup extends WElement {
   }
 
   _bindKeyboardNavigation() {
-    const group = this._q('.w-item-group, .w-slide-group') || this;
+    const group = /** @type {GroupItem} */ (this._q('.w-item-group, .w-slide-group') || this);
     if (group.__wKeyboardBound === this) return;
     group.__wKeyboardBound = this;
     group.addEventListener('keydown', (event) => this._onGroupKeydown(event));
   }
 
+  /** @param {KeyboardEvent} event */
   _onGroupKeydown(event) {
     const group = this._q('.w-item-group, .w-slide-group') || this;
     if (group.classList.contains('w-slide-group')) return;
@@ -210,6 +218,7 @@ export class WItemGroup extends WElement {
 
   // The item a navigation key moves focus to: an edge for Home/End, otherwise
   // one step from the focused item (or the first item when focus is outside).
+  /** @param {GroupItem[]} items @param {number | 'home' | 'end'} move */
   _navTarget(items, move) {
     if (move === 'home') return items[0];
     if (move === 'end') return items[items.length - 1];
@@ -219,9 +228,10 @@ export class WItemGroup extends WElement {
     return items[index];
   }
 
+  /** @param {GroupItem} item */
   _focusItem(item) {
     if (!item) return;
-    const focusTarget = item.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') || item;
+    const focusTarget = /** @type {HTMLElement} */ (item.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') || item);
     focusTarget.focus({ preventScroll: true });
   }
 

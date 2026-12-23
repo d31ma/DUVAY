@@ -24,6 +24,7 @@
 import { wSelectionSurface } from './checkbox.js';
 import { wSetValue } from './utils.js';
 
+/** @typedef {Element & { __wRadioGroup?: Element, __wRadioGroupDisabled?: boolean, __wGroupProps?: Record<string, string | null> }} RadioChild */
 export class WRadioGroup extends wSelectionSurface(WElement) {
   static attrs = ['name', 'value', 'label', 'disabled', 'inline'];
 
@@ -75,13 +76,14 @@ export class WRadioGroup extends wSelectionSurface(WElement) {
   }
 
   _events() {
-    this.querySelectorAll('w-radio').forEach((radio) => this._syncRadio(radio));
+    /** @type {NodeListOf<RadioChild>} */ (this.querySelectorAll('w-radio')).forEach((radio) => this._syncRadio(radio));
     this._bindSubmit();
     if (this.__wGroupBound) return;
     this.__wGroupBound = true;
     this.addEventListener('focusout', () => { this._blurred = true; this._refreshDetails(); });
   }
 
+  /** @param {RadioChild} radio */
   _syncRadio(radio) {
     if (!radio.getAttribute('name')) radio.setAttribute('name', this.name);
     this._applyDisabled(radio);
@@ -89,9 +91,10 @@ export class WRadioGroup extends wSelectionSurface(WElement) {
     radio.toggleAttribute('checked', this._radioValue(radio) === this.value);
     if (radio.__wRadioGroup === this) return;
     radio.__wRadioGroup = this;
-    radio.addEventListener('change', (event) => this._onRadioChange(event));
+    radio.addEventListener('change', /** @param {Event} event */ (event) => this._onRadioChange(event));
   }
 
+  /** @param {RadioChild} radio */
   _applyDisabled(radio) {
     if (this.disabled) {
       radio.setAttribute('disabled', '');
@@ -102,6 +105,7 @@ export class WRadioGroup extends wSelectionSurface(WElement) {
     }
   }
 
+  /** @param {RadioChild} radio */
   _applyChildProps(radio) {
     const applied = radio.__wGroupProps || (radio.__wGroupProps = {});
     WRadioGroup.childProps.forEach((name) => this._applyChildProp(radio, applied, name));
@@ -109,6 +113,11 @@ export class WRadioGroup extends wSelectionSurface(WElement) {
 
   // An attribute the author put on the child always wins; anything the group
   // owns is kept in step, including removal.
+  /**
+   * @param {Element} radio
+   * @param {Record<string, string | null>} applied
+   * @param {string} name
+   */
   _applyChildProp(radio, applied, name) {
     const value = this.getAttribute(name);
     if (radio.hasAttribute(name) && applied[name] === undefined) return;
@@ -118,17 +127,19 @@ export class WRadioGroup extends wSelectionSurface(WElement) {
     else radio.setAttribute(name, value);
   }
 
+  /** @param {Element} radio */
   _radioValue(radio) {
     return radio.getAttribute('value') || radio.textContent.trim();
   }
 
+  /** @param {Event} event */
   _onRadioChange(event) {
     event.stopPropagation();
-    if (!event.detail?.checked) return;
-    const next = event.detail.value;
+    if (!/** @type {CustomEvent<{ checked?: boolean, value: string }>} */ (event).detail?.checked) return;
+    const next = /** @type {CustomEvent<{ checked?: boolean, value: string }>} */ (event).detail.value;
     this._touched = true;
     this._silentSet('value', next);
-    this.querySelectorAll('w-radio').forEach((item) => {
+    this.querySelectorAll('w-radio').forEach(/** @param {Element} item */ (item) => {
       item.toggleAttribute('checked', this._radioValue(item) === next);
     });
     this._refreshDetails();

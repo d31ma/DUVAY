@@ -36,6 +36,7 @@ export class WVirtualScroll extends WElement {
   get items() { return this.itemList; }
   set items(value) { this._setData('items', value); }
 
+  /** @returns {unknown[]} */
   get itemList() {
     const raw = this._dataAttr('items', '');
     if (Array.isArray(raw)) return raw;
@@ -59,7 +60,9 @@ export class WVirtualScroll extends WElement {
   _numHeight() { return parseFloat(this.height) || 240; }
 
   _template() {
+    /** @type {unknown[]} */
     this._items = this.itemList;
+    /** @type {string[] | null} */
     this._keys = null;
     if (!this._items.length) {
       // tabindex so a keyboard-only user can scroll the region; without it the
@@ -85,7 +88,8 @@ export class WVirtualScroll extends WElement {
     const scroller = this._scroller();
     if (!scroller) return;
     // A renderless scroller outlives the render, so it is only bound once.
-    if (this._boundScroller !== scroller) {
+    if (/** @type {{ _boundScroller?: Element }} */ (this)._boundScroller !== scroller) {
+      /** @type {Element} */
       this._boundScroller = scroller;
       scroller.addEventListener('scroll', () => this._renderWindow(), { passive: true });
     }
@@ -95,9 +99,10 @@ export class WVirtualScroll extends WElement {
   /* ── Size / offset model ──────────────────────────────────────────────── */
   _initSizes() {
     const len = this._items.length;
-    if (this._sizes && this._sizes.length === len
+    if (/** @type {{ _sizes?: number[] }} */ (this)._sizes && /** @type {{ _sizes: number[] }} */ (this)._sizes.length === len
       && this._sizesKey === this.itemHeight && this._sizesDyn === this.dynamic) return;
     const base = this.dynamic ? this._estimate : this.itemHeight;
+    /** @type {number[]} */
     this._sizes = new Array(len).fill(base);
     this._sizesKey = this.itemHeight;
     this._sizesDyn = this.dynamic;
@@ -109,10 +114,12 @@ export class WVirtualScroll extends WElement {
     const offsets = new Array(len + 1);
     offsets[0] = 0;
     for (let i = 0; i < len; i++) offsets[i + 1] = offsets[i] + this._sizes[i];
+    /** @type {number[]} */
     this._offsets = offsets;
   }
 
   /* Index of the item containing offset `y` (binary search over offsets). */
+  /** @param {number} y */
   _indexAt(y) {
     const offsets = this._offsets;
     const last = offsets.length - 1;
@@ -150,6 +157,10 @@ export class WVirtualScroll extends WElement {
   }
 
   // With `item-key`, a window holding exactly the same items keeps its nodes.
+  /**
+   * @param {number} start
+   * @param {number} end
+   */
   _keysChanged(start, end) {
     if (!this.itemKey) return true;
     const keys = [];
@@ -159,12 +170,17 @@ export class WVirtualScroll extends WElement {
     return !same;
   }
 
+  /** @param {number} index */
   _key(index) {
     const item = this._items[index];
     if (!this.itemKey || item == null || typeof item !== 'object') return String(index);
     return String(wRecordValue(item, this.itemKey, index));
   }
 
+  /**
+   * @param {number} start
+   * @param {number} end
+   */
   _rows(start, end) {
     let html = '';
     for (let i = start; i < end; i++) {
@@ -176,9 +192,13 @@ export class WVirtualScroll extends WElement {
   }
 
   /* Measure real heights of the rendered window and reconcile offsets. */
+  /**
+   * @param {HTMLElement} container
+   * @param {number} start
+   */
   _measure(container, start) {
     let changed = false;
-    container.querySelectorAll('.w-virtual-scroll-item').forEach((el) => {
+    /** @type {NodeListOf<HTMLElement>} */ (container.querySelectorAll('.w-virtual-scroll-item')).forEach((el) => {
       const i = Number(el.dataset.index);
       const h = el.offsetHeight;
       if (h && this._sizes[i] !== h) { this._sizes[i] = h; changed = true; }
@@ -191,6 +211,7 @@ export class WVirtualScroll extends WElement {
     container.style.paddingBottom = (this._offsets[len] - this._offsets[end]) + 'px';
   }
 
+  /** @param {unknown} item */
   _display(item) {
     if (item == null) return '';
     if (typeof item === 'object') return String(wRecordValue(item, this.itemTitleKey));
@@ -198,6 +219,7 @@ export class WVirtualScroll extends WElement {
   }
 
   /* ── Public API ───────────────────────────────────────────────────────── */
+  /** @param {number} index */
   scrollToIndex(index) {
     const scroller = this._q('[data-virtual-scroll]');
     if (!scroller || !this._offsets) return;
@@ -209,13 +231,14 @@ export class WVirtualScroll extends WElement {
   calculateVisibleItems() { this._renderWindow(); }
 
   /* Parse a JSON array, tolerating single-quoted keys/strings (HTML-safe attrs). */
+  /** @param {unknown} text */
   _parseStructured(text) {
     text = String(text || '').trim();
-    if (!text.startsWith('[')) return null;
-    try { return JSON.parse(text); } catch (_) { /* fall through */ }
-    if (!text.includes("'")) return null;
+    if (!/** @type {string} */ (text).startsWith('[')) return null;
+    try { return JSON.parse(/** @type {string} */ (text)); } catch (_) { /* fall through */ }
+    if (!/** @type {string} */ (text).includes("'")) return null;
     try {
-      const normalized = text.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (_, value) => JSON.stringify(value.replace(/\\'/g, "'")));
+      const normalized = /** @type {string} */ (text).replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (/** @type {string} */ _, /** @type {string} */ value) => JSON.stringify(value.replace(/\\'/g, "'")));
       return JSON.parse(normalized);
     } catch (_) {
       return null;

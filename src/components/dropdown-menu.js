@@ -91,6 +91,7 @@ export class WDropdownMenu extends WElement {
     this._addGlobalListeners();
   }
 
+  /** @param {boolean} open */
   _setOpen(open) {
     if (this.disabled || open === this.open) return;
     this._silentSet('open', open ? '' : null);
@@ -100,6 +101,7 @@ export class WDropdownMenu extends WElement {
     if (!open) this._emit('close', { open });
   }
 
+  /** @param {KeyboardEvent} event */
   _onContentKeydown(event) {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -123,6 +125,7 @@ export class WDropdownMenu extends WElement {
     this._focusItem(direction);
   }
 
+  /** @param {KeyboardEvent} event */
   _leaveOnTab(event) {
     this._setOpen(false);
     this._q('.w-dropdown-menu-trigger')?.focus();
@@ -133,34 +136,38 @@ export class WDropdownMenu extends WElement {
     return this._q('.w-dropdown-menu-trigger');
   }
 
+  /** @param {string} direction */
   _focusItem(direction) {
     const items = this._items();
     if (!items.length) return;
     const active = document.activeElement;
-    let index = items.indexOf(active);
+    let index = items.indexOf(/** @type {HTMLElement} */ (active));
     if (direction === 'first') index = 0;
     else if (direction === 'last') index = items.length - 1;
     else index = index < 0 ? 0 : (index + (direction === 'next' ? 1 : -1) + items.length) % items.length;
     items[index]?.focus();
   }
 
+  /** @returns {HTMLElement[]} */
   _items() {
     const content = this._q('.w-dropdown-menu-content');
     if (!content) return [];
-    return Array.from(content.querySelectorAll('button, a, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')).filter((item) => {
+    return /** @type {HTMLElement[]} */ (Array.from(content.querySelectorAll('button, a, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')).filter((item) => {
       if (!(item instanceof HTMLElement)) return false;
       if (item.hasAttribute('disabled') || item.getAttribute('aria-disabled') === 'true') return false;
       return item.offsetParent !== null || item.getClientRects().length > 0;
-    });
+    }));
   }
 
   _addGlobalListeners() {
     this._removeGlobalListeners();
+    /** @type {((event: PointerEvent) => void) | null | undefined} */
     this.__wDocumentPointerdown = (event) => {
       if (!this.open || this.persistent) return;
-      if (this.contains(event.target)) return;
+      if (this.contains(/** @type {Node | null} */ (event.target))) return;
       this._setOpen(false);
     };
+    /** @type {((event: KeyboardEvent) => void) | null | undefined} */
     this.__wDocumentKeydown = (event) => {
       if (event.key === 'Escape' && this.open && !this.persistent) this._setOpen(false);
     };
@@ -175,6 +182,10 @@ export class WDropdownMenu extends WElement {
     this.__wDocumentKeydown = null;
   }
 
+  /**
+   * @param {boolean} open
+   * @param {number} delay
+   */
   _scheduleOpen(open, delay) {
     this._clearTimers();
     if (!delay) {
@@ -189,6 +200,10 @@ export class WDropdownMenu extends WElement {
     this.__wTimer = null;
   }
 
+  /**
+   * @param {string} name
+   * @param {number} fallback
+   */
   _numberAttr(name, fallback) {
     const value = Number(this._attr(name, fallback));
     return Number.isFinite(value) ? Math.max(0, value) : fallback;

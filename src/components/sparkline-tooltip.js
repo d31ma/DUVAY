@@ -50,6 +50,7 @@ export class WSparklineTooltip extends WElement {
   get contentClass() { return this._attr('content-class', ''); }
 
   _locationClass() {
+    /** @type {Record<string, string>} */
     const aliases = { start: 'left', end: 'right' };
     const location = aliases[this.location] || this.location;
     return ['top', 'bottom', 'left', 'right'].includes(location) ? location : 'top';

@@ -32,21 +32,31 @@
  */
 import WIcons from '../icons.js';
 import { wClamp, wSetValue, wValueList } from './utils.js';
+/** @typedef {ReturnType<WColorPicker['_state']>} WColorState */
+/** @typedef {(next: WColorHsv, emit?: boolean) => void} WColorCommit */
+/** @typedef {{ h: number, s: number, v: number, a?: number }} WColorHsv */
+/** @typedef {{ r: number, g: number, b: number, a?: number }} WColorRgb */
 const HEX_RE = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 const EYE_DROPPER_SVG = '<svg class="w-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.35 4.65a2.2 2.2 0 0 0-3.11 0l-2.2 2.2-1.06-1.06-1.41 1.41 1.06 1.06-6.36 6.36V18h3.38l6.36-6.36 1.06 1.06 1.41-1.41-1.06-1.06 2.2-2.2a2.2 2.2 0 0 0 0-3.11ZM8.83 16H7.29v-1.54l6.36-6.36 1.54 1.54Z"/></svg>';
 
+/** @param {unknown} value */
 function clamp01(value) {
   return wClamp(Number(value), 0, 1);
 }
 
 /* Bare numbers become pixels; anything with a unit passes straight through. */
+/** @param {unknown} value */
 function toLength(value) {
   const text = String(value ?? '').trim();
   if (!text) return '';
   return /^-?\d*\.?\d+$/.test(text) ? `${text}px` : text;
 }
 
+/**
+ * @param {unknown} value
+ * @param {string} [fallback]
+ */
 function normalizeHex(value, fallback = '#6750a4') {
   const text = String(value || '').trim();
   const match = text.match(HEX_RE);
@@ -56,6 +66,7 @@ function normalizeHex(value, fallback = '#6750a4') {
   return `#${hex}`;
 }
 
+/** @param {unknown} value */
 function hexToRgba(value) {
   const hex = normalizeHex(value).slice(1);
   const rgb = hex.slice(0, 6);
@@ -71,6 +82,7 @@ function hexToRgba(value) {
 /* Resolve any CSS colour string through the canvas. Returns null when the
    string is not a colour at all — two different sentinels must both be
    overwritten for the assignment to count as parsed. */
+/** @param {string} text */
 function cssToRgba(text) {
   try {
     const ctx = document.createElement('canvas').getContext('2d');
@@ -91,21 +103,31 @@ function cssToRgba(text) {
 }
 
 /* Hex first (the canonical form), then any CSS colour, then the current value. */
+/**
+ * @param {unknown} text
+ * @param {string} fallbackHex
+ */
 function parseColor(text, fallbackHex) {
   const raw = String(text || '').trim();
   if (HEX_RE.test(raw)) return hexToRgba(normalizeHex(raw, fallbackHex));
   return cssToRgba(raw) || hexToRgba(fallbackHex);
 }
 
+/** @param {number} value */
 function toHexPart(value) {
   return Math.round(wClamp(value, 0, 255)).toString(16).padStart(2, '0');
 }
 
+/**
+ * @param {WColorRgb} color
+ * @param {boolean} [includeAlpha]
+ */
 function rgbaToHex({ r, g, b, a = 1 }, includeAlpha = false) {
   const hex = `#${toHexPart(r)}${toHexPart(g)}${toHexPart(b)}`;
   return includeAlpha && a < 1 ? `${hex}${toHexPart(a * 255)}` : hex;
 }
 
+/** @param {WColorRgb} color */
 function rgbToHsv({ r, g, b }) {
   const rr = r / 255;
   const gg = g / 255;
@@ -124,6 +146,7 @@ function rgbToHsv({ r, g, b }) {
 }
 
 /* HSV → HSL, rounded to the integers the CSS notation uses. */
+/** @param {WColorHsv} color */
 function hsvToHsl({ h, s, v }) {
   const l = v * (1 - s / 2);
   const edge = l === 0 || l === 1;
@@ -131,6 +154,7 @@ function hsvToHsl({ h, s, v }) {
   return [Math.round(h), Math.round(sl * 100), Math.round(l * 100)];
 }
 
+/** @param {WColorHsv} color */
 function hsvToRgb({ h, s, v }) {
   const hue = ((Number(h) % 360) + 360) % 360;
   const chroma = v * s;
@@ -185,7 +209,7 @@ export class WColorPicker extends WElement {
     return hexToRgba(this.value).a;
   }
 
-  _swatches() { return wValueList(this.getAttribute('swatches')).map((color) => normalizeHex(color, '')).filter(Boolean); }
+  _swatches() { return wValueList(this.getAttribute('swatches')).map((/** @type {string} */ color) => normalizeHex(color, '')).filter(Boolean); }
   get _showSwatches() { return this.hasAttribute('show-swatches') || this._swatches().length > 0; }
 
   _dis() { return this.disabled ? ' disabled' : ''; }
@@ -207,6 +231,10 @@ export class WColorPicker extends WElement {
   }
 
   /* The canonical value stays hex; `mode` only changes how it is written out. */
+  /**
+   * @param {WColorState} state
+   * @param {string} mode
+   */
   _formatValue(state, mode) {
     const rgb = [Math.round(state.rgb.r), Math.round(state.rgb.g), Math.round(state.rgb.b)];
     const a = Number(state.a.toFixed(3));
@@ -218,9 +246,10 @@ export class WColorPicker extends WElement {
       hsla: `hsla(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%, ${a})`,
       hexa: state.hex,
       hex: state.solidHex,
-    }[mode] || state.hex;
+    }[/** @type {'rgb' | 'rgba' | 'hsl' | 'hsla' | 'hexa' | 'hex'} */ (mode)] || state.hex;
   }
 
+  /** @param {WColorState} state */
   _rootStyle(state) {
     return [
       `--w-color-picker-hue:${Math.round(state.h)}`,
@@ -233,6 +262,10 @@ export class WColorPicker extends WElement {
     ].filter(Boolean).join(';');
   }
 
+  /**
+   * @param {string} prop
+   * @param {string} attr
+   */
   _lengthVar(prop, attr) {
     const length = toLength(this._attr(attr, ''));
     return length ? `${prop}:${length}` : '';
@@ -266,6 +299,7 @@ export class WColorPicker extends WElement {
     return this.divided ? '<hr class="w-color-picker-divider">' : '';
   }
 
+  /** @param {WColorState} state */
   _previewRowHtml(state) {
     return `<div class="w-color-picker-preview-row">
         <span class="w-color-preview" style="background:${this._esc(state.alphaCss)}"></span>
@@ -274,6 +308,7 @@ export class WColorPicker extends WElement {
       </div>`;
   }
 
+  /** @param {WColorState} state */
   _editHtml(state) {
     if (this.hideInputs) return '';
     const caption = this.hideInputLabels
@@ -296,17 +331,19 @@ export class WColorPicker extends WElement {
   }
 
   _eyeDropperHtml() {
-    if (this.hideEyeDropper || typeof window === 'undefined' || typeof window.EyeDropper !== 'function') return '';
+    if (this.hideEyeDropper || typeof window === 'undefined' || typeof /** @type {Window & { EyeDropper?: unknown }} */ (window).EyeDropper !== 'function') return '';
     const name = this._attr('eye-dropper-icon', '');
     const icon = name ? WIcons.resolve(name, { iconClass: 'w-icon' }) : EYE_DROPPER_SVG;
     return `<button type="button" class="w-color-picker-eye-dropper" aria-label="Pick a color from the screen"${this._dis()} data-eye-dropper>${icon}</button>`;
   }
 
+  /** @param {WColorState} state */
   _valueCodeHtml(state) {
     if (!this.hideCanvas) return '';
     return `<code class="w-color-picker-value">${this._esc(this._formatValue(state, this.mode))}</code>`;
   }
 
+  /** @param {WColorState} state */
   _canvasHtml(state) {
     if (this.hideCanvas) return '';
     return `<div class="w-color-picker-canvas" role="slider" tabindex="${this._tabindex()}" aria-label="Saturation and brightness" aria-valuetext="${Math.round(state.s * 100)}% saturation, ${Math.round(state.v * 100)}% brightness" data-color-canvas>
@@ -314,6 +351,7 @@ export class WColorPicker extends WElement {
       </div>`;
   }
 
+  /** @param {WColorState} state */
   _slidersHtml(state) {
     if (this.hideCanvas || this.hideSliders) return '';
     const hue = `<div class="w-color-picker-slider w-color-picker-hue" role="slider" tabindex="${this._tabindex()}" aria-label="Hue" aria-valuemin="0" aria-valuemax="360" aria-valuenow="${Math.round(state.h)}" data-color-hue>
@@ -325,6 +363,7 @@ export class WColorPicker extends WElement {
       </div>`;
   }
 
+  /** @param {WColorState} state */
   _swatchesHtml(state) {
     const swatches = this._swatches();
     if (!this._showSwatches || !swatches.length) return '';
@@ -332,6 +371,10 @@ export class WColorPicker extends WElement {
     return `<div class="w-color-picker-swatches" role="group" aria-label="Color swatches">${buttons}</div>`;
   }
 
+  /**
+   * @param {string} color
+   * @param {string} current
+   */
   _swatchHtml(color, current) {
     const cls = this._cls({ selected: color.toLowerCase() === current.toLowerCase() });
     return `<button type="button" class="w-color-swatch${cls}" style="--w-color:${this._esc(color)}" data-color="${this._esc(color)}" aria-label="${this._esc(color)}"${this._dis()}></button>`;
@@ -339,6 +382,7 @@ export class WColorPicker extends WElement {
 
   _events() {
     const state = () => this._state();
+    /** @type {WColorCommit} */
     const commit = (next, emit = true) => {
       const alpha = next.a ?? state().a;
       const rgb = hsvToRgb(next);
@@ -356,12 +400,16 @@ export class WColorPicker extends WElement {
     this._bindSwatches(commit);
   }
 
+  /**
+   * @param {HTMLElement} target
+   * @param {(event: PointerEvent) => void} handler
+   */
   _trackPointer(target, handler) {
     target.addEventListener('pointerdown', (event) => {
       if (this.disabled) return;
       event.preventDefault();
       target.setPointerCapture?.(event.pointerId);
-      const move = (nextEvent) => handler(nextEvent);
+      const move = (/** @type {PointerEvent} */ nextEvent) => handler(nextEvent);
       const up = () => {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
@@ -372,6 +420,10 @@ export class WColorPicker extends WElement {
     });
   }
 
+  /**
+   * @param {() => WColorState} state
+   * @param {WColorCommit} commit
+   */
   _bindCanvas(state, commit) {
     const canvas = this._q('[data-color-canvas]');
     if (!canvas) return;
@@ -384,11 +436,22 @@ export class WColorPicker extends WElement {
     canvas.addEventListener('keydown', (event) => this._onCanvasKey(event, commit));
   }
 
+  /**
+   * @param {() => WColorState} state
+   * @param {WColorCommit} commit
+   */
   _bindSliders(state, commit) {
     this._bindSlider('[data-color-hue]', 'h', 360, state, commit);
     this._bindSlider('[data-color-alpha]', 'a', 1, state, commit);
   }
 
+  /**
+   * @param {string} selector
+   * @param {'h' | 'a'} key
+   * @param {number} scale
+   * @param {() => WColorState} state
+   * @param {WColorCommit} commit
+   */
   _bindSlider(selector, key, scale, state, commit) {
     const track = this._q(selector);
     if (!track) return;
@@ -399,17 +462,18 @@ export class WColorPicker extends WElement {
     track.addEventListener('keydown', (event) => this._onLinearKey(event, key, scale, commit));
   }
 
+  /** @param {WColorCommit} commit */
   _bindEdit(commit) {
     this._q('.w-color-picker-input')?.addEventListener('change', (event) => {
       event.stopPropagation();
       if (this.disabled) return;
-      const rgba = parseColor(event.target.value, this.value);
+      const rgba = parseColor(/** @type {HTMLInputElement} */ (event.target).value, this.value);
       commit({ ...rgbToHsv(rgba), a: rgba.a });
     });
 
     this._q('[data-color-mode]')?.addEventListener('change', (event) => {
       event.stopPropagation();
-      const mode = event.target.value;
+      const mode = /** @type {HTMLSelectElement} */ (event.target).value;
       this.setAttribute('mode', mode);
       this._emit('update:mode', { mode });
     });
@@ -417,10 +481,11 @@ export class WColorPicker extends WElement {
     this._q('[data-eye-dropper]')?.addEventListener('click', () => this._pickFromScreen(commit));
   }
 
+  /** @param {WColorCommit} commit */
   async _pickFromScreen(commit) {
     if (this.disabled) return;
     try {
-      const result = await new window.EyeDropper().open();
+      const result = await new /** @type {Window & typeof globalThis & { EyeDropper: new () => { open(): Promise<{ sRGBHex: string }> } }} */ (window).EyeDropper().open();
       const rgba = hexToRgba(normalizeHex(result?.sRGBHex, this.value));
       commit({ ...rgbToHsv(rgba), a: this.alpha });
     } catch (_) {
@@ -428,6 +493,7 @@ export class WColorPicker extends WElement {
     }
   }
 
+  /** @param {WColorCommit} commit */
   _bindSwatches(commit) {
     this._qAll('.w-color-swatch').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -438,6 +504,10 @@ export class WColorPicker extends WElement {
     });
   }
 
+  /**
+   * @param {KeyboardEvent} event
+   * @param {WColorCommit} commit
+   */
   _onCanvasKey(event, commit) {
     const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
     if (!keys.includes(event.key)) return;
@@ -451,6 +521,12 @@ export class WColorPicker extends WElement {
     commit(state);
   }
 
+  /**
+   * @param {KeyboardEvent} event
+   * @param {'h' | 'a'} key
+   * @param {number} scale
+   * @param {WColorCommit} commit
+   */
   _onLinearKey(event, key, scale, commit) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();

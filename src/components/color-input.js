@@ -144,11 +144,13 @@ export class WColorInput extends WElement {
     return `<div class="w-color-input-title">${this._esc(title)}</div>`;
   }
 
+  /** @param {string} id */
   _labelHtml(id) {
     if (!this.label || this._bool('single-line')) return '';
     return `<label class="w-label" for="${id}">${this._esc(this.label)}</label>`;
   }
 
+  /** @param {string} hex @param {string} id */
   _rowHtml(hex, id) {
     return `<div class="w-color-input-row">
         ${this._slotHtml('prepend', hex)}
@@ -166,7 +168,7 @@ export class WColorInput extends WElement {
 
   /* One of the four adornment positions: its icon, plus the pip when the pip
      lives there. Rendered only when non-empty so no stray flex gap appears. */
-  _slotHtml(side, hex) {
+  _slotHtml(/** @type {string} */ side, /** @type {string} */ hex) {
     const icon = this._iconHtml(`${side}-icon`);
     const pip = this._pipFor(side, hex);
     if (!icon && !pip) return '';
@@ -174,6 +176,7 @@ export class WColorInput extends WElement {
     return `<span class="w-color-input-${side}">${content}</span>`;
   }
 
+  /** @param {string} attr */
   _iconHtml(attr) {
     const name = this._attr(attr, '');
     if (!name) return '';
@@ -185,10 +188,12 @@ export class WColorInput extends WElement {
     return PIP_LOCATIONS.includes(value) ? value : 'prepend-inner';
   }
 
+  /** @param {string} location @param {string} hex */
   _pipFor(location, hex) {
     return this._pipLocation() === location ? this._pipHtml(hex) : '';
   }
 
+  /** @param {string} hex */
   _pipHtml(hex) {
     if (this._bool('hide-pip')) return '';
     const variant = this._attr('pip-variant', '');
@@ -202,12 +207,14 @@ export class WColorInput extends WElement {
       + `</span>`;
   }
 
+  /** @param {string} kind */
   _affixHtml(kind) {
     const text = this._attr(kind, '');
     if (!text) return '';
     return `<span class="w-color-input-affix w-color-input-${kind}">${this._esc(text)}</span>`;
   }
 
+  /** @param {string} id */
   _textInputHtml(id) {
     return `<input${this._attrs({
       id,
@@ -249,11 +256,13 @@ export class WColorInput extends WElement {
     return `<button type="button" class="w-color-input-clear" aria-label="Clear" data-clear>${icon}</button>`;
   }
 
+  /** @param {string} hex */
   _swatchesHtml(hex) {
     if (!this._showSwatches || !this._swatches().length) return '';
     return `<span class="w-color-input-swatches" role="group" aria-label="Color swatches">${this._swatchButtons(hex, this._dis())}</span>`;
   }
 
+  /** @param {string} hex @param {string} dis */
   _swatchButtons(hex, dis) {
     return this._swatches().map((c) => `<button type="button" class="w-color-swatch${c.toLowerCase() === hex.toLowerCase() ? ' selected' : ''}" style="--w-color:${this._esc(c)}" data-color="${this._esc(c)}" aria-label="${this._esc(c)}"${dis}></button>`).join('');
   }
@@ -293,8 +302,9 @@ export class WColorInput extends WElement {
     return messages.length ? this._messageSpan(messages, 'info') : '';
   }
 
+  /** @param {string[]} list @param {string} kind */
   _messageSpan(list, kind) {
-    const text = list.map((item) => this._esc(item)).join('<br>');
+    const text = list.map((/** @type {string} */ item) => this._esc(item)).join('<br>');
     return `<span class="w-color-input-messages w-color-input-messages--${kind}">${text}</span>`;
   }
 
@@ -327,7 +337,7 @@ export class WColorInput extends WElement {
   }
 
   _displayValue() {
-    const input = this._q('.w-input');
+    /** @type {HTMLInputElement | null} */ const input = this._q('.w-input');
     return input ? input.value : this._format(this.value);
   }
 
@@ -352,13 +362,15 @@ export class WColorInput extends WElement {
     return this._attr('validate-on', 'input').split(' ').filter(Boolean);
   }
 
+  /** @param {HTMLInputElement | null} text */
   _bindValidation(text) {
     const triggers = this._validateOn();
     if (triggers.includes('eager')) this._markValidated();
     const targets = { input: text, 'invalid-input': text, blur: text, submit: this.closest('form') };
-    VALIDATION_TRIGGERS.forEach((name) => this._bindValidationTrigger(name, targets[name], triggers));
+    VALIDATION_TRIGGERS.forEach((name) => this._bindValidationTrigger(name, targets[/** @type {keyof typeof targets} */ (name)], triggers));
   }
 
+  /** @param {string} name @param {EventTarget | null} target @param {string[]} triggers */
   _bindValidationTrigger(name, target, triggers) {
     if (!target || !triggers.includes(name)) return;
     const domEvent = name === 'invalid-input' ? 'input' : name;
@@ -380,7 +392,7 @@ export class WColorInput extends WElement {
   }
 
   _pickerAttrMap() {
-    const map = {
+    /** @type {Record<string, unknown>} */ const map = {
       value: this.value,
       mode: this._attr('mode', ''),
       title: this._attr('title', ''),
@@ -414,9 +426,9 @@ export class WColorInput extends WElement {
   /* ── Events ───────────────────────────────────────────────────────────── */
 
   _events() {
-    const color = this._q('input[type="color"]');
-    const text = this._q('.w-input');
-    const sync = (hex) => this._commit(hex, color, text);
+    /** @type {HTMLInputElement | null} */ const color = this._q('input[type="color"]');
+    /** @type {HTMLInputElement | null} */ const text = this._q('.w-input');
+    const sync = (/** @type {string | null | undefined} */ hex) => this._commit(hex, color, text);
 
     color?.addEventListener('input', (event) => {
       event.stopPropagation();
@@ -437,6 +449,11 @@ export class WColorInput extends WElement {
     this._bindPicker(sync);
   }
 
+  /**
+   * @param {string | null | undefined} hex
+   * @param {HTMLInputElement | null} color
+   * @param {HTMLInputElement | null} text
+   */
   _commit(hex, color, text) {
     if (!hex) return;
     if (color) color.value = hex;
@@ -449,6 +466,7 @@ export class WColorInput extends WElement {
     this._emit('change', { value: this._format(hex) });
   }
 
+  /** @param {HTMLInputElement | null} text */
   _clear(text) {
     if (this.disabled) return;
     if (text) text.value = '';
@@ -459,17 +477,20 @@ export class WColorInput extends WElement {
     this._emit('clear', { value: '' });
   }
 
+  /** @param {string} hex */
   _syncPip(hex) {
     const pip = this._q('.w-color-input-pip');
     if (pip) pip.style.setProperty('--w-color', hex);
   }
 
+  /** @param {string} hex */
   _syncSwatches(hex) {
     this._qAll('.w-color-swatch').forEach((btn) => {
-      btn.classList.toggle('selected', btn.getAttribute('data-color').toLowerCase() === hex.toLowerCase());
+      btn.classList.toggle('selected', /** @type {string} */ (btn.getAttribute('data-color')).toLowerCase() === hex.toLowerCase());
     });
   }
 
+  /** @param {string} hex */
   _syncPicker(hex) {
     const picker = this._q('w-color-picker');
     if (picker && picker.getAttribute('value') !== hex) picker.setAttribute('value', hex);
@@ -482,17 +503,18 @@ export class WColorInput extends WElement {
     if (details) details.innerHTML = this._detailsBody();
     const root = this._q('.w-color-input');
     if (root) root.classList.toggle('w-field-error', this._hasError());
-    const input = this._q('.w-input');
+    /** @type {HTMLInputElement | null} */ const input = this._q('.w-input');
     if (input) input.setAttribute('aria-invalid', String(this._hasError()));
   }
 
+  /** @param {(hex: string | null | undefined) => void} sync */
   _bindPicker(sync) {
     const picker = this._q('w-color-picker');
     if (!picker) return;
     this._pickerBase = this.value;
     picker.addEventListener('change', (event) => {
       event.stopPropagation();
-      sync(event.detail?.value);
+      sync(/** @type {CustomEvent<{ value?: string }>} */ (event).detail?.value);
     });
     this._q('[data-cancel]')?.addEventListener('click', () => sync(this._pickerBase));
     this._q('[data-ok]')?.addEventListener('click', () => this._emit('change', { value: this._format(this.value) }));
@@ -501,7 +523,7 @@ export class WColorInput extends WElement {
   /* ── Value formatting ─────────────────────────────────────────────────── */
 
   /* hex → mode-formatted string (rgb/hsl); the native input always stays hex */
-  _format(hex) {
+  _format(/** @type {string} */ hex) {
     const mode = this.mode;
     if (mode !== 'rgb' && mode !== 'hsl') return hex;
     const h = String(hex).replace('#', '');
@@ -512,6 +534,7 @@ export class WColorInput extends WElement {
     return `hsl(${hh}, ${ss}%, ${ll}%)`;
   }
 
+  /** @param {number} r @param {number} g @param {number} b */
   _rgbToHsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -529,10 +552,10 @@ export class WColorInput extends WElement {
   }
 
   /* Normalise any CSS colour the user types into a hex string via the canvas. */
-  _toHex(input) {
+  _toHex(/** @type {string} */ input) {
     if (!input) return '';
     try {
-      const ctx = document.createElement('canvas').getContext('2d');
+      const ctx = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d'));
       ctx.fillStyle = '#000000';
       ctx.fillStyle = String(input).trim();
       return ctx.fillStyle.startsWith('#') ? ctx.fillStyle : this.value;

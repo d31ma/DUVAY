@@ -56,6 +56,8 @@
 import WIcons from '../icons.js';
 import { wNumberList, wValueList } from './utils.js';
 
+/** @typedef {{ value: number, label: string }} Tick */
+
 /* Shared surface for the single- and dual-thumb sliders. Never registered as a
    custom element on its own. */
 export class WSliderBase extends WElement {
@@ -86,6 +88,7 @@ export class WSliderBase extends WElement {
   get vertical() { return this._attr('direction', '') === 'vertical' || this._bool('vertical'); }
   get reverse()  { return this._bool('reverse'); }
 
+  /** @param {number} v */
   _pct(v) {
     const span = this.max - this.min;
     const raw = span === 0 ? 0 : ((v - this.min) / span) * 100;
@@ -132,6 +135,7 @@ export class WSliderBase extends WElement {
   set tickLabels(value) { this._setData('tick-labels', value); }
 
   // A bare word reads as a design token; anything else as a literal CSS colour.
+  /** @param {unknown} value */
   _token(value) {
     if (!value) return '';
     const text = String(value);
@@ -139,6 +143,7 @@ export class WSliderBase extends WElement {
   }
 
   // A bare number reads as px; anything else passes through as a CSS length.
+  /** @param {unknown} value */
   _len(value) {
     if (!value) return '';
     const text = String(value);
@@ -147,6 +152,7 @@ export class WSliderBase extends WElement {
 
   // Custom properties the sliders' CSS reads off the control element. Both
   // elements share the `--w-slider-*` names so one rule set serves both.
+  /** @param {string[]} [extra] */
   _controlVars(extra = []) {
     const pairs = [
       ['--w-slider-color', this._token(this.trackFillColor || this.color)],
@@ -180,6 +186,7 @@ export class WSliderBase extends WElement {
     return this._stepTicks();
   }
 
+  /** @param {string} raw */
   _tickMap(raw) {
     let parsed = null;
     try {
@@ -210,6 +217,7 @@ export class WSliderBase extends WElement {
 
   /* ── Icons ──────────────────────────────────────────────────────────────── */
 
+  /** @param {string} side @param {string} name */
   _sideIconHtml(side, name) {
     if (!name) return '';
     const icon = WIcons.resolve(name, { iconClass: 'w-icon w-slider-icon' });
@@ -217,6 +225,7 @@ export class WSliderBase extends WElement {
   }
 
   // Wraps the control in a flex row only when there is an outside icon to place.
+  /** @param {string} control */
   _withSideIcons(control) {
     const before = this._sideIconHtml('prepend', this.prependIcon);
     const after = this._sideIconHtml('append', this.appendIcon);
@@ -273,7 +282,7 @@ export class WSliderBase extends WElement {
       lazy: !!(this._blurred || this._touched),
     };
     const hit = Object.keys(gates).find((name) => tokens.includes(name));
-    return hit === undefined ? true : gates[hit];
+    return hit === undefined ? true : gates[/** @type {keyof typeof gates} */ (hit)];
   }
 
   _shownErrors() {
@@ -330,6 +339,7 @@ export class WSliderBase extends WElement {
 
   // ARIA the native range already implies, restated so assistive tech reads the
   // same bounds the component renders.
+  /** @param {number | string} now */
   _rangeAria(now) {
     return this._attrs({
       role: 'slider',
@@ -340,10 +350,11 @@ export class WSliderBase extends WElement {
     });
   }
 
+  /** @param {{ forEach: (callback: (input: HTMLInputElement) => void) => void }} inputs */
   _bindSurface(inputs) {
     if (this.ripple) this._attachRipple(this._q('.w-slider-control, .w-range-slider-control'));
-    inputs.forEach((input) => {
-      input.addEventListener('keydown', (event) => this._guardKeyboard(event));
+    inputs.forEach((/** @type {HTMLInputElement} */ input) => {
+      input.addEventListener('keydown', (/** @type {Event} */ event) => this._guardKeyboard(event));
       input.addEventListener('input', () => { this._touched = true; this._syncDetails(); });
       input.addEventListener('blur', () => { this._blurred = true; this._syncDetails(); });
     });
@@ -355,6 +366,7 @@ export class WSliderBase extends WElement {
     }
   }
 
+  /** @param {Event} event */
   _guardKeyboard(event) {
     if (!this.noKeyboard) return;
     event.preventDefault();
@@ -369,9 +381,10 @@ class WSlider extends WSliderBase {
     'ticks', 'tick-labels', 'color', 'track-color', 'size', 'name',
   ];
 
+  /** @returns {string} */
   get value()    { return this._value !== undefined ? this._value : this._attr('value', String(this.min)); }
   set value(v)   {
-    this._value = String(v);
+    /** @type {string | undefined} */ this._value = String(v);
     const input = this._q('input');
     if (input) input.value = this._value;
     this._silentSet('value', this._value);
@@ -390,6 +403,7 @@ class WSlider extends WSliderBase {
     return `<span class="w-slider-ticks${labelled ? ' w-slider-ticks--labelled' : ''}" aria-hidden="true">${marks}</span>`;
   }
 
+  /** @param {Tick} tick */
   _tickHtml(tick) {
     const label = tick.label ? `<span class="w-slider-tick-label">${this._esc(tick.label)}</span>` : '';
     return `<span class="w-slider-tick" style="--pos:${this._pct(tick.value)}%">${label}</span>`;

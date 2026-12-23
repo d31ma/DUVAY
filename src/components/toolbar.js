@@ -71,8 +71,9 @@ export class WToolbar extends WElement {
     return ' style="--w-toolbar-extension-height: ' + this._length(this.extensionHeight) + ';"';
   }
 
+  /** @param {string} value */
   _length(value) {
-    return isNaN(value) ? this._esc(value) : value + 'px';
+    return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? this._esc(value) : value + 'px';
   }
 }
 

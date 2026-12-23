@@ -25,6 +25,8 @@
  *   </w-expansion-panels>
  */
 
+/** @typedef {Element & {open: boolean, disabled: boolean, setOpen: (open: boolean, silent?: boolean) => void}} WExpansionPanelElement */
+
 export class WExpansionPanels extends WElement {
 
   static attrs = [
@@ -97,6 +99,7 @@ export class WExpansionPanels extends WElement {
     this._syncFromModel();
     this._syncItems();
     if (!this._keyHandler) {
+      /** @type {((event: KeyboardEvent) => void) | undefined} */
       this._keyHandler = (event) => this._onKeydown(event);
       this.addEventListener('keydown', this._keyHandler);
     }
@@ -108,13 +111,14 @@ export class WExpansionPanels extends WElement {
       if (!this.hasAttribute(name)) return;
       const value = this.getAttribute(name);
       panels.forEach((panel) => {
-        if (!panel.hasAttribute(name)) panel.setAttribute(name, value);
+        if (!panel.hasAttribute(name)) panel.setAttribute(name, /** @type {string} */ (value));
       });
     });
   }
 
   // `max` caps concurrent open panels: the one that just opened is the one
   // that gets rolled back.
+  /** @param {WExpansionPanelElement} toggledItem */
   _enforceMax(toggledItem) {
     if (!toggledItem.open) return false;
     if (this._getItems().filter((item) => item.open).length <= this.max) return false;
@@ -139,10 +143,12 @@ export class WExpansionPanels extends WElement {
     }
   }
 
+  /** @returns {WExpansionPanelElement[]} */
   _getItems() {
-    return Array.from(this.querySelectorAll('w-expansion-panel'));
+    return Array.from(/** @type {NodeListOf<WExpansionPanelElement>} */ (this.querySelectorAll('w-expansion-panel')));
   }
 
+  /** @param {WExpansionPanelElement} toggledItem */
   _onItemToggle(toggledItem) {
     if (this.mandatory && !toggledItem.open && !this._getItems().some(item => item.open)) {
       toggledItem.setOpen(true, true);
@@ -179,6 +185,10 @@ export class WExpansionPanels extends WElement {
     this._dispatch('change', { value });
   }
 
+  /**
+   * @param {string} name
+   * @param {unknown} detail
+   */
   _dispatch(name, detail) {
     this.dispatchEvent(new CustomEvent(name, {
       detail,
@@ -194,10 +204,16 @@ export class WExpansionPanels extends WElement {
     return this.multiple ? values : (values[0] ?? null);
   }
 
+  /**
+   * @param {Element} item
+   * @param {number} index
+   * @returns {string}
+   */
   _itemValue(item, index) {
-    return item.hasAttribute('value') ? item.getAttribute('value') : String(index);
+    return item.hasAttribute('value') ? /** @type {string} */ (item.getAttribute('value')) : String(index);
   }
 
+  /** @param {string} raw */
   _parseModel(raw) {
     const value = String(raw).trim();
     if (!value) return [];
@@ -212,13 +228,14 @@ export class WExpansionPanels extends WElement {
     return this.multiple ? value.split(',').map(item => item.trim()).filter(Boolean) : [value];
   }
 
+  /** @param {KeyboardEvent} event */
   _onKeydown(event) {
-    const header = event.target.closest?.('.w-expand-header');
+    const header = /** @type {Element} */ (event.target).closest?.('.w-expand-header');
     if (!header || !this.contains(header)) return;
     const headers = this._getItems()
-      .map(item => item.querySelector('.w-expand-header'))
+      .map(item => /** @type {HTMLButtonElement | null} */ (item.querySelector('.w-expand-header')))
       .filter(btn => btn && !btn.disabled);
-    const current = headers.indexOf(header);
+    const current = headers.indexOf(/** @type {HTMLButtonElement} */ (header));
     if (current < 0) return;
     let next = current;
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (current + 1) % headers.length;
@@ -230,6 +247,7 @@ export class WExpansionPanels extends WElement {
     headers[next]?.focus();
   }
 
+  /** @param {unknown} value */
   _cssLength(value) {
     const raw = String(value || '').trim();
     if (!raw) return '';

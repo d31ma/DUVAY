@@ -5,20 +5,25 @@
 
 import { WTextField } from './text-field.js';
 
+/** @typedef {string | { mask?: string } | null | undefined} MaskOption */
+/** @typedef {{ input: string[], index: number, output: string, done: boolean }} MaskState */
+
 export class WMaskInput extends WTextField {
   static attrs = ['mask', 'return-masked-value', 'model-value', 'model-modifiers'];
 
+  /** @returns {string} */
   get mask() {
     if (this._maskValue !== undefined) return this._maskValue;
     const raw = this._attr('mask', '');
     if (!raw.startsWith('{')) return raw;
     try { return JSON.parse(raw).mask || ''; } catch { return ''; }
   }
-  set mask(value) {
-    this._maskValue = this._maskFrom(value);
+  set mask(/** @type {MaskOption} */ value) {
+    /** @type {string | undefined} */ this._maskValue = this._maskFrom(value);
     this._refresh();
   }
 
+  /** @param {MaskOption} value */
   _maskFrom(value) {
     if (value && typeof value === 'object') return value.mask || '';
     return String(value || '');
@@ -65,6 +70,7 @@ export class WMaskInput extends WTextField {
     this._sync();
   }
 
+  /** @param {string} value */
   _applyMask(value) {
     const state = { input: Array.from(String(value || '')), index: 0, output: '', done: false };
     for (let cursor = 0; cursor < this.mask.length; cursor += 1) {
@@ -79,12 +85,13 @@ export class WMaskInput extends WTextField {
     return state.output;
   }
 
+  /** @param {MaskState} state @param {string} token @param {boolean} escaped */
   _applyMaskToken(state, token, escaped) {
     if (escaped) {
       if (state.index < state.input.length) state.output += token;
       return;
     }
-    const rule = { '#': /\d/, A: /[A-Za-z]/, N: /[A-Za-z0-9]/, X: /[\s\S]/ }[token];
+    const rule = /** @type {Record<string, RegExp>} */ ({ '#': /\d/, A: /[A-Za-z]/, N: /[A-Za-z0-9]/, X: /[\s\S]/ })[token];
     if (!rule) {
       if (state.index < state.input.length) state.output += token;
       if (state.input[state.index] === token) state.index += 1;
@@ -98,6 +105,7 @@ export class WMaskInput extends WTextField {
     state.output += state.input[state.index++];
   }
 
+  /** @param {string} value */
   _unmask(value) {
     const literals = new Set();
     const tokens = new Set(['#', 'A', 'N', 'X']);

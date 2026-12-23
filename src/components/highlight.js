@@ -6,6 +6,8 @@ import { wSafeColor } from './file-input.js';
 export class WHighlight extends WElement {
   static attrs = ['match-all', 'matches', 'color', 'text', 'opacity', 'ignore-case', 'mark-class', 'query'];
 
+  /** @returns {unknown[]} */
+  // @ts-expect-error -- the property name hides Element.matches(); a rename would change behaviour
   get matches() {
     if (this._matchesValue !== undefined) return this._matchesValue;
     try {
@@ -13,7 +15,8 @@ export class WHighlight extends WElement {
       return Array.isArray(value) ? value : [];
     } catch { return []; }
   }
-  set matches(value) { this._matchesValue = Array.isArray(value) ? value : []; this._refresh(); }
+  // @ts-expect-error -- the property name hides Element.matches(); a rename would change behaviour
+  set matches(value) { /** @type {unknown[]} */ this._matchesValue = Array.isArray(value) ? value : []; this._refresh(); }
 
   _template() {
     const text = this._sourceText();
@@ -37,9 +40,10 @@ export class WHighlight extends WElement {
     return slot ? slot.textContent : this.textContent;
   }
 
+  /** @param {string} text */
   _ranges(text) {
     const explicit = this.matches
-      .map((range) => Array.isArray(range) ? [Number(range[0]), Number(range[1])] : null)
+      .map((range) => /** @type {number[]} */ (Array.isArray(range) ? [Number(range[0]), Number(range[1])] : null))
       .filter((range) => range && Number.isInteger(range[0]) && Number.isInteger(range[1]) && range[0] >= 0 && range[1] > range[0])
       .map(([start, end]) => [start, Math.min(text.length, end)])
       .sort((a, b) => a[0] - b[0]);
@@ -47,6 +51,7 @@ export class WHighlight extends WElement {
 
     const queries = wValueList(this._attr('query', '')).filter(Boolean);
     const haystack = this._bool('ignore-case') ? text.toLocaleLowerCase() : text;
+    /** @type {number[][]} */
     const ranges = [];
     queries.forEach((query) => {
       const needle = this._bool('ignore-case') ? query.toLocaleLowerCase() : query;
@@ -60,13 +65,14 @@ export class WHighlight extends WElement {
     return this._merge(ranges.sort((a, b) => a[0] - b[0]));
   }
 
+  /** @param {number[][]} ranges */
   _merge(ranges) {
     return ranges.reduce((result, range) => {
       const previous = result[result.length - 1];
       if (previous && range[0] <= previous[1]) previous[1] = Math.max(previous[1], range[1]);
       else result.push([...range]);
       return result;
-    }, []);
+    }, /** @type {number[][]} */ ([]));
   }
 
   _markStyle() {
@@ -81,4 +87,4 @@ export class WHighlight extends WElement {
   _refresh() { if (this._rendered) this._render(); }
 }
 
-if (!customElements.get('w-highlight')) customElements.define('w-highlight', WHighlight);
+if (!customElements.get('w-highlight')) customElements.define('w-highlight', /** @type {CustomElementConstructor} */ (/** @type {unknown} */ (WHighlight)));

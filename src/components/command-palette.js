@@ -29,7 +29,7 @@ export class WCommandPalette extends WCommand {
 
   _events() {
     super._events();
-    const input = this._q('.w-command-input');
+    const input = /** @type {HTMLInputElement | null} */ (this._q('.w-command-input'));
     if (input && this.hasAttribute('search')) {
       input.value = this._attr('search', '');
       this._filter();

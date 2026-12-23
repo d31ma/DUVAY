@@ -24,6 +24,10 @@
 import { wBoolAttr, wNumberList } from './utils.js';
 import { wParseLimit, wParseTime, wPad, wTimeSeconds } from './time-picker.js';
 
+/** @typedef {{ hour: number, minute: number, second: number }} WPickerParts */
+/** @typedef {{ unit: WPickerUnit, hint: string, allowed: string }} WPickerUnitEntry */
+/** @typedef {'hour' | 'minute' | 'second'} WPickerUnit */
+/** @type {WPickerUnitEntry[]} */
 const W_UNITS = [
   { unit: 'hour', hint: 'Hour', allowed: 'allowed-hours' },
   { unit: 'minute', hint: 'Minute', allowed: 'allowed-minutes' },
@@ -65,6 +69,7 @@ export class WTimePickerControls extends WElement {
   }
 
   // An explicit `period` makes `hour` a 12-hour number.
+  /** @param {WPickerParts} parts */
   _withPeriod(parts) {
     const attr = this._periodAttr();
     if (!attr) return parts;
@@ -72,6 +77,10 @@ export class WTimePickerControls extends WElement {
     return parts;
   }
 
+  /**
+   * @param {WPickerUnit} unit
+   * @param {WPickerParts} parts
+   */
   _label(unit, parts) {
     if (unit !== 'hour' || !this.ampm) return wPad(Math.min(59, parts[unit]));
     return wPad(parts.hour % 12 || 12);
@@ -79,8 +88,13 @@ export class WTimePickerControls extends WElement {
 
   /* ── allowed range ───────────────────────────────────────────────────── */
 
+  /**
+   * @param {WPickerUnit} unit
+   * @param {number} value
+   * @param {WPickerParts} parts
+   */
   _allowed(unit, value, parts) {
-    const entry = W_UNITS.find((item) => item.unit === unit);
+    const entry = /** @type {WPickerUnitEntry} */ (W_UNITS.find((item) => item.unit === unit));
     const list = wNumberList(this.getAttribute(entry.allowed), []);
     if (list.length && !list.includes(value)) return false;
     const seconds = wTimeSeconds({ ...parts, [unit]: value }, this.useSeconds);
@@ -88,6 +102,7 @@ export class WTimePickerControls extends WElement {
       && seconds <= wTimeSeconds(this._bound('max'), this.useSeconds);
   }
 
+  /** @param {string} name */
   _bound(name) {
     const fallback = name === 'min'
       ? { hour: 0, minute: 0, second: 0 }
@@ -96,6 +111,10 @@ export class WTimePickerControls extends WElement {
   }
 
   // The hour the time would take on if the given period were picked.
+  /**
+   * @param {string} period
+   * @param {WPickerParts} parts
+   */
   _periodHour(period, parts) {
     return (parts.hour % 12) + (period === 'pm' ? 12 : 0);
   }
@@ -106,6 +125,10 @@ export class WTimePickerControls extends WElement {
     return this.useSeconds ? W_UNITS : W_UNITS.slice(0, 2);
   }
 
+  /**
+   * @param {WPickerUnitEntry} entry
+   * @param {WPickerParts} parts
+   */
   _controlHtml(entry, parts) {
     const active = this.viewMode === entry.unit;
     const allowed = this._allowed(entry.unit, parts[entry.unit], parts);
@@ -121,6 +144,10 @@ export class WTimePickerControls extends WElement {
     return `<span class="w-time-picker-control">${button}${hint}</span>`;
   }
 
+  /**
+   * @param {string} period
+   * @param {WPickerParts} parts
+   */
   _periodButton(period, parts) {
     const current = this.period === period;
     const allowed = this._allowed('hour', this._periodHour(period, parts), parts);
@@ -133,6 +160,7 @@ export class WTimePickerControls extends WElement {
       + `>${period.toUpperCase()}</button>`;
   }
 
+  /** @param {WPickerParts} parts */
   _periodHtml(parts) {
     if (!this.ampm) return '';
     return '<div class="w-time-picker-period" role="group" aria-label="Period">'
@@ -165,6 +193,7 @@ export class WTimePickerControls extends WElement {
 
   _rerender() { this._render(); this._events(); }
 
+  /** @param {string | null} view */
   _setView(view) {
     if (this._locked()) return;
     this._silentSet('view-mode', view);
@@ -172,6 +201,7 @@ export class WTimePickerControls extends WElement {
     this._emit('update:view-mode', { viewMode: view });
   }
 
+  /** @param {string | null} period */
   _setPeriod(period) {
     if (this._locked()) return;
     this._silentSet('period', period);

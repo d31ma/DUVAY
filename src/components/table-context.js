@@ -13,15 +13,18 @@ export class WTableContext {
 
   static GRID = '.w-table-grid';
 
+  /** @param {Element} host */
   static ensure(host) {
     if (WTableContext.hasOwner(host)) return;
     WTableContext.tableFor(host).setAttribute('role', 'table');
   }
 
+  /** @param {Element} host */
   static hasOwner(host) {
     return !!host.parentElement?.closest(WTableContext.OWNERS);
   }
 
+  /** @param {Element} host */
   static tableFor(host) {
     return host.closest(WTableContext.GRID) || host;
   }

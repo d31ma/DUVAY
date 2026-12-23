@@ -4,14 +4,22 @@
  * FLIP reorders, crossfades, tweened values, and spring motion.
  */
 
-(function (root) {
+/** @typedef {Record<string, unknown> & { __wMotion?: boolean, init?: (rootNode?: ParentNode) => void }} WMotionApi */
+
+(function (/** @type {Window & typeof globalThis & { WMotion?: WMotionApi }} */ root) {
   'use strict';
+
+  /** @typedef {{ duration?: number | string | null, hide?: boolean, easing?: string, selector?: string | null }} MotionOptions */
+  /** @typedef {{ format?: string, unit?: string, prefix?: string, suffix?: string }} FormatOptions */
+  /** @typedef {FormatOptions & { from?: number | string, to?: number | string, duration?: number | string, property?: string, easingFn?: (t: number) => number, stiffness?: number | string, damping?: number | string }} TweenOptions */
+  /** @typedef {(el: HTMLElement, value: number, opts: FormatOptions) => void} ValueSetter */
 
   if (root.WMotion && root.WMotion.__wMotion) {
     if (typeof root.WMotion.init === 'function') root.WMotion.init(document);
     return;
   }
 
+  /** @type {Record<string, string>} */
   const TRANSITIONS = {
     fade: 'w-fade-transition',
     scale: 'w-scale-transition',
@@ -25,25 +33,40 @@
     'scroll-y-reverse': 'w-scroll-y-reverse-transition',
   };
 
+  /** @type {WeakMap<Element, Map<Element, DOMRect>>} */
   const flipState = new WeakMap();
 
   function prefersReducedMotion() {
     return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  /**
+   * @param {unknown} value
+   * @param {number} fallback
+   */
   function duration(value, fallback) {
     const n = Number(value);
     return Number.isFinite(n) && n >= 0 ? n : fallback;
   }
 
+  /**
+   * @param {string | null | undefined} value
+   * @param {string} [fallback]
+   */
   function easing(value, fallback) {
     return value || fallback || 'cubic-bezier(0.2, 0, 0, 1)';
   }
 
+  /** @param {string} name */
   function transitionClass(name) {
     return TRANSITIONS[name] || name || TRANSITIONS.fade;
   }
 
+  /**
+   * @param {Element} el
+   * @param {number} ms
+   * @param {() => void} done
+   */
   function waitForTransition(el, ms, done) {
     let finished = false;
     const finish = () => {
@@ -56,11 +79,20 @@
     root.setTimeout(finish, ms + 40);
   }
 
+  /**
+   * @param {HTMLElement} el
+   * @param {string} cls
+   */
   function cleanTransition(el, cls) {
     el.classList.remove(cls, 'w-enter-from', 'w-enter-active', 'w-leave-active', 'w-leave-to');
     el.style.removeProperty('--w-motion-duration-local');
   }
 
+  /**
+   * @param {HTMLElement | null | undefined} el
+   * @param {string | null} [name]
+   * @param {MotionOptions} [options]
+   */
   function enter(el, name, options) {
     if (!el) return Promise.resolve();
     const opts = options || {};
@@ -91,6 +123,11 @@
     });
   }
 
+  /**
+   * @param {HTMLElement | null | undefined} el
+   * @param {string | null} [name]
+   * @param {MotionOptions} [options]
+   */
   function leave(el, name, options) {
     if (!el) return Promise.resolve();
     const opts = options || {};
@@ -124,6 +161,12 @@
     });
   }
 
+  /**
+   * @param {HTMLElement} el
+   * @param {boolean | null} [open]
+   * @param {string | null} [name]
+   * @param {MotionOptions} [options]
+   */
   function toggle(el, open, name, options) {
     const isOpen = open == null
       ? (el.hidden || el.classList.contains('w-transition-hidden') || el.getAttribute('aria-hidden') === 'true')
@@ -135,9 +178,14 @@
     });
   }
 
+  /**
+   * @param {HTMLElement | null | undefined} panel
+   * @param {boolean | null} [open]
+   * @param {MotionOptions} [options]
+   */
   function setExpand(panel, open, options) {
     if (!panel) return Promise.resolve();
-    const body = panel.querySelector('.w-expand-body');
+    const body = /** @type {HTMLElement | null} */ (panel.querySelector('.w-expand-body'));
     if (!body) {
       panel.classList.toggle('open', !!open);
       return Promise.resolve(panel);
@@ -188,13 +236,22 @@
     });
   }
 
+  /**
+   * @param {Element | null | undefined} container
+   * @param {string | null} [selector]
+   */
   function flipItems(container, selector) {
     if (!container) return [];
     if (selector) return Array.from(container.querySelectorAll(selector));
     return Array.from(container.children).filter((el) => el.nodeType === 1);
   }
 
+  /**
+   * @param {Element} container
+   * @param {string | null} [selector]
+   */
   function readRects(container, selector) {
+    /** @type {Map<Element, DOMRect>} */
     const rects = new Map();
     flipItems(container, selector).forEach((el) => {
       rects.set(el, el.getBoundingClientRect());
@@ -202,6 +259,11 @@
     return rects;
   }
 
+  /**
+   * @param {Element} container
+   * @param {Map<Element, DOMRect>} before
+   * @param {MotionOptions} [options]
+   */
   function animateFlip(container, before, options) {
     const opts = options || {};
     const selector = opts.selector || container.getAttribute('w-flip-items');
@@ -214,6 +276,7 @@
       return Promise.resolve(container);
     }
 
+    /** @type {Animation[]} */
     const animations = [];
     after.forEach((newRect, el) => {
       const oldRect = before.get(el);
@@ -231,6 +294,11 @@
     return Promise.all(animations.map((a) => a.finished.catch(() => {}))).then(() => container);
   }
 
+  /**
+   * @param {Element | null | undefined} container
+   * @param {(() => void) | null} [mutate]
+   * @param {MotionOptions} [options]
+   */
   function flip(container, mutate, options) {
     if (!container) return Promise.resolve();
     const opts = options || {};
@@ -244,6 +312,10 @@
     });
   }
 
+  /**
+   * @param {Element | null | undefined} container
+   * @param {MotionOptions} [options]
+   */
   function watchFlip(container, options) {
     if (!container || flipState.has(container)) return;
     const opts = options || {};
@@ -256,6 +328,11 @@
     observer.observe(container, { childList: true });
   }
 
+  /**
+   * @param {HTMLElement | null | undefined} from
+   * @param {HTMLElement | null | undefined} to
+   * @param {MotionOptions} [options]
+   */
   function crossfade(from, to, options) {
     if (!from || !to) return Promise.resolve();
     const opts = options || {};
@@ -263,7 +340,7 @@
     const ease = easing(opts.easing, 'cubic-bezier(0.2, 0, 0, 1)');
     const a = from.getBoundingClientRect();
     const b = to.getBoundingClientRect();
-    const clone = from.cloneNode(true);
+    const clone = /** @type {HTMLElement} */ (from.cloneNode(true));
 
     clone.classList.add('w-motion-crossfade-clone');
     clone.removeAttribute('id');
@@ -288,6 +365,10 @@
     return animation.finished.catch(() => {}).then(() => clone.remove());
   }
 
+  /**
+   * @param {number} value
+   * @param {FormatOptions} [options]
+   */
   function formatValue(value, options) {
     const opts = options || {};
     const format = opts.format || 'integer';
@@ -298,7 +379,7 @@
     return (opts.prefix || '') + text + (opts.suffix || '');
   }
 
-  const VALUE_SETTERS = Object.assign(Object.create(null), {
+  const VALUE_SETTERS = Object.assign(Object.create(null), /** @type {Record<string, ValueSetter>} */ ({
     text: (el, value, opts) => { el.textContent = formatValue(value, opts); },
     width: (el, value, opts) => { el.style.width = value + (opts.unit || '%'); },
     height: (el, value, opts) => { el.style.height = value + (opts.unit || 'px'); },
@@ -306,8 +387,14 @@
     scale: (el, value) => { el.style.transform = `scale(${value})`; },
     translateX: (el, value, opts) => { el.style.transform = `translateX(${value}${opts.unit || 'px'})`; },
     translateY: (el, value, opts) => { el.style.transform = `translateY(${value}${opts.unit || 'px'})`; },
-  });
+  }));
 
+  /**
+   * @param {HTMLElement} el
+   * @param {string} property
+   * @param {number} value
+   * @param {FormatOptions} [options]
+   */
   function applyValue(el, property, value, options) {
     const opts = options || {};
     const setter = VALUE_SETTERS[property || 'text'];
@@ -320,14 +407,30 @@
     }
   }
 
+  /**
+   * @param {unknown} value
+   * @param {unknown} fallback
+   */
   function pickNumber(value, fallback) {
     return Number(value != null ? value : fallback);
   }
 
+  /**
+   * @template {string | number} T
+   * @param {Record<string, unknown>} opts
+   * @param {string} key
+   * @param {Element} el
+   * @param {string} attr
+   * @param {T} fallback
+   */
   function pickOption(opts, key, el, attr, fallback) {
-    return opts[key] || el.getAttribute(attr) || fallback;
+    return /** @type {T | string} */ (opts[key] || el.getAttribute(attr) || fallback);
   }
 
+  /**
+   * @param {Element} el
+   * @param {TweenOptions} opts
+   */
   function tweenOptions(el, opts) {
     return {
       from: pickNumber(opts.from, el.getAttribute('w-tween-from') || 0),
@@ -342,6 +445,10 @@
     };
   }
 
+  /**
+   * @param {HTMLElement | null | undefined} el
+   * @param {TweenOptions} [options]
+   */
   function tween(el, options) {
     if (!el) return Promise.resolve();
     const cfg = tweenOptions(el, options || {});
@@ -354,10 +461,11 @@
         return;
       }
       const start = performance.now();
+      /** @param {number} now */
       function frame(now) {
         const t = Math.min(1, (now - start) / cfg.ms);
         const value = cfg.from + (cfg.to - cfg.from) * cfg.ease(t);
-        applyValue(el, cfg.property, value, fmt);
+        applyValue(/** @type {HTMLElement} */ (el), cfg.property, value, fmt);
         if (t < 1) requestAnimationFrame(frame);
         else resolve(el);
       }
@@ -365,6 +473,10 @@
     });
   }
 
+  /**
+   * @param {HTMLElement | null | undefined} el
+   * @param {TweenOptions} [options]
+   */
   function spring(el, options) {
     if (!el) return Promise.resolve();
     const opts = options || {};
@@ -388,10 +500,10 @@
         const force = (to - value) * stiffness;
         velocity = (velocity + force) * damping;
         value += velocity;
-        applyValue(el, property, value, { unit, format: 'raw' });
+        applyValue(/** @type {HTMLElement} */ (el), property, value, { unit, format: 'raw' });
         frames += 1;
         if ((Math.abs(to - value) < 0.001 && Math.abs(velocity) < 0.001) || frames > 180) {
-          applyValue(el, property, to, { unit, format: 'raw' });
+          applyValue(/** @type {HTMLElement} */ (el), property, to, { unit, format: 'raw' });
           resolve(el);
         } else {
           requestAnimationFrame(frame);
@@ -401,28 +513,31 @@
     });
   }
 
+  /** @param {string | null} value */
   function targetById(value) {
     if (!value) return null;
-    return document.getElementById(value) || document.querySelector(value);
+    return /** @type {HTMLElement | null} */ (document.getElementById(value) || document.querySelector(value));
   }
 
+  /** @param {ParentNode} [rootNode] */
   function init(rootNode) {
     const scope = rootNode || document;
     scope.querySelectorAll('[w-flip]').forEach((el) => watchFlip(el));
-    scope.querySelectorAll('[w-tween]').forEach((el) => {
+    /** @type {NodeListOf<HTMLElement>} */ (scope.querySelectorAll('[w-tween]')).forEach((el) => {
       if (el.hasAttribute('w-tween-ready')) return;
       el.setAttribute('w-tween-ready', '1');
       if (el.getAttribute('w-tween-auto') !== 'false') tween(el);
     });
-    scope.querySelectorAll('[w-spring]').forEach((el) => {
+    /** @type {NodeListOf<HTMLElement>} */ (scope.querySelectorAll('[w-spring]')).forEach((el) => {
       if (el.hasAttribute('w-spring-ready')) return;
       el.setAttribute('w-spring-ready', '1');
       if (el.getAttribute('w-spring-auto') !== 'false') spring(el);
     });
   }
 
+  /** @param {Event} event */
   function handleTransitionTrigger(event) {
-    const trigger = event.target.closest('[w-transition-toggle]');
+    const trigger = /** @type {Element} */ (event.target).closest('[w-transition-toggle]');
     if (!trigger) return false;
     const target = targetById(trigger.getAttribute('w-transition-toggle'));
     const name = trigger.getAttribute('w-transition-name') || target?.getAttribute('w-transition') || 'fade';
@@ -430,8 +545,9 @@
     return true;
   }
 
+  /** @param {Event} event */
   function handleFlipTrigger(event) {
-    const trigger = event.target.closest('[w-flip-reorder]');
+    const trigger = /** @type {Element} */ (event.target).closest('[w-flip-reorder]');
     if (!trigger) return false;
     const container = targetById(trigger.getAttribute('w-flip-reorder'));
     if (!container) return true;
@@ -446,20 +562,26 @@
     return true;
   }
 
+  /**
+   * @param {Element} trigger
+   * @param {HTMLElement | null} first
+   * @param {HTMLElement | null} second
+   */
   function crossfadePair(trigger, first, second) {
     if (!trigger.hasAttribute('w-crossfade-toggle') || !first || !second) return [first, second];
     const firstHidden = first.hidden || first.classList.contains('w-transition-hidden');
     return firstHidden ? [second, first] : [first, second];
   }
 
+  /** @param {Event} event */
   function handleCrossfadeTrigger(event) {
-    const trigger = event.target.closest('[w-crossfade]');
+    const trigger = /** @type {Element} */ (event.target).closest('[w-crossfade]');
     if (!trigger) return false;
-    const parts = trigger.getAttribute('w-crossfade').split(/[:,\s]+/).filter(Boolean);
+    const parts = /** @type {string} */ (trigger.getAttribute('w-crossfade')).split(/[:,\s]+/).filter(Boolean);
     const pair = crossfadePair(
       trigger,
-      document.querySelector('[w-crossfade-key="' + parts[0] + '"]'),
-      document.querySelector('[w-crossfade-key="' + parts[1] + '"]'),
+      /** @type {HTMLElement | null} */ (document.querySelector('[w-crossfade-key="' + parts[0] + '"]')),
+      /** @type {HTMLElement | null} */ (document.querySelector('[w-crossfade-key="' + parts[1] + '"]')),
     );
     const from = pair[0];
     const to = pair[1];
@@ -478,16 +600,18 @@
     return true;
   }
 
+  /** @param {Event} event */
   function handleTweenTrigger(event) {
-    const trigger = event.target.closest('[w-tween-start]');
+    const trigger = /** @type {Element} */ (event.target).closest('[w-tween-start]');
     if (!trigger) return false;
     const target = targetById(trigger.getAttribute('w-tween-start'));
     if (target) tween(target);
     return true;
   }
 
+  /** @param {Event} event */
   function handleSpringTrigger(event) {
-    const trigger = event.target.closest('[w-spring-start]');
+    const trigger = /** @type {Element} */ (event.target).closest('[w-spring-start]');
     if (!trigger) return false;
     const target = targetById(trigger.getAttribute('w-spring-start'));
     if (target) spring(target);

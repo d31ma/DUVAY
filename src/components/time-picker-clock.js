@@ -45,6 +45,7 @@ export class WTimePickerClock extends WElement {
   get allowedValues() { return wNumberList(this._dataAttr('allowed-values', null), []); }
   set allowedValues(value) { this._setData('allowed-values', value); }
 
+  /** @param {number} value */
   _allowed(value) {
     const list = this.allowedValues;
     return !list.length || list.includes(value);
@@ -57,20 +58,31 @@ export class WTimePickerClock extends WElement {
   }
 
   // Numbers per ring — `double` wraps the second half onto an inner ring.
+  /** @param {number} count */
   _perRing(count) {
     return this.double ? Math.ceil(count / 2) : Math.max(1, count);
   }
 
+  /**
+   * @param {number} index
+   * @param {number} perRing
+   */
   _angle(index, perRing) {
     return this.rotate + (index % perRing) * (360 / perRing);
   }
 
+  /** @param {number} value */
   _label(value) {
     return this.format === '24hr' ? wPad(value) : String(value);
   }
 
   /* ── template ────────────────────────────────────────────────────────── */
 
+  /**
+   * @param {number} value
+   * @param {number} index
+   * @param {number} perRing
+   */
   _itemHtml(value, index, perRing) {
     const angle = this._angle(index, perRing);
     const radians = (angle * Math.PI) / 180;
@@ -89,6 +101,10 @@ export class WTimePickerClock extends WElement {
       + `>${this._esc(this._label(value))}</button>`;
   }
 
+  /**
+   * @param {number[]} values
+   * @param {number} perRing
+   */
   _handHtml(values, perRing) {
     const index = values.indexOf(this.value);
     if (index < 0) return '';
@@ -122,6 +138,7 @@ export class WTimePickerClock extends WElement {
     if (this.scrollable) dial.addEventListener('wheel', (event) => this._onWheel(event));
   }
 
+  /** @param {KeyboardEvent} event */
   _onKeydown(event) {
     const next = this._keyTarget(event.key);
     if (next === null) return;
@@ -131,6 +148,7 @@ export class WTimePickerClock extends WElement {
   }
 
   // The value a navigation key moves to, or null for keys the dial ignores.
+  /** @param {string} key */
   _keyTarget(key) {
     const forward = key === 'ArrowRight' || key === 'ArrowUp';
     const back = key === 'ArrowLeft' || key === 'ArrowDown';
@@ -140,6 +158,7 @@ export class WTimePickerClock extends WElement {
     return null;
   }
 
+  /** @param {boolean} last */
   _edge(last) {
     const allowed = this._values().filter((value) => this._allowed(value));
     if (!allowed.length) return null;
@@ -147,6 +166,7 @@ export class WTimePickerClock extends WElement {
   }
 
   // Next allowed value in `forward` direction, wrapping around the dial.
+  /** @param {boolean} forward */
   _step(forward) {
     const values = this._values();
     const size = values.length;
@@ -158,12 +178,14 @@ export class WTimePickerClock extends WElement {
     return this.value;
   }
 
+  /** @param {WheelEvent} event */
   _onWheel(event) {
     if (this.locked) return;
     event.preventDefault();
     this._select(this._step(event.deltaY < 0));
   }
 
+  /** @param {number | null} value */
   _select(value) {
     if (this.locked || value === null || !this._allowed(value)) return;
     if (value === this.value) return;

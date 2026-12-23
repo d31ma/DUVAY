@@ -222,6 +222,10 @@ export class WMenu extends WElement {
     if (this.open) this._applyAnchor();
   }
 
+  /**
+   * @param {HTMLElement} activator
+   * @param {AbortSignal} [signal]
+   */
   _bindActivator(activator, signal) {
     const options = signal ? { signal } : undefined;
     activator.addEventListener('click', (event) => this._onActivatorClick(event), options);
@@ -242,6 +246,7 @@ export class WMenu extends WElement {
   // The external trigger lives outside the menu, so its listeners are bound
   // once per element (not per render) and its ARIA state is synced each render.
   _bindExternal() {
+    /** @type {HTMLElement | null} */
     const element = this._externalActivator();
     if (!element) return this._retryExternal();
     this._syncExternalAria(element);
@@ -259,6 +264,7 @@ export class WMenu extends WElement {
     this._whenReady(() => this.isConnected && this._bindExternal());
   }
 
+  /** @param {() => void} callback */
   _whenReady(callback) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', callback, { once: true });
     else requestAnimationFrame(callback);
@@ -267,15 +273,18 @@ export class WMenu extends WElement {
   _unbindExternal() {
     this.__wExternalAbort?.abort();
     this.__wExternalAbort = null;
+    /** @type {HTMLElement | null | undefined} */
     this.__wExternal = null;
   }
 
+  /** @param {Element} element */
   _syncExternalAria(element) {
     if (!element.hasAttribute('aria-haspopup')) element.setAttribute('aria-haspopup', 'menu');
     element.setAttribute('aria-expanded', this.open ? 'true' : 'false');
     element.setAttribute('aria-controls', this.menuId);
   }
 
+  /** @returns {HTMLElement | null} */
   _externalActivator() {
     const value = this.activator;
     if (!value) return null;
@@ -292,12 +301,14 @@ export class WMenu extends WElement {
     return this._activatorEl();
   }
 
+  /** @param {Event} event */
   _onActivatorClick(event) {
     event.stopPropagation();
     if (!this.openOnClick) return;
     this._scheduleOpen(!this.open, this.open ? this.closeDelay : this.openDelay);
   }
 
+  /** @param {Event} event */
   _onContentClick(event) {
     const item = event.target instanceof Element ? event.target.closest('button, a, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]') : null;
     if (!item || !this.closeOnContentClick) return;
@@ -324,6 +335,7 @@ export class WMenu extends WElement {
     content.classList.add('w-menu-content--bounce');
   }
 
+  /** @param {KeyboardEvent} event */
   _onActivatorKeydown(event) {
     if (event.isComposing) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
@@ -339,6 +351,7 @@ export class WMenu extends WElement {
     }
   }
 
+  /** @param {KeyboardEvent} event */
   _onContentKeydown(event) {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -364,6 +377,7 @@ export class WMenu extends WElement {
 
   // Without retain-focus, Tab leaves the menu and closes it (the DuVay default).
   // With it, Tab cycles inside the surface.
+  /** @param {KeyboardEvent} event */
   _onTab(event) {
     if (!this.retainFocus) {
       this._leaveOnTab(event);
@@ -377,42 +391,45 @@ export class WMenu extends WElement {
     this._focusItem(event.shiftKey ? 'last' : 'first');
   }
 
+  /** @param {KeyboardEvent} event */
   _leaveOnTab(event) {
     this._setOpen(false);
     WFocusTarget.focus(this._activatorEl());
     if (event.shiftKey) event.preventDefault();
   }
 
+  /** @param {string} direction */
   _focusItem(direction) {
     const items = this._items();
     if (!items.length) return;
     const active = document.activeElement;
-    let index = items.indexOf(active);
+    let index = items.indexOf(/** @type {HTMLElement} */ (active));
     if (direction === 'first') index = 0;
     else if (direction === 'last') index = items.length - 1;
     else index = index < 0 ? 0 : (index + (direction === 'next' ? 1 : -1) + items.length) % items.length;
     items[index]?.focus();
   }
 
+  /** @returns {HTMLElement[]} */
   _items() {
     const content = this._q('.w-menu-content');
     if (!content) return [];
-    return Array.from(content.querySelectorAll('button, a, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')).filter((item) => {
+    return /** @type {HTMLElement[]} */ (Array.from(content.querySelectorAll('button, a, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')).filter((item) => {
       if (!(item instanceof HTMLElement)) return false;
       if (item.hasAttribute('disabled') || item.getAttribute('aria-disabled') === 'true') return false;
       return item.offsetParent !== null || item.getClientRects().length > 0;
-    });
+    }));
   }
 
   _addGlobalListeners() {
     this._removeGlobalListeners();
-    this.__wDocumentPointerdown = (event) => {
+    this.__wDocumentPointerdown = (/** @type {Event} */ event) => {
       if (!this.open) return;
-      if (this.contains(event.target)) return;
-      if (this.__wExternal?.contains(event.target)) return;
+      if (this.contains(/** @type {Node} */ (event.target))) return;
+      if (this.__wExternal?.contains(/** @type {Node} */ (event.target))) return;
       this._dismiss();
     };
-    this.__wDocumentKeydown = (event) => {
+    this.__wDocumentKeydown = (/** @type {KeyboardEvent} */ event) => {
       if (event.key === 'Escape' && this.open) this._dismiss();
     };
     document.addEventListener('pointerdown', this.__wDocumentPointerdown);
@@ -426,6 +443,10 @@ export class WMenu extends WElement {
     this.__wDocumentKeydown = null;
   }
 
+  /**
+   * @param {boolean} open
+   * @param {number} delay
+   */
   _scheduleOpen(open, delay) {
     this._clearTimers();
     if (!delay) {
@@ -440,6 +461,7 @@ export class WMenu extends WElement {
     this.__wTimer = null;
   }
 
+  /** @param {boolean} open */
   _setOpen(open) {
     if (this.disabled || open === this.open) return;
     this._silentSet('open', open ? '' : null);
@@ -453,6 +475,7 @@ export class WMenu extends WElement {
 
   // retain-focus pulls focus into the surface on open so the trap has an anchor;
   // disable-initial-focus opts out for always-open menus.
+  /** @param {boolean} open */
   _initialFocus(open) {
     if (!open || !this.retainFocus || this.disableInitialFocus) return;
     this._focusItem('first');
@@ -489,32 +512,46 @@ export class WMenu extends WElement {
     return element ? element.getBoundingClientRect() : null;
   }
 
+  /** @param {string} target */
   _targetPoint(target) {
     const parts = target.replace(/[[\]]/g, '').split(',').map((part) => Number(part.trim()));
     if (parts.length !== 2 || !parts.every(Number.isFinite)) return null;
     return { x: parts[0], y: parts[1] };
   }
 
+  /**
+   * @param {string} target
+   * @returns {HTMLElement | null}
+   */
   _targetElement(target) {
     if (target === 'parent') return this.parentElement;
     try {
-      return document.querySelector(target);
+      return /** @type {HTMLElement | null} */ (document.querySelector(target));
     } catch {
       return null;
     }
   }
 
+  /**
+   * @param {string} name
+   * @param {number} fallback
+   */
   _numberAttr(name, fallback) {
     const value = Number(this._attr(name, fallback));
     return Number.isFinite(value) ? Math.max(0, value) : fallback;
   }
 
+  /**
+   * @param {string} name
+   * @param {boolean} fallback
+   */
   _enabled(name, fallback) {
     if (!this.hasAttribute(name)) return fallback;
     const value = String(this.getAttribute(name) || '').trim().toLowerCase();
     return !['false', '0', 'off', 'no'].includes(value);
   }
 
+  /** @param {unknown} value */
   _colorToken(value) {
     const raw = String(value || '').trim();
     if (!/^[a-z][a-z0-9-]*$/i.test(raw)) return '';
@@ -522,12 +559,14 @@ export class WMenu extends WElement {
     return 'var(--w-' + this._esc(raw.toLowerCase()) + ', ' + this._esc(raw) + ')';
   }
 
+  /** @param {unknown} value */
   _cssSize(value) {
     const raw = String(value || '').trim();
     if (/^-?\d+(\.\d+)?$/.test(raw)) return raw + 'px';
     return this._esc(raw);
   }
 
+  /** @param {unknown} value */
   _cssPercent(value) {
     const raw = String(value || '').trim();
     if (raw.endsWith('%')) return this._esc(raw);
@@ -536,10 +575,15 @@ export class WMenu extends WElement {
     return (number <= 1 ? number * 100 : number) + '%';
   }
 
+  /** @param {string[]} styles */
   _styleAttr(styles) {
     return styles.length ? ` style="${styles.join('; ')}"` : '';
   }
 
+  /**
+   * @param {unknown} value
+   * @param {string} [fallback]
+   */
   _classToken(value, fallback = 'bottom-start') {
     return String(value ?? '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || fallback;
   }

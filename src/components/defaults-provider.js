@@ -29,6 +29,7 @@ export class WDefaultsProvider extends WElement {
 
   _template() { return `<div class="w-defaults-provider"><slot></slot></div>`; }
 
+  /** @param {string | null} raw */
   _parse(raw) {
     try {
       const parsed = JSON.parse(raw || '{}');
@@ -68,12 +69,13 @@ export class WDefaultsProvider extends WElement {
   // The nearest enabled defaults provider that defines `key` for an element
   // matching one of its selectors owns that key — giving per-attribute merge
   // across nested providers.
+  /** @param {Element} el @param {string} key */
   _ownerFor(el, key) {
-    const providers = [];
+    /** @type {WDefaultsProvider[]} */ const providers = [];
     let node = el.parentElement;
     while (node) {
       if (node.tagName?.toLowerCase() === 'w-defaults-provider' && !node.hasAttribute('disabled')) {
-        providers.push(node);
+        providers.push(/** @type {WDefaultsProvider} */ (node));
       }
       node = node.parentElement;
     }
@@ -105,6 +107,7 @@ export class WDefaultsProvider extends WElement {
 
   // Vuetify resolves reset/root from an earlier defaults scope, so a provider
   // carrying either flag intentionally skips its own map.
+  /** @param {WDefaultsProvider} provider @param {number} index @param {number} length */
   _providerIndex(provider, index, length) {
     const outermost = length - 1;
     if (provider._rootScope) return index === outermost ? -1 : outermost;

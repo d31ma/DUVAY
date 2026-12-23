@@ -51,6 +51,8 @@ const OFF_VALUES = ['false', '0', 'off', 'none'];
 
 /* Fritsch–Carlson tangents: the slopes that keep a cubic curve monotone between
    samples, so the line never overshoots a data point. */
+/** @typedef {{ x: number, y: number }} SparkPoint */
+/** @param {SparkPoint[]} pts @returns {number[]} */
 export function wMonotoneTangents(pts) {
   const slopes = pts.slice(0, -1).map((p, i) => (pts[i + 1].y - p.y) / ((pts[i + 1].x - p.x) || 1));
   return pts.map((_, i) => {
@@ -105,6 +107,7 @@ export class WSparkline extends WElement {
   // to make a point active.
   get tooltip() { return this.interactive ? this._options('tooltip', { offset: 4, showCrosshair: false }) : null; }
 
+  /** @param {string} name @param {number} fallback */
   _number(name, fallback) {
     const n = parseFloat(this._attr(name, ''));
     return Number.isFinite(n) ? n : fallback;
@@ -112,6 +115,7 @@ export class WSparkline extends WElement {
 
   /* Vuetify's `boolean | object` props: absent or an explicit falsy string is
      off, a bare attribute takes the defaults, and JSON overrides them. */
+  /** @template {object} Defaults @param {string} name @param {Defaults} defaults @returns {Defaults | null} */
   _options(name, defaults) {
     if (!this.hasAttribute(name)) return null;
     const raw = String(this.getAttribute(name)).trim();
@@ -126,18 +130,21 @@ export class WSparkline extends WElement {
   }
 
   // token / named color / hex / rgb() → a usable CSS colour, preferring a token.
+  /** @param {string} c */
   _color(c) {
     c = String(c).trim();
     return /^[a-z][a-z0-9-]*$/i.test(c) ? `var(--w-${c}, ${c})` : c;
   }
 
   // Data extent, clamped by the min / max attributes when they are numbers.
+  /** @param {number[]} values */
   _extent(values) {
     const min = Number.isFinite(parseFloat(this._attr('min', ''))) ? parseFloat(this._attr('min', '')) : Math.min(...values);
     const max = Number.isFinite(parseFloat(this._attr('max', ''))) ? parseFloat(this._attr('max', '')) : Math.max(...values);
     return { min, range: (max - min) || 1 };
   }
 
+  /** @param {string} uid */
   _stroke(uid) {
     return this.gradient.length ? `url(#${uid})` : (this.color ? this._color(this.color) : 'var(--w-primary)');
   }
@@ -163,6 +170,7 @@ export class WSparkline extends WElement {
   // `inset` drops the horizontal padding so the plot runs edge to edge.
   _xPad() { return this.inset ? 0 : this.padding; }
 
+  /** @param {number[]} values */
   _points(values) {
     const { min, range } = this._extent(values);
     return values.map((v, i) => ({
@@ -171,6 +179,7 @@ export class WSparkline extends WElement {
     }));
   }
 
+  /** @param {string} stroke */
   _rootStyle(stroke) {
     const parts = [
       `--w-sparkline-color:${stroke}`,
@@ -200,7 +209,9 @@ export class WSparkline extends WElement {
       + `${defs}${body}${labelsSvg}${this._tooltipBody()}</svg>`;
   }
 
+  /** @param {number} i @param {number} n @param {number} pad @param {number} W */
   _x(i, n, pad, W) { return n === 1 ? W / 2 : (i / (n - 1)) * (W - pad * 2) + pad; }
+  /** @param {number} v @param {number} min @param {number} range @param {number} pad @param {number} chartH */
   _y(v, min, range, pad, chartH) { return chartH - pad - ((v - min) / range) * (chartH - pad * 2); }
 
   // `animation` transitions the `d` attribute, so the path morphs between value
@@ -210,11 +221,13 @@ export class WSparkline extends WElement {
     return anim ? ` style="transition:d ${Number(anim.duration) || 300}ms ${this._esc(String(anim.easing || 'ease'))}"` : '';
   }
 
+  /** @param {SparkPoint[]} pts */
   _linePath(pts) {
     if (!this.smooth) return pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
     return this.smoothMode === 'monotone' ? this._monotonePath(pts) : this._smoothPath(pts);
   }
 
+  /** @param {SparkPoint[]} pts */
   _trendBody(pts) {
     const d = this._linePath(pts);
     const anim = this._animStyle();
@@ -224,6 +237,7 @@ export class WSparkline extends WElement {
     return `${fill}<path class="w-sparkline-line" d="${d}" pathLength="1"${anim}></path>${this._markersBody(pts)}`;
   }
 
+  /** @param {SparkPoint[]} pts */
   _markersBody(pts) {
     if (!this.showMarkers) return '';
     const r = (this.markerSize / 2).toFixed(2);
@@ -234,6 +248,7 @@ export class WSparkline extends WElement {
     )).join('');
   }
 
+  /** @param {SparkPoint[]} pts */
   _smoothPath(pts) {
     if (pts.length < 2) return pts.length ? `M${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}` : '';
     const t = Math.min(Math.max(this.smooth, 0) / 48, 0.3) || 1 / 6;
@@ -254,6 +269,7 @@ export class WSparkline extends WElement {
 
   // Monotone cubic: control points derived from Fritsch–Carlson tangents, so the
   // curve sticks to the data instead of rounding past it.
+  /** @param {SparkPoint[]} pts */
   _monotonePath(pts) {
     if (pts.length < 2) return pts.length ? `M${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}` : '';
     const m = wMonotoneTangents(pts);
@@ -269,6 +285,7 @@ export class WSparkline extends WElement {
     return d;
   }
 
+  /** @param {number[]} values */
   _barBody(values) {
     const pad = this._xPad();
     const { min, range } = this._extent(values);
@@ -286,6 +303,7 @@ export class WSparkline extends WElement {
     }).join('');
   }
 
+  /** @param {number[]} values @param {string[]} labels @param {number} pad @param {number} W @param {number} H */
   _labelsSvg(values, labels, pad, W, H) {
     const n = values.length;
     return `<g class="w-sparkline-labels" font-size="${this.labelSize}">` + labels.map((text, i) => {
@@ -296,6 +314,7 @@ export class WSparkline extends WElement {
     }).join('') + `</g>`;
   }
 
+  /** @param {string} uid */
   _gradientDefs(uid) {
     const dir = { left: [0, 0, 1, 0], right: [1, 0, 0, 0], top: [0, 0, 0, 1], bottom: [0, 1, 0, 0] }[this.gradientDirection] || [0, 0, 1, 0];
     const colors = this.gradient;
@@ -322,6 +341,7 @@ export class WSparkline extends WElement {
   _events() {
     const svg = this._q('svg');
     if (!svg || !this.interactive) return;
+    /** @type {number} */
     this._active = -1;
     svg.addEventListener('pointermove', (event) => this._setActive(this._indexAt(svg, event.clientX)));
     svg.addEventListener('pointerleave', () => this._setActive(-1));
@@ -330,6 +350,7 @@ export class WSparkline extends WElement {
     svg.addEventListener('keydown', (event) => this._onKey(event));
   }
 
+  /** @param {Element} svg @param {number} clientX */
   _indexAt(svg, clientX) {
     const rect = svg.getBoundingClientRect();
     if (!rect.width) return -1;
@@ -338,8 +359,9 @@ export class WSparkline extends WElement {
     return Math.min(n - 1, Math.max(0, Math.round(fraction * (n - 1))));
   }
 
+  /** @param {KeyboardEvent} event */
   _onKey(event) {
-    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1 }[event.key];
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1 }[/** @type {'ArrowRight' | 'ArrowLeft' | 'ArrowUp' | 'ArrowDown'} */ (event.key)];
     if (!step) return;
     event.preventDefault();
     const n = this._plotValues().length;
@@ -348,6 +370,7 @@ export class WSparkline extends WElement {
 
   // The active point is reflected on the svg (for styling and tests) and folded
   // into the accessible name, so keyboard users hear what they moved to.
+  /** @param {number} index */
   _setActive(index) {
     if (index >= this._plotValues().length) index = -1;
     if (index === this._active) return;
@@ -361,15 +384,16 @@ export class WSparkline extends WElement {
     this._syncTooltip(index, values);
   }
 
+  /** @param {number} index @param {number[]} values */
   _syncTooltip(index, values) {
     const layer = this._q('.w-sparkline-tooltip');
     if (!layer) return;
     if (index < 0) { layer.setAttribute('hidden', ''); return; }
     layer.removeAttribute('hidden');
     const point = this._points(values)[index];
-    const offset = Number(this.tooltip.offset) || 0;
-    this._q('.w-sparkline-tooltip-tip').setAttribute('transform', `translate(${point.x.toFixed(2)}, ${(point.y - offset).toFixed(2)})`);
-    this._q('.w-sparkline-tooltip-text').textContent = String(values[index]);
+    const offset = Number(/** @type {{ offset?: unknown }} */ (this.tooltip).offset) || 0;
+    /** @type {Element} */ (this._q('.w-sparkline-tooltip-tip')).setAttribute('transform', `translate(${point.x.toFixed(2)}, ${(point.y - offset).toFixed(2)})`);
+    /** @type {Element} */ (this._q('.w-sparkline-tooltip-text')).textContent = String(values[index]);
     const crosshair = this._q('.w-sparkline-crosshair');
     if (crosshair) {
       crosshair.setAttribute('x1', point.x.toFixed(2));

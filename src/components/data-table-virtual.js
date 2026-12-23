@@ -22,6 +22,11 @@
 import { wBoolAttr, wNumberAttr } from './utils.js';
 import { WDataTable } from './data-table.js';
 
+/** @typedef {Record<string, unknown> | unknown[]} Row */
+/** @typedef {{ title: string | number, key: string | number, index: number, align: string, sortable: boolean, width: string | number }} Column */
+/** @typedef {{ id: string, key: string, value: string, items: Row[] }} Group */
+/** @typedef {{ group: Group } | { group?: undefined, item: Row, index: number }} Entry */
+
 export class WDataTableVirtual extends WDataTable {
   static attrs = [...WDataTable.attrs, 'item-height', 'item-key'];
 
@@ -65,6 +70,7 @@ export class WDataTableVirtual extends WDataTable {
   }
 
   // A `footer` slot becomes a <tfoot> — that is what `fixed-footer` pins.
+  /** @param {Column[]} cols */
   _footerSlotHtml(cols) {
     if (!this.querySelector('[slot="footer"]')) return '';
     return `<tfoot><tr><td colspan="${this._span(cols)}"><slot name="footer"></slot></td></tr></tfoot>`;
@@ -74,8 +80,9 @@ export class WDataTableVirtual extends WDataTable {
 
   // One entry per rendered <tr>, so the window maths stays a multiplication.
   // Group headers count as a row; a closed group contributes only its header.
+  /** @param {Row[]} rows */
   _entries(rows) {
-    if (!this._groupKey()) return rows.map((item, index) => ({ item, index }));
+    if (!this._groupKey()) return rows.map((/** @type {Row} */ item, /** @type {number} */ index) => ({ item, index }));
     const entries = [];
     let index = 0;
     for (const group of this._groups(rows)) {
@@ -101,6 +108,7 @@ export class WDataTableVirtual extends WDataTable {
     this._bindWindowEvents();
   }
 
+  /** @param {Entry[]} entries @param {Column[]} cols @param {HTMLElement} scroller */
   _windowHtml(entries, cols, scroller) {
     const rowHeight = this.itemHeight;
     const { start, end } = this._window(scroller, entries.length, rowHeight);
@@ -109,6 +117,7 @@ export class WDataTableVirtual extends WDataTable {
     return html + this._spacerHtml(cols, (entries.length - end) * rowHeight);
   }
 
+  /** @param {HTMLElement} scroller @param {number} count @param {number} rowHeight */
   _window(scroller, count, rowHeight) {
     const viewport = scroller.clientHeight || Number.parseInt(this.height, 10) || 400;
     const overscan = 4;
@@ -117,11 +126,13 @@ export class WDataTableVirtual extends WDataTable {
     return { start, end };
   }
 
+  /** @param {Column[]} cols @param {number} height */
   _spacerHtml(cols, height) {
     if (height <= 0) return '';
     return `<tr aria-hidden="true" style="height:${height}px"><td colspan="${this._span(cols)}"></td></tr>`;
   }
 
+  /** @param {Entry} entry @param {Column[]} cols */
   _entryHtml(entry, cols) {
     if (entry.group) return this._groupHeaderHtml(entry.group, this._span(cols));
     return this._rowHtml(entry.item, entry.index, cols);
@@ -141,7 +152,7 @@ export class WDataTableVirtual extends WDataTable {
     this._qAll('[data-virtual-body] [data-select]').forEach((box) =>
       box.addEventListener('change', (event) => {
         event.stopPropagation();
-        this._toggleSelect(box.getAttribute('data-select'), event.target.checked);
+        this._toggleSelect(/** @type {string} */ (box.getAttribute('data-select')), /** @type {HTMLInputElement} */ (event.target).checked);
       }));
     this._bindExpandEvents();
     this._bindGroupEvents();

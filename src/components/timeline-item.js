@@ -82,6 +82,7 @@ export class WTimelineItem extends WElement {
     </div>`;
   }
 
+  /** @param {string} name */
   _hasSlot(name) { return !!this.querySelector('[slot="' + name + '"]'); }
 }
 

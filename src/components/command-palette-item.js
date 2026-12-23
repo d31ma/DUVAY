@@ -14,18 +14,21 @@ import { WCommandItem } from './command-item.js';
 export class WCommandPaletteItem extends WCommandItem {
   static attrs = ['item', 'index'];
 
+  /** @returns {Record<string, unknown>} */
   get item() {
     if (this._itemValue !== undefined) return this._itemValue;
     try { return JSON.parse(this._attr('item', '{}')); } catch { return {}; }
   }
-  set item(value) { this._itemValue = value && typeof value === 'object' ? value : {}; this._refresh(); }
+  /** @param {unknown} value */
+  set item(value) { this._itemValue = value && typeof value === 'object' ? /** @type {Record<string, unknown>} */ (value) : {}; this._refresh(); }
 
   _template() {
     const item = this.item;
     if (!item || !Object.keys(item).length) return super._template();
-    return this._rowMarkup(this._itemFields(item));
+    return this._rowMarkup(/** @type {Parameters<WCommandItem['_rowMarkup']>[0]} */ (this._itemFields(item)));
   }
 
+  /** @param {Record<string, unknown>} item */
   _itemFields(item) {
     const title = item.title || item.value || '';
     return {
@@ -36,7 +39,7 @@ export class WCommandPaletteItem extends WCommandItem {
       icon: item.prependIcon || item.icon,
       avatar: item.prependAvatar || item.avatar,
       tag: item.tag,
-      tagColor: this._tagColor(item.tagColor),
+      tagColor: this._tagColor(/** @type {string} */ (item.tagColor)),
       shortcut: item.hotkey,
       disabled: item.disabled,
     };

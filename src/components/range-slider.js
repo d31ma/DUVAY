@@ -58,6 +58,7 @@ export class WRangeSlider extends WSliderBase {
     }) + this._surfaceCls();
   }
 
+  /** @param {string} label @param {number} value */
   _thumbAttrs(label, value) {
     return this._attrs({
       'aria-label': label,
@@ -92,11 +93,11 @@ export class WRangeSlider extends WSliderBase {
   }
 
   _events() {
-    const inputs = Array.from(this.querySelectorAll('.w-range-slider-input'));
+    const inputs = Array.from(/** @type {NodeListOf<HTMLInputElement>} */ (this.querySelectorAll('.w-range-slider-input')));
     if (inputs.length < 2) return;
     const [startInput, endInput] = inputs;
 
-    const commit = (type) => this._emit(type, { start: Number(startInput.value), end: Number(endInput.value) });
+    const commit = (/** @type {string} */ type) => this._emit(type, { start: Number(startInput.value), end: Number(endInput.value) });
 
     startInput.addEventListener('input', (event) => {
       event.stopPropagation();
@@ -119,6 +120,7 @@ export class WRangeSlider extends WSliderBase {
     this._update(inputs);
   }
 
+  /** @param {HTMLInputElement[]} inputs */
   _update(inputs) {
     const start = Number(inputs[0].value);
     const end = Number(inputs[1].value);
@@ -143,6 +145,7 @@ export class WRangeSlider extends WSliderBase {
     this._syncDetails();
   }
 
+  /** @param {HTMLInputElement[]} inputs @param {number} start @param {number} end */
   _updateThumbs(inputs, start, end) {
     const startLabel = this._q('.w-range-slider-thumb-label[data-thumb="start"]');
     const endLabel = this._q('.w-range-slider-thumb-label[data-thumb="end"]');

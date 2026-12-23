@@ -21,6 +21,30 @@
  *   <w-icon name="$close"></w-icon>
  */
 
+/** @typedef {{ iconClass?: string }} WIconOptions */
+/**
+ * @typedef {{
+ *   type: 'text' | 'ligature' | 'class' | 'svg' | 'component',
+ *   prefix?: string,
+ *   viewBox?: string,
+ *   paths?: Record<string, string>,
+ *   render?(name: string, set: WIconSet, options?: WIconOptions): string,
+ * }} WIconSet
+ */
+/**
+ * @typedef {object} WIconRegistry
+ * @property {Record<string, WIconSet>} sets
+ * @property {Record<string, string>} aliases
+ * @property {string} defaultSet
+ * @property {(name: string, config: WIconSet) => WIconRegistry} set
+ * @property {(name: string, value: string) => WIconRegistry} alias
+ * @property {(value: unknown, options?: WIconOptions) => string} resolve
+ */
+
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 function escText(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -30,17 +54,26 @@ function escText(value) {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * @param {...unknown} values
+ * @returns {string[]}
+ */
 function classTokens(...values) {
   return values
     .flatMap((value) => String(value || '').split(/\s+/))
     .filter((token) => /^[a-z0-9_-]+$/i.test(token));
 }
 
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 function componentTag(value) {
   const tag = String(value || '').trim().toLowerCase();
   return /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(tag) ? tag : '';
 }
 
+/** @type {Record<WIconSet['type'], Required<Pick<WIconSet, 'render'>> & WIconSet>} */
 const DEFAULTS = {
   text: {
     type: 'text',
@@ -84,7 +117,8 @@ const DEFAULTS = {
 
 // A second copy of this file (the core bundle plus the SDK runtime) reuses the
 // registry the first one made, so icon sets set once apply everywhere.
-const WIcons = globalThis.WIcons ?? {
+/** @type {WIconRegistry} */
+const WIcons = (/** @type {typeof globalThis & { WIcons?: WIconRegistry }} */ (globalThis)).WIcons ?? {
   sets: { ...DEFAULTS },
   aliases: {},
   defaultSet: 'text',
@@ -119,9 +153,9 @@ const WIcons = globalThis.WIcons ?? {
     }
 
     const set = this.sets[setName] || this.sets.text;
-    return set.render(iconName, set, { iconClass });
+    return (/** @type {Required<WIconSet>} */ (set)).render(iconName, set, { iconClass });
   }
 };
 
-if (!globalThis.WIcons) globalThis.WIcons = WIcons;
+if (!(/** @type {typeof globalThis & { WIcons?: WIconRegistry }} */ (globalThis)).WIcons) (/** @type {typeof globalThis & { WIcons?: WIconRegistry }} */ (globalThis)).WIcons = WIcons;
 export default WIcons;

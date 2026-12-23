@@ -110,6 +110,10 @@ class WTab extends WElement {
     return ` style="--w-tab-size:${this._esc(length)}"`;
   }
 
+  /**
+   * @param {string} name
+   * @param {string} iconClass
+   */
   _iconMarkup(name, iconClass) {
     if (!name) return '';
     const set = this.getAttribute('icon-set') || '';
@@ -156,7 +160,7 @@ class WTab extends WElement {
   // roving tab stop back.
   _events() {
     if (this.hasAttribute('ripple')) this._attachRipple(this._q('button, a'));
-    this.closest('w-tabs')?._syncRoving?.();
+    /** @type {(Element & { _syncRoving?: () => void }) | null} */ (this.closest('w-tabs'))?._syncRoving?.();
   }
 }
 

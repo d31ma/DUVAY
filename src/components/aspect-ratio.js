@@ -10,6 +10,7 @@
  * Slot: default — media/content stretched to fill the ratio box.
  */
 
+/** @param {unknown} v */
 function wLen(v) {
   const s = String(v == null ? '' : v).trim();
   if (!s) return '';

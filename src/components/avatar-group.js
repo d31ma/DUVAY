@@ -9,10 +9,12 @@ import { wParseRecords } from './utils.js';
 export class WAvatarGroup extends WElement {
   static attrs = ['border', 'reverse', 'size', 'gap', 'hoverable', 'items', 'limit', 'overflow-text', 'vertical', 'label', 'aria-label', 'aria-labelledby'];
 
+  /** @returns {unknown[]} */
   get items() {
     if (this._itemsValue !== undefined) return this._itemsValue;
     return wParseRecords(this.getAttribute('items'));
   }
+  /** @param {unknown} value */
   set items(value) { this._itemsValue = Array.isArray(value) ? value : []; this._refresh(); }
 
   _template() {
@@ -44,8 +46,9 @@ export class WAvatarGroup extends WElement {
     return declarations.length ? ` style="${this._esc(declarations.join(';'))}"` : '';
   }
 
+  /** @param {unknown} item */
   _avatar(item) {
-    const record = item && typeof item === 'object' ? item : { text: item };
+    const record = /** @type {Record<string, unknown>} */ (item && typeof item === 'object' ? item : { text: item });
     const image = record.image || record.src;
     const text = record.text || record.initials || record.title || '';
     const alt = record.alt || record.title || text || 'Avatar';
@@ -53,12 +56,14 @@ export class WAvatarGroup extends WElement {
     return `<w-avatar${this._attrs({ image, text, alt, size })}></w-avatar>`;
   }
 
+  /** @param {number} count */
   _overflow(count) {
     const format = this._attr('overflow-text', '+{0}');
     const text = format.includes('{0}') ? format.replaceAll('{0}', String(count)) : `${format}${count}`;
     return `<span class="w-avatar-group-overflow" aria-label="${this._esc(`${count} more`)}">${this._esc(text)}</span>`;
   }
 
+  /** @param {unknown} value */
   _cssSize(value) {
     const raw = String(value || '').trim();
     if (/^\d+(?:\.\d+)?$/.test(raw)) return `${raw}px`;

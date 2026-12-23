@@ -181,6 +181,7 @@ export class WNumberInput extends WElement {
   }
 
   // Outside icons only get their own flex row when one of them is present.
+  /** @param {string} variant */
   _fieldShell(variant) {
     const field = `<span class="w-number-input-field">${this._innerMarkup(variant)}</span>`;
     const before = this._sideIconMarkup('prepend', this.prependIcon);
@@ -189,20 +190,24 @@ export class WNumberInput extends WElement {
     return `<span class="w-number-input-outer">${before}${field}${after}</span>`;
   }
 
+  /** @param {string} side @param {string} name */
   _sideIconMarkup(side, name) {
     if (!name) return '';
     return `<span class="w-number-input-${side}">${this._iconHtml(name)}</span>`;
   }
 
+  /** @param {string} name */
   _iconHtml(name) {
     return WIcons.resolve(name, { iconClass: 'w-icon w-number-input-icon' });
   }
 
+  /** @param {string} side @param {string} text */
   _affixMarkup(side, text) {
     if (!text) return '';
     return `<span class="w-number-input-affix w-number-input-${side}">${this._esc(text)}</span>`;
   }
 
+  /** @param {string} variant */
   _classes(variant) {
     return [
       'w-field', 'w-number-input', 'w-number-input--' + variant,
@@ -237,6 +242,7 @@ export class WNumberInput extends WElement {
   }
 
   // A bare word is read as a design token, anything else as a literal color.
+  /** @param {unknown} value */
   _colorValue(value) {
     const text = String(value);
     if (/^[a-z][a-z0-9-]*$/i.test(text)) return `var(--w-${text}, ${text})`;
@@ -299,6 +305,7 @@ export class WNumberInput extends WElement {
       + this._clearMarkup();
   }
 
+  /** @param {string} variant */
   _innerMarkup(variant) {
     const input = this._inputGroup();
     if (variant === 'hidden') return input;
@@ -313,6 +320,7 @@ export class WNumberInput extends WElement {
     return this.reverse ? `${group}${input}` : `${input}${group}`;
   }
 
+  /** @param {string} step @param {string} icon */
   _btn(step, icon) {
     const blocked = (step === '1' ? !this.canIncrease : !this.canDecrease);
     const action = step === '1' ? 'Increase' : 'Decrease';
@@ -323,6 +331,7 @@ export class WNumberInput extends WElement {
 
   // Material-style glyphs: chevrons for the grouped (default/stacked) steppers,
   // plus/minus for the split layout — matching Vuetify's <v-number-input>.
+  /** @param {string} name */
   _icon(name) {
     const paths = {
       'chevron-up': 'M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z',
@@ -330,7 +339,7 @@ export class WNumberInput extends WElement {
       'plus': 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
       'minus': 'M19 13H5v-2h14v2z',
     };
-    return `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="${paths[name]}"/></svg>`;
+    return `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="${paths[/** @type {keyof typeof paths} */ (name)]}"/></svg>`;
   }
 
   _events() {
@@ -352,7 +361,7 @@ export class WNumberInput extends WElement {
       });
     }
 
-    this._qAll('[data-step]').forEach((btn) => {
+    /** @type {NodeListOf<HTMLButtonElement>} */ (this._qAll('[data-step]')).forEach((btn) => {
       const dir = Number(btn.getAttribute('data-step'));
       btn.addEventListener('pointerdown', (event) => {
         if (btn.disabled || !event.isPrimary) return;
@@ -464,6 +473,7 @@ export class WNumberInput extends WElement {
     if (root) root.classList.toggle('w-field-error', !!this._errorText());
   }
 
+  /** @param {number} dir */
   _stepBy(dir) {
     if (dir > 0 && !this.canIncrease) return;
     if (dir < 0 && !this.canDecrease) return;
@@ -472,6 +482,7 @@ export class WNumberInput extends WElement {
 
   // Press-and-hold: step once immediately, then auto-repeat (accelerating)
   // until release or the bound is reached.
+  /** @param {number} dir */
   _holdStart(dir) {
     this._holdStop();
     this._stepBy(dir);
@@ -489,6 +500,7 @@ export class WNumberInput extends WElement {
     if (this._holdTimer) { clearTimeout(this._holdTimer); this._holdTimer = null; }
   }
 
+  /** @param {number | null} value */
   _commit(value) {
     const precision = this.precision;
     const rounded = value == null ? null : (precision == null ? value : Number(value.toFixed(precision)));
@@ -502,8 +514,8 @@ export class WNumberInput extends WElement {
   }
 
   _syncButtons() {
-    const up = this._q('[data-step="1"]');
-    const down = this._q('[data-step="-1"]');
+    /** @type {HTMLButtonElement | null} */ const up = this._q('[data-step="1"]');
+    /** @type {HTMLButtonElement | null} */ const down = this._q('[data-step="-1"]');
     if (up) up.disabled = !this.canIncrease;
     if (down) down.disabled = !this.canDecrease;
     this._syncClear();
@@ -517,8 +529,10 @@ export class WNumberInput extends WElement {
     if (root) root.classList.toggle('w-number-input--dirty', this.dirty);
   }
 
+  /** @param {number} n */
   _clamp(n) { return Math.min(Math.max(n, this.min), this.max); }
 
+  /** @param {string} text */
   _parse(text) {
     const dec = this.decimalSeparator || '.';
     const grp = this.groupSeparator || (this.grouping ? ',' : '');
@@ -529,6 +543,7 @@ export class WNumberInput extends WElement {
     return Number(s);
   }
 
+  /** @param {number | null | undefined} n */
   _format(n) {
     if (n == null || Number.isNaN(n)) return '';
     const precision = this.precision;

@@ -49,6 +49,7 @@ import { wSetValue, wValueList } from './utils.js';
  * <w-checkbox> (plus <w-radio> and <w-checkbox-btn>, which extend it) and
  * <w-radio-group> expose the same Vuetify prop set from different DOM shapes,
  * so the behaviour lives here once. */
+/** @param {{ new (): InstanceType<typeof WElement> & { _blurred?: boolean, _touched?: boolean }, attrs: string[] }} Base */
 export function wSelectionSurface(Base) {
   return class WSelectionSurface extends Base {
     static attrs = [
@@ -144,6 +145,10 @@ export function wSelectionSurface(Base) {
         + this._lineMarkup('message', this.messages);
     }
 
+    /**
+     * @param {string} kind
+     * @param {string[]} lines
+     */
     _lineMarkup(kind, lines) {
       const role = kind === 'error' ? ' role="alert"' : '';
       return lines.map((text) => `<span class="w-checkbox-${kind}"${role}>${this._esc(text)}</span>`).join('');
@@ -171,6 +176,10 @@ export function wSelectionSurface(Base) {
 
     /* ── Affixes ────────────────────────────────────────────────────────── */
 
+    /**
+     * @param {string} side
+     * @param {string} name
+     */
     _affix(side, name) {
       if (!name) return '';
       const icon = WIcons.resolve(name, { iconClass: 'w-icon' });
@@ -187,6 +196,7 @@ export function wSelectionSurface(Base) {
 
     // The affix wrapper only appears when something needs it, so a plain
     // control keeps exactly the DOM — and the layout — it had without it.
+    /** @param {string} inner */
     _wrapAffixes(inner) {
       const before = this._affix('prepend', this.prependIcon);
       const after = this._affix('append', this.appendIcon);
@@ -202,6 +212,7 @@ export function wSelectionSurface(Base) {
     }
 
     // A bare word is read as a design token, anything else as a literal color.
+    /** @param {unknown} value */
     _colorToken(value) {
       const text = String(value);
       if (/^[a-z][a-z0-9-]*$/i.test(text)) return `var(--w-${text}, ${text})`;
@@ -263,6 +274,10 @@ export class WCheckbox extends wSelectionSurface(WElement) {
 
   // Per-state marks live in the box together; CSS reveals the one that matches
   // the input's checked / indeterminate state.
+  /**
+   * @param {string} state
+   * @param {string} name
+   */
   _mark(state, name) {
     if (!name) return '';
     return `<span class="w-checkbox-mark w-checkbox-mark--${state}">`
@@ -308,10 +323,15 @@ export class WCheckbox extends wSelectionSurface(WElement) {
     this._bindSubmit();
   }
 
+  /** @param {Event} event */
   _onClick(event) {
     if (this.readonly || this.disabled) event.preventDefault();
   }
 
+  /**
+   * @param {Event} event
+   * @param {HTMLInputElement} input
+   */
   _onChange(event, input) {
     event.stopPropagation();
     if (this.readonly || this.disabled) return;
@@ -324,10 +344,12 @@ export class WCheckbox extends wSelectionSurface(WElement) {
     this._emit('change', this._changeDetail(checked));
   }
 
+  /** @param {boolean} checked */
   _changeDetail(checked) {
     return { checked, indeterminate: false, name: this.name, value: this._modelValue(checked) };
   }
 
+  /** @param {boolean} checked */
   _modelValue(checked) {
     if (this.multiple) return this._groupValues();
     return checked ? this.trueValue : this.falseValue;
@@ -336,18 +358,20 @@ export class WCheckbox extends wSelectionSurface(WElement) {
   // `multiple` makes the model an array: the values of every same-named control
   // that is currently checked, in document order.
   _groupValues() {
-    const root = this.getRootNode();
-    const scope = root.querySelectorAll ? root : document;
+    const root = /** @type {Node & { querySelectorAll?: unknown }} */ (this.getRootNode());
+    const scope = /** @type {Document | ShadowRoot | Element} */ (root.querySelectorAll ? root : document);
     return Array.from(scope.querySelectorAll(this._groupSelector()))
       .filter((peer) => this._isPeerChecked(peer))
       .map((peer) => this._peerValue(peer));
   }
 
+  /** @param {Element} peer */
   _isPeerChecked(peer) {
     if (peer.getAttribute('name') !== this.name) return false;
     return !!peer.querySelector('input')?.checked;
   }
 
+  /** @param {Element} peer */
   _peerValue(peer) {
     return peer.getAttribute('true-value') ?? peer.getAttribute('value') ?? 'on';
   }

@@ -148,7 +148,7 @@ export class WOverlay extends WElement {
     if (content) this._bindContent(content);
 
     if (!this.__wOverlayKeydown) {
-      this.__wOverlayKeydown = (event) => this._onEscape(event);
+      this.__wOverlayKeydown = /** @param {KeyboardEvent} event */ (event) => this._onEscape(event);
       document.addEventListener('keydown', this.__wOverlayKeydown);
     }
     wBindCloseOnBack(this);
@@ -158,6 +158,7 @@ export class WOverlay extends WElement {
   // Runs after every render, so it sees each change of `open` once.
   _syncFocus() {
     if (this.open === !!this.__wFocusOpen) return;
+    /** @type {boolean | undefined} */
     this.__wFocusOpen = this.open;
     if (this.open) this._enterFocus();
     else this._leaveFocus();
@@ -168,6 +169,7 @@ export class WOverlay extends WElement {
     this._focusContent();
   }
 
+  /** @param {HTMLElement} content */
   _bindContent(content) {
     content.addEventListener('keydown', (event) => {
       if (this.retainFocus) wTrapFocus(event, content);
@@ -177,6 +179,10 @@ export class WOverlay extends WElement {
     }
   }
 
+  /**
+   * @param {Event} event
+   * @param {Element} overlay
+   */
   _onRootClick(event, overlay) {
     const target = event.target;
     const outside = target === overlay || (target instanceof Element && target.classList.contains('w-overlay-scrim'));
@@ -185,6 +191,7 @@ export class WOverlay extends WElement {
     else this.close('outside');
   }
 
+  /** @param {KeyboardEvent} event */
   _onEscape(event) {
     if (event.key !== 'Escape' || !this.open || this.disabled) return;
     if (this.persistent) this._animateClick();
@@ -196,7 +203,7 @@ export class WOverlay extends WElement {
     this.__wFocusOpen = false;
     if (this.__wOverlayKeydown) document.removeEventListener('keydown', this.__wOverlayKeydown);
     wUnbindCloseOnBack(this);
-    clearTimeout(this.__wActivationTimer);
+    clearTimeout(/** @type {WOverlay & { __wActivationTimer?: ReturnType<typeof setTimeout> }} */ (this).__wActivationTimer);
   }
 
   show() { this._setOpen(true, 'show'); }
@@ -205,6 +212,10 @@ export class WOverlay extends WElement {
   // Re-rendering moves focus around (the activator is replaced, the content is
   // focused), so activation triggers are muted for the length of the switch —
   // otherwise open-on-focus would immediately undo itself.
+  /**
+   * @param {boolean} open
+   * @param {string} reason
+   */
   _setOpen(open, reason) {
     if (open && this.disabled) return;
     if (open === this.open) return;
@@ -218,6 +229,7 @@ export class WOverlay extends WElement {
     if (!open) this._dispatch('close', { open, reason });
   }
 
+  /** @param {boolean} open */
   _applyOpen(open) {
     if (open) this._beforeOpen();
     else this.__wBackPushed = false;
@@ -315,6 +327,7 @@ export class WOverlay extends WElement {
 
   // The built-in activator is re-rendered on every open and close, so the node
   // that had focus is gone; its replacement takes focus instead.
+  /** @param {HTMLElement | null | undefined} remembered */
   _renderedActivator(remembered) {
     if (!remembered?.matches?.(this._activatorSel())) return null;
     return this._q(this._activatorSel());
@@ -330,10 +343,15 @@ export class WOverlay extends WElement {
     setTimeout(() => content.classList.remove('w-overlay-content--bounce'), 180);
   }
 
+  /**
+   * @param {string} name
+   * @param {unknown} detail
+   */
   _dispatch(name, detail) {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
+  /** @param {unknown} value */
   _cssPercent(value) {
     const raw = String(value || '').trim();
     if (/^\d+(\.\d+)?%$/.test(raw)) return raw;
@@ -342,12 +360,14 @@ export class WOverlay extends WElement {
     return '48%';
   }
 
+  /** @param {unknown} value */
   _scrimValue(value) {
     const raw = String(value || '').trim();
     if (/^[a-z][a-z0-9-]*$/i.test(raw)) return 'var(--w-' + this._esc(raw.toLowerCase()) + ', ' + this._esc(raw) + ')';
     return this._esc(raw);
   }
 
+  /** @param {unknown} value */
   _classToken(value) {
     return String(value).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'center';
   }

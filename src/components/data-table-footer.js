@@ -25,6 +25,8 @@
  */
 import { wClamp, wNumberAttr, wValueList } from './utils.js';
 
+/** @typedef {{ value: number, title: string }} PageOption */
+
 export class WDataTableFooter extends WElement {
   static attrs = ['page', 'items-per-page', 'items-length', 'items-per-page-options',
     'items-per-page-text', 'page-text', 'show-current-page', 'show-first-last-page',
@@ -40,26 +42,36 @@ export class WDataTableFooter extends WElement {
 
   // getAttribute() returns null when absent and Number(null) is 0, so presence
   // has to be checked before the fallback can survive.
+  /**
+   * @param {string} name
+   * @param {number} fallback
+   */
   _number(name, fallback) {
     return this.hasAttribute(name) ? wNumberAttr(this, name, fallback) : fallback;
   }
 
+  /** @returns {PageOption[]} */
   get itemsPerPageOptions() {
     const raw = this._attr('items-per-page-options', '10,25,50,-1').trim();
     if (raw.startsWith('[') && raw.includes('{')) return this._jsonOptions(raw);
-    return wValueList(raw).map((value) => this._option(value)).filter((option) => option);
+    return /** @type {PageOption[]} */ (wValueList(raw).map((value) => this._option(value)).filter((option) => option));
   }
 
+  /**
+   * @param {string} raw
+   * @returns {PageOption[]}
+   */
   _jsonOptions(raw) {
     try {
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.map((entry) => this._option(entry)).filter((o) => o) : [];
+      return Array.isArray(parsed) ? /** @type {PageOption[]} */ (parsed.map((entry) => this._option(entry)).filter((o) => o)) : [];
     } catch { return []; }
   }
 
+  /** @param {unknown} entry */
   _option(entry) {
-    const source = entry && typeof entry === 'object' ? entry : { value: entry };
-    const value = Number.parseInt(source.value, 10);
+    const source = /** @type {{ value?: unknown, title?: unknown }} */ (entry && typeof entry === 'object' ? entry : { value: entry });
+    const value = Number.parseInt(/** @type {string} */ (source.value), 10);
     if (!Number.isFinite(value)) return null;
     return { value, title: String(source.title ?? (value < 0 ? 'All' : value)) };
   }
@@ -113,8 +125,14 @@ export class WDataTableFooter extends WElement {
       + (this._showLast() ? this._navBtn('last', atEnd) : '');
   }
 
+  /**
+   * @param {string} action
+   * @param {boolean} disabled
+   */
   _navBtn(action, disabled) {
+    /** @type {Record<string, string>} */
     const labels = { first: 'First page', prev: 'Previous page', next: 'Next page', last: 'Last page' };
+    /** @type {Record<string, string>} */
     const glyphs = { first: '«', prev: '‹', next: '›', last: '»' };
     const label = this._attr(`${action}-page-label`, labels[action]);
     return `<button class="w-data-table-nav" type="button" data-page-action="${action}"`
@@ -124,11 +142,11 @@ export class WDataTableFooter extends WElement {
 
   _events() {
     this._qAll('[data-page-action]').forEach((button) => button.addEventListener('click', () => {
-      this._goPage(button.getAttribute('data-page-action'));
+      this._goPage(/** @type {string} */ (button.getAttribute('data-page-action')));
     }));
     this._q('[data-per-page]')?.addEventListener('change', (event) => {
       event.stopPropagation();
-      this._silentSet('items-per-page', Number.parseInt(event.target.value, 10));
+      this._silentSet('items-per-page', Number.parseInt(/** @type {HTMLSelectElement} */ (event.target).value, 10));
       this._silentSet('page', 1);
       this._rerender();
       this._emitOptions();
@@ -137,8 +155,10 @@ export class WDataTableFooter extends WElement {
 
   _rerender() { this._render(); this._events(); }
 
+  /** @param {string} action */
   _goPage(action) {
     const page = wClamp(this.page, 1, this._pageCount);
+    /** @type {Record<string, number>} */
     const targets = { first: 1, prev: page - 1, next: page + 1, last: this._pageCount };
     const next = wClamp(targets[action], 1, this._pageCount);
     if (next === page) return;

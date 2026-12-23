@@ -93,16 +93,17 @@ export class WConfirmEdit extends WElement {
     // Delegated so it works for built-in and slotted editors/buttons alike.
     this.addEventListener('input', () => this._syncDirty());
     this.addEventListener('click', (event) => {
-      if (event.target.closest('[data-save]')) { event.preventDefault(); this.save(); }
-      else if (event.target.closest('[data-cancel]')) { event.preventDefault(); this.cancel(); }
+      if (/** @type {Element} */ (event.target).closest('[data-save]')) { event.preventDefault(); this.save(); }
+      else if (/** @type {Element} */ (event.target).closest('[data-cancel]')) { event.preventDefault(); this.cancel(); }
     });
     // Don't leak the editor's own change event past the wrapper.
     this.addEventListener('change', (event) => {
-      if (event.target.closest('[data-save],[data-cancel]')) return;
+      if (/** @type {Element} */ (event.target).closest('[data-save],[data-cancel]')) return;
       event.stopPropagation();
     });
   }
 
+  /** @returns {HTMLInputElement | null} */
   _editor() {
     return this.querySelector('[data-confirm-field]')
       || this.querySelector('w-text-field, w-input, w-textarea, w-select, w-number-input, w-autocomplete, w-combobox')
@@ -110,13 +111,14 @@ export class WConfirmEdit extends WElement {
   }
 
   _getVal() { const el = this._editor(); return el ? (el.value ?? '') : ''; }
-  _setVal(v) { const el = this._editor(); if (el) el.value = v; }
+  /** @param {string | undefined} v */
+  _setVal(v) { const el = this._editor(); if (el) el.value = /** @type {string} */ (v); }
 
   get pristine() { return this._getVal() === this._original; }
 
   _syncDirty() {
     const dirty = !this.pristine;
-    const save = this.querySelector('[data-save]');
+    /** @type {HTMLButtonElement | null} */ const save = this.querySelector('[data-save]');
     if (save) save.disabled = this.disabled || !dirty;
     this.classList.toggle('dirty', dirty);
   }
