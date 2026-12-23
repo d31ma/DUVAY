@@ -16,6 +16,8 @@
 
 ### Fixes from applications that moved to DuVay
 
+- A project that ignores `release/` folders now commits the whole copy: `sdk/.gitignore` keeps
+  `sdk/release/` (DUVAY-80). Copy the dot file with `sdk/`, then run `duvay-sdk pin`.
 - `w-data-table` keeps two or more expanded rows without `item-value`, and groups whose value
   holds a comma. `expanded` and `opened` are written as a JSON array then (DUVAY-82).
 - `w-otp` no longer lets the native `change` of its boxes through, and the boxes shrink (DUVAY-75).
