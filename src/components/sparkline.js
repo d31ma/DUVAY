@@ -146,7 +146,8 @@ export class WSparkline extends WElement {
 
   /** @param {string} uid */
   _stroke(uid) {
-    return this.gradient.length ? `url(#${uid})` : (this.color ? this._color(this.color) : 'var(--w-primary)');
+    const color = wCssValue(this.color);
+    return this.gradient.length ? `url(#${uid})` : (color ? this._color(color) : 'var(--w-primary)');
   }
 
   _rootClass() {
@@ -182,7 +183,7 @@ export class WSparkline extends WElement {
   /** @param {string} stroke */
   _rootStyle(stroke) {
     const parts = [
-      `--w-sparkline-color:${wCssValue(stroke)}`,
+      `--w-sparkline-color:${stroke}`,
       `--w-sparkline-width:${this.lineWidth}`,
       `--w-sparkline-draw-duration:${this.autoDrawDuration}ms`,
       `--w-sparkline-draw-easing:${wCssValue(this.autoDrawEasing)}`,
