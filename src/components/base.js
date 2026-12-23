@@ -561,6 +561,37 @@ class WElement extends HTMLElement {
     return value.replace(/["\\\n\r\f]/g, (character) => '\\' + character.charCodeAt(0).toString(16) + ' ');
   }
 
+  // Checks for attribute values that go into a style declaration. Each returns
+  // '' for a value that could add markup or a second declaration.
+  /**
+   * @param {string} property
+   * @param {string} value
+   */
+  _declaration(property, value) {
+    return value ? property + ': ' + value + ';' : '';
+  }
+
+  /** @param {string} name */
+  _tokenColor(name) {
+    return /^[a-z0-9_-]+$/i.test(name) ? 'var(--w-' + name + ')' : '';
+  }
+
+  // A number, a length, or an expression such as calc() or var().
+  /** @param {string} value */
+  _size(value) {
+    return /^(?!.*\/\*)[\w\s.,%+*/()-]+$/.test(value) ? this._length(value) : '';
+  }
+
+  /** @param {string} value */
+  _integer(value) {
+    return /^-?\d+$/.test(value) ? value : '';
+  }
+
+  /** @param {string} value */
+  _length(value) {
+    return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? value : value + 'px';
+  }
+
   // Class and attribute strings as data rather than ternary chains. Falsy
   // entries drop out, so `_cls({ 'w-btn--block': this.block })` replaces
   // `this.block ? ' w-btn--block' : ''`. Computed keys cover value-suffixed

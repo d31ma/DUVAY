@@ -160,23 +160,19 @@ export class WNavigationDrawer extends WElement {
 
   // Width takes a bare number as px; color maps to a palette token.
   _drawerStyle() {
-    const styles = [];
-    if (this.width) styles.push('--w-drawer-width: ' + this._length(this.width) + ';');
-    if (this.railWidth) styles.push('--w-drawer-rail-width: ' + this._length(this.railWidth) + ';');
-    if (this.color) styles.push('--w-drawer-bg: var(--w-' + this.color + ');');
-    const image = this._imageUrl(this.image);
-    if (image) styles.push('--w-drawer-image: ' + this._esc(image) + ';');
-    if (this.order) styles.push('order: ' + this._esc(this.order) + ';');
-    return styles.length ? ' style="' + styles.join(' ') + '"' : '';
-  }
+    const styles = [
+      this._declaration('--w-drawer-width', this._size(this.width)),
+      this._declaration('--w-drawer-rail-width', this._size(this.railWidth)),
+      this._declaration('--w-drawer-bg', this._tokenColor(this.color)),
+      this._declaration('--w-drawer-image', this._imageUrl(this.image)),
+      this._declaration('order', this._integer(this.order)),
+    ].filter(Boolean);
 
-  /** @param {string} value */
-  _length(value) {
-    return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? value : value + 'px';
+    return styles.length ? ' style="' + this._esc(styles.join(' ')) + '"' : '';
   }
 
   _elevationClass() {
-    return this.elevation && !this.floating ? ' elevation-' + this.elevation : '';
+    return this._cls({ ['elevation-' + this.elevation]: this.elevation && !this.floating });
   }
 
   _events() {

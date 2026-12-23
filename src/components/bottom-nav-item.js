@@ -41,9 +41,8 @@ export class WBottomNavItem extends WElement {
     if (this.active) classes.push('w-bottom-nav-item--active');
     if (this.disabled) classes.push('w-bottom-nav-item--disabled');
 
-    const styles = [];
-    if (this.color) styles.push('--w-bottom-nav-item-color: var(--w-' + this.color + ');');
-    const styleAttr = styles.length ? ' style="' + styles.join(' ') + '"' : '';
+    const color = this._declaration('--w-bottom-nav-item-color', this._tokenColor(this.color));
+    const styleAttr = color ? ' style="' + this._esc(color) + '"' : '';
 
     return `<${tag} class="${classes.join(' ')}"${href}${disabled}${ariaCurrent}${styleAttr}>
       ${this._iconMarkup()}

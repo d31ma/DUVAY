@@ -104,35 +104,6 @@ export class WAppBar extends WElement {
     return styles.length ? ' style="' + this._esc(styles.join(' ')) + '"' : '';
   }
 
-  /**
-   * @param {string} property
-   * @param {string} value
-   */
-  _declaration(property, value) {
-    return value ? property + ': ' + value + ';' : '';
-  }
-
-  /** @param {string} name */
-  _tokenColor(name) {
-    return /^[a-z0-9_-]+$/i.test(name) ? 'var(--w-' + name + ')' : '';
-  }
-
-  // A number, a length, or an expression such as calc() or var().
-  /** @param {string} value */
-  _size(value) {
-    return /^(?!.*\/\*)[\w\s.,%+*/()-]+$/.test(value) ? this._length(value) : '';
-  }
-
-  /** @param {string} value */
-  _integer(value) {
-    return /^-?\d+$/.test(value) ? value : '';
-  }
-
-  /** @param {string} value */
-  _length(value) {
-    return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? value : value + 'px';
-  }
-
   _template() {
     const titleHtml = this.title ? `<strong class="w-app-bar-title">${this._esc(this.title)}</strong>` : '';
 

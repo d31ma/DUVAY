@@ -96,15 +96,16 @@ export class WBottomNavigation extends WElement {
   }
 
   _template() {
-    const classes = ['w-bottom-navigation'];
-    if (this.grow) classes.push('w-bottom-navigation--grow');
-    if (this.mode === 'shift') classes.push('w-bottom-navigation--shift');
-    if (this.density) classes.push('w-bottom-navigation--' + this.density);
-    if (this.elevation) classes.push('elevation-' + this.elevation);
-    if (this.absolute) classes.push('w-bottom-navigation--absolute');
-    if (!this.active) classes.push('w-bottom-navigation--inactive');
+    const classes = 'w-bottom-navigation' + this._cls({
+      'w-bottom-navigation--grow': this.grow,
+      'w-bottom-navigation--shift': this.mode === 'shift',
+      ['w-bottom-navigation--' + this.density]: this.density,
+      ['elevation-' + this.elevation]: this.elevation,
+      'w-bottom-navigation--absolute': this.absolute,
+      'w-bottom-navigation--inactive': !this.active,
+    });
 
-    return `<nav class="${classes.join(' ')}" role="navigation"${this._navName()} aria-hidden="${this.active ? 'false' : 'true'}"${this._attrs({ 'data-name': this.name })}${this._styleAttr()}><slot></slot></nav>`;
+    return `<nav class="${classes}" role="navigation"${this._navName()} aria-hidden="${this.active ? 'false' : 'true'}"${this._attrs({ 'data-name': this.name })}${this._styleAttr()}><slot></slot></nav>`;
   }
 
   _navName() {
@@ -113,12 +114,14 @@ export class WBottomNavigation extends WElement {
   }
 
   _styleAttr() {
-    const styles = [];
-    if (this.color) styles.push('--w-bottom-nav-color: var(--w-' + this.color + ');');
-    if (this.bgColor) styles.push('--w-bottom-nav-bg: var(--w-' + this.bgColor + ');');
-    if (this.height) styles.push('--w-bottom-nav-height: ' + (isNaN(/** @type {number} */ (/** @type {unknown} */ (this.height))) ? this.height : this.height + 'px') + ';');
-    if (this.order) styles.push('order: ' + this._esc(this.order) + ';');
-    return styles.length ? ' style="' + styles.join(' ') + '"' : '';
+    const styles = [
+      this._declaration('--w-bottom-nav-color', this._tokenColor(this.color)),
+      this._declaration('--w-bottom-nav-bg', this._tokenColor(this.bgColor)),
+      this._declaration('--w-bottom-nav-height', this._size(this.height)),
+      this._declaration('order', this._integer(this.order)),
+    ].filter(Boolean);
+
+    return styles.length ? ' style="' + this._esc(styles.join(' ')) + '"' : '';
   }
 
   _events() {
