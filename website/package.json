@@ -1,6 +1,7 @@
 {
   "name": "duvay-website",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "assets": "bun scripts/SiteAssets.mjs",

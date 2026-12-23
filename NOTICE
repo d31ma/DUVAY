@@ -1,0 +1,14 @@
+DuVay
+Copyright (c) 2026 The DuVay Contributors
+
+DuVay is released under the MIT License. See LICENSE.
+
+Third-party material
+
+IBM Plex fonts, Copyright (c) IBM Corp., under the SIL Open Font License 1.1.
+These files keep their own licence:
+
+- apple/Sources/DuVay/Fonts/ (licence: LICENSE.txt in that folder)
+- linux-avalonia/DuVay.Avalonia/Fonts/ (licence: LICENSE.txt in that folder)
+- android/duvay-compose/src/main/res/font/ (licence:
+  android/duvay-compose/src/main/assets/duvay/IBMPlexSans-LICENSE.txt)
