@@ -54,7 +54,7 @@ export class WInfiniteScroll extends WElement {
     const sizeProp = this.horizontal ? 'max-width' : 'max-height';
     const colorVar = this.color ? `;--w-infinite-color:${this._color(this.color)}` : '';
     const trigger = /** @param {string} side */ (side) => `<div class="w-infinite-scroll-trigger" data-side="${side}" role="status">${this._triggerContent()}</div>`;
-    return `<div class="${cls}" style="${sizeProp}:${this._esc(this.height)}${colorVar}" data-infinite-scroll>
+    return `<div class="${cls}" style="${this._esc(`${sizeProp}:${this.height}${colorVar}`)}" data-infinite-scroll>
       ${this.sides.includes('start') ? trigger('start') : ''}
       <div class="w-infinite-scroll-content"><slot></slot></div>
       ${this.sides.includes('end') ? trigger('end') : ''}

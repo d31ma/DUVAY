@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Security
+
+- A value from an attribute or property can no longer add HTML or script to these components:
+  `w-app-bar-title`, `w-aspect-ratio`, `w-avatar`, `w-badge`, `w-banner`, `w-calendar`, `w-empty`,
+  `w-file-input`, `w-file-upload`, `w-file-upload-dropzone`, `w-footer`, `w-icon`, `w-icon-btn`,
+  `w-img`, `w-infinite-scroll`, `w-list-item`, `w-pagination`, `w-skeleton`, `w-snackbar`,
+  `w-sparkline`, `w-speed-dial`, `w-system-bar`, `w-text-field` (also `w-textarea` and
+  `w-mask-input`), `w-timeline` and `w-timeline-item`. The value is now written as text.
+  Values that hold only normal characters show as before. A value can still add a style
+  declaration on many of these attributes; this change does not close that.
+- The `icon` attribute of `w-file-upload` and `w-file-upload-dropzone` is now text. Markup in it
+  shows as written and is no longer read as HTML.
+
 ### Fixes
 
 - `w-navigation-drawer` (`width`, `rail-width`, `color`, `order`, `elevation`),

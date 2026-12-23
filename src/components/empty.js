@@ -143,7 +143,7 @@ class WEmpty extends WElement {
       s.push('--w-empty-bg: ' + (bg.bg || bg.solid));
       if (bg.fg) s.push('--w-empty-fg: ' + bg.fg);
     }
-    return s.length ? ` style="${s.join('; ')}"` : '';
+    return s.length ? ` style="${this._esc(s.join('; '))}"` : '';
   }
 
   /** @param {string} value */

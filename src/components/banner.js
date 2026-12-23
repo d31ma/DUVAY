@@ -102,7 +102,7 @@ class WBanner extends WElement {
       if (t) { styles.push('--w-banner-bg: ' + t.bg); styles.push('--w-banner-fg: ' + t.fg); }
       else { styles.push('--w-banner-bg: ' + bg); }
     }
-    return styles.length ? ` style="${styles.join('; ')}"` : '';
+    return styles.length ? ` style="${this._esc(styles.join('; '))}"` : '';
   }
 
   /** @param {string} value */

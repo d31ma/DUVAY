@@ -476,7 +476,7 @@ export class WTextField extends WElement {
 
   _counterHtml() {
     if (!this.counter) return '';
-    return `<span class="w-text-field-counter">${this._counterText()}</span>`;
+    return `<span class="w-text-field-counter">${this._esc(this._counterText())}</span>`;
   }
 
   _counterText() {

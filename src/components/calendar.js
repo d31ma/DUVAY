@@ -504,7 +504,7 @@ export class WCalendar extends WElement {
     return `<div
       class="w-calendar-schedule"
       role="grid"
-      style="--w-calendar-days:${Math.max(1, days.length)};--w-calendar-interval-height:${this.intervalHeight}px;--w-calendar-interval-width:${this.intervalWidth}px;--w-calendar-event-height:${this.eventHeight}px;--w-calendar-event-gap:${this.eventMarginBottom}px;--w-calendar-interval-highlight:${highlightColor}"
+      style="--w-calendar-days:${Math.max(1, days.length)};--w-calendar-interval-height:${this.intervalHeight}px;--w-calendar-interval-width:${this.intervalWidth}px;--w-calendar-event-height:${this.eventHeight}px;--w-calendar-event-gap:${this.eventMarginBottom}px;--w-calendar-interval-highlight:${this._esc(highlightColor)}"
     >
       <div class="w-calendar-schedule-head">
         <div class="w-calendar-gutter-head">${this._renderCallback(this.intervalHeaderContent, { days: days.map((date) => this._dayScope(date)) })}</div>
@@ -636,7 +636,7 @@ export class WCalendar extends WElement {
     return `<div
       class="w-calendar-schedule w-calendar-category"
       role="grid"
-      style="--w-calendar-days:${Math.max(1, columns.length)};--w-calendar-interval-height:${this.intervalHeight}px;--w-calendar-interval-width:${this.intervalWidth}px;--w-calendar-event-height:${this.eventHeight}px;--w-calendar-event-gap:${this.eventMarginBottom}px;--w-calendar-interval-highlight:${highlightColor}"
+      style="--w-calendar-days:${Math.max(1, columns.length)};--w-calendar-interval-height:${this.intervalHeight}px;--w-calendar-interval-width:${this.intervalWidth}px;--w-calendar-event-height:${this.eventHeight}px;--w-calendar-event-gap:${this.eventMarginBottom}px;--w-calendar-interval-highlight:${this._esc(highlightColor)}"
     >
       <div class="w-calendar-schedule-head">
         <div class="w-calendar-gutter-head">${this._renderCallback(this.intervalHeaderContent, { days: days.map((date) => this._dayScope(date)), categories })}</div>
@@ -764,7 +764,7 @@ export class WCalendar extends WElement {
       data-event-index="${event.index}"
       data-event-date="${date}"
       ${this.eventDraggable ? 'draggable="true"' : ''}
-      style="${style}"
+      style="${this._esc(style)}"
       title="${this._esc(event.name)}"
     >${content}</button>`;
   }

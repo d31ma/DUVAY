@@ -319,7 +319,7 @@ export class WSparkline extends WElement {
     const dir = { left: [0, 0, 1, 0], right: [1, 0, 0, 0], top: [0, 0, 0, 1], bottom: [0, 1, 0, 0] }[this.gradientDirection] || [0, 0, 1, 0];
     const colors = this.gradient;
     const stops = colors.map((c, i) =>
-      `<stop offset="${colors.length === 1 ? 0 : (i / (colors.length - 1) * 100).toFixed(0)}%" stop-color="${this._color(c)}"></stop>`).join('');
+      `<stop offset="${colors.length === 1 ? 0 : (i / (colors.length - 1) * 100).toFixed(0)}%" stop-color="${this._esc(this._color(c))}"></stop>`).join('');
     return `<defs><linearGradient id="${uid}" x1="${dir[0]}" y1="${dir[1]}" x2="${dir[2]}" y2="${dir[3]}">${stops}</linearGradient></defs>`;
   }
 

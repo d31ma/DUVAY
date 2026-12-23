@@ -17,7 +17,7 @@ class WAppBarTitle extends WElement {
     const style = this.color ? ' style="--w-app-bar-title-color: var(--w-' + this._esc(this.color) + ');"' : '';
     const inner = this.text ? this._esc(this.text) + '<slot hidden></slot>' : '<slot></slot>';
 
-    return `<div class="${classes.join(' ')}"${style}>${inner}</div>`;
+    return `<div class="${this._esc(classes.join(' '))}"${style}>${inner}</div>`;
   }
 }
 

@@ -282,7 +282,7 @@ class WPagination extends WElement {
     const current = isActive ? ' aria-current="page"' : '';
     const aria = ` aria-label="${this._esc(ariaLabel)}"`;
 
-    return `<button class="${cls}" type="button" data-page="${pageVal}"${dis}${current}${aria}>${this._esc(label)}</button>`;
+    return `<button class="${this._esc(cls)}" type="button" data-page="${pageVal}"${dis}${current}${aria}>${this._esc(label)}</button>`;
   }
 
   _size() {

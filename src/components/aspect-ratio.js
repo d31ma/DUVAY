@@ -23,7 +23,7 @@ export class WAspectRatio extends WElement {
   get ratio() { return this._attr('ratio', this._attr('aspect-ratio', '16 / 9')); }
 
   _template() {
-    const styles = [`--w-aspect-ratio: ${this._esc(this.ratio)}`];
+    const styles = [`--w-aspect-ratio: ${this.ratio}`];
     [['width', 'width'], ['height', 'height'], ['max-width', 'max-width'], ['max-height', 'max-height'], ['min-width', 'min-width'], ['min-height', 'min-height']].forEach(([attr, prop]) => {
       const v = wLen(this.getAttribute(attr));
       if (v) styles.push(`${prop}: ${v}`);
@@ -31,7 +31,7 @@ export class WAspectRatio extends WElement {
 
     const cls = ['w-aspect-ratio', this._bool('inline') ? 'w-aspect-ratio--inline' : ''].filter(Boolean).join(' ');
     const contentClass = ['w-aspect-ratio__content', this._attr('content-class', '')].filter(Boolean).join(' ');
-    return `<div class="${cls}" style="${styles.join('; ')}"><div class="${this._esc(contentClass)}"><slot></slot></div></div>`;
+    return `<div class="${cls}" style="${this._esc(styles.join('; '))}"><div class="${this._esc(contentClass)}"><slot></slot></div></div>`;
   }
 }
 

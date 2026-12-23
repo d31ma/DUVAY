@@ -56,7 +56,7 @@ class WFooter extends WElement {
     const name = this._attr('name', '');
     const nameAttr = name ? ` data-layout-name="${this._esc(name)}"` : '';
 
-    return `<footer class="${classes}"${nameAttr}${style}><slot></slot></footer>`;
+    return `<footer class="${this._esc(classes)}"${nameAttr}${style}><slot></slot></footer>`;
   }
 
   _roundedClass() {
@@ -102,7 +102,7 @@ class WFooter extends WElement {
       }
     }
 
-    if (styles.length) return ` style="${styles.join('; ')}"`;
+    if (styles.length) return ` style="${this._esc(styles.join('; '))}"`;
     return '';
   }
 

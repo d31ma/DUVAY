@@ -195,7 +195,7 @@ class WListItem extends WElement {
   }
 
   _staticMarkup() {
-    return `<div class="${this._classes()}"${this._style()}>
+    return `<div class="${this._esc(this._classes())}"${this._style()}>
       ${this._adornment('prepend')}${this._contentMarkup()}${this._adornment('append')}
     </div>`;
   }
@@ -258,7 +258,7 @@ class WListItem extends WElement {
     const tabAttr = this._attrs({ tabindex: this.tabindex, 'aria-posinset': this.itemIndex });
     const role = this.link && tag !== 'a' ? ' role="link"' : '';
 
-    return `<${tag} class="${this._classes()}"${attrs}${tabAttr}${role}${this._style()}>
+    return `<${tag} class="${this._esc(this._classes())}"${attrs}${tabAttr}${role}${this._style()}>
       ${this._adornment('prepend')}${this._contentMarkup()}${this._adornment('append')}
     </${tag}>`;
   }

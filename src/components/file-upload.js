@@ -211,9 +211,9 @@ export class WFileUpload extends WElement {
       'aria-invalid': this._hasError() && 'true',
     });
 
-    return `<div class="${this._dropzoneClass()}"${state}${this._dropzoneStyle()}>
+    return `<div class="${this._esc(this._dropzoneClass())}"${state}${this._dropzoneStyle()}>
         <input type="file"${this._inputAttrs()}>
-        <div class="w-file-upload-icon">${this.icon}</div>
+        <div class="w-file-upload-icon">${this._esc(this.icon)}</div>
         <div class="w-file-upload-title">${this._esc(this.title)}</div>
         ${this._browseMarkup()}
         ${subtitle}

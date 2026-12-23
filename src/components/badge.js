@@ -100,14 +100,14 @@ class WBadge extends WElement {
     if (inline) {
       if (!this.active && hasBubble) return '<span class="w-badge w-badge--hidden" hidden><slot></slot><slot name="badge"></slot></span>';
       const content = this._badgeContent();
-      return `<span class="${this._badgeClass()}${this.labelStyle ? ' w-badge-label' : ''}"${this._badgeAttrs()}${this._badgeStyle()}>${content || '<slot></slot>'}${content ? '<slot hidden></slot>' : ''}</span>`;
+      return `<span class="${this._esc(this._badgeClass())}${this.labelStyle ? ' w-badge-label' : ''}"${this._badgeAttrs()}${this._badgeStyle()}>${content || '<slot></slot>'}${content ? '<slot hidden></slot>' : ''}</span>`;
     }
 
     const locationClass = ' w-badge-wrap--' + this._location();
     const floatingClass = this.floating ? ' w-badge-wrap--floating' : '';
     return `<span class="w-badge-wrap${locationClass}${floatingClass}">
       <slot></slot>
-      ${this.active ? `<span class="w-badge-content ${this._badgeClass()}"${this._badgeAttrs()}${this._badgeStyle()}>${this._badgeContent()}</span>` : '<slot name="badge" hidden></slot>'}
+      ${this.active ? `<span class="w-badge-content ${this._esc(this._badgeClass())}"${this._badgeAttrs()}${this._badgeStyle()}>${this._badgeContent()}</span>` : '<slot name="badge" hidden></slot>'}
     </span>`;
   }
 

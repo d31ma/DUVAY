@@ -157,7 +157,7 @@ export class WSpeedDial extends WElement {
     const aria = this.getAttribute('aria-label') || 'Open actions';
     const scrim = this.hasScrim ? '<div class="w-speed-dial__scrim" aria-hidden="true"></div>' : '';
 
-    return `<div class="${this._classes()}"${this._rootStyle()}>
+    return `<div class="${this._esc(this._classes())}"${this._rootStyle()}>
       ${scrim}
       <button class="w-fab w-speed-dial__trigger" type="button" aria-expanded="${this.open ? 'true' : 'false'}" aria-haspopup="true" aria-label="${this._esc(aria)}">
         ${icon}

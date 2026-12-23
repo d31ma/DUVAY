@@ -69,7 +69,7 @@ export class WTimeline extends WElement {
     if (iconColor) styles.push('--w-timeline-icon-color: ' + iconColor);
     const size = wTimelineSize(this._attr('size', ''));
     if (size) styles.push('--w-timeline-dot-size: ' + size);
-    return styles.length ? ` style="${styles.join('; ')}"` : '';
+    return styles.length ? ` style="${this._esc(styles.join('; '))}"` : '';
   }
 
   _template() {

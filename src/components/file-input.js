@@ -376,7 +376,7 @@ export class WFileInput extends WElement {
   }
 
   _controlMarkup() {
-    return `<div class="${this._rootClass()}"${this._rootStyle()}>
+    return `<div class="${this._esc(this._rootClass())}"${this._rootStyle()}>
         <label class="w-file-input-field">
           <input type="file"${this._inputAttrs()}>
           ${wIconHtml(this, 'prepend-inner-icon', 'w-field-prepend-inner')}

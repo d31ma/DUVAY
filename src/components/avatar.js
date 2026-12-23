@@ -130,7 +130,7 @@ class WAvatar extends WElement {
     ].filter(Boolean).join(' ');
     const style = customSize ? ` style="--w-avatar-size: ${customSize}"` : '';
     const content = this._contentTemplate();
-    const avatar = `<span class="${classes}" role="img" aria-label="${this._esc(this._accessibleName())}"${style}>${content}<span class="w-avatar-underlay" aria-hidden="true"></span></span>`;
+    const avatar = `<span class="${this._esc(classes)}" role="img" aria-label="${this._esc(this._accessibleName())}"${style}>${content}<span class="w-avatar-underlay" aria-hidden="true"></span></span>`;
 
     if (!this._hasBadge()) return avatar;
 

@@ -229,7 +229,7 @@ export class WBtn extends WElement {
 
   _styleAttr() {
     const styles = this._styles();
-    return styles.length ? ` style="${styles.join('; ')}"` : '';
+    return styles.length ? ` style="${this._esc(styles.join('; '))}"` : '';
   }
 
   /** @returns {string[]} */

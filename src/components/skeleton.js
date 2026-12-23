@@ -86,7 +86,7 @@ class WSkeleton extends WElement {
     if (h) styles.push('height: ' + h);
     const color = this._color(this._attr('color', ''));
     if (color) styles.push('--w-skeleton-color: ' + color);
-    const style = styles.length ? ` style="${styles.join('; ')}"` : '';
+    const style = styles.length ? ` style="${this._esc(styles.join('; '))}"` : '';
 
     const cls = 'w-skeleton-loader' + (this._bool('boilerplate') ? ' w-skeleton--boilerplate' : '');
     return `<div class="${cls}" aria-hidden="true"${style}>${bones}</div>${this._statusMarkup()}`;

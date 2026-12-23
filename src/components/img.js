@@ -66,7 +66,7 @@ export class WImg extends WElement {
   _boxStyle() {
     const styles = [];
     const ar = this._attr('aspect-ratio', '');
-    if (ar) styles.push(`aspect-ratio: ${this._esc(ar)}`);
+    if (ar) styles.push(`aspect-ratio: ${ar}`);
     [['width', 'width'], ['height', 'height'], ['max-width', 'max-width'], ['max-height', 'max-height'], ['min-width', 'min-width'], ['min-height', 'min-height']].forEach(([attr, prop]) => {
       const v = this._len(this.getAttribute(attr));
       if (v) styles.push(`${prop}: ${v}`);
@@ -135,7 +135,7 @@ export class WImg extends WElement {
   _template() {
     const transition = wTransitionClass(this.getAttribute('transition'), 'w-img');
     const root = 'w-img' + this._roundedClass() + this._layoutClass() + (transition ? ' ' + transition : '');
-    return `<div class="${root}" style="${this._boxStyle()}">` +
+    return `<div class="${this._esc(root)}" style="${this._esc(this._boxStyle())}">` +
       this._placeholderTemplate() +
       `<img class="w-img__img${this._fitClass()}${this._extraClass('image-class')}" src="${this._esc(this.src)}" alt="${this._esc(this.alt)}"${this._imgAttrs()}>` +
       this._gradientTemplate() +

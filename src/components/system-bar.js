@@ -53,7 +53,7 @@ class WSystemBar extends WElement {
     const name = this._attr('name', '');
     const nameAttr = name ? ` data-layout-name="${this._esc(name)}"` : '';
 
-    return `<div class="${classes}"${nameAttr}${style} role="status" aria-label="System status"><slot></slot></div>`;
+    return `<div class="${this._esc(classes)}"${nameAttr}${style} role="status" aria-label="System status"><slot></slot></div>`;
   }
 
   _roundedClass() {
@@ -99,7 +99,7 @@ class WSystemBar extends WElement {
       }
     }
 
-    if (styles.length) return ` style="${styles.join('; ')}"`;
+    if (styles.length) return ` style="${this._esc(styles.join('; '))}"`;
     return '';
   }
 

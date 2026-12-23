@@ -220,16 +220,16 @@ class WSnackbar extends WElement {
       .concat(this._queueDecls(), this._collapsedDecls(), this._placementDecls());
     const opacity = this.getAttribute('opacity');
     const zIndex = this.getAttribute('z-index');
-    if (opacity) styles.push('opacity: ' + this._esc(opacity));
-    if (zIndex) styles.push('z-index: ' + this._esc(zIndex));
-    return styles.length ? ` style="${styles.join('; ')}"` : '';
+    if (opacity) styles.push('opacity: ' + opacity);
+    if (zIndex) styles.push('z-index: ' + zIndex);
+    return styles.length ? ` style="${this._esc(styles.join('; '))}"` : '';
   }
 
   _surfaceDecls() {
     const raw = this._attr('color', '');
     const token = String(raw).trim().toLowerCase();
     if (!token) return [];
-    if (!/** @type {typeof WSnackbar} */ (this.constructor).tokens.includes(token)) return [`--w-snackbar-bg: ${this._esc(raw)}`];
+    if (!/** @type {typeof WSnackbar} */ (this.constructor).tokens.includes(token)) return [`--w-snackbar-bg: ${raw}`];
     return [
       `--w-snackbar-bg: var(--w-${token}-container)`,
       `--w-snackbar-fg: var(--w-on-${token}-container)`,
@@ -242,7 +242,7 @@ class WSnackbar extends WElement {
     const decls = [];
     const index = this.getAttribute('queue-index');
     const gap = this.getAttribute('queue-gap');
-    if (index) decls.push('--w-snackbar-queue-index: ' + this._esc(index));
+    if (index) decls.push('--w-snackbar-queue-index: ' + index);
     if (gap) decls.push('--w-snackbar-queue-gap: ' + wOverlayLength(gap));
     return decls;
   }

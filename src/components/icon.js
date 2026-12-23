@@ -42,11 +42,11 @@ export class WIcon extends WElement {
   /** @param {boolean} isNamedSize */
   _styles(isNamedSize) {
     const styles = [];
-    if (this.size && !isNamedSize) styles.push(`font-size: ${this._esc(this.size)}`);
+    if (this.size && !isNamedSize) styles.push(`font-size: ${this.size}`);
     const color = this._color();
     if (color) styles.push(`color: ${color}`);
     const opacity = this.getAttribute('opacity');
-    if (opacity != null && opacity !== '') styles.push(`--w-icon-opacity: ${this._esc(opacity)}`);
+    if (opacity != null && opacity !== '') styles.push(`--w-icon-opacity: ${opacity}`);
     return styles;
   }
 
@@ -60,7 +60,7 @@ export class WIcon extends WElement {
     let resolved = WIcons.resolve(value, { iconClass: classes });
 
     const styles = this._styles(isNamedSize);
-    if (styles.length) resolved = resolved.replace(/(class="[^"]*")/, `$1 style="${styles.join('; ')}"`);
+    if (styles.length) resolved = resolved.replace(/(class="[^"]*")/, (found) => `${found} style="${this._esc(styles.join('; '))}"`);
 
     if (!resolved.includes('<slot')) resolved += '<slot></slot>';
     return resolved;
