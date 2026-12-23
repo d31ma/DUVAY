@@ -548,6 +548,19 @@ class WElement extends HTMLElement {
     return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  // A plain address stays unquoted; any other one becomes a CSS string.
+  /** @param {string} value */
+  _imageUrl(value) {
+    const address = value.replace(/^(["'])(.*)\1$/, '$2');
+    if (!address) return '';
+    return /^[^\s"'()\\]+$/.test(address) ? 'url(' + address + ')' : 'url("' + this._cssString(address) + '")';
+  }
+
+  /** @param {string} value */
+  _cssString(value) {
+    return value.replace(/["\\\n\r\f]/g, (character) => '\\' + character.charCodeAt(0).toString(16) + ' ');
+  }
+
   // Class and attribute strings as data rather than ternary chains. Falsy
   // entries drop out, so `_cls({ 'w-btn--block': this.block })` replaces
   // `this.block ? ' w-btn--block' : ''`. Computed keys cover value-suffixed

@@ -84,8 +84,8 @@ export class WCarouselItem extends WElement {
   // Sits behind the real image; an image that has not painted yet is
   // transparent, so the placeholder shows through with no JS involved.
   _lazyMarkup() {
-    const lazy = this._attr('lazy-src', '');
-    return lazy ? `<div class="w-carousel-item__placeholder" style="background-image:url('${this._esc(lazy)}')"></div>` : '';
+    const lazy = this._imageUrl(this._attr('lazy-src', ''));
+    return lazy ? `<div class="w-carousel-item__placeholder" style="background-image:${this._esc(lazy)}"></div>` : '';
   }
 
   _gradientMarkup() {

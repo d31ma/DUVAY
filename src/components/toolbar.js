@@ -62,8 +62,8 @@ export class WToolbar extends WElement {
   }
 
   _styleAttr() {
-    if (!this.image) return '';
-    return ' style="--w-toolbar-image: url(' + this._esc(this.image) + ');"';
+    const image = this._imageUrl(this.image);
+    return image ? ' style="--w-toolbar-image: ' + this._esc(image) + ';"' : '';
   }
 
   _extensionStyle() {

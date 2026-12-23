@@ -118,9 +118,9 @@ export class WImg extends WElement {
 
   _placeholderTemplate() {
     if (this._hasSlot('placeholder')) return '<div class="w-img__placeholder"><slot name="placeholder"></slot></div>';
-    const lazy = this._attr('lazy-src', '');
+    const lazy = this._imageUrl(this._attr('lazy-src', ''));
     if (!lazy) return '';
-    return `<div class="w-img__placeholder w-img__placeholder--lazy" style="background-image: url('${this._esc(lazy)}')"></div>`;
+    return `<div class="w-img__placeholder w-img__placeholder--lazy" style="background-image: ${this._esc(lazy)}"></div>`;
   }
 
   _gradientTemplate() {

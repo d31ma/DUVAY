@@ -128,19 +128,6 @@ export class WAppBar extends WElement {
     return /^-?\d+$/.test(value) ? value : '';
   }
 
-  // A plain address stays unquoted; any other one becomes a CSS string.
-  /** @param {string} value */
-  _imageUrl(value) {
-    const address = value.replace(/^(["'])(.*)\1$/, '$2');
-    if (!address) return '';
-    return /^[^\s"'()\\]+$/.test(address) ? 'url(' + address + ')' : 'url("' + this._cssString(address) + '")';
-  }
-
-  /** @param {string} value */
-  _cssString(value) {
-    return value.replace(/["\\\n\r\f]/g, (character) => '\\' + character.charCodeAt(0).toString(16) + ' ');
-  }
-
   /** @param {string} value */
   _length(value) {
     return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? value : value + 'px';

@@ -36,6 +36,7 @@ export declare class WElement extends HTMLElement {
   _qAll<Found extends Element = HTMLElement>(selector: string): NodeListOf<Found>
 
   _esc(value: unknown): string
+  _imageUrl(value: string): string
   _cls(map: Record<string, unknown>): string
   _attrs(map: Record<string, unknown>): string
   _ariaAttrs(names: string[]): Record<string, string>

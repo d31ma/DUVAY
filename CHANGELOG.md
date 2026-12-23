@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- `image` on `w-toolbar` and `w-navigation-drawer`, and `lazy-src` on `w-img` and
+  `w-carousel-item`, can no longer add style declarations. The whole value is read as one image
+  address. An address with spaces, parentheses or quotes now shows. A value that was written to
+  add CSS after the address, such as a second background layer, no longer does so.
 - `w-app-bar`: `color`, `bg-color`, `height`, `extension-height`, `image`, `order` and `rounded`
   can no longer add markup or extra style declarations. A value that is not a token name, a CSS
   size or a whole number (as the attribute needs) is now ignored.

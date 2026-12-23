@@ -164,7 +164,8 @@ export class WNavigationDrawer extends WElement {
     if (this.width) styles.push('--w-drawer-width: ' + this._length(this.width) + ';');
     if (this.railWidth) styles.push('--w-drawer-rail-width: ' + this._length(this.railWidth) + ';');
     if (this.color) styles.push('--w-drawer-bg: var(--w-' + this.color + ');');
-    if (this.image) styles.push('--w-drawer-image: url(' + this._esc(this.image) + ');');
+    const image = this._imageUrl(this.image);
+    if (image) styles.push('--w-drawer-image: ' + this._esc(image) + ';');
     if (this.order) styles.push('order: ' + this._esc(this.order) + ';');
     return styles.length ? ' style="' + styles.join(' ') + '"' : '';
   }
