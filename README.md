@@ -292,7 +292,7 @@ sdk/                runtime, template, test helper and duvay-sdk tool for custom
 apple/ android/ windows/ linux/ linux-avalonia/   native libraries
 tests/            component and SDK tests
 docs/             design notes
-website/            docs site (Tachyon, runs at `bun run docs:dev`)
+website/            docs site (runs at `bun run docs:dev`)
 scripts/build.mjs   resolves CSS imports into dist/duvay.css and syncs the
                     docs site's local copy of the framework
 ```
