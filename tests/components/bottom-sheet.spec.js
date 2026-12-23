@@ -271,7 +271,7 @@ test('w-bottom-sheet first focus prefers autofocus and return-focus names the wa
 test('w-bottom-sheet moves focus next to the opener when the opener is gone on close', async ({ mount, page }) => {
   await mount(`
     <button id="far">Far</button>
-    <ul><li id="row"><button id="delete">Delete</button><button id="edit">Edit</button></li></ul>
+    <ul><li id="row"><button id="delete">Delete</button><span style="visibility: hidden"><button>Not shown</button></span><button id="edit">Edit</button></li></ul>
     <w-bottom-sheet id="sheet"><button id="inside">Confirm</button></w-bottom-sheet>
   `);
 

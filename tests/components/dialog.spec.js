@@ -589,7 +589,7 @@ test('w-dialog sheet="mobile" body shows the whole floating label of a focused f
 test('w-dialog moves focus next to the opener when the opener is gone on close', async ({ mount, page }) => {
   await mount(`
     <button id="far">Far</button>
-    <ul><li id="row"><button id="delete">Delete</button><button id="edit">Edit</button></li></ul>
+    <ul><li id="row"><button id="delete">Delete</button><span style="visibility: hidden"><button>Not shown</button></span><button id="edit">Edit</button></li></ul>
     <w-dialog id="dialog" heading="Hi"><button id="inside">Confirm</button></w-dialog>
   `);
 
