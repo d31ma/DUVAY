@@ -121,6 +121,10 @@
   cursor: not-allowed;
 }
 
+:where(w-btn, w-icon-btn, w-app-bar-nav-icon).w-common-disabled:has(> .w-btn:disabled) {
+  opacity: 1;
+}
+
 /* Button variants */
 .w-btn-filled {
   background: var(--w-primary);

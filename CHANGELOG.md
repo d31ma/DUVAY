@@ -4,6 +4,8 @@
 
 ### Changed behaviour
 
+- A disabled `w-btn`, `w-icon-btn` or `w-app-bar-nav-icon` is dimmed once, like a disabled
+  `<button class="w-btn">`. Before, it was dimmed twice and looked fainter (DUVAY-81).
 - `w-number-input` is a `spinbutton`, not a text box, to assistive technology and to tests that
   find it by role. It reports `aria-valuenow`, and `min` and `max` when they are set (DUVAY-79).
 - `w-date-picker` sends `change` only when a day is chosen. A move to another month, year or view

@@ -140,3 +140,24 @@ test('w-icon-btn emits focus and blur from the inner control', async ({ mount, p
   const events = await readEvents(page, '#b');
   expect(events.map((event) => event.type)).toEqual(['focus', 'blur']);
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`a disabled w-icon-btn and w-btn are dimmed once, like a plain button (${theme})`, async ({ mount, page }) => {
+    await mount(`<div w-theme="${theme}">
+      <button id="plain" class="w-btn" disabled>Go</button>
+      <w-btn id="text" disabled>Go</w-btn>
+      <w-icon-btn id="icon" icon="home" disabled></w-icon-btn>
+      <w-app-bar-nav-icon id="nav" disabled></w-app-bar-nav-icon>
+    </div>`);
+    const dimming = (selector) => page.locator(selector).evaluate((start) => {
+      let product = 1;
+      for (let node = start; node; node = node.parentElement) product *= Number(getComputedStyle(node).opacity);
+      return Number(product.toFixed(3));
+    });
+
+    const expected = await dimming('#plain');
+    expect(await dimming('#text button')).toBe(expected);
+    expect(await dimming('#icon button')).toBe(expected);
+    expect(await dimming('#nav button')).toBe(expected);
+  });
+}
