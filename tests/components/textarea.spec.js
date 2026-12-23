@@ -234,5 +234,6 @@ for (const variant of ['outlined', 'filled', 'underlined', 'plain']) {
 
     await expect.poll(async () => (await places('#full')).fromControl - (await places('#empty')).fromControl).toBe(0);
     expect((await places('#full')).fromBox).toBeGreaterThanOrEqual(-0.5);
+    expect((await places('#full')).fromControl).toBeLessThan(16);
   });
 }

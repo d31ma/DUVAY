@@ -62,6 +62,15 @@
   padding-top: 1.7rem;
 }
 
+/* These variants already pad the control for the label, so the label sits in that space. */
+.w-text-field.w-text-field--textarea.w-text-field--floating:is(.w-text-field--filled, .w-text-field--underlined, .w-text-field--plain) .w-text-field-control .w-text-field-field .w-text-field-textarea ~ .w-text-field-label {
+  top: -1rem;
+}
+
+.w-text-field.w-text-field--textarea.w-text-field--floating:is(.w-text-field--filled, .w-text-field--underlined, .w-text-field--plain) .w-text-field-textarea {
+  padding-top: 0.5rem;
+}
+
 /* Outlined notches the label onto the top border, so the text can start high. */
 .w-text-field.w-text-field--textarea.w-text-field--outlined:has(.w-text-field-label) {
   padding-top: 0.625rem;
