@@ -506,3 +506,16 @@ for (const strategy of ['single', 'page']) {
     await expect(control).toBeChecked();
   });
 }
+
+test('w-data-table sortable heading follows the column align', async ({ mount, page }) => {
+  await mount(`<w-data-table id="t" headers='[{"title":"Name","key":"name"},{"title":"Total","key":"total","align":"end"}]' items='[{"name":"a","total":1}]'></w-data-table>`);
+
+  const gaps = await page.locator('#t th').nth(1).evaluate((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell.querySelector('button'));
+    const text = range.getBoundingClientRect();
+    const box = cell.getBoundingClientRect();
+    return { left: text.left - box.left, right: box.right - text.right };
+  });
+  expect(gaps.right).toBeLessThan(gaps.left);
+});

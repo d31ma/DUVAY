@@ -717,3 +717,6 @@ w-data-iterator.w-common-loading::after { content: none; }
 .w-table--responsive-stack td.w-table-expand::before {
   content: none;
 }
+
+.w-table th[data-align="center"] .w-table-sort { justify-content: center; }
+.w-table th[data-align="right"] .w-table-sort { justify-content: flex-end; }

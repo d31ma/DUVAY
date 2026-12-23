@@ -490,7 +490,7 @@ export class WDataTable extends WElement {
   /** @param {Column} col */
   _thHtml(col) {
     const width = col.width ? `width:${this._esc(col.width)};` : '';
-    const style = ` style="${width}text-align:${this._align(col)}"`;
+    const style = ` data-align="${this._align(col)}" style="${width}text-align:${this._align(col)}"`;
     if (!col.sortable || this.disableSort) return `<th${style}>${this._esc(col.title)}</th>`;
     const sort = this._sorts.find((s) => s.key === col.key);
     return `<th class="w-table-sortable" aria-sort="${this._ariaSort(sort)}"${style}>`
