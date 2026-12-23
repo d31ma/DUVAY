@@ -199,6 +199,46 @@
 }
 .w-text-field--solo:focus-within .w-text-field-control { border-color: var(--w-tf-accent); }
 
+/* ── Variants: solo-filled and solo-inverted (raised box, label floats inside) ─ */
+.w-text-field--solo-filled .w-text-field-control,
+.w-text-field--solo-inverted .w-text-field-control {
+  border: 1px solid transparent;
+  box-shadow: var(--w-shadow-sm);
+}
+.w-text-field--solo-filled .w-text-field-control { background: var(--w-surface-container-high); }
+.w-text-field--solo-filled:focus-within .w-text-field-control,
+.w-text-field--solo-inverted:focus-within .w-text-field-control { border-color: var(--w-tf-accent); }
+
+.w-text-field--solo-filled.w-text-field--floating .w-text-field-control,
+.w-text-field--solo-inverted.w-text-field--floating .w-text-field-control { padding-top: 1.5rem; }
+.w-text-field--solo-filled.w-text-field--floating .w-text-field-input:focus ~ .w-text-field-label,
+.w-text-field--solo-filled.w-text-field--floating.w-text-field--has-value .w-text-field-label,
+.w-text-field--solo-filled.w-text-field--floating .w-text-field-input:not(:placeholder-shown) ~ .w-text-field-label,
+.w-text-field--solo-inverted.w-text-field--floating .w-text-field-input:focus ~ .w-text-field-label,
+.w-text-field--solo-inverted.w-text-field--floating.w-text-field--has-value .w-text-field-label,
+.w-text-field--solo-inverted.w-text-field--floating .w-text-field-input:not(:placeholder-shown) ~ .w-text-field-label {
+  transform: translateY(calc(-50% - 1.15rem));
+}
+
+.w-text-field--solo-inverted { --w-tf-accent: var(--w-inverse-primary); }
+.w-text-field--solo-inverted .w-text-field-control {
+  --w-tf-icon-color: var(--w-inverse-on-surface);
+  background: var(--w-inverse-surface);
+  color: var(--w-inverse-on-surface);
+}
+/* Text drawn inside the dark box follows the box, the error state included. */
+.w-text-field--solo-inverted .w-text-field-control .w-text-field-label,
+.w-text-field--solo-inverted.w-text-field--floating .w-text-field-control .w-text-field-input:focus ~ .w-text-field-label,
+.w-text-field--solo-inverted .w-text-field-control .w-text-field-affix,
+.w-text-field--solo-inverted .w-text-field-control .w-text-field-clear { color: inherit; }
+.w-text-field--solo-inverted .w-text-field-control .w-text-field-clear:hover {
+  background: color-mix(in srgb, var(--w-inverse-on-surface) 16%, transparent);
+}
+.w-text-field--solo-inverted .w-text-field-input:focus::placeholder,
+.w-text-field--solo-inverted:not(.w-text-field--floating) .w-text-field-input::placeholder {
+  color: color-mix(in srgb, var(--w-inverse-on-surface) 75%, transparent);
+}
+
 /* ── Loading bar ─────────────────────────────────────────────────────────── */
 /* The base class adds the generic .w-common-loading spinner to the host for any
    `loading` attribute; suppress it here so only our bottom-edge bar shows. */
@@ -374,13 +414,13 @@ w-text-field.w-common-loading::after { content: none; }
 }
 
 /* These variants draw the focus on the control, so the input draws no second ring. */
-:is(.w-text-field--outlined, .w-text-field--filled, .w-text-field--underlined, .w-text-field--solo) .w-text-field-input:focus-visible {
+:is(.w-text-field--outlined, .w-text-field--filled, .w-text-field--underlined, .w-text-field--solo, .w-text-field--solo-filled, .w-text-field--solo-inverted) .w-text-field-input:focus-visible {
   outline: none;
   box-shadow: none;
 }
 
 @media (forced-colors: active) {
-  :is(.w-text-field--outlined, .w-text-field--filled, .w-text-field--underlined, .w-text-field--solo) .w-text-field-control:focus-within {
+  :is(.w-text-field--outlined, .w-text-field--filled, .w-text-field--underlined, .w-text-field--solo, .w-text-field--solo-filled, .w-text-field--solo-inverted) .w-text-field-control:focus-within {
     outline: 2px solid Highlight;
   }
 }

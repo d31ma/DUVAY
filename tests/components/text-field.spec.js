@@ -416,3 +416,47 @@ test('w-text-field shows one focus ring', async ({ mount, page }) => {
   await page.locator('#p input').focus();
   await expect(page.locator('#p input')).not.toHaveCSS('outline-style', 'none');
 });
+
+const styleOf = (page, selector, names) => page.locator(selector).evaluate((element, wanted) => {
+  const style = getComputedStyle(element);
+  return Object.fromEntries(wanted.map((name) => [name, style.getPropertyValue(name)]));
+}, names);
+
+const tokenColor = (page, token) => page.evaluate((name) => {
+  const probe = document.body.appendChild(document.createElement('div'));
+  probe.style.color = `var(${name})`;
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}, token);
+
+const SOLO_SURFACES = [
+  { variant: 'solo-filled', surface: '--w-surface-container-high', text: '--w-text' },
+  { variant: 'solo-inverted', surface: '--w-inverse-surface', text: '--w-inverse-on-surface' },
+];
+
+for (const theme of ['light', 'dark']) {
+  for (const { variant, surface, text } of SOLO_SURFACES) {
+    test(`w-text-field ${variant} draws a raised box in the ${theme} theme`, async ({ mount, page }) => {
+      await page.evaluate((name) => document.documentElement.setAttribute('w-theme', name), theme);
+      await mount(`<w-text-field id="f" variant="${variant}" label="Name" value="Ada"></w-text-field>`);
+      await page.locator('#f input').focus();
+      await page.waitForTimeout(500);
+
+      const box = await styleOf(page, '#f .w-text-field-control', ['background-color', 'box-shadow', 'color']);
+      expect(box['background-color']).toBe(await tokenColor(page, surface));
+      expect(box.color).toBe(await tokenColor(page, text));
+      expect(box['box-shadow']).not.toBe('none');
+      await expect(page.locator('#f input')).toHaveCSS('outline-style', 'none');
+      const control = await page.locator('#f .w-text-field-control').boundingBox();
+      const label = await page.locator('#f .w-text-field-label').boundingBox();
+      expect(label.y).toBeGreaterThanOrEqual(control.y);
+    });
+  }
+}
+
+test('w-text-field solo-inverted keeps its label readable in the error state', async ({ mount, page }) => {
+  await mount('<w-text-field id="f" variant="solo-inverted" label="Name" error></w-text-field>');
+
+  await expect(page.locator('#f .w-text-field-label')).toHaveCSS('color', await tokenColor(page, '--w-inverse-on-surface'));
+});

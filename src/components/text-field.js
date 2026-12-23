@@ -16,6 +16,7 @@
  *   value           - input value (reflected; also a property)
  *   name            - form field name
  *   variant         - outlined (default) | filled | underlined | plain | solo
+ *                     | solo-filled | solo-inverted
  *   density         - default | comfortable | compact
  *   size            - xs | sm | lg | xl (omit for the default)
  *   color           - token color for the focus accent (e.g. "success")

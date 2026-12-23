@@ -63,11 +63,11 @@
 }
 
 /* These variants already pad the control for the label, so the label sits in that space. */
-.w-text-field.w-text-field--textarea.w-text-field--floating:is(.w-text-field--filled, .w-text-field--underlined, .w-text-field--plain) .w-text-field-control .w-text-field-field .w-text-field-textarea ~ .w-text-field-label {
+.w-text-field.w-text-field--textarea.w-text-field--floating:is(.w-text-field--filled, .w-text-field--underlined, .w-text-field--plain, .w-text-field--solo-filled, .w-text-field--solo-inverted) .w-text-field-control .w-text-field-field .w-text-field-textarea ~ .w-text-field-label {
   top: -1rem;
 }
 
-.w-text-field.w-text-field--textarea.w-text-field--floating:is(.w-text-field--filled, .w-text-field--underlined, .w-text-field--plain) .w-text-field-textarea {
+.w-text-field.w-text-field--textarea.w-text-field--floating:is(.w-text-field--filled, .w-text-field--underlined, .w-text-field--plain, .w-text-field--solo-filled, .w-text-field--solo-inverted) .w-text-field-textarea {
   padding-top: 0.5rem;
 }
 

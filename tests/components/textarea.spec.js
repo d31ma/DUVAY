@@ -221,7 +221,7 @@ test('w-textarea focus() moves focus into the textarea', async ({ mount, page })
   await expect(page.locator('#ta textarea')).toBeFocused();
 });
 
-for (const variant of ['outlined', 'filled', 'underlined', 'plain']) {
+for (const variant of ['outlined', 'filled', 'underlined', 'plain', 'solo-filled', 'solo-inverted']) {
   test(`w-textarea ${variant} label stays in place and inside the box when the field has text`, async ({ mount, page }) => {
     await mount(`<w-textarea id="empty" variant="${variant}" label="Notes"></w-textarea><w-textarea id="full" variant="${variant}" label="Notes" value="Hello"></w-textarea>`);
     const places = (id) => page.locator(id).evaluate((host) => {
