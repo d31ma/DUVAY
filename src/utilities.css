@@ -36,6 +36,7 @@
 .w-flex-basis-14   { flex: 1 1 14rem; }
 .w-flex-basis-16   { flex: 1 1 16rem; }
 .w-flex-basis-18   { flex: 1 1 18rem; }
+.w-flex-basis-full { flex-basis: 100%; }
 .flex-column        { flex-direction: column; }
 .w-gap-xs   { gap: var(--w-space-xs); }
 .w-gap-sm   { gap: var(--w-space-sm); }
@@ -211,30 +212,45 @@
 .w-min-w-13     { min-width: calc(var(--w-space-1) * 13); }
 .w-min-h-13     { min-height: calc(var(--w-space-1) * 13); }
 .w-min-h-screen { min-height: 100dvh; }
+.w-min-h-full   { min-height: 100%; }
 
 /* ── Grid and item alignment ────────────────────────────────────────────── */
 .w-grid-cols-1          { grid-template-columns: minmax(0, 1fr); }
+.w-grid-cols-4          { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.w-grid-auto-cols-1     { grid-auto-columns: minmax(0, 1fr); }
+.w-grid-flow-column     { grid-auto-flow: column; }
+.w-col-start-2          { grid-column-start: 2; }
+.w-col-start-3          { grid-column-start: 3; }
+.w-row-start-1          { grid-row-start: 1; }
+.w-row-start-2          { grid-row-start: 2; }
 .w-col-span-full        { grid-column: 1 / -1; }
 .align-content-center   { align-content: center; }
 .w-justify-items-center { justify-items: center; }
 .w-place-items-center   { place-items: center; }
 .w-align-middle         { vertical-align: middle; }
+.align-content-start    { align-content: flex-start; }
+.w-justify-items-start  { justify-items: start; }
+.w-justify-self-start   { justify-self: flex-start; }
 
 /* ── Text (additions) ───────────────────────────────────────────────────── */
 .text-no-wrap { white-space: nowrap; }
 .w-text-wrap   { white-space: normal; }
 .w-text-pre-wrap { white-space: pre-wrap; }
 .w-text-break  { overflow-wrap: break-word; word-break: break-word; }
+.w-text-break-all { word-break: break-all; }
 .text-justify { text-align: justify; }
 
 /* ── Position (additions) ───────────────────────────────────────────────── */
 .position-fixed   { position: fixed; }
 .position-static  { position: static; }
 .inset-0 { inset: 0; }
+.inset-x-0 { inset-inline: 0; }
 .top-0    { top: 0; }
 .right-0  { right: 0; }
 .bottom-0 { bottom: 0; }
 .left-0   { left: 0; }
+.w-z-sticky  { z-index: var(--w-z-sticky); }
+.w-z-overlay { z-index: var(--w-z-overlay); }
 
 /* ── Radius (additions) ─────────────────────────────────────────────────── */
 .rounded-0 { border-radius: 0; }
@@ -253,6 +269,10 @@
 /* ── Interaction & misc ─────────────────────────────────────────────────── */
 .cursor-pointer { cursor: pointer; }
 .cursor-default { cursor: default; }
+.w-list-none          { list-style-type: none; }
+.w-list-decimal       { list-style-type: decimal; }
+.w-invisible          { visibility: hidden; }
+.w-overscroll-contain { overscroll-behavior: contain; }
 .w-select-none    { user-select: none; }
 .w-pointer-none   { pointer-events: none; }
 .w-opacity-0   { opacity: 0; }

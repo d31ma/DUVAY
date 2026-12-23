@@ -22,6 +22,26 @@ const CASES = [
   ['w-min-w-13', { minWidth: '52px' }],
   ['w-min-h-13', { minHeight: '52px' }],
   ['w-min-h-screen', { minHeight: '720px' }],
+  ['w-grid-auto-cols-1', { gridAutoColumns: 'minmax(0px, 1fr)' }],
+  ['w-grid-flow-column', { gridAutoFlow: 'column' }],
+  ['w-grid-cols-4', { gridTemplateColumns: 'repeat(4, minmax(0px, 1fr))' }],
+  ['w-flex-basis-full', { flexGrow: '0', flexShrink: '1', flexBasis: '100%' }],
+  ['w-col-start-2', { gridColumnStart: '2' }],
+  ['w-col-start-3', { gridColumnStart: '3' }],
+  ['w-row-start-1', { gridRowStart: '1' }],
+  ['w-row-start-2', { gridRowStart: '2' }],
+  ['align-content-start', { alignContent: 'flex-start' }],
+  ['w-justify-items-start', { justifyItems: 'start' }],
+  ['w-justify-self-start', { justifySelf: 'flex-start' }],
+  ['w-text-break-all', { wordBreak: 'break-all' }],
+  ['w-list-none', { listStyleType: 'none' }],
+  ['w-list-decimal', { listStyleType: 'decimal' }],
+  ['w-invisible', { visibility: 'hidden' }],
+  ['w-overscroll-contain', { overscrollBehaviorX: 'contain', overscrollBehaviorY: 'contain' }],
+  ['w-z-sticky', { zIndex: '10' }],
+  ['w-z-overlay', { zIndex: '50' }],
+  ['inset-x-0', { left: '0px', right: '0px' }],
+  ['w-min-h-full', { minHeight: '100%' }],
 ];
 
 const LOOKS = [
@@ -63,4 +83,9 @@ test('a wider breakpoint gap wins over a half step gap', async ({ mount, page })
 test('a half step margin wins over an all sides margin', async ({ mount, page }) => {
   await mount('<div id="subject" class="ma-0 mt-half"></div>');
   expect(await readStyles(page, ['marginTop'])).toEqual({ marginTop: '2px' });
+});
+
+test('a full flex basis wins over a flex shorthand', async ({ mount, page }) => {
+  await mount('<div id="subject" class="w-flex-1 w-flex-basis-full"></div>');
+  expect(await readStyles(page, ['flexBasis'])).toEqual({ flexBasis: '100%' });
 });

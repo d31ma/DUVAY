@@ -49,6 +49,14 @@
     <tbody>
       <tr><td><code>w-grid-cols-1</code></td><td><code>grid-template-columns: minmax(0, 1fr)</code> &#8212; one column that can shrink.</td></tr>
       <tr><td><code>w-col-span-full</code></td><td><code>grid-column: 1 / -1</code></td></tr>
+      <tr><td><code>w-grid-cols-4</code></td><td><code>grid-template-columns: repeat(4, minmax(0, 1fr))</code></td></tr>
+      <tr><td><code>w-grid-auto-cols-1</code></td><td><code>grid-auto-columns: minmax(0, 1fr)</code></td></tr>
+      <tr><td><code>w-grid-flow-column</code></td><td><code>grid-auto-flow: column</code></td></tr>
+      <tr><td><code>w-col-start-2</code> / <code>w-col-start-3</code></td><td><code>grid-column-start</code> 2 / 3.</td></tr>
+      <tr><td><code>w-row-start-1</code> / <code>w-row-start-2</code></td><td><code>grid-row-start</code> 1 / 2.</td></tr>
+      <tr><td><code>align-content-start</code></td><td><code>align-content: flex-start</code></td></tr>
+      <tr><td><code>w-justify-items-start</code></td><td><code>justify-items: start</code></td></tr>
+      <tr><td><code>w-justify-self-start</code></td><td><code>justify-self: flex-start</code></td></tr>
       <tr><td><code>align-content-center</code></td><td><code>align-content: center</code></td></tr>
       <tr><td><code>w-justify-items-center</code></td><td><code>justify-items: center</code></td></tr>
       <tr><td><code>w-place-items-center</code></td><td><code>place-items: center</code></td></tr>
@@ -64,6 +72,7 @@
       <tr><td><code>w-flex-none</code></td><td><code>flex: 0 0 auto</code></td></tr>
       <tr><td><code>w-flex-rest</code></td><td><code>flex: 1 1 0%</code> &#8212; takes the free space; in a column without a fixed height the content stays visible.</td></tr>
       <tr><td><code>w-flex-basis-10</code> / <code>12</code> / <code>14</code> / <code>16</code> / <code>18</code></td><td><code>flex: 1 1 10rem</code> (12, 14, 16, 18rem) &#8212; wrapping items with a start width.</td></tr>
+      <tr><td><code>w-flex-basis-full</code></td><td><code>flex-basis: 100%</code> &#8212; only the start width; grow and shrink stay as they are.</td></tr>
       <tr><td><code>flex-grow-0</code> / <code>flex-grow-1</code></td><td><code>flex-grow</code> 0 / 1.</td></tr>
       <tr><td><code>flex-shrink-0</code> / <code>flex-shrink-1</code></td><td><code>flex-shrink</code> 0 / 1.</td></tr>
       <tr><td><code>order-first</code> / <code>order-last</code> / <code>order-0</code></td><td><code>order</code> -1 / 9999 / 0.</td></tr>

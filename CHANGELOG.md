@@ -8,6 +8,10 @@
   `w-flex-basis-10`, `-12`, `-14`, `-16`, `-18`, `w-grid-cols-1`, `w-col-span-full`,
   `align-content-center`, `w-justify-items-center`, `w-place-items-center`, `w-align-middle`,
   `w-width-px`, `w-h-7`, `w-min-w-13`, `w-min-h-13`, `w-min-h-screen`.
+- More layout utilities: `w-grid-cols-4`, `w-grid-auto-cols-1`, `w-grid-flow-column`, `w-col-start-2`,
+  `w-col-start-3`, `w-row-start-1`, `w-row-start-2`, `w-flex-basis-full`, `align-content-start`,
+  `w-justify-items-start`, `w-justify-self-start`, `w-text-break-all`, `w-list-none`, `w-list-decimal`,
+  `w-invisible`, `w-overscroll-contain`, `w-z-sticky`, `w-z-overlay`, `inset-x-0`, `w-min-h-full`.
 
 ### Fixed
 
