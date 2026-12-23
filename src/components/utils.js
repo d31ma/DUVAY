@@ -142,6 +142,18 @@ export function wValueList(value) {
 }
 
 /**
+ * The attribute text that wValueList reads back as the same list. A comma list
+ * cannot hold a value with a comma or a leading "[", so those are written as JSON.
+ *
+ * @param {string[]} values
+ * @returns {string}
+ */
+export function wListText(values) {
+  const needsJson = values.some((value) => value.includes(',') || value.startsWith('['));
+  return needsJson ? JSON.stringify(values) : values.join(',');
+}
+
+/**
  * @param {unknown} value
  * @param {number[]} [fallback]
  * @returns {number[]}

@@ -34,7 +34,9 @@
  *   show-select             - render a selection checkbox column
  *   select-strategy         - page (default) | all | single
  *   select-all-label        - aria-label for the header checkbox
- *   selected                - comma list of selected row identities (reflected)
+ *   selected                - comma list of selected row identities (reflected);
+ *                             a JSON array when an identity holds a comma, as
+ *                             the identity of a row without item-value does
  *   return-object           - update:selected carries the row objects
  *
  * Expansion:
@@ -92,7 +94,7 @@
  *   update:opened    - { opened }                      group expansion changed
  *   change           - back-compat alias of update:options
  */
-import { wBoolAttr, wClamp, wNumberAttr, wParseRecords, wRecordValue, wValueList } from './utils.js';
+import { wBoolAttr, wClamp, wListText, wNumberAttr, wParseRecords, wRecordValue, wValueList } from './utils.js';
 import { WScrollRegion } from './scroll-region.js';
 
 /** @typedef {Record<string, unknown> | unknown[]} Row */
@@ -154,7 +156,7 @@ export class WDataTable extends WElement {
   get height() { return this._attr('height', ''); }
   get itemValue() { return this._attr('item-value', ''); }
 
-  set selected(v) { this.setAttribute('selected', Array.isArray(v) ? v.join(',') : v ?? ''); }
+  set selected(v) { this.setAttribute('selected', Array.isArray(v) ? wListText(v.map(String)) : v ?? ''); }
   get selected() { return wValueList(this._attr('selected', '')).map(String); }
   get expanded() { return wValueList(this._dataAttr('expanded', '')).map(String); }
   set expanded(value) { this._setData('expanded', value); }
@@ -841,7 +843,7 @@ export class WDataTable extends WElement {
 
   /** @param {string[]} keys */
   _commitSelection(keys) {
-    this._silentSet('selected', keys.join(','));
+    this._silentSet('selected', wListText(keys));
     this._emit('update:selected', { selected: this._selectionPayload(keys) });
   }
 

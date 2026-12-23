@@ -519,3 +519,36 @@ test('w-data-table sortable heading follows the column align', async ({ mount, p
   });
   expect(gaps.right).toBeLessThan(gaps.left);
 });
+
+const PAIRS = `headers='[{"title":"Name","key":"name"},{"title":"Total","key":"total"}]' items='[{"name":"a","total":1},{"name":"b","total":2}]' show-select`;
+const PAIR_KEYS = ['{"name":"a","total":1}', '{"name":"b","total":2}'];
+
+test('w-data-table without item-value keeps one chosen row', async ({ mount, page }) => {
+  await mount(`<w-data-table id="t" ${PAIRS} select-strategy="single"></w-data-table>`);
+  const choice = page.locator('#t tbody input').first();
+
+  await choice.click();
+
+  await expect(choice).toBeChecked();
+  expect(await page.locator('#t').evaluate((table) => table.selected)).toEqual(PAIR_KEYS.slice(0, 1));
+});
+
+test('w-data-table without item-value keeps a second chosen row', async ({ mount, page }) => {
+  await mount(`<w-data-table id="t" ${PAIRS}></w-data-table>`);
+  const choices = page.locator('#t tbody input');
+
+  await choices.nth(0).click();
+  await choices.nth(1).click();
+
+  await expect(choices.nth(0)).toBeChecked();
+  await expect(page.locator('#t [data-select-all]')).toBeChecked();
+  expect(await page.locator('#t').evaluate((table) => table.selected)).toEqual(PAIR_KEYS);
+});
+
+test('w-data-table takes a list of row identities from the selected property', async ({ mount, page }) => {
+  await mount(`<w-data-table id="t" ${PAIRS}></w-data-table>`);
+
+  await page.locator('#t').evaluate((table, keys) => { table.selected = keys; }, PAIR_KEYS.slice(1));
+
+  await expect(page.locator('#t tbody input').nth(1)).toBeChecked();
+});

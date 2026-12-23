@@ -23,6 +23,8 @@
 - `w-text-field` shows one focus ring, and the `w-textarea` label stays in place (DUVAY-67, 68, 74).
 - `duvay-sdk check` run by Node.js says that it needs Bun (DUVAY-66).
 
+- `w-data-table` without `item-value` keeps the chosen rows (DUVAY-76). `selected` is written as a
+  JSON array when a row identity holds a comma or starts with `[`.
 - `sdk/NEEDS.md` names no application (DUVAY-78). The source checksum changes, so a project that
   takes these files must run `duvay-sdk pin` again.
 
