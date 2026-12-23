@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Changed behaviour
+
+- `w-date-picker` sends `change` only when a day is chosen. A move to another month, year or view
+  now sends `update:view` (DUVAY-69).
+- The row control of `w-data-table` is named `Select row: <first cell>`, not `Select row` (DUVAY-65).
+- `w-card-title` and `w-card-subtitle` wrap long text. They no longer cut it with an ellipsis
+  (DUVAY-57).
+
+### Fixes from applications that moved to DuVay
+
+- `w-otp` no longer lets the native `change` of its boxes through, and the boxes shrink (DUVAY-75).
+- `w-btn` and `w-fab` link `mailto:` and `tel:`, and warn when they drop an `href` (DUVAY-59). The
+  runtime exports `wSafeLinkUrl`.
+- `w-number-input` empties when `value` is removed (DUVAY-63).
+- `w-data-table`: the footer wraps on a phone, rows can be chosen in the stacked layout, and a
+  sortable heading follows `align` (DUVAY-64, 71, 73).
+- `w-date-input` has an accessible name (DUVAY-72).
+- A closed navigation drawer casts no shadow and is hidden (DUVAY-60).
+- `w-text-field` shows one focus ring, and the `w-textarea` label stays in place (DUVAY-67, 68, 74).
+- `duvay-sdk check` run by Node.js says that it needs Bun (DUVAY-66).
+
 ### Security
 
 - A value from an attribute or property can no longer add HTML or script to these components:
