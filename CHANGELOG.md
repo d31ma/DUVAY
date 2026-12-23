@@ -4,6 +4,8 @@
 
 ### Changed behaviour
 
+- `w-number-input` is a `spinbutton`, not a text box, to assistive technology and to tests that
+  find it by role. It reports `aria-valuenow`, and `min` and `max` when they are set (DUVAY-79).
 - `w-date-picker` sends `change` only when a day is chosen. A move to another month, year or view
   now sends `update:view` (DUVAY-69).
 - The row control of `w-data-table` is named `Select row: <first cell>`, not `Select row` (DUVAY-65).

@@ -261,3 +261,40 @@ test('w-number-input empties when the app removes the value attribute', async ({
   await expect(page.locator('#set input')).toHaveValue('');
   await expect(page.locator('#typed input')).toHaveValue('');
 });
+
+test('w-number-input is a spinbutton with its value and bounds', async ({ mount, page }) => {
+  await mount('<w-number-input id="n" label="Count" value="4" min="0" max="10"></w-number-input>');
+  const spin = page.getByRole('spinbutton', { name: 'Count' });
+  await expect(spin).toHaveAttribute('aria-valuenow', '4');
+  await expect(spin).toHaveAttribute('aria-valuemin', '0');
+  await expect(spin).toHaveAttribute('aria-valuemax', '10');
+
+  await spin.press('ArrowUp');
+  await expect(spin).toHaveAttribute('aria-valuenow', '5');
+
+  await spin.fill('7');
+  await expect(spin).toHaveAttribute('aria-valuenow', '7');
+
+  await spin.fill('');
+  await expect(spin).not.toHaveAttribute('aria-valuenow');
+});
+
+test('w-number-input spinbutton names no bound it lacks and reads the shown text', async ({ mount, page }) => {
+  await mount('<w-number-input id="n" value="1000" grouping></w-number-input>');
+  const spin = page.getByRole('spinbutton');
+  await expect(spin).not.toHaveAttribute('aria-valuemin');
+  await expect(spin).not.toHaveAttribute('aria-valuemax');
+  await expect(spin).toHaveAttribute('aria-valuenow', '1000');
+  await expect(spin).toHaveAttribute('aria-valuetext', '1,000');
+});
+
+test('w-number-input spinbutton follows the value attribute', async ({ mount, page }) => {
+  await mount('<w-number-input id="n" value="4"></w-number-input>');
+  const spin = page.getByRole('spinbutton');
+
+  await page.locator('#n').evaluate((el) => el.setAttribute('value', '9'));
+  await expect(spin).toHaveAttribute('aria-valuenow', '9');
+  await page.locator('#n').evaluate((el) => el.removeAttribute('value'));
+  await expect(spin).toHaveValue('');
+  await expect(spin).not.toHaveAttribute('aria-valuenow');
+});

@@ -265,10 +265,38 @@ export class WNumberInput extends WElement {
       name: this.name || this._suppressName(),
       autocomplete: this._autocompleteValue(),
       'aria-label': this._inputAriaLabel(),
+      role: 'spinbutton',
+      'aria-valuemin': this._bound('min'),
+      'aria-valuemax': this._bound('max'),
+      ...this._spinValue(this.model),
       disabled: this.disabled,
       readonly: this.readonly,
       autofocus: this.autofocus,
     })} w-number-input>`;
+  }
+
+  /** @param {string} name @returns {string | null} */
+  _bound(name) {
+    const number = Number.parseFloat(this.getAttribute(name) ?? '');
+    return Number.isFinite(number) ? String(number) : null;
+  }
+
+  /** @param {number | null} number @returns {Record<string, string | null>} */
+  _spinValue(number) {
+    const known = number != null && !Number.isNaN(number);
+    const text = known ? this._format(number) : '';
+    return {
+      'aria-valuenow': known ? String(number) : null,
+      'aria-valuetext': known && text !== String(number) ? text : null,
+    };
+  }
+
+  /** @param {HTMLInputElement} input @param {number | null} number */
+  _syncSpin(input, number) {
+    Object.entries(this._spinValue(number)).forEach(([name, value]) => {
+      if (value == null) input.removeAttribute(name);
+      else input.setAttribute(name, value);
+    });
   }
 
   _autocompleteValue() {
@@ -347,6 +375,7 @@ export class WNumberInput extends WElement {
     if (input) {
       input.addEventListener('input', (event) => {
         event.stopPropagation();
+        this._syncSpin(input, input.value === '' ? null : this._parse(input.value));
         this._emit('input', { value: this._parse(input.value) });
       });
       input.addEventListener('change', (event) => {
@@ -508,7 +537,10 @@ export class WNumberInput extends WElement {
 
     const input = this._q('input');
     // The committed value becomes the default, so a redraw does not bring it back.
-    if (input) input.value = input.defaultValue = formatted;
+    if (input) {
+      input.value = input.defaultValue = formatted;
+      this._syncSpin(input, rounded);
+    }
     this._silentSet('value', rounded == null ? null : String(rounded));
     this._syncButtons();
     this._emit('change', { value: rounded });
