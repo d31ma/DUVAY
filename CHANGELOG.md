@@ -23,6 +23,9 @@
 - `w-text-field` shows one focus ring, and the `w-textarea` label stays in place (DUVAY-67, 68, 74).
 - `duvay-sdk check` run by Node.js says that it needs Bun (DUVAY-66).
 
+- `sdk/NEEDS.md` names no application (DUVAY-78). The source checksum changes, so a project that
+  takes these files must run `duvay-sdk pin` again.
+
 ### Security
 
 - A value from an attribute or property can no longer add HTML or script to these components:
