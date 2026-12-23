@@ -31,6 +31,9 @@ checks its components (`checkJs`) now gets real types instead of `any`, so it ca
 
 ### Fixed
 
+- `w-dialog`, `w-overlay` and `w-bottom-sheet` keep the user's place when the control that
+  opened them is gone on close: focus goes to the element with the same id, else to the first
+  control left near where it was, not to `<body>`.
 - Avalonia on Windows in a contrast theme: `DuVayTheme.Apply` now selects the contrast variant when the system
   asks for high contrast, so the app uses the colours the user chose. Before, the app kept the normal Light or
   Dark colours. A dark contrast theme selects the new `DuVayTheme.HighContrastDark` (inherits Dark); before, the

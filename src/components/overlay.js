@@ -25,7 +25,9 @@
  * to an `autofocus` control in the content, else its first control, else the
  * content itself. Closing, or removing the open element, gives focus back to
  * the control that held it (the re-rendered activator when that was the
- * built-in one), unless the app has already moved focus somewhere else.
+ * built-in one), unless the app has already moved focus somewhere else. When
+ * that control is gone, the element with its id takes focus, else the first
+ * control left near where it was.
  *
  * <w-bottom-sheet> extends this class outright. The shared overlay helpers
  * live in overlay-utils.js, which <w-snackbar> and <w-snackbar-queue> also use,
@@ -33,6 +35,7 @@
  */
 
 import { WFocusTarget } from './focus-target.js';
+import { WFocusTrail } from './focus-trail.js';
 import {
   wAutofocusTarget,
   wBindActivation,
@@ -234,7 +237,9 @@ export class WOverlay extends WElement {
   // Taken before the open render, which replaces the built-in activator.
   _rememberFocus() {
     const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body) this.__wReturnFocus = active;
+    if (!(active instanceof HTMLElement) || active === document.body) return;
+    this.__wReturnFocus = active;
+    this.__wTrail = new WFocusTrail(active);
   }
 
   _overlayClass() {
@@ -292,6 +297,7 @@ export class WOverlay extends WElement {
   _leaveFocus() {
     const target = this._returnTarget();
     this.__wReturnFocus = null;
+    this.__wTrail = null;
     if (this._focusWasLost()) WFocusTarget.focus(target, { preventScroll: true });
   }
 
@@ -305,7 +311,8 @@ export class WOverlay extends WElement {
   _returnTarget() {
     const remembered = this.__wReturnFocus;
     const candidates = [this._namedReturnTarget(), remembered, this._renderedActivator(remembered)];
-    return candidates.find((element) => element instanceof HTMLElement && element.isConnected) || null;
+    return candidates.find((element) => element instanceof HTMLElement && element.isConnected)
+      || this.__wTrail?.fallback(this) || null;
   }
 
   _namedReturnTarget() {
