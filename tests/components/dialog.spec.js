@@ -585,3 +585,41 @@ test('w-dialog sheet="mobile" body shows the whole floating label of a focused f
   await mount(FOCUSED_FIELD_SHEET);
   await expectFocusedLabelInsideBody(page);
 });
+
+test('w-dialog moves focus next to the opener when the opener is gone on close', async ({ mount, page }) => {
+  await mount(`
+    <button id="far">Far</button>
+    <ul><li id="row"><button id="delete">Delete</button><button id="edit">Edit</button></li></ul>
+    <w-dialog id="dialog" heading="Hi"><button id="inside">Confirm</button></w-dialog>
+  `);
+
+  await page.locator('#delete').evaluate((button) => {
+    button.focus();
+    document.querySelector('#dialog').setAttribute('open', '');
+  });
+  await expect(page.locator('#inside')).toBeFocused();
+  await page.locator('#delete').evaluate((button) => button.remove());
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('#edit')).toBeFocused();
+});
+
+test('w-dialog focuses the new copy of an opener the app re-created', async ({ mount, page }) => {
+  await mount(`
+    <button id="far">Far</button>
+    <div id="toolbar"><button id="open">Open</button></div>
+    <w-dialog id="dialog" heading="Hi"><button id="inside">Confirm</button></w-dialog>
+  `);
+
+  await page.locator('#open').evaluate((button) => {
+    button.focus();
+    document.querySelector('#dialog').setAttribute('open', '');
+  });
+  await expect(page.locator('#inside')).toBeFocused();
+  await page.locator('#toolbar').evaluate((toolbar) => {
+    toolbar.innerHTML = '<button id="open">Open</button>';
+  });
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('#open')).toBeFocused();
+});

@@ -267,3 +267,41 @@ test('w-bottom-sheet first focus prefers autofocus and return-focus names the wa
   await page.keyboard.press('Escape');
   await expect(page.locator('#row-action')).toBeFocused();
 });
+
+test('w-bottom-sheet moves focus next to the opener when the opener is gone on close', async ({ mount, page }) => {
+  await mount(`
+    <button id="far">Far</button>
+    <ul><li id="row"><button id="delete">Delete</button><button id="edit">Edit</button></li></ul>
+    <w-bottom-sheet id="sheet"><button id="inside">Confirm</button></w-bottom-sheet>
+  `);
+
+  await page.locator('#delete').evaluate((button) => {
+    button.focus();
+    document.querySelector('#sheet').setAttribute('open', '');
+  });
+  await expect(page.locator('#inside')).toBeFocused();
+  await page.locator('#delete').evaluate((button) => button.remove());
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('#edit')).toBeFocused();
+});
+
+test('w-bottom-sheet focuses the new copy of an opener the app re-created', async ({ mount, page }) => {
+  await mount(`
+    <button id="far">Far</button>
+    <div id="toolbar"><button id="open">Open</button></div>
+    <w-bottom-sheet id="sheet"><button id="inside">Confirm</button></w-bottom-sheet>
+  `);
+
+  await page.locator('#open').evaluate((button) => {
+    button.focus();
+    document.querySelector('#sheet').setAttribute('open', '');
+  });
+  await expect(page.locator('#inside')).toBeFocused();
+  await page.locator('#toolbar').evaluate((toolbar) => {
+    toolbar.innerHTML = '<button id="open">Open</button>';
+  });
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('#open')).toBeFocused();
+});

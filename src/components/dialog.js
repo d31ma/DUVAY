@@ -50,7 +50,9 @@
  * dialog opens (activator, show(), the `open` attribute, or inserted open), the
  * control that held focus is remembered. Closing through close(), Escape, the
  * X, a `w-dialog-close` control, removing `open`, or removing the dialog gives
- * focus back, unless the app has already moved focus somewhere else.
+ * focus back, unless the app has already moved focus somewhere else. When that
+ * control is gone, the element with its id takes focus, else the first control
+ * left near where it was.
  *
  * Slots:
  *   activator, title, default, footer
@@ -60,6 +62,7 @@
  */
 
 import { WFocusTarget } from './focus-target.js';
+import { WFocusTrail } from './focus-trail.js';
 
 class WDialog extends WElement {
 
@@ -483,6 +486,7 @@ class WDialog extends WElement {
 
   _afterOpenRender() {
     this._rememberOpener();
+    this._recordTrail();
     this._blockScroll();
     this._applyAnchor();
     requestAnimationFrame(() => this._initialFocus()?.focus?.({ preventScroll: true }));
@@ -493,6 +497,11 @@ class WDialog extends WElement {
   _rememberOpener() {
     if (this._opener) return;
     if (this._outsideSurface(document.activeElement)) this._opener = document.activeElement;
+  }
+
+  // Kept while the opener is still in the page, so its place is known after it goes.
+  _recordTrail() {
+    if (this._trail?.origin !== this._opener) this._trail = new WFocusTrail(this._opener);
   }
 
   /** @param {Element | null} element */
@@ -582,7 +591,8 @@ class WDialog extends WElement {
   _returnTarget() {
     const id = this.getAttribute('return-focus');
     const named = id ? document.getElementById(id) : null;
-    return [named, this._opener].find((element) => element instanceof HTMLElement && element.isConnected) || null;
+    return [named, this._opener].find((element) => element instanceof HTMLElement && element.isConnected)
+      || this._trail?.fallback(this) || null;
   }
 
   _animateClick() {
