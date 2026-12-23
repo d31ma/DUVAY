@@ -281,7 +281,7 @@
     },
     "variant": {
       "type": "enum",
-      "description": "outlined (default) | filled | underlined | plain | solo"
+      "description": "outlined (default) | filled | underlined | plain | solo | solo-filled | solo-inverted"
     },
     "width": {
       "type": "string"

@@ -70,7 +70,7 @@ test('w-menu opens by click and keyboard, focuses items, and closes from content
 test('w-menu supports delayed open and persistent mode', async ({ mount, page }) => {
   await mount(`
     <button id="outside">Outside</button>
-    <w-menu id="menu" label="Delayed" open-delay="80" persistent>
+    <w-menu id="menu" label="Delayed" open-delay="500" persistent>
       <button class="w-menu-item" role="menuitem">Profile</button>
     </w-menu>
   `);
