@@ -220,3 +220,19 @@ test('w-textarea focus() moves focus into the textarea', async ({ mount, page })
   await page.locator('#ta').evaluate((el) => el.focus());
   await expect(page.locator('#ta textarea')).toBeFocused();
 });
+
+for (const variant of ['outlined', 'filled', 'underlined', 'plain']) {
+  test(`w-textarea ${variant} label stays in place and inside the box when the field has text`, async ({ mount, page }) => {
+    await mount(`<w-textarea id="empty" variant="${variant}" label="Notes"></w-textarea><w-textarea id="full" variant="${variant}" label="Notes" value="Hello"></w-textarea>`);
+    const places = (id) => page.locator(id).evaluate((host) => {
+      const label = host.querySelector('.w-text-field-label').getBoundingClientRect();
+      return {
+        fromControl: Math.round(label.top - host.querySelector('.w-text-field-control').getBoundingClientRect().top),
+        fromBox: label.top - host.querySelector('.w-text-field').getBoundingClientRect().top,
+      };
+    });
+
+    await expect.poll(async () => (await places('#full')).fromControl - (await places('#empty')).fromControl).toBe(0);
+    expect((await places('#full')).fromBox).toBeGreaterThanOrEqual(-0.5);
+  });
+}

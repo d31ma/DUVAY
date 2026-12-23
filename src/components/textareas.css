@@ -48,7 +48,7 @@
 
 /* The label is always shown floated (a centred label looks wrong in a tall
    box); reset the single-line centring rule and re-show the placeholder. */
-.w-text-field--textarea .w-text-field-label {
+.w-text-field.w-text-field--textarea .w-text-field-control .w-text-field-field .w-text-field-textarea ~ .w-text-field-label {
   top: 0.6rem;
   transform: none;
   font-size: var(--w-font-xs);
@@ -63,7 +63,11 @@
 }
 
 /* Outlined notches the label onto the top border, so the text can start high. */
-.w-text-field--textarea.w-text-field--outlined .w-text-field-label {
+.w-text-field.w-text-field--textarea.w-text-field--outlined:has(.w-text-field-label) {
+  padding-top: 0.5rem;
+}
+
+.w-text-field.w-text-field--textarea.w-text-field--outlined .w-text-field-control .w-text-field-field .w-text-field-textarea ~ .w-text-field-label {
   top: 0;
   transform: translateY(-50%);
   background: var(--w-surface);
