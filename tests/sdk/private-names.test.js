@@ -8,6 +8,14 @@ const root = join(import.meta.dir, '../..');
 const retiredCompany = String.fromCharCode(118, 121, 99, 107, 114);
 
 const privateWords = new Set([
+  '403f9d065ef3fc043f130913d69498dd14dc571b33b8ea01f788b1444214f03a',
+  'b9a1fec29cf095d180ccfda274878000b57dae5a82a87521a9754ed6a396fd0b',
+  '3982ea295917ab203aa0fa8d63ce9397e4a467ffabb5dc0fd2d448b0b8a2636f',
+  '325ada7bd3ea1d031628a1f69530ce99f792a707fa3444a379c41a07e31eddd2',
+  'ef53c4dd17e300837edf40d07b02edea8538d203b2cd7600e37706868fd6d0fc',
+  '0a7b4890e81878c319aed498515511dcd54422d898d7c5bc32c8d06ddb9e3ebd',
+  'c9f26cdeae2fb42f5b04d39a733c0d172fb067e3cc2c394a006c1a661bdef19a',
+  '919e998ce81a5bc5ac48a2c73c5790284e738ba4838878e9f3a0e207729e24f6',
   '07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b',
   'c737e8142a927072977437977d3846acf36f5057d167cf45ea95c7423ed27a0f',
   'f7e5a1e6de05b31cbaa5fef3ae1a08f729a32bf1fe24c8009089bade5f1ae7ae',
@@ -47,7 +55,7 @@ function hasListedWord(line) {
 
 function kindsIn(line) {
   const kinds = Object.keys(patterns).filter((kind) => patterns[kind].test(line));
-  return hasListedWord(line) ? [...kinds, 'private host, drive or person name'] : kinds;
+  return hasListedWord(line) ? [...kinds, 'private host, drive, person or product name'] : kinds;
 }
 
 function findings(file) {

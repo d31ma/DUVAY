@@ -65,7 +65,7 @@ test('a copied w-empty-state builds, passes its copied tests and check, and look
   }
 });
 
-test('the copies of all of Mesail\'s tags pass their copied tests and check', async () => {
+test('the copies of all of an application\'s tags pass their copied tests and check', async () => {
   test.setTimeout(120000);
   const app = createSdkApp();
   try {

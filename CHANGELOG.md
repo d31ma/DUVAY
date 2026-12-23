@@ -246,7 +246,7 @@ checks its components (`checkJs`) now gets real types instead of `any`, so it ca
   `mobile-utils.js` and `field-utils.js`; the old files re-export them. The
   first copy of `base.js` and `icons.js` on a page now wins, so one page has
   one `WElement` and one icon set.
-- Offline states (Mesail request D1): the spec `docs/offline-states.md` for
+- Offline states (application request D1): the spec `docs/offline-states.md` for
   `w-sync-status`, `w-send-status`, `w-storage-meter` and the "Needs your
   attention" list pattern on the web and all four native platforms. This
   first slice adds the two helpers they share: `WOfflineText`
@@ -286,7 +286,7 @@ checks its components (`checkJs`) now gets real types instead of `any`, so it ca
   Each OS skin follows the platform's own status surface: iOS and Linux
   centre the text like a toolbar status line and an AdwBanner, Android is
   an M3 banner, macOS a lighter status line, Windows a bordered InfoBar.
-- Offline states, follow-up from Mesail's trial of `develop` (all new
+- Offline states, follow-up from an application's trial of `develop` (all new
   attributes are optional; nothing changes for an app that sets none):
   - `w-sync-status` `state="sending"`: "Sending… · 3 of 4" from the new
     `sent` count and `pending` (`sending-text`, `queue-text` with
@@ -377,7 +377,7 @@ checks its components (`checkJs`) now gets real types instead of `any`, so it ca
 - A dialog opened by a menu item gives focus back to the menu's button, not to
   the page. The app's click handler drew the dialog while the item still held
   focus, so the dialog remembered the item; the menu then closed and made the
-  item inert, and on close focus fell to `<body>` (Mesail's web-admin People
+  item inert, and on close focus fell to `<body>` (an application's web-admin People
   menu). `WFocusTarget` now falls back to the button of the menu that holds
   the control, when the control cannot take focus. `w-menu`,
   `w-dropdown-menu` and `w-menubar-item` offer that button through the new
@@ -615,7 +615,7 @@ checks its components (`checkJs`) now gets real types instead of `any`, so it ca
   The old release could not build the site's new layout (the Tac contract
   of TACHYON ADR 0052), so the release bundle would have failed. The five
   pinned `ty` checksums match the release's `SHA256SUMS`.
-- Offline states follow-up (Mesail trial of `develop` d68028d, items 10 to
+- Offline states follow-up (application trial of `develop` d68028d, items 10 to
   14). No breaking change; every new attribute is optional.
   - `w-send-status`: on a narrow row the "·" separator stays at the end of
     the "Not sent" line when the reason wraps, instead of starting the new

@@ -1,7 +1,7 @@
 # Offline states
 
-Status: approved 2026-11-11. Requested by Mesail (CADUCEUS ADR 0006,
-request D1). Built in slices; this file is the spec every slice follows.
+Status: approved 2026-11-11. Requested by a mail application
+(request D1). Built in slices; this file is the spec every slice follows.
 
 DuVay gives an app that keeps a copy of its data on the device four
 ready-made pieces for the offline states:
@@ -216,8 +216,8 @@ Shows the state of one message or list row that was written on the device.
 
 Slots: `actions` (for example Edit, Retry, Send by email, Discard).
 
-The name is "waiting", not "queued": Mesail already uses "Queued" for its
-server's mail queue.
+The name is "waiting", not "queued": a mail application already uses "Queued"
+for its server's mail queue.
 
 What the user sees: a small inline line. `waiting`: a clock icon, muted
 text. `sending`: a spinner (a still icon with reduced motion). `failed`: an

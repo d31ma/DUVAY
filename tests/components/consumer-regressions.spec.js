@@ -1,6 +1,6 @@
 import { expect, test } from '../setup/component-test.js';
 
-/* Cases Mesail reported against v26.35.01-1, written as Mesail's mockups use
+/* Cases an application reported against v26.35.01-1, written as its mockups use
  * the elements, so a regression shows up here even if a unit spec changes. */
 
 test('card plain child survives re-render', async ({ mount, page }) => {
