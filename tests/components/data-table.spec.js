@@ -494,3 +494,15 @@ test('w-data-table gives each row control its own name', async ({ mount, page })
   await expect(page.locator('#t').getByRole('checkbox', { name: 'Select row: Eclair' })).toBeVisible();
   await expect(page.locator('#t').getByRole('checkbox', { name: 'Select row: Yogurt' })).toBeVisible();
 });
+
+for (const strategy of ['single', 'page']) {
+  test(`w-data-table rows can be chosen on a phone (${strategy})`, async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mount(`<w-data-table id="t" headers="Dessert,Calories" items="Eclair|262" show-select select-strategy="${strategy}" mobile></w-data-table>`);
+
+    const control = page.locator('#t tbody input');
+    expect((await control.boundingBox()).width).toBeGreaterThan(10);
+    await control.click();
+    await expect(control).toBeChecked();
+  });
+}
