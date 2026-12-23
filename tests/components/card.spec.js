@@ -226,3 +226,13 @@ test('w-card ignores slot names that belong to nested components', async ({ moun
   await expect(page.locator('#card > .w-card > .w-card__content > .w-card-item')).toHaveCount(0);
   await expect(page.locator('#card w-card-item w-avatar')).toBeVisible();
 });
+
+test('w-card-title and w-card-subtitle wrap instead of widening the card', async ({ mount, page }) => {
+  await mount('<div style="display:grid;width:240px"><w-card id="c"><w-card-title>Department of transport and infrastructure planning</w-card-title><w-card-subtitle>Quarterly review of every region and its offices</w-card-subtitle></w-card></div>');
+
+  for (const part of ['.w-card-title', '.w-card-subtitle']) {
+    const sizes = await page.locator(`#c ${part}`).evaluate((node) => ({ width: node.getBoundingClientRect().width, hidden: node.scrollWidth - node.clientWidth }));
+    expect(sizes.width).toBeLessThanOrEqual(240.5);
+    expect(sizes.hidden).toBeLessThanOrEqual(0);
+  }
+});

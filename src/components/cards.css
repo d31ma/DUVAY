@@ -168,8 +168,7 @@ w-card.w-common-loading::after {
   font-size: var(--w-font-lg);
   font-weight: var(--w-font-weight-bold);
   line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .w-card-subtitle {
@@ -180,8 +179,7 @@ w-card.w-common-loading::after {
   color: var(--w-text-subtle);
   font-size: var(--w-font-sm);
   line-height: 1.45;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .w-card-text {
