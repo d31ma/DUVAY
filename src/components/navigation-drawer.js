@@ -161,11 +161,11 @@ export class WNavigationDrawer extends WElement {
   // Width takes a bare number as px; color maps to a palette token.
   _drawerStyle() {
     const styles = [
-      this._declaration('--w-drawer-width', this._size(this.width)),
-      this._declaration('--w-drawer-rail-width', this._size(this.railWidth)),
-      this._declaration('--w-drawer-bg', this._tokenColor(this.color)),
-      this._declaration('--w-drawer-image', this._imageUrl(this.image)),
-      this._declaration('order', this._integer(this.order)),
+      this._styleDeclaration('--w-drawer-width', this._styleSize(this.width)),
+      this._styleDeclaration('--w-drawer-rail-width', this._styleSize(this.railWidth)),
+      this._styleDeclaration('--w-drawer-bg', this._styleToken(this.color)),
+      this._styleDeclaration('--w-drawer-image', this._imageUrl(this.image)),
+      this._styleDeclaration('order', this._styleInteger(this.order)),
     ].filter(Boolean);
 
     return styles.length ? ' style="' + this._esc(styles.join(' ')) + '"' : '';

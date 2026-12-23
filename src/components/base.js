@@ -567,28 +567,28 @@ class WElement extends HTMLElement {
    * @param {string} property
    * @param {string} value
    */
-  _declaration(property, value) {
+  _styleDeclaration(property, value) {
     return value ? property + ': ' + value + ';' : '';
   }
 
   /** @param {string} name */
-  _tokenColor(name) {
+  _styleToken(name) {
     return /^[a-z0-9_-]+$/i.test(name) ? 'var(--w-' + name + ')' : '';
   }
 
   // A number, a length, or an expression such as calc() or var().
   /** @param {string} value */
-  _size(value) {
-    return /^(?!.*\/\*)[\w\s.,%+*/()-]+$/.test(value) ? this._length(value) : '';
+  _styleSize(value) {
+    return /^(?!.*\/\*)[\w\s.,%+*/()-]+$/.test(value) ? this._styleLength(value) : '';
   }
 
   /** @param {string} value */
-  _integer(value) {
+  _styleInteger(value) {
     return /^-?\d+$/.test(value) ? value : '';
   }
 
   /** @param {string} value */
-  _length(value) {
+  _styleLength(value) {
     return isNaN(/** @type {number} */ (/** @type {unknown} */ (value))) ? value : value + 'px';
   }
 

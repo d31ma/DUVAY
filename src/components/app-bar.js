@@ -93,12 +93,12 @@ export class WAppBar extends WElement {
   // checked, so an attribute cannot add markup or a second declaration.
   _styleAttr() {
     const styles = [
-      this._declaration('--w-app-bar-color', this._tokenColor(this.color)),
-      this._declaration('--w-app-bar-bg', this._tokenColor(this.bgColor)),
-      this._declaration('--w-app-bar-height', this._size(this.height)),
-      this._declaration('--w-app-bar-image', this._imageUrl(this.image)),
-      this._declaration('--w-app-bar-extension-height', this._size(this.extensionHeight)),
-      this._declaration('order', this._integer(this.order)),
+      this._styleDeclaration('--w-app-bar-color', this._styleToken(this.color)),
+      this._styleDeclaration('--w-app-bar-bg', this._styleToken(this.bgColor)),
+      this._styleDeclaration('--w-app-bar-height', this._styleSize(this.height)),
+      this._styleDeclaration('--w-app-bar-image', this._imageUrl(this.image)),
+      this._styleDeclaration('--w-app-bar-extension-height', this._styleSize(this.extensionHeight)),
+      this._styleDeclaration('order', this._styleInteger(this.order)),
     ].filter(Boolean);
 
     return styles.length ? ' style="' + this._esc(styles.join(' ')) + '"' : '';

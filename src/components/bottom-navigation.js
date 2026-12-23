@@ -115,10 +115,10 @@ export class WBottomNavigation extends WElement {
 
   _styleAttr() {
     const styles = [
-      this._declaration('--w-bottom-nav-color', this._tokenColor(this.color)),
-      this._declaration('--w-bottom-nav-bg', this._tokenColor(this.bgColor)),
-      this._declaration('--w-bottom-nav-height', this._size(this.height)),
-      this._declaration('order', this._integer(this.order)),
+      this._styleDeclaration('--w-bottom-nav-color', this._styleToken(this.color)),
+      this._styleDeclaration('--w-bottom-nav-bg', this._styleToken(this.bgColor)),
+      this._styleDeclaration('--w-bottom-nav-height', this._styleSize(this.height)),
+      this._styleDeclaration('order', this._styleInteger(this.order)),
     ].filter(Boolean);
 
     return styles.length ? ' style="' + this._esc(styles.join(' ')) + '"' : '';

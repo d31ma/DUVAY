@@ -37,11 +37,11 @@ export declare class WElement extends HTMLElement {
 
   _esc(value: unknown): string
   _imageUrl(value: string): string
-  _declaration(property: string, value: string): string
-  _tokenColor(name: string): string
-  _size(value: string): string
-  _integer(value: string): string
-  _length(value: string): string
+  _styleDeclaration(property: string, value: string): string
+  _styleToken(name: string): string
+  _styleSize(value: string): string
+  _styleInteger(value: string): string
+  _styleLength(value: string): string
   _cls(map: Record<string, unknown>): string
   _attrs(map: Record<string, unknown>): string
   _ariaAttrs(names: string[]): Record<string, string>
