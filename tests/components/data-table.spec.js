@@ -498,7 +498,7 @@ test('w-data-table gives each row control its own name', async ({ mount, page })
 for (const strategy of ['single', 'page']) {
   test(`w-data-table rows can be chosen on a phone (${strategy})`, async ({ mount, page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await mount(`<w-data-table id="t" headers="Dessert,Calories" items="Eclair|262" show-select select-strategy="${strategy}" mobile></w-data-table>`);
+    await mount(`<w-data-table id="t" headers="Dessert,Calories" items="Eclair|262" item-value="Dessert" show-select select-strategy="${strategy}" mobile></w-data-table>`);
 
     const control = page.locator('#t tbody input');
     expect((await control.boundingBox()).width).toBeGreaterThan(10);
