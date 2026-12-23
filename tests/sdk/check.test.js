@@ -263,3 +263,11 @@ describe('h: component tests', () => {
     expect(result.output).toContain('The tests need "type": "module" in your package.json');
   });
 });
+
+test('duvay-sdk check says that it needs Bun when Node runs it', () => {
+  const result = runInProject(app, 'node', ['vendor/duvay/sdk/duvay-sdk.js', 'check', '--no-tests']);
+
+  expect(result.output).toContain('duvay-sdk check needs Bun');
+  expect(result.output).not.toContain('syntax error');
+  expect(result.code).toBe(2);
+});

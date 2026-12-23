@@ -9,6 +9,7 @@ import { TestsCheck } from './checks/tests-check.js';
 import { Problem } from './problem.js';
 import { ProjectFile } from './project-file.js';
 import { ProjectOpener } from './project-opener.js';
+import { UsageError } from './usage-error.js';
 
 export class CheckCommand {
   /** @type {string} */
@@ -26,8 +27,14 @@ export class CheckCommand {
 
   /** @returns {number} */
   run() {
+    CheckCommand.#requireBun();
     const opened = this.#open();
     return opened.project ? this.#checkAll({ ...this.context, project: opened.project }) : this.#unreadable(/** @type {string} */ (opened.error));
+  }
+
+  static #requireBun() {
+    if (typeof Bun !== 'undefined') return;
+    throw new UsageError('duvay-sdk check needs Bun. Run: bun vendor/duvay/sdk/duvay-sdk.js check');
   }
 
   /** @returns {{ project?: import('./project-file.js').ProjectFile, error?: string }} */
