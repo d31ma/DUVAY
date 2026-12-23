@@ -145,7 +145,7 @@ class WElement extends HTMLElement {
     // framework's generated value. Frameworks that strip `@` before render
     // (Vue, Alpine) never reach here, so no detection is needed for them.
     // `on<event>` is never claimed by these frameworks, so it stays universal.
-    const frameworkOwnsAt = typeof window !== 'undefined' && !!window.Tac;
+    const frameworkOwnsAt = typeof window !== 'undefined' && !!/** @type {Window & { Tac?: unknown }} */ (window).Tac;
     Array.from(this.attributes).forEach((attr) => {
       const type = this._inlineEventType(attr.name, frameworkOwnsAt);
       if (!type) return;
