@@ -678,7 +678,7 @@ export class WDatePicker extends WElement {
     if (!this._monthAllowed(month - 1)) return;
     this._silentSet('month', month);
     this._setView('date');
-    this._emit('update:view', { month, year: this.year, view: 'date' });
+    this._emitViewPick({ month, year: this.year, view: 'date' });
   }
 
   /** @param {number} year */
@@ -686,7 +686,13 @@ export class WDatePicker extends WElement {
     if (!this._yearAllowed(year)) return;
     this._silentSet('year', year);
     this._setView('months');
-    this._emit('update:view', { month: this.month, year, view: 'months' });
+    this._emitViewPick({ month: this.month, year, view: 'months' });
+  }
+
+  // A month or year choice moves the view. The standalone choosers make it their change.
+  /** @param {{ month: number, year: number, view: string }} detail */
+  _emitViewPick(detail) {
+    this._emit('update:view', detail);
   }
 
   /** @param {number} delta */

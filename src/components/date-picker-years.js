@@ -16,6 +16,11 @@ export class WDatePickerYears extends WDatePicker {
     return Array.from({ length: to - from + 1 }, (_, index) => from + index);
   }
 
+  /** @param {{ month: number, year: number, view: string }} detail */
+  _emitViewPick(detail) {
+    this._emit('change', detail);
+  }
+
   _template() {
     return this._yearsTemplate() + '<slot></slot>';
   }
