@@ -8,6 +8,8 @@
   `w-bottom-navigation` (`color`, `bg-color`, `height`, `order`, `elevation`, `density`) and
   `w-bottom-nav-item` (`color`) can no longer add markup or extra style declarations. A value
   that is not a token name, a CSS size or a whole number (as the attribute needs) is now ignored.
+- `w-app-bar`: a size with a CSS comment after a line break is now ignored. With `image`, it could
+  add a style declaration.
 - `image` on `w-toolbar` and `w-navigation-drawer`, and `lazy-src` on `w-img` and
   `w-carousel-item`, can no longer add style declarations. The whole value is read as one image
   address. An address with spaces, parentheses or quotes now shows. A value that was written to

@@ -579,7 +579,7 @@ class WElement extends HTMLElement {
   // A number, a length, or an expression such as calc() or var().
   /** @param {string} value */
   _styleSize(value) {
-    return /^(?!.*\/\*)[\w\s.,%+*/()-]+$/.test(value) ? this._styleLength(value) : '';
+    return /^(?![\s\S]*\/\*)[\w\s.,%+*/()-]+$/.test(value) ? this._styleLength(value) : '';
   }
 
   /** @param {string} value */

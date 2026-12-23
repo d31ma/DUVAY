@@ -118,3 +118,20 @@ test('class values still apply', async ({ mount, page }) => {
   await expect(page.locator('#bar > .w-bottom-navigation')).toHaveClass(/\belevation-2\b/);
   await expect(page.locator('#bar > .w-bottom-navigation')).toHaveClass(/w-bottom-navigation--compact/);
 });
+
+// A comment opened on a second line would swallow our own text, and the `*/`
+// in the next value would end it in the middle of that value.
+for (const { tag, styled, size } of [
+  { tag: 'w-navigation-drawer', styled: '.w-navigation-drawer', size: 'width' },
+  { tag: 'w-app-bar', styled: '.w-app-bar', size: 'height' },
+]) {
+  test(`${tag} ${size} cannot open a comment that image closes`, async ({ mount, page }) => {
+    await mount(`<${tag} id="host">Links</${tag}>`);
+
+    for (const lineBreak of ['\n', '\r', '\f']) {
+      await apply(page, { styled }, size, `1px${lineBreak}/*`);
+      const found = await apply(page, { styled }, 'image', '*/;position:fixed;--y:');
+      expect(found.declarations, JSON.stringify(lineBreak)).not.toContain('position');
+    }
+  });
+}
