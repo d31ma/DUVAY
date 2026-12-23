@@ -487,3 +487,10 @@ test('w-data-table footer fits a phone', async ({ mount, page }) => {
   const overflow = await page.locator('#t .w-data-table-footer').evaluate((footer) => footer.scrollWidth - footer.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('w-data-table gives each row control its own name', async ({ mount, page }) => {
+  await mount('<w-data-table id="t" headers="Dessert,Calories" items="Eclair|262; Yogurt|159" show-select></w-data-table>');
+
+  await expect(page.locator('#t').getByRole('checkbox', { name: 'Select row: Eclair' })).toBeVisible();
+  await expect(page.locator('#t').getByRole('checkbox', { name: 'Select row: Yogurt' })).toBeVisible();
+});

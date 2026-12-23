@@ -571,16 +571,17 @@ export class WDataTable extends WElement {
       class: isSel ? 'selected' : '', 'data-row': key,
       tabindex: this.expandOnClick ? '0' : '', 'aria-expanded': this.expandOnClick ? String(isExp) : '',
     });
-    const main = `<tr${attrs}>${this._rowLeadHtml(key, isSel, isExp)}${cells}</tr>`;
+    const name = String((cols.length && this._cell(item, cols[0])) || index + 1);
+    const main = `<tr${attrs}>${this._rowLeadHtml(key, isSel, isExp, name)}${cells}</tr>`;
     return isExp ? main + this._detailHtml(item, cols) : main;
   }
 
-  /** @param {string} key @param {boolean} isSel @param {boolean} isExp */
-  _rowLeadHtml(key, isSel, isExp) {
+  /** @param {string} key @param {boolean} isSel @param {boolean} isExp @param {string} name */
+  _rowLeadHtml(key, isSel, isExp, name) {
     let lead = '';
     if (this.showSelect) {
       const type = this.selectStrategy === 'single' ? 'radio' : 'checkbox';
-      lead += `<td class="w-table-select"><input type="${type}" data-select="${this._esc(key)}"${isSel ? ' checked' : ''} aria-label="Select row"></td>`;
+      lead += `<td class="w-table-select"><input type="${type}" data-select="${this._esc(key)}"${isSel ? ' checked' : ''} aria-label="Select row: ${this._esc(name)}"></td>`;
     }
     if (this.showExpand) {
       const icon = isExp ? this.collapseIcon : this.expandIcon;
