@@ -360,3 +360,16 @@ test('w-navigation-drawer detaches its document and window listeners on unmount'
   await expect(page.locator('#after-unmount')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a closed temporary drawer on the right casts no shadow and hides its links', async ({ mount, page }) => {
+  await mount('<w-navigation-drawer id="d" temporary location="right"><a href="#x">Reports</a></w-navigation-drawer>');
+  const panel = page.locator('#d aside');
+
+  await expect(panel).toHaveCSS('box-shadow', 'none');
+  await expect(panel).toHaveCSS('visibility', 'hidden');
+  await expect(page.getByRole('link', { name: 'Reports' })).toHaveCount(0);
+
+  await page.locator('#d').evaluate((drawer) => drawer.show());
+  await expect(page.getByRole('link', { name: 'Reports' })).toBeVisible();
+  await expect(panel).not.toHaveCSS('box-shadow', 'none');
+});

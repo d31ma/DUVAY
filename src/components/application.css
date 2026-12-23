@@ -346,7 +346,13 @@ w-app-bar[sticky] > .w-app-bar--sticky {
   overflow-y: auto;
   box-shadow: var(--w-shadow-lg);
   transform: translateX(-100%);
-  transition: transform var(--w-motion-duration) var(--w-motion-ease-standard);
+  transition: transform var(--w-motion-duration) var(--w-motion-ease-standard),
+    visibility var(--w-motion-duration), box-shadow var(--w-motion-duration);
+}
+
+.w-navigation-drawer--temporary:not(.open) {
+  box-shadow: none;
+  visibility: hidden;
 }
 
 .w-navigation-drawer--temporary.w-navigation-drawer--right {
@@ -379,7 +385,13 @@ w-app-bar[sticky] > .w-app-bar--sticky {
     overflow-y: auto;
     box-shadow: var(--w-shadow-lg);
     transform: translateX(-100%);
-    transition: transform var(--w-motion-duration) var(--w-motion-ease-standard);
+    transition: transform var(--w-motion-duration) var(--w-motion-ease-standard),
+      visibility var(--w-motion-duration), box-shadow var(--w-motion-duration);
+  }
+
+  .w-navigation-drawer:not(.w-navigation-drawer--permanent):not(.open) {
+    box-shadow: none;
+    visibility: hidden;
   }
 
   .w-navigation-drawer:not(.w-navigation-drawer--permanent).w-navigation-drawer--right {
