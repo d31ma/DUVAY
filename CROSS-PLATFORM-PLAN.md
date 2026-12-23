@@ -310,7 +310,7 @@
 >   a net9.0 project), and `EnableCoreMrtTooling=false` so PRI generation does not
 >   demand Visual Studio's Appx tooling.
 > - **GTK4** — `gtk4 4.22.4` and `libadwaita 1.9.3` installed; the widget layer
->   compiles. Homebrew installs to `/opt/homebrew` rather than ANNEX, which is a
+>   compiles. Homebrew installs to `/opt/homebrew` rather than the toolchain drive, which is a
 >   limitation of Homebrew's fixed bottle prefix, not a choice.
 >
 > **Rendered on device.** Both mobile platforms now run a gallery harness:
