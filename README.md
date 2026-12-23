@@ -55,8 +55,9 @@ same design system.
 
 - **Newest release:** [`v26.46.03`](https://github.com/d31ma/DUVAY/releases/tag/v26.46.03),
   published 2026-11-11. `latest/` in the links above serves a release.
-- **`develop`** has changes that are not released yet. See the
-  `Unreleased` part of the [changelog](CHANGELOG.md).
+- **`develop`** has changes that are not released yet, including the
+  [SDK](#build-your-own-components-sdk). See the `Unreleased` part of the
+  [changelog](CHANGELOG.md).
 - **Web** is the supported platform. The native libraries (Apple, Android,
   Windows, Linux) implement the Core components but are **not yet published as
   supported**. See [Native platforms](#native-platforms).
@@ -245,8 +246,10 @@ your own project with the SDK, or copy one of DuVay's into your project and keep
 its `w-` name. Keep the DuVay source inside your project, at one pinned commit.
 Your `package.json` needs `"type": "module"`.
 
+The SDK is new and is **not in a release yet**, so take it from `develop`:
+
 ```sh
-git submodule add https://github.com/d31ma/DUVAY vendor/duvay
+git submodule add -b develop https://github.com/d31ma/DUVAY vendor/duvay
 bun vendor/duvay/sdk/duvay-sdk.js new file-chip --prefix acme
 bun vendor/duvay/sdk/duvay-sdk.js check
 ```
