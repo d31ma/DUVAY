@@ -479,3 +479,11 @@ test('w-data-table must-sort keeps a multi-sort column instead of clearing it', 
   await fat.locator('button').click();
   await expect(fat).toHaveAttribute('aria-sort', 'ascending');
 });
+
+test('w-data-table footer fits a phone', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount('<w-data-table id="t" headers="Dessert,Calories" items="Eclair|262" show-current-page></w-data-table>');
+
+  const overflow = await page.locator('#t .w-data-table-footer').evaluate((footer) => footer.scrollWidth - footer.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
