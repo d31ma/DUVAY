@@ -35,6 +35,8 @@ import { wSetValue } from './utils.js';
 let otpUid = 0;
 
 export class WOtp extends WElement {
+  static drawsBorder = true;
+
   static attrs = ['length', 'value', 'type', 'divider', 'placeholder', 'disabled',
     'error', 'variant', 'pattern', 'autofocus', 'label', 'merged', 'focus-all', 'masked'];
 

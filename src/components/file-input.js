@@ -218,6 +218,8 @@ export function wFileDetail(file) {
 }
 
 export class WFileInput extends WElement {
+  static drawsBorder = true;
+
   static attrs = [
     'label', 'accept', 'multiple', 'disabled', 'readonly',
     'chips', 'small-chips', 'counter', 'show-size', 'clearable',

@@ -13,6 +13,8 @@
   and below. The group rows of `w-data-table-rows group-by` look the same (DUVAY-107).
 - Separate expansion panels show their bottom border, joined panels keep the line between them, and
   the first hour label of the calendar time views is fully visible (DUVAY-109).
+- `border` on `w-file-input`, `w-color-input` and `w-otp` draws on the control, not as a box around
+  the element. Focus and error keep their colours (DUVAY-108).
 - `border` on `w-btn`, `w-icon-btn`, the text fields and `w-avatar-group` draws on the control, not
   as a box around the element (DUVAY-101).
 - `w-calendar-daily`, `-weekly`, `-monthly` and `-category` draw that view of the calendar;

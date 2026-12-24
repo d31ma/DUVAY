@@ -496,3 +496,18 @@
   display: flex;
   gap: var(--w-space-2);
 }
+
+/* `border` on the element keeps the text box's border in every variant. Focus,
+   error and `active` keep their colours. */
+w-color-input[border] .w-color-input .w-input {
+  border-width: 1px;
+  border-style: solid;
+}
+
+:where(w-color-input[border]) :where(.w-color-input:not(.w-field-error, .w-color-input--active)) .w-input:not(:focus) {
+  border-color: var(--w-outline);
+}
+
+:where(w-color-input[border]) :where(.w-color-input:not(.w-field-error)) .w-input:focus {
+  border-color: var(--w-primary);
+}

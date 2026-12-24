@@ -54,6 +54,16 @@ const controls = [
   ['w-autocomplete', '<w-autocomplete border label="Pick" items="a,b"></w-autocomplete>', '.w-autocomplete-wrap'],
   ['w-combobox', '<w-combobox border label="Pick" items="a,b"></w-combobox>', '.w-autocomplete-wrap'],
   ['w-date-input', '<w-date-input border label="Day"></w-date-input>', 'input.w-date-input-field'],
+  ['w-file-input', '<w-file-input border label="File"></w-file-input>', '.w-file-input-label'],
+  ['w-file-input', '<w-file-input border chips label="Files"></w-file-input>', '.w-file-input--field'],
+  ['w-color-input', '<w-color-input border label="Color"></w-color-input>', '.w-color-input-control .w-input'],
+  ['w-otp', '<w-otp border length="4"></w-otp>', '.w-otp input'],
+  ['w-otp', '<w-otp border variant="plain" length="4"></w-otp>', '.w-otp input'],
+  ['w-otp-input', '<w-otp-input border length="4"></w-otp-input>', '.w-otp input'],
+  ['w-color-input', '<w-color-input border variant="plain" label="Color"></w-color-input>', '.w-color-input-control .w-input'],
+  ['w-color-input', '<w-color-input border variant="underlined" label="Color"></w-color-input>', '.w-color-input-control .w-input'],
+  ['w-otp', '<w-otp border variant="underlined" length="4"></w-otp>', '.w-otp input'],
+  ['w-otp', '<w-otp border variant="filled" length="4"></w-otp>', '.w-otp input'],
   ['w-avatar-group', '<w-avatar-group border><w-avatar text="AB"></w-avatar></w-avatar-group>', '.w-avatar'],
 ];
 
@@ -79,3 +89,29 @@ test('a button class inside another bordered element keeps its own border', asyn
 
   await expect(page.locator('#root button')).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
 });
+
+// `border` adds no colour of its own where the control says something with it.
+const states = [
+  ['w-file-input', '<w-file-input chips label="Files"></w-file-input>', '.w-file-input--field', 'input'],
+  ['w-color-input', '<w-color-input label="Color"></w-color-input>', '.w-color-input-control .w-input', '.w-color-input-control .w-input'],
+  ['w-color-input', '<w-color-input label="Color"></w-color-input>', '.w-color-input-control .w-input', ''],
+  ['w-color-input', '<w-color-input error error-messages="Pick one" label="Color"></w-color-input>', '.w-color-input-control .w-input', ''],
+  ['w-otp', '<w-otp length="4"></w-otp>', '.w-otp input', '.w-otp input'],
+  ['w-otp', '<w-otp error length="4"></w-otp>', '.w-otp input', ''],
+];
+
+for (const [tag, html, control, focused] of states) {
+  test(`border leaves the colour as it was: ${html.split('>')[0]}>${focused ? ' with focus' : ''}`, async ({ mount, page }) => {
+    await mount(`${html}${html.replace(`<${tag} `, `<${tag} border `)}`);
+    const colour = async (host) => {
+      if (focused) await host.locator(focused).first().focus();
+      const box = host.locator(control).first();
+      await box.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+      return box.evaluate((element) => getComputedStyle(element).borderBottomColor);
+    };
+
+    const without = await colour(page.locator(`#root > ${tag}`).first());
+
+    expect(await colour(page.locator(`#root > ${tag}`).last())).toBe(without);
+  });
+}

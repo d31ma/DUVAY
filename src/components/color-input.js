@@ -61,6 +61,8 @@ const VALIDATION_TRIGGERS = ['input', 'invalid-input', 'blur', 'submit'];
 let colorInputUid = 0;
 
 export class WColorInput extends WElement {
+  static drawsBorder = true;
+
   static attrs = [
     'value', 'label', 'swatches', 'show-swatches', 'mode', 'disabled',
     'title', 'type', 'name', 'placeholder', 'prefix', 'suffix', 'variant', 'flat',

@@ -139,3 +139,14 @@
   border-color: var(--w-primary);
   box-shadow: 0 0 0 1px var(--w-primary);
 }
+
+/* `border` on the element gives each box a border in every variant. The colour
+   rule is weak, so hover, focus and error keep theirs. */
+:where(w-otp, w-otp-input)[border] .w-otp input {
+  border-width: 1px;
+  border-style: solid;
+}
+
+:where(w-otp, w-otp-input)[border] :where(.w-otp:not(.w-otp--error)) input {
+  border-color: var(--w-border);
+}
