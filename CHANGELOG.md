@@ -9,6 +9,15 @@
 
 ### Changed behaviour
 
+- `border` on `w-btn`, `w-icon-btn`, the text fields and `w-avatar-group` draws on the control, not
+  as a box around the element (DUVAY-101).
+- `w-calendar-daily`, `-weekly`, `-monthly` and `-category` draw that view of the calendar;
+  `w-barline` and `w-trendline` draw a sparkline; `w-color-picker-preview`, `w-slider-thumb` and
+  `w-slider-track` draw a swatch, a handle and a bar (DUVAY-101).
+- The dialog top and bottom, fab and expand transitions move (DUVAY-101).
+- `w-expansion-panel-title` in a panel's `title` slot and `w-expansion-panel-text` in a panel add no
+  second button or body. Set `expand-icon` on the panel, not on the title (DUVAY-101).
+- A `w-virtual-scroll` without `items` shows the rows written in it (DUVAY-101).
 - An indeterminate `w-progress-circular` or `w-progress-linear` shows no percentage. A `label` or a
   set `value-format` still shows (DUVAY-98).
 - `border` draws one border. Components that have their own box (`w-list`, `w-app-bar`, `w-card` and
