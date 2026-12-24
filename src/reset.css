@@ -255,12 +255,14 @@ w-toolbar-title,
 w-treeview-children,
 w-treeview-group,
 w-treeview-item,
+w-barline,
+w-slider-track,
+w-trendline,
 w-virtual-scroll-item {
   display: block;
 }
 
 w-app-bar-nav-icon,
-w-barline,
 w-breadcrumbs-divider,
 w-checkbox-btn,
 w-class-icon,
@@ -268,10 +270,8 @@ w-component-icon,
 w-field-label,
 w-ligature-icon,
 w-slider-thumb,
-w-slider-track,
 w-sparkline-tooltip,
-w-svg-icon,
-w-trendline {
+w-svg-icon {
   display: inline-block;
 }
 

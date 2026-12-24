@@ -1,9 +1,10 @@
-/* <w-calendar-daily> — Vuetify structural subcomponent */
+/* <w-calendar-daily> — the day view of <w-calendar>. It takes the same
+ * attributes and properties, except `type`.
+ */
+import { WCalendar } from './calendar.js';
 
-export class WCalendarDaily extends WElement {
-  _template() {
-    return `<div class="w-calendar-daily"><slot></slot></div>`;
-  }
+export class WCalendarDaily extends WCalendar {
+  get type() { return 'day'; }
 }
 
 if (!customElements.get('w-calendar-daily')) {

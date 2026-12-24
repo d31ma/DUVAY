@@ -1,9 +1,10 @@
-/* <w-barline> — Vuetify structural subcomponent */
+/* <w-barline> — the bar chart form of <w-sparkline>. It takes the same
+ * attributes and properties, except `type`.
+ */
+import { WSparkline } from './sparkline.js';
 
-export class WBarline extends WElement {
-  _template() {
-    return `<div class="w-barline"><slot></slot></div>`;
-  }
+export class WBarline extends WSparkline {
+  get type() { return 'bar'; }
 }
 
 if (!customElements.get('w-barline')) {

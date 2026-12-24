@@ -611,15 +611,6 @@ w-slide-group-item.active .w-btn {
   display: contents;
 }
 
-.w-calendar-category,
-.w-calendar-daily,
-.w-calendar-monthly,
-.w-calendar-weekly {
-  display: grid;
-  gap: var(--w-space-2);
-  min-width: 0;
-}
-
 .w-hover {
   transition: transform var(--w-transition-fast), box-shadow var(--w-transition-fast);
 }

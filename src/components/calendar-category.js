@@ -1,9 +1,10 @@
-/* <w-calendar-category> — Vuetify structural subcomponent */
+/* <w-calendar-category> — the category view of <w-calendar>. It takes the same
+ * attributes and properties, except `type`.
+ */
+import { WCalendar } from './calendar.js';
 
-export class WCalendarCategory extends WElement {
-  _template() {
-    return `<div class="w-calendar-category"><slot></slot></div>`;
-  }
+export class WCalendarCategory extends WCalendar {
+  get type() { return 'category'; }
 }
 
 if (!customElements.get('w-calendar-category')) {

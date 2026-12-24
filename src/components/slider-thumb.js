@@ -1,8 +1,10 @@
-/* <w-slider-thumb> — Vuetify structural subcomponent */
+/* <w-slider-thumb> — the round handle of a slider, drawn on its own. It has no
+ * input; use <w-slider> to choose a value.
+ */
 
 export class WSliderThumb extends WElement {
   _template() {
-    return `<div class="w-slider-thumb"><slot></slot></div>`;
+    return `<span class="w-slider-thumb"><slot></slot></span>`;
   }
 }
 
