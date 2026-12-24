@@ -29,4 +29,12 @@ export class CopyTools {
   plan(names) {
     return new CopyPlan(this.catalog, this.rule).add(names).list();
   }
+
+  /**
+   * @param {string[]} tags
+   * @returns {string[]}
+   */
+  family(tags) {
+    return this.catalog.family(tags);
+  }
 }

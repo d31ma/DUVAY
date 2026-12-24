@@ -26,7 +26,7 @@ export class CopyCommand {
     const writer = new CopyWriter(project, tools, this.#folder(project));
     const entries = writer.write(parts);
     project.save();
-    this.#report(parts, entries, writer.notes);
+    this.#report(parts, entries, [...writer.notes, ...this.#familyLine(tools, parts)]);
     return 0;
   }
 
@@ -67,6 +67,18 @@ export class CopyCommand {
       ...entries.map((entry) => `  ${entry.folder}/${entry.tag}.js`),
       'A page can hold only one definition of a tag. Next: run "duvay-sdk check".',
     ].join('\n'));
+  }
+
+  /**
+   * @param {CopyTools} tools
+   * @param {Array<{ defines: string[] }>} parts
+   * @returns {string[]}
+   */
+  #familyLine(tools, parts) {
+    const copied = parts.flatMap((part) => part.defines);
+    const asked = this.context.line.names.map((name) => name.replace(/^w-/, ''));
+    const others = tools.family(asked).filter((tag) => !copied.includes(`w-${tag}`)).map((tag) => `<w-${tag}>`);
+    return others.length === 0 ? [] : [`Not copied, but used in the same markup: ${others.join(' ')}. Copy the ones you write by name.`];
   }
 
   /**

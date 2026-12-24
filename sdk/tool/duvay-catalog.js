@@ -78,6 +78,28 @@ export class DuvayCatalog {
   }
 
   /**
+   * Tags an author writes next to these ones, such as <w-card-title> in a card.
+   *
+   * @param {string[]} tags
+   * @returns {string[]}
+   */
+  family(tags) {
+    return [...this.files.keys()].filter((tag) => !this.core.has(tag) && tags.some((owner) => this.#isFamily(tag, owner))).sort();
+  }
+
+  /**
+   * A tag that builds on the owner is a component of its own, not a part of it.
+   *
+   * @param {string} tag
+   * @param {string} owner
+   * @returns {boolean}
+   */
+  #isFamily(tag, owner) {
+    const imported = this.imports(/** @type {string} */ (this.files.get(tag))).map((entry) => ModuleImports.fileOf(entry.path));
+    return tag.startsWith(`${owner}-`) && !imported.includes(/** @type {string} */ (this.files.get(owner)));
+  }
+
+  /**
    * @param {string} file
    * @returns {string}
    */
