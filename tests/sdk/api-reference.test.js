@@ -64,3 +64,12 @@ function repeatedNames(block) {
 test('no attribute has two rows in one reference block', () => {
   expect([...new Set(blocks.flatMap(repeatedNames))].sort()).toEqual([]);
 });
+
+const otherLibrary = /<\/?v-[a-z]|\bv-(?:app|btn|card|row|col|list|menu|icon|img|sheet|chip|form|field|input|data|dialog|tooltip|overlay|tabs?|window|slide|banner|alert|avatar|badge|table|select|label|model|bind|on|for|if|slot|html|ripple|text-field|navigation-drawer|heatmap-cell|video-controls|treeview-item|list-item[a-z-]*)\b|\bV[A-Z][a-z]+[A-Za-z]*\b|[Vv]uetify|\bVue\b|vue-router|\$router|\$vuetify|router-link|FunctionalComponent|new \(\) => any/;
+const kinds = ['attributes', 'events', 'slots', 'methods', 'properties'];
+
+test('no reference row names the tags or APIs of another library', () => {
+  const named = blocks.flatMap((block) => kinds.flatMap((kind) => (block[kind] ?? [])
+    .filter((row) => otherLibrary.test(row.join(' '))).map((row) => `${block.tag} ${kind} ${row[0]}`)));
+  expect(named).toEqual([]);
+});
