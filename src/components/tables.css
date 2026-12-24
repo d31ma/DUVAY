@@ -32,6 +32,8 @@
   text-transform: uppercase;
   letter-spacing: var(--w-letter-spacing-wide);
   background: var(--w-surface-container-low);
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .w-table tr:last-child td {

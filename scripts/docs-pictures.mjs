@@ -20,10 +20,9 @@ class DocsPictures {
   static height = 844;
   static maximumHeight = 6000;
   static componentRoute = /^\/docs\/components\/([^/]+)\/$/;
-  /* Listed faults do not fail the run: a component inside a demo, and pages
-   * whose example is still to be written. Remove the line or name when fixed. */
+  /* Listed faults do not fail the run: pages whose example is still to be
+   * written. Remove the name when written. */
   static known = [
-    /^\/docs\/components\/data-tables\/.*: word broken in a table header/,
     new RegExp(`^/docs/components/(${unwritten.join('|')})/ @\\d+: example shows `),
   ];
 

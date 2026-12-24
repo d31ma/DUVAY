@@ -574,3 +574,20 @@ test('w-data-table keeps a group open when its value holds a comma', async ({ mo
   await expect(group).toHaveAttribute('aria-expanded', 'true');
   expect(await page.locator('#t').evaluate((table) => table.opened.length)).toBe(1);
 });
+
+test('w-data-table keeps each header word on one line when the page allows breaks anywhere', async ({ mount, page }) => {
+  await mount(`
+    <div style="width: 12rem; overflow-wrap: anywhere">
+      <w-data-table id="narrow" headers="[Dessert,Calories,Fat,Carbohydrates]" sort-by="Calories" items="[Frozen yogurt|159|6|24]"></w-data-table>
+    </div>
+  `);
+
+  const lines = await page.locator('#narrow th').evaluateAll((headers) => headers.map((header) => {
+    const words = header.querySelector('button') ?? header;
+    const range = document.createRange();
+    range.selectNodeContents(words.firstChild);
+    return range.getClientRects().length;
+  }));
+
+  expect(lines).toEqual([1, 1, 1, 1]);
+});
