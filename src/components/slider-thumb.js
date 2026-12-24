@@ -4,7 +4,7 @@
 
 export class WSliderThumb extends WElement {
   _template() {
-    return `<span class="w-slider-thumb"><slot></slot></span>`;
+    return `<span class="w-slider-thumb"></span><slot></slot>`;
   }
 }
 

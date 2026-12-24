@@ -646,7 +646,7 @@ export class WCalendar extends WElement {
         <div class="w-calendar-all-day-label">All day</div>
         <div class="w-calendar-all-day-cells">${allDay}</div>
       </div>
-      <div class="w-calendar-schedule-scroll">
+      <div class="w-calendar-schedule-scroll"${columns.length ? '' : ' tabindex="0"'}>
         <div class="w-calendar-time-axis">${labels}</div>
         <div class="w-calendar-category-columns">${bodies}</div>
       </div>
