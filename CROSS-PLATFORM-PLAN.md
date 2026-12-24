@@ -542,7 +542,7 @@ docs never imply otherwise.
 | iOS + macOS | **SwiftUI** | SPM, one package, two targets | Not UIKit/AppKit. Fluent chose UIKit in 2019 and is still trying to migrate — do not repeat that. Adopt Liquid Glass via the system materials API, not a hand-rolled effect. |
 | Android | **Jetpack Compose + Material 3 Expressive** | Maven | M3 tokens are already three-level; map DuVay semantic → `md.sys.*` and inherit dynamic color free. Use the Expressive motion-physics tokens rather than DuVay's duration/easing pairs. |
 | Windows | **WinUI 3** (Windows App SDK) | NuGet | Direct native Fluent controls. Rejected: MAUI (mobile-first, forces phone layouts onto desktop), Avalonia (Skia, no native widgets). |
-| Linux | **Avalonia 12.2.0** with `Avalonia.Themes.Fluent` and `Avalonia.Fonts.Inter` | NuGet | The same stack OrchardScreen's Linux build uses (the President's decision, 2026-12-19). Default on Linux. GTK4 + libadwaita (`linux/`) stays as a second, named developer option; it is not retired. |
+| Linux | **Avalonia 12.2.0** with `Avalonia.Themes.Fluent` and `Avalonia.Fonts.Inter` | NuGet | The same stack an app that uses the system has on Linux (the President's decision, 2026-12-19). Default on Linux. GTK4 + libadwaita (`linux/`) stays as a second, named developer option; it is not retired. |
 
 ---
 

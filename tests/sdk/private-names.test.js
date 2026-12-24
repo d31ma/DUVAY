@@ -23,6 +23,7 @@ const privateWords = new Set([
   '48bcfd4617c9cce391fef80949ffde546c8b7ae4d626236c707ea97ac94dfdae',
   '1b01f5838b4815783e03221dcf8f1560ab4c0c6800f659cb5348b9b5198cff68',
   '3e0985fe87a6bbb4edc799f9db16cb129ef3c8d35a5b50e95558eebff621094e',
+  '6b70b64718ff32ae1556c2036cc013ab706486228ea7ec97ef366f7d5cc42656',
 ]);
 
 const privateDriveNames = new Set([
