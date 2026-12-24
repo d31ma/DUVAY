@@ -39,6 +39,7 @@
     "prepublishOnly": "bun run build",
     "docs:dev": "bun run build && bun run --cwd website preview",
     "docs:build": "bun run build && bun run --cwd website bundle",
+    "docs:pictures": "bun run docs:build && bun scripts/docs-pictures.mjs",
     "test:components": "bun --cwd website playwright test --config ../playwright.config.js --project=web",
     "test:skins": "bun --cwd website playwright test --config ../playwright.config.js",
     "test:a11y": "bun --cwd website playwright test --config ../playwright.config.js ../tests/components/axe.spec.js",

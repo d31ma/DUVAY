@@ -346,8 +346,12 @@ export class AttributeDocs {
     return size && `Vertical placement of the lines from the ${size} screen width up, such as start, center or end.`;
   }
 
+  static plain(description) {
+    return description.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '');
+  }
+
   static row(tag, [name, type, fallback, description]) {
-    if (!AttributeDocs.repeatsName(name, description)) return [name, type, fallback, description];
+    if (!AttributeDocs.repeatsName(name, description)) return [name, type, fallback, AttributeDocs.plain(description)];
     return [name, type, fallback, AttributeDocs.text(tag, name) ?? description];
   }
 

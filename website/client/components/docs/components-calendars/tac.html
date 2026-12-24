@@ -235,7 +235,7 @@
 
   <h2>Attributes</h2>
   <p>All attributes are reflected and reactive. JSON-valued attributes (<code>events</code>, <code>categories</code>, <code>weekdays</code>) also accept arrays via the matching JavaScript properties.</p>
-  <table class="w-table">
+  <table class="w-table api-table">
     <thead><tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
     <tbody>
       <tr><td><code>type</code></td><td><code>month | week | day | 4day | custom-weekly | custom-daily | category</code></td><td><code>month</code></td><td>Active calendar view.</td></tr>
@@ -262,7 +262,7 @@
 
   <h2>Events</h2>
   <p>All events are native <code>CustomEvent</code>s (<code>bubbles: true, composed: true</code>) carrying a <code>detail</code> object.</p>
-  <table class="w-table">
+  <table class="w-table api-table">
     <thead><tr><th>Event</th><th>detail</th><th>Fires when</th></tr></thead>
     <tbody>
       <tr><td><code>change</code></td><td><code>&#123; reason, value, start, end &#125;</code></td><td>The visible range changes. <code>reason</code> is <code>select</code>, <code>move</code>, <code>today</code>, <code>check</code>, or <code>event-drop</code>.</td></tr>
@@ -274,7 +274,7 @@
 
   <h2>Methods</h2>
   <p>Call these on the element instance (e.g. <code>document.querySelector('w-calendar').next()</code>).</p>
-  <table class="w-table">
+  <table class="w-table api-table">
     <thead><tr><th>Method</th><th>Signature</th><th>Description</th></tr></thead>
     <tbody>
       <tr><td><code>next</code></td><td><code>next(amount = 1)</code></td><td>Advance the view by <code>amount</code> periods.</td></tr>

@@ -81,3 +81,17 @@ different directory so two runs can proceed side by side.
 
 `scripts/crap.test.mjs` guards the complexity counter itself — run it with
 `bun scripts/crap.test.mjs`.
+
+## Pictures of the docs pages
+
+```bash
+bun run docs:pictures -- ../duvay-pictures
+```
+
+It builds the site, opens every docs page at 390 and 1280 px in the Chromium
+that Playwright already has, and saves one picture of each in the folder you
+give. The folder must be outside the repo. The run fails when a page scrolls
+sideways, when text overflows its box, or when a word in a table header is
+broken over two lines. The faults are listed in `faults.txt` in that folder.
+Look at the pictures too: the check does not see every fault. A second word
+after the folder runs only the routes that contain it.

@@ -999,6 +999,7 @@ table.api-table:not(.api-table-wrap table) {
   border-bottom: 0;
 }
 
+.api-table th,
 .api-table td:first-child {
   white-space: nowrap;
 }

@@ -49,3 +49,9 @@ test('no attribute description only repeats the attribute name', () => {
     .filter(([name, , , text]) => AttributeDocs.repeatsName(name, text)).map((row) => `${block.tag} ${row[0]}`));
   expect([...new Set(empty)].sort()).toEqual([]);
 });
+
+test('no attribute description shows raw Markdown marks', () => {
+  const marked = blocks.flatMap((block) => (block.attributes ?? [])
+    .filter((row) => /\*\*|`|\]\(/.test(row[3])).map((row) => `${block.tag} ${row[0]}`));
+  expect([...new Set(marked)].sort()).toEqual([]);
+});
