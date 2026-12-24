@@ -1,5 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { API_DATA } from '../../website/site/scripts/api-data.js';
+import { ComponentSurface } from '../setup/component-surface.js';
 import { expect, test } from '../setup/component-test.js';
 
 const projectFile = (path) => new URL(`../../${path}`, import.meta.url);
@@ -80,6 +82,27 @@ test('every registered web component and declared attribute is documented', asyn
     const missingAttrs = [...inherited(className)].filter((name) => !documented.get(tag).has(name));
     expect(missingAttrs, `${tag} has undocumented attributes`).toEqual([]);
   }
+});
+
+test('every attribute an element observes, its own or inherited, is documented', async ({ mount, page }) => {
+  const surface = new ComponentSurface(fileURLToPath(projectFile('src/components/')));
+  await mount('');
+  const observed = await page.evaluate((tags) => tags.map((tag) => (
+    [tag, customElements.get(tag)?.observedAttributes ?? null]
+  )), [...surface.tags.keys()]);
+  const known = new Map();
+  Object.values(API_DATA).flat().forEach((block) => {
+    const names = known.get(block.tag) ?? new Set();
+    (block.attributes || []).forEach((row) => row[0].split(/\s*\/\s*/).forEach((name) => names.add(name)));
+    known.set(block.tag, names);
+  });
+
+  const missing = observed.flatMap(([tag, names]) => (names ?? ['(not registered)'])
+    .filter((name) => !known.get(tag)?.has(name))
+    .map((name) => `${tag} ${name}`));
+
+  expect(observed.length).toBeGreaterThan(0);
+  expect(missing).toEqual([]);
 });
 
 function classBody(source, classIndex) {

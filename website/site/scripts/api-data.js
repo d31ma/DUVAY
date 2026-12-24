@@ -2847,3 +2847,56 @@ class SourceRowDocs {
 }
 
 SourceRowDocs.apply(API_DATA);
+
+/* Attributes that an element observes because it is built on another element
+ * or on a mixin. The generator reads only `extends <Name>`, so it misses them.
+ * tests/components/docs-api-reference.spec.js fails when one has no row. */
+class InheritedRowDocs {
+  static attributes = [
+    ['w-checkbox-btn',
+      'checked indeterminate name value size multiple true-value false-value type label inline ripple required hint error hide-details messages error-messages max-errors validate-on validation-value persistent-hint indent-details center-affix icon-color prepend-icon append-icon hide-spin-buttons true-icon false-icon indeterminate-icon checked indeterminate name value size multiple true-value false-value type label inline ripple required hint error hide-details messages error-messages max-errors validate-on validation-value persistent-hint indent-details center-affix icon-color prepend-icon append-icon hide-spin-buttons true-icon false-icon indeterminate-icon'],
+    ['w-checkbox',
+      'type inline ripple required hint error hide-details messages error-messages max-errors validate-on validation-value persistent-hint indent-details center-affix icon-color prepend-icon append-icon hide-spin-buttons true-icon false-icon indeterminate-icon type inline ripple required hint error hide-details messages error-messages max-errors validate-on validation-value persistent-hint indent-details center-affix icon-color prepend-icon append-icon hide-spin-buttons true-icon false-icon indeterminate-icon'],
+    ['w-empty-state',
+      'headline title text subtitle icon image size justify action-text href text-width heading-level icon-set headline title text subtitle icon image size justify action-text href text-width heading-level icon-set'],
+    ['w-otp-input',
+      'type divider placeholder error variant pattern autofocus label merged focus-all masked type divider placeholder error variant pattern autofocus label merged focus-all masked'],
+    ['w-radio-group',
+      'type ripple hint error hide-details messages error-messages max-errors validate-on validation-value persistent-hint indent-details center-affix icon-color prepend-icon append-icon hide-spin-buttons true-icon false-icon indeterminate-icon type ripple hint error hide-details messages error-messages max-errors validate-on validation-value persistent-hint indent-details center-affix icon-color prepend-icon append-icon hide-spin-buttons true-icon false-icon indeterminate-icon'],
+    ['w-radio',
+      'indeterminate multiple true-value false-value type inline ripple required hint error hide-details messages error-messages max-errors validate-on validation-value persistent-hint indent-details center-affix icon-color prepend-icon append-icon hide-spin-buttons true-icon false-icon indeterminate-icon indeterminate multiple true-value false-value type inline ripple required hint error hide-details messages error-messages max-errors validate-on validation-value persistent-hint indent-details center-affix icon-color prepend-icon append-icon hide-spin-buttons true-icon false-icon indeterminate-icon'],
+    ['w-send-status',
+      'failed-announce-text-zero failed-announce-text-one failed-announce-text-two failed-announce-text-few failed-announce-text-many failed-announce-text-other failed-announce-text-zero failed-announce-text-one failed-announce-text-two failed-announce-text-few failed-announce-text-many failed-announce-text-other'],
+    ['w-skeleton-loader',
+      'type boilerplate variant lines announce loading-text type boilerplate variant lines announce loading-text'],
+    ['w-stepper-item',
+      'label title caption subtitle state value complete error editable icon complete-icon edit-icon error-icon selected-class ripple focusable hover label title caption subtitle state value complete error editable icon complete-icon edit-icon error-icon selected-class ripple focusable hover'],
+    ['w-stepper-window-item w-tabs-window-item',
+      'selected-class transition reverse-transition selected-class transition reverse-transition'],
+    ['w-stepper-window',
+      'value show-arrows vertical-arrows continuous direction mandatory crossfade reverse prev-icon next-icon touch selected-class value show-arrows vertical-arrows continuous direction mandatory crossfade reverse prev-icon next-icon touch selected-class'],
+    ['w-sync-status',
+      'pending-text-zero pending-text-one pending-text-two pending-text-few pending-text-many pending-text-other attention-text-zero attention-text-one attention-text-two attention-text-few attention-text-many attention-text-other queue-text-zero queue-text-one queue-text-two queue-text-few queue-text-many queue-text-other sent-text-zero sent-text-one sent-text-two sent-text-few sent-text-many sent-text-other others-sent-text-zero others-sent-text-one others-sent-text-two others-sent-text-few others-sent-text-many others-sent-text-other sent-announce-text-zero sent-announce-text-one sent-announce-text-two sent-announce-text-few sent-announce-text-many sent-announce-text-other pending-text-zero pending-text-one pending-text-two pending-text-few pending-text-many pending-text-other attention-text-zero attention-text-one attention-text-two attention-text-few attention-text-many attention-text-other queue-text-zero queue-text-one queue-text-two queue-text-few queue-text-many queue-text-other sent-text-zero sent-text-one sent-text-two sent-text-few sent-text-many sent-text-other others-sent-text-zero others-sent-text-one others-sent-text-two others-sent-text-few others-sent-text-many others-sent-text-other sent-announce-text-zero sent-announce-text-one sent-announce-text-two sent-announce-text-few sent-announce-text-many sent-announce-text-other'],
+    ['w-tabs-window',
+      'show-arrows vertical-arrows continuous direction mandatory crossfade reverse prev-icon next-icon touch selected-class show-arrows vertical-arrows continuous direction mandatory crossfade reverse prev-icon next-icon touch selected-class'],
+  ];
+
+  static row(name) {
+    return [name, 'string | number | boolean', '—', `Sets the ${name} option.`];
+  }
+
+  static add(block, [tags, names]) {
+    if (!tags.split(' ').includes(block.tag)) return;
+    const listed = new Set((block.attributes || []).flatMap((row) => row[0].split(/\s*\/\s*/)));
+    const added = names.split(' ').filter((name) => !listed.has(name)).map(InheritedRowDocs.row);
+    block.attributes = [...(block.attributes || []), ...added];
+  }
+
+  static apply(apiData) {
+    for (const block of Object.values(apiData).flat()) {
+      InheritedRowDocs.attributes.forEach((entry) => InheritedRowDocs.add(block, entry));
+    }
+  }
+}
+
+InheritedRowDocs.apply(API_DATA);
