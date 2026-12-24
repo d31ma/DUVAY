@@ -26,32 +26,35 @@ export class WItemGroup extends WElement {
   connectedCallback() {
     super.connectedCallback();
     if (!this._observer) {
-      this._observer = new MutationObserver(() => {
-        if (!this.isConnected) return;
-        const group = this._q('.w-item-group, .w-slide-group');
-        const slot = group?.querySelector(':scope > slot');
-        if (slot) {
-          Array.from(this.children).forEach((child) => {
-            // Subclasses may wrap the group (w-slide-group adds a shell with
-            // arrows), so skip ancestors of the group as well as its contents.
-            if (child !== group && !/** @type {Element} */ (group).contains(child) && !child.contains(group)) {
-              slot.appendChild(child);
-            }
-          });
-        }
-        const validValues = this._items().map((item, index) => this._itemValue(item, index));
-        let selected = this._selectedValues().filter((value) => validValues.includes(value));
-        if (this.mandatory && !selected.length && validValues.length) {
-          selected = [validValues[0]];
-        }
-        const value = this.multiple ? JSON.stringify(selected) : (selected[0] || '');
-        this._silentSet('value', value || null);
-        this._syncGroupItems();
-        this._bindItemListeners();
-        this._bindKeyboardNavigation();
-      });
+      this._observer = new MutationObserver(() => this._reconcile());
       this._observer.observe(this, { childList: true, subtree: true });
     }
+  }
+
+  // Takes in items added to the element and drops selected values with no item.
+  _reconcile() {
+    if (!this.isConnected) return;
+    const group = this._q('.w-item-group, .w-slide-group');
+    const slot = group?.querySelector(':scope > slot');
+    if (slot) {
+      Array.from(this.children).forEach((child) => {
+        // Subclasses may wrap the group (w-slide-group adds a shell with
+        // arrows), so skip ancestors of the group as well as its contents.
+        if (child !== group && !/** @type {Element} */ (group).contains(child) && !child.contains(group)) {
+          slot.appendChild(child);
+        }
+      });
+    }
+    const validValues = this._items().map((item, index) => this._itemValue(item, index));
+    let selected = this._selectedValues().filter((value) => validValues.includes(value));
+    if (this.mandatory && !selected.length && validValues.length) {
+      selected = [validValues[0]];
+    }
+    const value = this.multiple ? JSON.stringify(selected) : (selected[0] || '');
+    this._silentSet('value', value || null);
+    this._syncGroupItems();
+    this._bindItemListeners();
+    this._bindKeyboardNavigation();
   }
 
   disconnectedCallback() {
@@ -59,6 +62,19 @@ export class WItemGroup extends WElement {
       this._observer.disconnect();
       this._observer = null;
     }
+  }
+
+  // A new value changes which items are selected, never the drawing. A framework
+  // that holds the drawn slot keeps working with it.
+  /** @param {string} name */
+  _rerenderFor(name) {
+    if (name !== 'value') return super._rerenderFor(name);
+    this._followValue();
+    queueMicrotask(() => this._reconcile());
+  }
+
+  _followValue() {
+    this._syncGroupItems();
   }
 
   _events() {

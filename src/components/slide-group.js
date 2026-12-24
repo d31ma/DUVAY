@@ -152,6 +152,12 @@ export class WSlideGroup extends WItemGroup {
     this._updateArrows();
   }
 
+  _followValue() {
+    super._followValue();
+    this._scrollActiveIntoView();
+    this._updateArrows();
+  }
+
   // An item's own `selected-class` is applied on top of the group's, so one
   // slide can carry a different highlight from the rest.
   _syncGroupItems() {

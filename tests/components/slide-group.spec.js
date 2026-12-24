@@ -286,3 +286,39 @@ test('w-slide-group keeps its generated shell out of its own slot across concurr
   await expect(page.locator('w-slide-group > .w-slide-group-shell > .w-slide-group > slot > w-slide-group-item')).toHaveCount(60);
   expect(errors).toEqual([]);
 });
+
+// A framework that holds the group's slot keeps putting the items into it, so
+// a new value must not draw a new slot.
+test('a new value keeps the drawn slot and its items', async ({ mount, page }) => {
+  await mount(`<w-slide-group multiple value="a,b">
+    <w-slide-group-item value="a"><button type="button">A</button></w-slide-group-item>
+    <w-slide-group-item value="b"><button type="button">B</button></w-slide-group-item>
+  </w-slide-group>`);
+  const group = page.locator('#root > w-slide-group');
+  await expect(group.locator('w-slide-group-item[aria-pressed="true"]')).toHaveCount(2);
+
+  const kept = await group.evaluate((element) => {
+    const slot = element.querySelector('slot');
+    element.value = 'b';
+    for (const item of [...slot.children]) slot.insertBefore(item, null);
+    return element.querySelector('slot') === slot;
+  });
+
+  expect(kept).toBe(true);
+  await expect(group.locator('w-slide-group-item')).toHaveCount(2);
+  await expect(group.locator('w-slide-group-item[aria-pressed="true"]')).toHaveText('B');
+  await expect(group).toHaveAttribute('value', '["b"]');
+});
+
+test('a mandatory group picks its first item when the value is cleared', async ({ mount, page }) => {
+  await mount(`<w-slide-group mandatory value="b">
+    <w-slide-group-item value="a"><button type="button">A</button></w-slide-group-item>
+    <w-slide-group-item value="b"><button type="button">B</button></w-slide-group-item>
+  </w-slide-group>`);
+  const group = page.locator('#root > w-slide-group');
+
+  await group.evaluate((element) => element.setAttribute('value', ''));
+
+  await expect(group).toHaveAttribute('value', 'a');
+  await expect(group.locator('w-slide-group-item[aria-pressed="true"]')).toHaveText('A');
+});

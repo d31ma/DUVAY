@@ -15,6 +15,8 @@
   the first hour label of the calendar time views is fully visible (DUVAY-109).
 - `border` on `w-file-input`, `w-color-input` and `w-otp` draws on the control, not as a box around
   the element. Focus and error keep their colours (DUVAY-108).
+- A new `value` on `w-item-group` or `w-slide-group` updates the selection and draws nothing again,
+  so a framework that holds the drawn slot does not lose the items (DUVAY-106).
 - `border` on `w-btn`, `w-icon-btn`, the text fields and `w-avatar-group` draws on the control, not
   as a box around the element (DUVAY-101).
 - `w-calendar-daily`, `-weekly`, `-monthly` and `-category` draw that view of the calendar;
