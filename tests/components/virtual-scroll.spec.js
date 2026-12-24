@@ -141,3 +141,11 @@ test('w-virtual-scroll renderless virtualises against the parent scroller', asyn
   expect(texts).toContain('Item 100');
   expect(texts).not.toContain('Item 0');
 });
+
+test('rows written by hand show without items', async ({ mount, page }) => {
+  await mount('<w-virtual-scroll><w-virtual-scroll-item>First row</w-virtual-scroll-item></w-virtual-scroll>');
+
+  const box = await page.locator('#root .w-virtual-scroll').boundingBox();
+
+  expect(box.height).toBeGreaterThan(10);
+});

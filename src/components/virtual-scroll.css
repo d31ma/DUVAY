@@ -7,6 +7,12 @@
   contain: strict;
 }
 
+/* Rows written by hand give the box its height, so it cannot be size
+   contained. */
+.w-virtual-scroll:not([data-virtual-scroll]) {
+  contain: content;
+}
+
 .w-virtual-scroll > * {
   contain: content;
 }
