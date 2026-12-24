@@ -16,6 +16,7 @@ const outputFile = process.argv[2] || join(root, 'website/site/scripts/generated
 const pagesDir = join(root, 'website/client/pages');
 const componentsDir = join(root, 'website/client/components');
 const metadata = JSON.parse(await readFile(join(root, 'scripts/data/vuetify-attributes.json'), 'utf8'));
+const intros = JSON.parse(await readFile(join(root, 'scripts/data/component-intros.json'), 'utf8'));
 const COMMON = [
   'active-color', 'base-color', 'bg-color', 'border', 'class', 'color', 'density',
   'disabled', 'elevation', 'height', 'hover-elevation', 'id', 'loading', 'location',
@@ -54,6 +55,7 @@ for (const [tag, entry] of [...inventory].sort(([a], [b]) => a.localeCompare(b))
   if (!routeByTag.has(tag)) {
     pageIndex.push({ path: route, title: title(tag), group: 'Components', keywords: `${tag} component api attributes` });
     await ensurePage(route, tag);
+    await writeIntro(tag);
   }
 }
 
@@ -208,7 +210,17 @@ async function ensurePage(route, tag) {
   await mkdir(dirname(file), { recursive: true });
   await mkdir(dirname(component), { recursive: true });
   const label = title(tag);
-  const html = `<h1>${label}</h1>\n<p><code>&lt;${tag}&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>\n\n<h2>Example</h2>\n<demo-compare>\n  <div slot="css"><div class="${tag}">${label}</div></div>\n  <div slot="wc"><${tag}>${label}</${tag}></div>\n</demo-compare>\n`;
+  const html = `<h1>${label}</h1>\n<p><code>&lt;${tag}&gt;</code> is a DuVay component.</p>\n\n<h2>Example</h2>\n<demo-compare>\n  <div slot="css"><div class="${tag}">${label}</div></div>\n  <div slot="wc"><${tag}>${label}</${tag}></div>\n</demo-compare>\n`;
   await writeFile(component, html);
   await writeFile(file, `<docs-${slug} />\n`);
+}
+
+// The data file is the one source of an intro, also for a page written by hand.
+async function writeIntro(tag) {
+  const name = tag.slice(2);
+  if (!intros[name]) return;
+  const file = join(componentsDir, 'docs', `components-${name}`, 'tac.html');
+  const html = await readFile(file, 'utf8');
+  const next = html.replace(/<p>[\s\S]*?<\/p>/, () => `<p>${intros[name]}</p>`);
+  if (next !== html) await writeFile(file, next);
 }
