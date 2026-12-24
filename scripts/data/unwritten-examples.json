@@ -16,5 +16,6 @@
   "fab-transition",
   "slider-thumb",
   "slider-track",
-  "trendline"
+  "trendline",
+  "virtual-scroll-item"
 ]

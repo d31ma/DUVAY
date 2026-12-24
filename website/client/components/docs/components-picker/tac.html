@@ -6,10 +6,9 @@
   <demo-compare>
     <div slot="css">
       <div style="width:20rem;max-width:100%">
-      <div class="w-picker w-card w-picker--divided">
+      <div class="w-picker w-card">
         <div class="w-picker-layout">
           <div class="w-card-header">Choose a size</div>
-          <div class="w-divider"></div>
           <div class="w-card-body">
             <div style="display:grid;gap:var(--w-space-2)">
               <label class="w-selection-control"><input type="radio" name="picker-size-css" value="small"><span>Small</span></label>
@@ -23,7 +22,7 @@
     </div>
     <div slot="wc">
       <div style="width:20rem;max-width:100%">
-      <w-picker title="Choose a size" divided="divided">
+      <w-picker title="Choose a size">
         <div style="display:grid;gap:var(--w-space-2)">
           <w-selection-control type="radio" name="picker-size" value="small" label="Small"></w-selection-control>
           <w-selection-control type="radio" name="picker-size" value="medium" label="Medium" checked="checked"></w-selection-control>
