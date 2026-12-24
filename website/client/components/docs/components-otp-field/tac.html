@@ -4,7 +4,25 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-otp-field">Otp Field</div></div>
-    <div slot="wc"><w-otp-field>Otp Field</w-otp-field></div>
+    <div slot="css">
+      <div class="w-otp" role="group" aria-label="Verification code">
+        <div class="w-otp-group">
+          <div class="w-otp-field" data-index="1"><input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" value="4"></div>
+          <div class="w-otp-field" data-index="2"><input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" value="7"></div>
+          <div class="w-otp-field" data-index="3"><input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3"></div>
+          <div class="w-otp-field" data-index="4"><input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4"></div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div class="w-otp" role="group" aria-label="Verification code">
+        <w-otp-group>
+          <w-otp-field index="1"><input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" value="4"></w-otp-field>
+          <w-otp-field index="2"><input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" value="7"></w-otp-field>
+          <w-otp-field index="3"><input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3"></w-otp-field>
+          <w-otp-field index="4"><input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4"></w-otp-field>
+        </w-otp-group>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

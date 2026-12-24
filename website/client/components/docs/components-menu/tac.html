@@ -4,7 +4,26 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-menu">Menu</div></div>
-    <div slot="wc"><w-menu>Menu</w-menu></div>
+    <div slot="css">
+      <div style="min-height:14rem">
+        <div class="w-menu open w-menu--bottom-start">
+          <button class="w-btn w-btn-outlined w-menu-activator" type="button" aria-haspopup="menu" aria-expanded="true">File actions</button>
+          <div class="w-menu-content" role="menu">
+            <button class="w-menu-item" type="button" role="menuitem">Rename</button>
+            <button class="w-menu-item" type="button" role="menuitem">Make a copy</button>
+            <button class="w-menu-item" type="button" role="menuitem">Move to folder</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="min-height:14rem">
+        <w-menu label="File actions" open="open">
+          <button class="w-menu-item" type="button" role="menuitem">Rename</button>
+          <button class="w-menu-item" type="button" role="menuitem">Make a copy</button>
+          <button class="w-menu-item" type="button" role="menuitem">Move to folder</button>
+        </w-menu>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

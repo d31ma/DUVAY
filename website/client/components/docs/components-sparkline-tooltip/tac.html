@@ -3,8 +3,19 @@
   <p><code>&lt;w-sparkline-tooltip&gt;</code> is a small label that shows one value of a chart at a point you choose. Set <code>index</code> to show it. Without <code>index</code> it is hidden. <code>target</code> is the point in the window, written as <code>[x,y]</code>. <code>location</code> picks the side of the point: <code>top</code> (the default), <code>bottom</code>, <code>left</code> or <code>right</code>.</p>
 
   <h2>Example</h2>
+  <p>The tooltip is fixed to the window. This example gives the box a CSS <code>transform</code>, so <code>target</code> is counted from the box instead.</p>
   <demo-compare>
-    <div slot="css"><div class="w-sparkline-tooltip">Sparkline Tooltip</div></div>
-    <div slot="wc"><w-sparkline-tooltip>Sparkline Tooltip</w-sparkline-tooltip></div>
+    <div slot="css">
+      <div style="transform:translateZ(0);width:16rem;max-width:100%;padding-top:2.5rem">
+        <svg class="w-sparkline w-sparkline--trend" viewBox="0 0 100 40" style="display:block;width:100%"><path class="w-sparkline-line" d="M4,36 L19.33,22.29 L34.67,31.43 L50,4 L65.33,26.86 L80.67,13.14 L96,17.71"></path></svg>
+        <span class="w-sparkline-tooltip-content w-sparkline-tooltip--top" role="tooltip" style="--w-sparkline-tooltip-x:128px;--w-sparkline-tooltip-y:50px;--w-sparkline-tooltip-offset:8px">11</span>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="transform:translateZ(0);width:16rem;max-width:100%;padding-top:2.5rem">
+        <w-sparkline values="4,7,5,11,6,9,8" show-markers="show-markers" style="display:block"></w-sparkline>
+        <w-sparkline-tooltip index="3" value="11" target="[128,50]" offset="8"></w-sparkline-tooltip>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

@@ -4,7 +4,35 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-list-item-action">List Item Action</div></div>
-    <div slot="wc"><w-list-item-action>List Item Action</w-list-item-action></div>
+    <div slot="css">
+      <div style="width:24rem;max-width:100%">
+      <div class="w-list" role="list" aria-label="Tasks">
+        <div role="listitem"><div class="w-list-item">
+          <span class="w-list-item-prepend"><span class="w-list-item-action w-list-item-action--start"><input type="checkbox" aria-label="Done: Buy paint" style="width:1.25rem;height:1.25rem;accent-color:var(--w-primary)"></span></span>
+          <span class="w-list-item-content"><span class="w-list-item-title">Buy paint</span><span class="w-list-item-subtitle">Due today</span></span>
+          <span class="w-list-item-append"><span class="w-list-item-action w-list-item-action--end"><button class="w-btn w-btn-text w-btn-icon w-icon-btn" type="button" aria-label="Edit Buy paint">&#9998;</button></span></span>
+        </div></div>
+        <div role="listitem"><div class="w-list-item">
+          <span class="w-list-item-prepend"><span class="w-list-item-action w-list-item-action--start"><input type="checkbox" aria-label="Done: Water the plants" style="width:1.25rem;height:1.25rem;accent-color:var(--w-primary)"></span></span>
+          <span class="w-list-item-content"><span class="w-list-item-title">Water the plants</span><span class="w-list-item-subtitle">Due on Friday</span></span>
+          <span class="w-list-item-append"><span class="w-list-item-action w-list-item-action--end"><button class="w-btn w-btn-text w-btn-icon w-icon-btn" type="button" aria-label="Edit Water the plants">&#9998;</button></span></span>
+        </div></div>
+      </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:24rem;max-width:100%">
+      <w-list aria-label="Tasks">
+        <w-list-item item-role="none" title="Buy paint" subtitle="Due today">
+          <w-list-item-action slot="prepend" start="start"><input type="checkbox" aria-label="Done: Buy paint" style="width:1.25rem;height:1.25rem;accent-color:var(--w-primary)"></w-list-item-action>
+          <w-list-item-action slot="append" end="end"><w-icon-btn variant="text" icon="&#9998;" aria-label="Edit Buy paint"></w-icon-btn></w-list-item-action>
+        </w-list-item>
+        <w-list-item item-role="none" title="Water the plants" subtitle="Due on Friday">
+          <w-list-item-action slot="prepend" start="start"><input type="checkbox" aria-label="Done: Water the plants" style="width:1.25rem;height:1.25rem;accent-color:var(--w-primary)"></w-list-item-action>
+          <w-list-item-action slot="append" end="end"><w-icon-btn variant="text" icon="&#9998;" aria-label="Edit Water the plants"></w-icon-btn></w-list-item-action>
+        </w-list-item>
+      </w-list>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

@@ -4,7 +4,20 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-checkbox-btn">Checkbox Btn</div></div>
-    <div slot="wc"><w-checkbox-btn>Checkbox Btn</w-checkbox-btn></div>
+    <div slot="css">
+      <div style="display:grid;justify-items:start;gap:var(--w-space-3)">
+        <label class="w-checkbox w-checkbox--md w-checkbox-btn"><input class="w-checkbox-input" type="checkbox" checked><span class="w-checkbox-box" aria-hidden="true"></span><span class="w-checkbox-text"><span class="w-checkbox-label">Email updates</span></span></label>
+        <label class="w-checkbox w-checkbox--md w-checkbox-btn"><input class="w-checkbox-input" type="checkbox"><span class="w-checkbox-box" aria-hidden="true"></span><span class="w-checkbox-text"><span class="w-checkbox-label">Weekly summary</span></span></label>
+        <label class="w-checkbox w-checkbox--md w-checkbox-btn"><input class="w-checkbox-input" type="checkbox" disabled><span class="w-checkbox-box" aria-hidden="true"></span><span class="w-checkbox-text"><span class="w-checkbox-label">Archived items</span></span></label>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:grid;justify-items:start;gap:var(--w-space-3)">
+        <w-checkbox-btn label="Email updates" checked="checked"></w-checkbox-btn>
+        <w-checkbox-btn label="Weekly summary"></w-checkbox-btn>
+        <w-checkbox-btn label="Some items selected" indeterminate="indeterminate"></w-checkbox-btn>
+        <w-checkbox-btn label="Archived items" disabled="disabled"></w-checkbox-btn>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

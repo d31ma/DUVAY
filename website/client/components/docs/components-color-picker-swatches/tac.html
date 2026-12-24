@@ -4,7 +4,29 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-color-picker-swatches">Color Picker Swatches</div></div>
-    <div slot="wc"><w-color-picker-swatches>Color Picker Swatches</w-color-picker-swatches></div>
+    <div slot="css">
+      <div style="width:18rem;max-width:100%;padding:var(--w-space-1)">
+        <div class="w-color-picker-swatches" role="group" aria-label="Color swatches">
+          <button type="button" class="w-color-swatch selected" style="--w-color:var(--w-primary)" aria-label="Primary" aria-pressed="true"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-secondary)" aria-label="Secondary" aria-pressed="false"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-success)" aria-label="Success" aria-pressed="false"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-warning)" aria-label="Warning" aria-pressed="false"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-error)" aria-label="Error" aria-pressed="false"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-info)" aria-label="Info" aria-pressed="false"></button>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:18rem;max-width:100%;padding:var(--w-space-1)">
+        <w-color-picker-swatches role="group" aria-label="Color swatches">
+          <button type="button" class="w-color-swatch selected" style="--w-color:var(--w-primary)" aria-label="Primary" aria-pressed="true"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-secondary)" aria-label="Secondary" aria-pressed="false"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-success)" aria-label="Success" aria-pressed="false"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-warning)" aria-label="Warning" aria-pressed="false"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-error)" aria-label="Error" aria-pressed="false"></button>
+          <button type="button" class="w-color-swatch" style="--w-color:var(--w-info)" aria-label="Info" aria-pressed="false"></button>
+        </w-color-picker-swatches>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

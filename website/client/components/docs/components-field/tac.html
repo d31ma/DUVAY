@@ -4,7 +4,32 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-field">Field</div></div>
-    <div slot="wc"><w-field>Field</w-field></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:24rem">
+        <label class="w-field">
+          <span class="w-label">Email</span>
+          <span class="w-field-control"><input class="w-input" type="email" placeholder="name@example.com"></span>
+          <span class="w-messages">We only use it to send receipts.</span>
+        </label>
+        <label class="w-field error w-field-error">
+          <span class="w-label">Postal code</span>
+          <span class="w-field-control"><input class="w-input" type="text" value="12" aria-invalid="true"></span>
+          <span class="w-messages">Enter 5 digits.</span>
+        </label>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:24rem">
+        <w-field label="Email" hint="We only use it to send receipts.">
+          <input class="w-input" type="email" aria-label="Email" placeholder="name@example.com">
+        </w-field>
+        <w-field label="Search" clearable="clearable" prepend-inner-icon="&#8981;">
+          <input class="w-input" type="text" aria-label="Search" value="Blue chairs">
+        </w-field>
+        <w-field label="Postal code" error="Enter 5 digits.">
+          <input class="w-input" type="text" inputmode="numeric" aria-label="Postal code" value="12">
+        </w-field>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

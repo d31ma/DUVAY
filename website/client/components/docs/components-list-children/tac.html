@@ -4,7 +4,29 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-list-children">List Children</div></div>
-    <div slot="wc"><w-list-children>List Children</w-list-children></div>
+    <div slot="css">
+      <div style="width:100%;max-width:20rem">
+        <div class="w-list" role="list">
+          <div class="w-list-item" role="listitem">Documents</div>
+          <div class="w-list-children" style="padding-inline-start:var(--w-space-6)">
+            <div class="w-list-item" role="listitem">Letters</div>
+            <div class="w-list-item" role="listitem">Invoices</div>
+          </div>
+          <div class="w-list-item" role="listitem">Pictures</div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:100%;max-width:20rem">
+        <w-list>
+          <w-list-item title="Documents"></w-list-item>
+          <w-list-children style="padding-inline-start:var(--w-space-6)">
+            <w-list-item title="Letters"></w-list-item>
+            <w-list-item title="Invoices"></w-list-item>
+          </w-list-children>
+          <w-list-item title="Pictures"></w-list-item>
+        </w-list>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

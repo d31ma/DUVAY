@@ -4,7 +4,28 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-treeview-children">Treeview Children</div></div>
-    <div slot="wc"><w-treeview-children>Treeview Children</w-treeview-children></div>
+    <div slot="css">
+      <div style="max-width:20rem">
+        <div class="w-treeview-group open">
+          <button class="w-treeview-group-activator" type="button" aria-expanded="true"><span class="w-treeview-group-title">Documents</span><span class="w-treeview-group-toggle" aria-hidden="true">⌄</span></button>
+          <div class="w-treeview-group-items" role="group">
+            <div class="w-treeview-children">
+              <div class="w-treeview-item" role="treeitem"><span class="w-treeview-item-content"><span class="w-treeview-item-title">Report.txt</span></span></div>
+              <div class="w-treeview-item" role="treeitem"><span class="w-treeview-item-content"><span class="w-treeview-item-title">Notes.txt</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="max-width:20rem">
+        <w-treeview-group title="Documents" open="open">
+          <w-treeview-children>
+            <w-treeview-item title="Report.txt"></w-treeview-item>
+            <w-treeview-item title="Notes.txt"></w-treeview-item>
+          </w-treeview-children>
+        </w-treeview-group>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

@@ -4,7 +4,19 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-time-picker-field">Time Picker Field</div></div>
-    <div slot="wc"><w-time-picker-field>Time Picker Field</w-time-picker-field></div>
+    <div slot="css">
+      <div style="display:flex;align-items:center;gap:var(--w-space-2);width:max-content;max-width:100%;padding:var(--w-space-2) var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">
+        <label class="w-time-picker-field"><input value="09" inputmode="numeric" maxlength="2" aria-label="Hour"></label>
+        <span class="w-time-picker-separator">:</span>
+        <label class="w-time-picker-field"><input value="30" inputmode="numeric" maxlength="2" aria-label="Minute"></label>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;align-items:center;gap:var(--w-space-2);width:max-content;max-width:100%;padding:var(--w-space-2) var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">
+        <w-time-picker-field><input value="09" inputmode="numeric" maxlength="2" aria-label="Hour"></w-time-picker-field>
+        <span class="w-time-picker-separator">:</span>
+        <w-time-picker-field><input value="30" inputmode="numeric" maxlength="2" aria-label="Minute"></w-time-picker-field>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

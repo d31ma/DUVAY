@@ -4,7 +4,35 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-picker-title">Picker Title</div></div>
-    <div slot="wc"><w-picker-title>Picker Title</w-picker-title></div>
+    <div slot="css">
+      <div style="width:22rem;max-width:100%">
+      <div class="w-picker w-card">
+        <div class="w-picker-layout">
+          <div class="w-card-header"><div class="w-picker-title">Pick a time</div></div>
+          <div class="w-card-body">
+            <div style="display:flex;flex-wrap:wrap;gap:var(--w-space-2)">
+              <button class="w-btn w-btn-tonal" type="button">09:00</button>
+              <button class="w-btn w-btn-tonal" type="button">10:30</button>
+              <button class="w-btn w-btn-tonal" type="button">13:00</button>
+              <button class="w-btn w-btn-tonal" type="button">15:30</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:22rem;max-width:100%">
+      <w-picker>
+        <w-picker-title slot="header">Pick a time</w-picker-title>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--w-space-2)">
+          <w-btn variant="tonal">09:00</w-btn>
+          <w-btn variant="tonal">10:30</w-btn>
+          <w-btn variant="tonal">13:00</w-btn>
+          <w-btn variant="tonal">15:30</w-btn>
+        </div>
+      </w-picker>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

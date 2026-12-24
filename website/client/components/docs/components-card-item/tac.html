@@ -4,7 +4,29 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-card-item">Card Item</div></div>
-    <div slot="wc"><w-card-item>Card Item</w-card-item></div>
+    <div slot="css">
+      <div style="display:grid;gap:var(--w-space-4);width:24rem;max-width:100%">
+        <div class="w-card">
+          <div class="w-card-item">
+            <span class="w-card-item__prepend"><span class="w-card-icon" aria-hidden="true">&#9776;</span></span>
+            <span class="w-card-item__content">
+              <span class="w-card-title">Weekly report</span>
+              <span class="w-card-subtitle">Updated today</span>
+            </span>
+            <span class="w-card-item__append"><span class="w-card-icon" aria-hidden="true">&#8250;</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:grid;gap:var(--w-space-4);width:24rem;max-width:100%">
+        <w-card>
+          <w-card-item title="Weekly report" subtitle="Updated today" prepend-icon="&#9776;" append-icon="&#8250;"></w-card-item>
+        </w-card>
+        <w-card>
+          <w-card-item title="Storage" subtitle="3 of 10 GB used" prepend-icon="&#9679;"></w-card-item>
+        </w-card>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

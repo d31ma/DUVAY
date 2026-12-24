@@ -4,7 +4,35 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-list-item-media">List Item Media</div></div>
-    <div slot="wc"><w-list-item-media>List Item Media</w-list-item-media></div>
+    <div slot="css">
+      <div style="width:24rem;max-width:100%">
+      <div class="w-list" role="list" aria-label="Meetings">
+        <div role="listitem"><div class="w-list-item">
+          <span class="w-list-item-prepend"><span class="w-list-item-media w-list-item-media--start"><span class="w-avatar w-avatar--variant-tonal w-avatar--color-primary" role="img" aria-label="AB"><span class="w-avatar-text">AB</span></span></span></span>
+          <span class="w-list-item-content"><span class="w-list-item-title">Design review</span><span class="w-list-item-subtitle">Today at 10:00</span></span>
+          <span class="w-list-item-append"><span class="w-list-item-media w-list-item-media--end" aria-hidden="true">&#8250;</span></span>
+        </div></div>
+        <div role="listitem"><div class="w-list-item">
+          <span class="w-list-item-prepend"><span class="w-list-item-media w-list-item-media--start"><span class="w-avatar w-avatar--variant-tonal w-avatar--color-primary" role="img" aria-label="CD"><span class="w-avatar-text">CD</span></span></span></span>
+          <span class="w-list-item-content"><span class="w-list-item-title">Weekly plan</span><span class="w-list-item-subtitle">Friday at 14:00</span></span>
+          <span class="w-list-item-append"><span class="w-list-item-media w-list-item-media--end" aria-hidden="true">&#8250;</span></span>
+        </div></div>
+      </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:24rem;max-width:100%">
+      <w-list aria-label="Meetings">
+        <w-list-item title="Design review" subtitle="Today at 10:00">
+          <w-list-item-media slot="prepend" start="start"><w-avatar variant="tonal" color="primary" text="AB" alt="AB"></w-avatar></w-list-item-media>
+          <w-list-item-media slot="append" end="end"><span aria-hidden="true">&#8250;</span></w-list-item-media>
+        </w-list-item>
+        <w-list-item title="Weekly plan" subtitle="Friday at 14:00">
+          <w-list-item-media slot="prepend" start="start"><w-avatar variant="tonal" color="primary" text="CD" alt="CD"></w-avatar></w-list-item-media>
+          <w-list-item-media slot="append" end="end"><span aria-hidden="true">&#8250;</span></w-list-item-media>
+        </w-list-item>
+      </w-list>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>
