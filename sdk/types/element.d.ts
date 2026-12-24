@@ -15,6 +15,7 @@ export declare class WElement extends HTMLElement {
   _template?(): string
   _events?(): void
   _render(): void
+  _rerenderFor(name: string): void
 
   _attr(name: string): string | undefined
   _attr<Fallback>(name: string, fallback: Fallback): string | Fallback
