@@ -2900,3 +2900,35 @@ class InheritedRowDocs {
 InheritedRowDocs.apply(API_DATA);
 AttributeDocs.apply(API_DATA);
 ReferenceTexts.apply(API_DATA);
+
+/* Elements that are one view of another element. Each takes that element's
+ * rows, so this runs after every text is final. The element sets `type` itself,
+ * so the attribute changes nothing. */
+class ViewRowDocs {
+  static views = [
+    ['w-barline', 'w-sparkline', 'bar'],
+    ['w-trendline', 'w-sparkline', 'trend'],
+    ['w-calendar-daily', 'w-calendar', 'day'],
+    ['w-calendar-weekly', 'w-calendar', 'week'],
+    ['w-calendar-monthly', 'w-calendar', 'month'],
+    ['w-calendar-category', 'w-calendar', 'category'],
+  ];
+
+  static block(tag) {
+    return Object.values(API_DATA).flat().find((block) => block.tag === tag);
+  }
+
+  static typeRow(view) {
+    return ['type', view, view, `Fixed by this element: ${view}. Setting the attribute changes nothing.`];
+  }
+
+  static apply([tag, parent, view]) {
+    const block = ViewRowDocs.block(tag);
+    const source = ViewRowDocs.block(parent);
+    const attributes = source.attributes.map((row) => (row[0] === 'type' ? ViewRowDocs.typeRow(view) : row));
+    delete block.slots;
+    Object.assign(block, source, { tag, attributes });
+  }
+}
+
+ViewRowDocs.views.forEach(ViewRowDocs.apply);

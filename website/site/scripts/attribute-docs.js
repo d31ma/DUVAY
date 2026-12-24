@@ -306,6 +306,8 @@ export class AttributeDocs {
     "w-otp type": "Characters accepted: text, number or password. Default: text.",
     "w-otp-input type": "Characters accepted: text, number or password. Default: text.",
     "w-progress-linear type": "Shape of the progress bar. It wins over variant.",
+    "w-color-picker-preview value": "The CSS colour that the swatch shows.",
+    "w-slider-track value": "Filled share of the bar, from 0 to 100. Default: 0.",
   };
 
   static filler = new Set(['sets', 'set', 'the', 'a', 'an', 'this', 'option', 'attribute', 'property', 'value', 'of', 'for']);

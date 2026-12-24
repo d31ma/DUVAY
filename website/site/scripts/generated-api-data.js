@@ -15011,6 +15011,36 @@ export const GENERATED_API_DATA = {
           "Sets the active-color option."
         ],
         [
+          "animation",
+          "string | number | boolean",
+          "—",
+          "Sets the animation option."
+        ],
+        [
+          "auto-draw",
+          "string | number | boolean",
+          "—",
+          "Sets the auto-draw option."
+        ],
+        [
+          "auto-draw-duration",
+          "string | number | boolean",
+          "—",
+          "Sets the auto-draw-duration option."
+        ],
+        [
+          "auto-draw-easing",
+          "string | number | boolean",
+          "—",
+          "Sets the auto-draw-easing option."
+        ],
+        [
+          "auto-line-width",
+          "string | number | boolean",
+          "—",
+          "Sets the auto-line-width option."
+        ],
+        [
           "base-color",
           "string | number | boolean",
           "—",
@@ -15059,6 +15089,24 @@ export const GENERATED_API_DATA = {
           "Sets the elevation option."
         ],
         [
+          "fill",
+          "string | number | boolean",
+          "—",
+          "Sets the fill option."
+        ],
+        [
+          "gradient",
+          "string | number | boolean",
+          "—",
+          "Sets the gradient option."
+        ],
+        [
+          "gradient-direction",
+          "string | number | boolean",
+          "—",
+          "Sets the gradient-direction option."
+        ],
+        [
           "height",
           "string | number | boolean",
           "—",
@@ -15077,6 +15125,42 @@ export const GENERATED_API_DATA = {
           "Sets the id option."
         ],
         [
+          "inset",
+          "string | number | boolean",
+          "—",
+          "Sets the inset option."
+        ],
+        [
+          "interactive",
+          "string | number | boolean",
+          "—",
+          "Sets the interactive option."
+        ],
+        [
+          "label",
+          "string | number | boolean",
+          "—",
+          "Sets the label option."
+        ],
+        [
+          "label-size",
+          "string | number | boolean",
+          "—",
+          "Sets the label-size option."
+        ],
+        [
+          "labels",
+          "string | number | boolean",
+          "—",
+          "Sets the labels option."
+        ],
+        [
+          "line-width",
+          "string | number | boolean",
+          "—",
+          "Sets the line-width option."
+        ],
+        [
           "loading",
           "boolean | string",
           "—",
@@ -15087,6 +15171,24 @@ export const GENERATED_API_DATA = {
           "string | number | boolean",
           "—",
           "Sets the location option."
+        ],
+        [
+          "marker-size",
+          "string | number | boolean",
+          "—",
+          "Sets the marker-size option."
+        ],
+        [
+          "marker-stroke",
+          "string | number | boolean",
+          "—",
+          "Sets the marker-stroke option."
+        ],
+        [
+          "max",
+          "string | number | boolean",
+          "—",
+          "Sets the max option."
         ],
         [
           "max-height",
@@ -15101,6 +15203,12 @@ export const GENERATED_API_DATA = {
           "Sets the max-width option."
         ],
         [
+          "min",
+          "string | number | boolean",
+          "—",
+          "Sets the min option."
+        ],
+        [
           "min-height",
           "string | number | boolean",
           "—",
@@ -15111,6 +15219,12 @@ export const GENERATED_API_DATA = {
           "string | number | boolean",
           "—",
           "Sets the min-width option."
+        ],
+        [
+          "padding",
+          "string | number | boolean",
+          "—",
+          "Sets the padding option."
         ],
         [
           "position",
@@ -15137,6 +15251,30 @@ export const GENERATED_API_DATA = {
           "Sets the rounded option."
         ],
         [
+          "show-labels",
+          "string | number | boolean",
+          "—",
+          "Sets the show-labels option."
+        ],
+        [
+          "show-markers",
+          "string | number | boolean",
+          "—",
+          "Sets the show-markers option."
+        ],
+        [
+          "smooth",
+          "string | number | boolean",
+          "—",
+          "Sets the smooth option."
+        ],
+        [
+          "smooth-mode",
+          "string | number | boolean",
+          "—",
+          "Sets the smooth-mode option."
+        ],
+        [
           "style",
           "string | number | boolean",
           "—",
@@ -15159,6 +15297,24 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "tooltip",
+          "string | number | boolean",
+          "—",
+          "Sets the tooltip option."
+        ],
+        [
+          "type",
+          "string | number | boolean",
+          "—",
+          "Sets the type option."
+        ],
+        [
+          "values",
+          "string | number | boolean",
+          "—",
+          "Sets the values option."
         ],
         [
           "w-theme",
@@ -18073,6 +18229,42 @@ export const GENERATED_API_DATA = {
           "Sets the border option."
         ],
         [
+          "categories",
+          "string | number | boolean",
+          "—",
+          "Sets the categories option."
+        ],
+        [
+          "category-days",
+          "string | number | boolean",
+          "—",
+          "Sets the category-days option."
+        ],
+        [
+          "category-for-invalid",
+          "string | number | boolean",
+          "—",
+          "Sets the category-for-invalid option."
+        ],
+        [
+          "category-hide-dynamic",
+          "string | number | boolean",
+          "—",
+          "Sets the category-hide-dynamic option."
+        ],
+        [
+          "category-show-all",
+          "string | number | boolean",
+          "—",
+          "Sets the category-show-all option."
+        ],
+        [
+          "category-text",
+          "string | number | boolean",
+          "—",
+          "Sets the category-text option."
+        ],
+        [
           "class",
           "string | number | boolean",
           "—",
@@ -18103,10 +18295,148 @@ export const GENERATED_API_DATA = {
           "Sets the elevation option."
         ],
         [
+          "end",
+          "string | number | boolean",
+          "—",
+          "Sets the end option."
+        ],
+        [
+          "event-category",
+          "string | number | boolean",
+          "—",
+          "Sets the event-category option."
+        ],
+        [
+          "event-color",
+          "string | number | boolean",
+          "—",
+          "Sets the event-color option."
+        ],
+        [
+          "event-draggable",
+          "string | number | boolean",
+          "—",
+          "Sets the event-draggable option."
+        ],
+        [
+          "event-end",
+          "string | number | boolean",
+          "—",
+          "Sets the event-end option."
+        ],
+        [
+          "event-height",
+          "string | number | boolean",
+          "—",
+          "Sets the event-height option."
+        ],
+        [
+          "event-margin-bottom",
+          "string | number | boolean",
+          "—",
+          "Sets the event-margin-bottom option."
+        ],
+        [
+          "event-more",
+          "string | number | boolean",
+          "—",
+          "Sets the event-more option."
+        ],
+        [
+          "event-more-text",
+          "string | number | boolean",
+          "—",
+          "Sets the event-more-text option."
+        ],
+        [
+          "event-name",
+          "string | number | boolean",
+          "—",
+          "Sets the event-name option."
+        ],
+        [
+          "event-overlap-mode",
+          "string | number | boolean",
+          "—",
+          "Sets the event-overlap-mode option."
+        ],
+        [
+          "event-overlap-threshold",
+          "string | number | boolean",
+          "—",
+          "Sets the event-overlap-threshold option."
+        ],
+        [
+          "event-ripple",
+          "string | number | boolean",
+          "—",
+          "Sets the event-ripple option."
+        ],
+        [
+          "event-start",
+          "string | number | boolean",
+          "—",
+          "Sets the event-start option."
+        ],
+        [
+          "event-text-color",
+          "string | number | boolean",
+          "—",
+          "Sets the event-text-color option."
+        ],
+        [
+          "event-timed",
+          "string | number | boolean",
+          "—",
+          "Sets the event-timed option."
+        ],
+        [
+          "events",
+          "string | number | boolean",
+          "—",
+          "Sets the events option."
+        ],
+        [
+          "first-day-of-week",
+          "string | number | boolean",
+          "—",
+          "Sets the first-day-of-week option."
+        ],
+        [
+          "first-day-of-year",
+          "string | number | boolean",
+          "—",
+          "Sets the first-day-of-year option."
+        ],
+        [
+          "first-interval",
+          "string | number | boolean",
+          "—",
+          "Sets the first-interval option."
+        ],
+        [
+          "first-time",
+          "string | number | boolean",
+          "—",
+          "Sets the first-time option."
+        ],
+        [
+          "format",
+          "string | number | boolean",
+          "—",
+          "Sets the format option."
+        ],
+        [
           "height",
           "string | number | boolean",
           "—",
           "Sets the height option."
+        ],
+        [
+          "hide-header",
+          "boolean | string",
+          "—",
+          "Sets the hide-header option."
         ],
         [
           "hover-elevation",
@@ -18121,16 +18451,64 @@ export const GENERATED_API_DATA = {
           "Sets the id option."
         ],
         [
+          "interval-count",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-count option."
+        ],
+        [
+          "interval-height",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-height option."
+        ],
+        [
+          "interval-highlight",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-highlight option."
+        ],
+        [
+          "interval-minutes",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-minutes option."
+        ],
+        [
+          "interval-width",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-width option."
+        ],
+        [
           "loading",
           "boolean | string",
           "—",
           "Sets the loading option."
         ],
         [
+          "locale",
+          "string | number | boolean",
+          "—",
+          "Sets the locale option."
+        ],
+        [
           "location",
           "string | number | boolean",
           "—",
           "Sets the location option."
+        ],
+        [
+          "max",
+          "string | number | boolean",
+          "—",
+          "Sets the max option."
+        ],
+        [
+          "max-days",
+          "string | number | boolean",
+          "—",
+          "Sets the max-days option."
         ],
         [
           "max-height",
@@ -18145,16 +18523,40 @@ export const GENERATED_API_DATA = {
           "Sets the max-width option."
         ],
         [
+          "min",
+          "string | number | boolean",
+          "—",
+          "Sets the min option."
+        ],
+        [
           "min-height",
           "string | number | boolean",
           "—",
           "Sets the min-height option."
         ],
         [
+          "min-weeks",
+          "string | number | boolean",
+          "—",
+          "Sets the min-weeks option."
+        ],
+        [
           "min-width",
           "string | number | boolean",
           "—",
           "Sets the min-width option."
+        ],
+        [
+          "month",
+          "string | number | boolean",
+          "—",
+          "Sets the month option."
+        ],
+        [
+          "now",
+          "string | number | boolean",
+          "—",
+          "Sets the now option."
         ],
         [
           "position",
@@ -18181,6 +18583,42 @@ export const GENERATED_API_DATA = {
           "Sets the rounded option."
         ],
         [
+          "short-intervals",
+          "string | number | boolean",
+          "—",
+          "Sets the short-intervals option."
+        ],
+        [
+          "short-months",
+          "string | number | boolean",
+          "—",
+          "Sets the short-months option."
+        ],
+        [
+          "short-weekdays",
+          "string | number | boolean",
+          "—",
+          "Sets the short-weekdays option."
+        ],
+        [
+          "show-month-on-first",
+          "string | number | boolean",
+          "—",
+          "Sets the show-month-on-first option."
+        ],
+        [
+          "show-week",
+          "string | number | boolean",
+          "—",
+          "Sets the show-week option."
+        ],
+        [
+          "start",
+          "string | number | boolean",
+          "—",
+          "Sets the start option."
+        ],
+        [
           "style",
           "string | number | boolean",
           "—",
@@ -18205,16 +18643,40 @@ export const GENERATED_API_DATA = {
           "Sets the tile option."
         ],
         [
+          "type",
+          "string | number | boolean",
+          "—",
+          "Sets the type option."
+        ],
+        [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
+        ],
+        [
           "w-theme",
           "string | number | boolean",
           "—",
           "Sets the w-theme option."
         ],
         [
+          "weekdays",
+          "string | number | boolean",
+          "—",
+          "Sets the weekdays option."
+        ],
+        [
           "width",
           "string | number | boolean",
           "—",
           "Sets the width option."
+        ],
+        [
+          "year",
+          "string | number | boolean",
+          "—",
+          "Sets the year option."
         ]
       ],
       "slots": [
@@ -18254,6 +18716,42 @@ export const GENERATED_API_DATA = {
           "Sets the border option."
         ],
         [
+          "categories",
+          "string | number | boolean",
+          "—",
+          "Sets the categories option."
+        ],
+        [
+          "category-days",
+          "string | number | boolean",
+          "—",
+          "Sets the category-days option."
+        ],
+        [
+          "category-for-invalid",
+          "string | number | boolean",
+          "—",
+          "Sets the category-for-invalid option."
+        ],
+        [
+          "category-hide-dynamic",
+          "string | number | boolean",
+          "—",
+          "Sets the category-hide-dynamic option."
+        ],
+        [
+          "category-show-all",
+          "string | number | boolean",
+          "—",
+          "Sets the category-show-all option."
+        ],
+        [
+          "category-text",
+          "string | number | boolean",
+          "—",
+          "Sets the category-text option."
+        ],
+        [
           "class",
           "string | number | boolean",
           "—",
@@ -18284,10 +18782,148 @@ export const GENERATED_API_DATA = {
           "Sets the elevation option."
         ],
         [
+          "end",
+          "string | number | boolean",
+          "—",
+          "Sets the end option."
+        ],
+        [
+          "event-category",
+          "string | number | boolean",
+          "—",
+          "Sets the event-category option."
+        ],
+        [
+          "event-color",
+          "string | number | boolean",
+          "—",
+          "Sets the event-color option."
+        ],
+        [
+          "event-draggable",
+          "string | number | boolean",
+          "—",
+          "Sets the event-draggable option."
+        ],
+        [
+          "event-end",
+          "string | number | boolean",
+          "—",
+          "Sets the event-end option."
+        ],
+        [
+          "event-height",
+          "string | number | boolean",
+          "—",
+          "Sets the event-height option."
+        ],
+        [
+          "event-margin-bottom",
+          "string | number | boolean",
+          "—",
+          "Sets the event-margin-bottom option."
+        ],
+        [
+          "event-more",
+          "string | number | boolean",
+          "—",
+          "Sets the event-more option."
+        ],
+        [
+          "event-more-text",
+          "string | number | boolean",
+          "—",
+          "Sets the event-more-text option."
+        ],
+        [
+          "event-name",
+          "string | number | boolean",
+          "—",
+          "Sets the event-name option."
+        ],
+        [
+          "event-overlap-mode",
+          "string | number | boolean",
+          "—",
+          "Sets the event-overlap-mode option."
+        ],
+        [
+          "event-overlap-threshold",
+          "string | number | boolean",
+          "—",
+          "Sets the event-overlap-threshold option."
+        ],
+        [
+          "event-ripple",
+          "string | number | boolean",
+          "—",
+          "Sets the event-ripple option."
+        ],
+        [
+          "event-start",
+          "string | number | boolean",
+          "—",
+          "Sets the event-start option."
+        ],
+        [
+          "event-text-color",
+          "string | number | boolean",
+          "—",
+          "Sets the event-text-color option."
+        ],
+        [
+          "event-timed",
+          "string | number | boolean",
+          "—",
+          "Sets the event-timed option."
+        ],
+        [
+          "events",
+          "string | number | boolean",
+          "—",
+          "Sets the events option."
+        ],
+        [
+          "first-day-of-week",
+          "string | number | boolean",
+          "—",
+          "Sets the first-day-of-week option."
+        ],
+        [
+          "first-day-of-year",
+          "string | number | boolean",
+          "—",
+          "Sets the first-day-of-year option."
+        ],
+        [
+          "first-interval",
+          "string | number | boolean",
+          "—",
+          "Sets the first-interval option."
+        ],
+        [
+          "first-time",
+          "string | number | boolean",
+          "—",
+          "Sets the first-time option."
+        ],
+        [
+          "format",
+          "string | number | boolean",
+          "—",
+          "Sets the format option."
+        ],
+        [
           "height",
           "string | number | boolean",
           "—",
           "Sets the height option."
+        ],
+        [
+          "hide-header",
+          "boolean | string",
+          "—",
+          "Sets the hide-header option."
         ],
         [
           "hover-elevation",
@@ -18302,16 +18938,64 @@ export const GENERATED_API_DATA = {
           "Sets the id option."
         ],
         [
+          "interval-count",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-count option."
+        ],
+        [
+          "interval-height",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-height option."
+        ],
+        [
+          "interval-highlight",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-highlight option."
+        ],
+        [
+          "interval-minutes",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-minutes option."
+        ],
+        [
+          "interval-width",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-width option."
+        ],
+        [
           "loading",
           "boolean | string",
           "—",
           "Sets the loading option."
         ],
         [
+          "locale",
+          "string | number | boolean",
+          "—",
+          "Sets the locale option."
+        ],
+        [
           "location",
           "string | number | boolean",
           "—",
           "Sets the location option."
+        ],
+        [
+          "max",
+          "string | number | boolean",
+          "—",
+          "Sets the max option."
+        ],
+        [
+          "max-days",
+          "string | number | boolean",
+          "—",
+          "Sets the max-days option."
         ],
         [
           "max-height",
@@ -18326,16 +19010,40 @@ export const GENERATED_API_DATA = {
           "Sets the max-width option."
         ],
         [
+          "min",
+          "string | number | boolean",
+          "—",
+          "Sets the min option."
+        ],
+        [
           "min-height",
           "string | number | boolean",
           "—",
           "Sets the min-height option."
         ],
         [
+          "min-weeks",
+          "string | number | boolean",
+          "—",
+          "Sets the min-weeks option."
+        ],
+        [
           "min-width",
           "string | number | boolean",
           "—",
           "Sets the min-width option."
+        ],
+        [
+          "month",
+          "string | number | boolean",
+          "—",
+          "Sets the month option."
+        ],
+        [
+          "now",
+          "string | number | boolean",
+          "—",
+          "Sets the now option."
         ],
         [
           "position",
@@ -18362,6 +19070,42 @@ export const GENERATED_API_DATA = {
           "Sets the rounded option."
         ],
         [
+          "short-intervals",
+          "string | number | boolean",
+          "—",
+          "Sets the short-intervals option."
+        ],
+        [
+          "short-months",
+          "string | number | boolean",
+          "—",
+          "Sets the short-months option."
+        ],
+        [
+          "short-weekdays",
+          "string | number | boolean",
+          "—",
+          "Sets the short-weekdays option."
+        ],
+        [
+          "show-month-on-first",
+          "string | number | boolean",
+          "—",
+          "Sets the show-month-on-first option."
+        ],
+        [
+          "show-week",
+          "string | number | boolean",
+          "—",
+          "Sets the show-week option."
+        ],
+        [
+          "start",
+          "string | number | boolean",
+          "—",
+          "Sets the start option."
+        ],
+        [
           "style",
           "string | number | boolean",
           "—",
@@ -18386,16 +19130,40 @@ export const GENERATED_API_DATA = {
           "Sets the tile option."
         ],
         [
+          "type",
+          "string | number | boolean",
+          "—",
+          "Sets the type option."
+        ],
+        [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
+        ],
+        [
           "w-theme",
           "string | number | boolean",
           "—",
           "Sets the w-theme option."
         ],
         [
+          "weekdays",
+          "string | number | boolean",
+          "—",
+          "Sets the weekdays option."
+        ],
+        [
           "width",
           "string | number | boolean",
           "—",
           "Sets the width option."
+        ],
+        [
+          "year",
+          "string | number | boolean",
+          "—",
+          "Sets the year option."
         ]
       ],
       "slots": [
@@ -18435,6 +19203,42 @@ export const GENERATED_API_DATA = {
           "Sets the border option."
         ],
         [
+          "categories",
+          "string | number | boolean",
+          "—",
+          "Sets the categories option."
+        ],
+        [
+          "category-days",
+          "string | number | boolean",
+          "—",
+          "Sets the category-days option."
+        ],
+        [
+          "category-for-invalid",
+          "string | number | boolean",
+          "—",
+          "Sets the category-for-invalid option."
+        ],
+        [
+          "category-hide-dynamic",
+          "string | number | boolean",
+          "—",
+          "Sets the category-hide-dynamic option."
+        ],
+        [
+          "category-show-all",
+          "string | number | boolean",
+          "—",
+          "Sets the category-show-all option."
+        ],
+        [
+          "category-text",
+          "string | number | boolean",
+          "—",
+          "Sets the category-text option."
+        ],
+        [
           "class",
           "string | number | boolean",
           "—",
@@ -18465,10 +19269,148 @@ export const GENERATED_API_DATA = {
           "Sets the elevation option."
         ],
         [
+          "end",
+          "string | number | boolean",
+          "—",
+          "Sets the end option."
+        ],
+        [
+          "event-category",
+          "string | number | boolean",
+          "—",
+          "Sets the event-category option."
+        ],
+        [
+          "event-color",
+          "string | number | boolean",
+          "—",
+          "Sets the event-color option."
+        ],
+        [
+          "event-draggable",
+          "string | number | boolean",
+          "—",
+          "Sets the event-draggable option."
+        ],
+        [
+          "event-end",
+          "string | number | boolean",
+          "—",
+          "Sets the event-end option."
+        ],
+        [
+          "event-height",
+          "string | number | boolean",
+          "—",
+          "Sets the event-height option."
+        ],
+        [
+          "event-margin-bottom",
+          "string | number | boolean",
+          "—",
+          "Sets the event-margin-bottom option."
+        ],
+        [
+          "event-more",
+          "string | number | boolean",
+          "—",
+          "Sets the event-more option."
+        ],
+        [
+          "event-more-text",
+          "string | number | boolean",
+          "—",
+          "Sets the event-more-text option."
+        ],
+        [
+          "event-name",
+          "string | number | boolean",
+          "—",
+          "Sets the event-name option."
+        ],
+        [
+          "event-overlap-mode",
+          "string | number | boolean",
+          "—",
+          "Sets the event-overlap-mode option."
+        ],
+        [
+          "event-overlap-threshold",
+          "string | number | boolean",
+          "—",
+          "Sets the event-overlap-threshold option."
+        ],
+        [
+          "event-ripple",
+          "string | number | boolean",
+          "—",
+          "Sets the event-ripple option."
+        ],
+        [
+          "event-start",
+          "string | number | boolean",
+          "—",
+          "Sets the event-start option."
+        ],
+        [
+          "event-text-color",
+          "string | number | boolean",
+          "—",
+          "Sets the event-text-color option."
+        ],
+        [
+          "event-timed",
+          "string | number | boolean",
+          "—",
+          "Sets the event-timed option."
+        ],
+        [
+          "events",
+          "string | number | boolean",
+          "—",
+          "Sets the events option."
+        ],
+        [
+          "first-day-of-week",
+          "string | number | boolean",
+          "—",
+          "Sets the first-day-of-week option."
+        ],
+        [
+          "first-day-of-year",
+          "string | number | boolean",
+          "—",
+          "Sets the first-day-of-year option."
+        ],
+        [
+          "first-interval",
+          "string | number | boolean",
+          "—",
+          "Sets the first-interval option."
+        ],
+        [
+          "first-time",
+          "string | number | boolean",
+          "—",
+          "Sets the first-time option."
+        ],
+        [
+          "format",
+          "string | number | boolean",
+          "—",
+          "Sets the format option."
+        ],
+        [
           "height",
           "string | number | boolean",
           "—",
           "Sets the height option."
+        ],
+        [
+          "hide-header",
+          "boolean | string",
+          "—",
+          "Sets the hide-header option."
         ],
         [
           "hover-elevation",
@@ -18483,16 +19425,64 @@ export const GENERATED_API_DATA = {
           "Sets the id option."
         ],
         [
+          "interval-count",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-count option."
+        ],
+        [
+          "interval-height",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-height option."
+        ],
+        [
+          "interval-highlight",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-highlight option."
+        ],
+        [
+          "interval-minutes",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-minutes option."
+        ],
+        [
+          "interval-width",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-width option."
+        ],
+        [
           "loading",
           "boolean | string",
           "—",
           "Sets the loading option."
         ],
         [
+          "locale",
+          "string | number | boolean",
+          "—",
+          "Sets the locale option."
+        ],
+        [
           "location",
           "string | number | boolean",
           "—",
           "Sets the location option."
+        ],
+        [
+          "max",
+          "string | number | boolean",
+          "—",
+          "Sets the max option."
+        ],
+        [
+          "max-days",
+          "string | number | boolean",
+          "—",
+          "Sets the max-days option."
         ],
         [
           "max-height",
@@ -18507,16 +19497,40 @@ export const GENERATED_API_DATA = {
           "Sets the max-width option."
         ],
         [
+          "min",
+          "string | number | boolean",
+          "—",
+          "Sets the min option."
+        ],
+        [
           "min-height",
           "string | number | boolean",
           "—",
           "Sets the min-height option."
         ],
         [
+          "min-weeks",
+          "string | number | boolean",
+          "—",
+          "Sets the min-weeks option."
+        ],
+        [
           "min-width",
           "string | number | boolean",
           "—",
           "Sets the min-width option."
+        ],
+        [
+          "month",
+          "string | number | boolean",
+          "—",
+          "Sets the month option."
+        ],
+        [
+          "now",
+          "string | number | boolean",
+          "—",
+          "Sets the now option."
         ],
         [
           "position",
@@ -18543,6 +19557,42 @@ export const GENERATED_API_DATA = {
           "Sets the rounded option."
         ],
         [
+          "short-intervals",
+          "string | number | boolean",
+          "—",
+          "Sets the short-intervals option."
+        ],
+        [
+          "short-months",
+          "string | number | boolean",
+          "—",
+          "Sets the short-months option."
+        ],
+        [
+          "short-weekdays",
+          "string | number | boolean",
+          "—",
+          "Sets the short-weekdays option."
+        ],
+        [
+          "show-month-on-first",
+          "string | number | boolean",
+          "—",
+          "Sets the show-month-on-first option."
+        ],
+        [
+          "show-week",
+          "string | number | boolean",
+          "—",
+          "Sets the show-week option."
+        ],
+        [
+          "start",
+          "string | number | boolean",
+          "—",
+          "Sets the start option."
+        ],
+        [
           "style",
           "string | number | boolean",
           "—",
@@ -18567,16 +19617,40 @@ export const GENERATED_API_DATA = {
           "Sets the tile option."
         ],
         [
+          "type",
+          "string | number | boolean",
+          "—",
+          "Sets the type option."
+        ],
+        [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
+        ],
+        [
           "w-theme",
           "string | number | boolean",
           "—",
           "Sets the w-theme option."
         ],
         [
+          "weekdays",
+          "string | number | boolean",
+          "—",
+          "Sets the weekdays option."
+        ],
+        [
           "width",
           "string | number | boolean",
           "—",
           "Sets the width option."
+        ],
+        [
+          "year",
+          "string | number | boolean",
+          "—",
+          "Sets the year option."
         ]
       ],
       "slots": [
@@ -18616,6 +19690,42 @@ export const GENERATED_API_DATA = {
           "Sets the border option."
         ],
         [
+          "categories",
+          "string | number | boolean",
+          "—",
+          "Sets the categories option."
+        ],
+        [
+          "category-days",
+          "string | number | boolean",
+          "—",
+          "Sets the category-days option."
+        ],
+        [
+          "category-for-invalid",
+          "string | number | boolean",
+          "—",
+          "Sets the category-for-invalid option."
+        ],
+        [
+          "category-hide-dynamic",
+          "string | number | boolean",
+          "—",
+          "Sets the category-hide-dynamic option."
+        ],
+        [
+          "category-show-all",
+          "string | number | boolean",
+          "—",
+          "Sets the category-show-all option."
+        ],
+        [
+          "category-text",
+          "string | number | boolean",
+          "—",
+          "Sets the category-text option."
+        ],
+        [
           "class",
           "string | number | boolean",
           "—",
@@ -18646,10 +19756,148 @@ export const GENERATED_API_DATA = {
           "Sets the elevation option."
         ],
         [
+          "end",
+          "string | number | boolean",
+          "—",
+          "Sets the end option."
+        ],
+        [
+          "event-category",
+          "string | number | boolean",
+          "—",
+          "Sets the event-category option."
+        ],
+        [
+          "event-color",
+          "string | number | boolean",
+          "—",
+          "Sets the event-color option."
+        ],
+        [
+          "event-draggable",
+          "string | number | boolean",
+          "—",
+          "Sets the event-draggable option."
+        ],
+        [
+          "event-end",
+          "string | number | boolean",
+          "—",
+          "Sets the event-end option."
+        ],
+        [
+          "event-height",
+          "string | number | boolean",
+          "—",
+          "Sets the event-height option."
+        ],
+        [
+          "event-margin-bottom",
+          "string | number | boolean",
+          "—",
+          "Sets the event-margin-bottom option."
+        ],
+        [
+          "event-more",
+          "string | number | boolean",
+          "—",
+          "Sets the event-more option."
+        ],
+        [
+          "event-more-text",
+          "string | number | boolean",
+          "—",
+          "Sets the event-more-text option."
+        ],
+        [
+          "event-name",
+          "string | number | boolean",
+          "—",
+          "Sets the event-name option."
+        ],
+        [
+          "event-overlap-mode",
+          "string | number | boolean",
+          "—",
+          "Sets the event-overlap-mode option."
+        ],
+        [
+          "event-overlap-threshold",
+          "string | number | boolean",
+          "—",
+          "Sets the event-overlap-threshold option."
+        ],
+        [
+          "event-ripple",
+          "string | number | boolean",
+          "—",
+          "Sets the event-ripple option."
+        ],
+        [
+          "event-start",
+          "string | number | boolean",
+          "—",
+          "Sets the event-start option."
+        ],
+        [
+          "event-text-color",
+          "string | number | boolean",
+          "—",
+          "Sets the event-text-color option."
+        ],
+        [
+          "event-timed",
+          "string | number | boolean",
+          "—",
+          "Sets the event-timed option."
+        ],
+        [
+          "events",
+          "string | number | boolean",
+          "—",
+          "Sets the events option."
+        ],
+        [
+          "first-day-of-week",
+          "string | number | boolean",
+          "—",
+          "Sets the first-day-of-week option."
+        ],
+        [
+          "first-day-of-year",
+          "string | number | boolean",
+          "—",
+          "Sets the first-day-of-year option."
+        ],
+        [
+          "first-interval",
+          "string | number | boolean",
+          "—",
+          "Sets the first-interval option."
+        ],
+        [
+          "first-time",
+          "string | number | boolean",
+          "—",
+          "Sets the first-time option."
+        ],
+        [
+          "format",
+          "string | number | boolean",
+          "—",
+          "Sets the format option."
+        ],
+        [
           "height",
           "string | number | boolean",
           "—",
           "Sets the height option."
+        ],
+        [
+          "hide-header",
+          "boolean | string",
+          "—",
+          "Sets the hide-header option."
         ],
         [
           "hover-elevation",
@@ -18664,16 +19912,64 @@ export const GENERATED_API_DATA = {
           "Sets the id option."
         ],
         [
+          "interval-count",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-count option."
+        ],
+        [
+          "interval-height",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-height option."
+        ],
+        [
+          "interval-highlight",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-highlight option."
+        ],
+        [
+          "interval-minutes",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-minutes option."
+        ],
+        [
+          "interval-width",
+          "string | number | boolean",
+          "—",
+          "Sets the interval-width option."
+        ],
+        [
           "loading",
           "boolean | string",
           "—",
           "Sets the loading option."
         ],
         [
+          "locale",
+          "string | number | boolean",
+          "—",
+          "Sets the locale option."
+        ],
+        [
           "location",
           "string | number | boolean",
           "—",
           "Sets the location option."
+        ],
+        [
+          "max",
+          "string | number | boolean",
+          "—",
+          "Sets the max option."
+        ],
+        [
+          "max-days",
+          "string | number | boolean",
+          "—",
+          "Sets the max-days option."
         ],
         [
           "max-height",
@@ -18688,16 +19984,40 @@ export const GENERATED_API_DATA = {
           "Sets the max-width option."
         ],
         [
+          "min",
+          "string | number | boolean",
+          "—",
+          "Sets the min option."
+        ],
+        [
           "min-height",
           "string | number | boolean",
           "—",
           "Sets the min-height option."
         ],
         [
+          "min-weeks",
+          "string | number | boolean",
+          "—",
+          "Sets the min-weeks option."
+        ],
+        [
           "min-width",
           "string | number | boolean",
           "—",
           "Sets the min-width option."
+        ],
+        [
+          "month",
+          "string | number | boolean",
+          "—",
+          "Sets the month option."
+        ],
+        [
+          "now",
+          "string | number | boolean",
+          "—",
+          "Sets the now option."
         ],
         [
           "position",
@@ -18724,6 +20044,42 @@ export const GENERATED_API_DATA = {
           "Sets the rounded option."
         ],
         [
+          "short-intervals",
+          "string | number | boolean",
+          "—",
+          "Sets the short-intervals option."
+        ],
+        [
+          "short-months",
+          "string | number | boolean",
+          "—",
+          "Sets the short-months option."
+        ],
+        [
+          "short-weekdays",
+          "string | number | boolean",
+          "—",
+          "Sets the short-weekdays option."
+        ],
+        [
+          "show-month-on-first",
+          "string | number | boolean",
+          "—",
+          "Sets the show-month-on-first option."
+        ],
+        [
+          "show-week",
+          "string | number | boolean",
+          "—",
+          "Sets the show-week option."
+        ],
+        [
+          "start",
+          "string | number | boolean",
+          "—",
+          "Sets the start option."
+        ],
+        [
           "style",
           "string | number | boolean",
           "—",
@@ -18748,16 +20104,40 @@ export const GENERATED_API_DATA = {
           "Sets the tile option."
         ],
         [
+          "type",
+          "string | number | boolean",
+          "—",
+          "Sets the type option."
+        ],
+        [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
+        ],
+        [
           "w-theme",
           "string | number | boolean",
           "—",
           "Sets the w-theme option."
         ],
         [
+          "weekdays",
+          "string | number | boolean",
+          "—",
+          "Sets the weekdays option."
+        ],
+        [
           "width",
           "string | number | boolean",
           "—",
           "Sets the width option."
+        ],
+        [
+          "year",
+          "string | number | boolean",
+          "—",
+          "Sets the year option."
         ]
       ],
       "slots": [
@@ -25237,6 +26617,12 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
         ],
         [
           "w-theme",
@@ -56684,6 +58070,12 @@ export const GENERATED_API_DATA = {
           "Sets the tile option."
         ],
         [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
+        ],
+        [
           "w-theme",
           "string | number | boolean",
           "—",
@@ -65660,6 +67052,36 @@ export const GENERATED_API_DATA = {
           "Sets the active-color option."
         ],
         [
+          "animation",
+          "string | number | boolean",
+          "—",
+          "Sets the animation option."
+        ],
+        [
+          "auto-draw",
+          "string | number | boolean",
+          "—",
+          "Sets the auto-draw option."
+        ],
+        [
+          "auto-draw-duration",
+          "string | number | boolean",
+          "—",
+          "Sets the auto-draw-duration option."
+        ],
+        [
+          "auto-draw-easing",
+          "string | number | boolean",
+          "—",
+          "Sets the auto-draw-easing option."
+        ],
+        [
+          "auto-line-width",
+          "string | number | boolean",
+          "—",
+          "Sets the auto-line-width option."
+        ],
+        [
           "base-color",
           "string | number | boolean",
           "—",
@@ -65708,6 +67130,24 @@ export const GENERATED_API_DATA = {
           "Sets the elevation option."
         ],
         [
+          "fill",
+          "string | number | boolean",
+          "—",
+          "Sets the fill option."
+        ],
+        [
+          "gradient",
+          "string | number | boolean",
+          "—",
+          "Sets the gradient option."
+        ],
+        [
+          "gradient-direction",
+          "string | number | boolean",
+          "—",
+          "Sets the gradient-direction option."
+        ],
+        [
           "height",
           "string | number | boolean",
           "—",
@@ -65726,6 +67166,42 @@ export const GENERATED_API_DATA = {
           "Sets the id option."
         ],
         [
+          "inset",
+          "string | number | boolean",
+          "—",
+          "Sets the inset option."
+        ],
+        [
+          "interactive",
+          "string | number | boolean",
+          "—",
+          "Sets the interactive option."
+        ],
+        [
+          "label",
+          "string | number | boolean",
+          "—",
+          "Sets the label option."
+        ],
+        [
+          "label-size",
+          "string | number | boolean",
+          "—",
+          "Sets the label-size option."
+        ],
+        [
+          "labels",
+          "string | number | boolean",
+          "—",
+          "Sets the labels option."
+        ],
+        [
+          "line-width",
+          "string | number | boolean",
+          "—",
+          "Sets the line-width option."
+        ],
+        [
           "loading",
           "boolean | string",
           "—",
@@ -65736,6 +67212,24 @@ export const GENERATED_API_DATA = {
           "string | number | boolean",
           "—",
           "Sets the location option."
+        ],
+        [
+          "marker-size",
+          "string | number | boolean",
+          "—",
+          "Sets the marker-size option."
+        ],
+        [
+          "marker-stroke",
+          "string | number | boolean",
+          "—",
+          "Sets the marker-stroke option."
+        ],
+        [
+          "max",
+          "string | number | boolean",
+          "—",
+          "Sets the max option."
         ],
         [
           "max-height",
@@ -65750,6 +67244,12 @@ export const GENERATED_API_DATA = {
           "Sets the max-width option."
         ],
         [
+          "min",
+          "string | number | boolean",
+          "—",
+          "Sets the min option."
+        ],
+        [
           "min-height",
           "string | number | boolean",
           "—",
@@ -65760,6 +67260,12 @@ export const GENERATED_API_DATA = {
           "string | number | boolean",
           "—",
           "Sets the min-width option."
+        ],
+        [
+          "padding",
+          "string | number | boolean",
+          "—",
+          "Sets the padding option."
         ],
         [
           "position",
@@ -65786,6 +67292,30 @@ export const GENERATED_API_DATA = {
           "Sets the rounded option."
         ],
         [
+          "show-labels",
+          "string | number | boolean",
+          "—",
+          "Sets the show-labels option."
+        ],
+        [
+          "show-markers",
+          "string | number | boolean",
+          "—",
+          "Sets the show-markers option."
+        ],
+        [
+          "smooth",
+          "string | number | boolean",
+          "—",
+          "Sets the smooth option."
+        ],
+        [
+          "smooth-mode",
+          "string | number | boolean",
+          "—",
+          "Sets the smooth-mode option."
+        ],
+        [
           "style",
           "string | number | boolean",
           "—",
@@ -65808,6 +67338,24 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "tooltip",
+          "string | number | boolean",
+          "—",
+          "Sets the tooltip option."
+        ],
+        [
+          "type",
+          "string | number | boolean",
+          "—",
+          "Sets the type option."
+        ],
+        [
+          "values",
+          "string | number | boolean",
+          "—",
+          "Sets the values option."
         ],
         [
           "w-theme",

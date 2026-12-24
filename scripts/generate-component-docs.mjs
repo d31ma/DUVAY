@@ -168,6 +168,8 @@ function attrsIn(body) {
     /this\._(?:dataAttr|hasData)\(\s*'([^']+)'/g,
   ];
   for (const pattern of readers) for (const match of body.matchAll(pattern)) attrs.add(match[1]);
+  // `slot` is the HTML attribute that places a child, not an option of the element.
+  attrs.delete('slot');
   return attrs;
 }
 
