@@ -9935,6 +9935,12 @@ export const GENERATED_API_DATA = {
           "Sets the active-color option."
         ],
         [
+          "autofocus",
+          "boolean",
+          "—",
+          "Automatically focuses the first input on page load"
+        ],
+        [
           "base-color",
           "string",
           "—",
@@ -9977,10 +9983,28 @@ export const GENERATED_API_DATA = {
           "Removes the ability to click or target the input."
         ],
         [
+          "divider",
+          "string",
+          "—",
+          "Specifies the dividing character between items."
+        ],
+        [
           "elevation",
           "string | number | boolean",
           "—",
           "Sets the elevation option."
+        ],
+        [
+          "error",
+          "boolean",
+          "—",
+          "Puts the input in a manual error state."
+        ],
+        [
+          "focus-all",
+          "boolean",
+          "—",
+          "Puts all inputs into a focus state when any are focused"
         ],
         [
           "height",
@@ -10001,6 +10025,18 @@ export const GENERATED_API_DATA = {
           "Sets the id option."
         ],
         [
+          "label",
+          "string",
+          "—",
+          "Sets the text of the [v-label](/api/v-label/) or [v-field-label](/api/v-field-label/) component."
+        ],
+        [
+          "length",
+          "string | number",
+          "—",
+          "The OTP field's length."
+        ],
+        [
           "loading",
           "string | boolean",
           "—",
@@ -10011,6 +10047,12 @@ export const GENERATED_API_DATA = {
           "string | number | boolean",
           "—",
           "Sets the location option."
+        ],
+        [
+          "masked",
+          "boolean",
+          "—",
+          "Hides the entered characters with bullets, similar to a password input, but makes it possible to also restrict characters to digits with `type=\"number\"`."
         ],
         [
           "max-height",
@@ -10025,6 +10067,12 @@ export const GENERATED_API_DATA = {
           "Sets the maximum width for the component."
         ],
         [
+          "merged",
+          "boolean",
+          "—",
+          "Renders all fields in a single merged group with shared elevation and border radius."
+        ],
+        [
           "min-height",
           "string | number",
           "—",
@@ -10035,6 +10083,18 @@ export const GENERATED_API_DATA = {
           "string | number",
           "—",
           "Sets the minimum width for the component."
+        ],
+        [
+          "pattern",
+          "| RegExp | 'numeric' | 'alpha' | 'alphanumeric' | 'unicode-alpha' | 'unicode-alphanumeric'",
+          "—",
+          "Restricts input to characters matching the given pattern. Accepts `’numeric’`, `’alpha’`, `’alphanumeric’`, `’unicode-alpha’` (any Unicode letter, e.g. CJK / Cyrillic / Arabic), `’unicode-alphanumeric’`, or a custom `RegExp`. Defaults to `’numeric’` when `type=\"number\"`."
+        ],
+        [
+          "placeholder",
+          "string",
+          "—",
+          "Sets the input’s placeholder text."
         ],
         [
           "position",
@@ -10083,6 +10143,30 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "type",
+          "'number' | 'text' | 'password'",
+          "—",
+          "Supported types: `text`, `password`, `number`."
+        ],
+        [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
+        ],
+        [
+          "variant",
+          "| 'outlined' | 'plain' | 'filled' | 'underlined' | 'solo' | 'solo-inverted' | 'solo-filled'",
+          "—",
+          "Applies a distinct style to the component."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",
@@ -16486,6 +16570,12 @@ export const GENERATED_API_DATA = {
       "tag": "w-breadcrumbs-item",
       "attributes": [
         [
+          "active",
+          "boolean",
+          "—",
+          "Controls the **active** state of the item. This is typically used to highlight the component."
+        ],
+        [
           "active-class",
           "string",
           "—",
@@ -16556,6 +16646,18 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the hover-elevation option."
+        ],
+        [
+          "href",
+          "string",
+          "—",
+          "Designates the component as anchor and applies the **href** attribute."
+        ],
+        [
+          "icon",
+          "string | number | boolean",
+          "—",
+          "Sets the icon option."
         ],
         [
           "id",
@@ -16652,6 +16754,12 @@ export const GENERATED_API_DATA = {
           "string",
           "—",
           "Specify a title text for the component."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",
@@ -27605,6 +27713,12 @@ export const GENERATED_API_DATA = {
           "Sets the active-color option."
         ],
         [
+          "aria-label",
+          "string | number | boolean",
+          "—",
+          "Sets the aria-label option."
+        ],
+        [
           "base-color",
           "string | number | boolean",
           "—",
@@ -28186,6 +28300,12 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the active-color option."
+        ],
+        [
+          "aria-label",
+          "string | number | boolean",
+          "—",
+          "Sets the aria-label option."
         ],
         [
           "base-color",
@@ -29968,6 +30088,12 @@ export const GENERATED_API_DATA = {
           "Sets the active-color option."
         ],
         [
+          "aria-label",
+          "string | number | boolean",
+          "—",
+          "Sets the aria-label option."
+        ],
+        [
           "base-color",
           "string | number | boolean",
           "—",
@@ -30364,6 +30490,12 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the active-color option."
+        ],
+        [
+          "aria-label",
+          "string | number | boolean",
+          "—",
+          "Sets the aria-label option."
         ],
         [
           "base-color",
@@ -30923,6 +31055,12 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the active-color option."
+        ],
+        [
+          "aria-label",
+          "string | number | boolean",
+          "—",
+          "Sets the aria-label option."
         ],
         [
           "base-color",
@@ -35601,6 +35739,12 @@ export const GENERATED_API_DATA = {
       "tag": "w-empty-state",
       "attributes": [
         [
+          "action-text",
+          "string",
+          "—",
+          "The text used for the action button."
+        ],
+        [
           "active-color",
           "boolean | string",
           "—",
@@ -35655,6 +35799,18 @@ export const GENERATED_API_DATA = {
           "Sets the elevation option."
         ],
         [
+          "heading-level",
+          "string | number | boolean",
+          "—",
+          "Sets the heading-level option."
+        ],
+        [
+          "headline",
+          "string",
+          "—",
+          "A large headline often used for 404 pages."
+        ],
+        [
           "height",
           "string | number",
           "—",
@@ -35667,10 +35823,40 @@ export const GENERATED_API_DATA = {
           "Sets the hover-elevation option."
         ],
         [
+          "href",
+          "string",
+          "—",
+          "The URL the action button links to."
+        ],
+        [
+          "icon",
+          "| string | (string | [string, number])[] | (new () => any) | FunctionalComponent",
+          "—",
+          "Apply a specific icon using the [v-icon](/components/icons/) component."
+        ],
+        [
+          "icon-set",
+          "string | number | boolean",
+          "—",
+          "Sets the icon-set option."
+        ],
+        [
           "id",
           "string | number | boolean",
           "—",
           "Sets the id option."
+        ],
+        [
+          "image",
+          "string",
+          "—",
+          "Apply a specific image using [v-img](/components/images/)."
+        ],
+        [
+          "justify",
+          "'end' | 'start' | 'center'",
+          "—",
+          "Control the justification of the text."
         ],
         [
           "loading",
@@ -35733,16 +35919,40 @@ export const GENERATED_API_DATA = {
           "Sets the rounded option."
         ],
         [
+          "size",
+          "string | number",
+          "—",
+          "The size used to control the dimensions of the media element inside the component. Can be specified as a number or a string (e.g., '50%', '100px')."
+        ],
+        [
           "style",
           "string | number | boolean",
           "—",
           "Sets the style option."
         ],
         [
+          "subtitle",
+          "string | number | boolean",
+          "—",
+          "Sets the subtitle option."
+        ],
+        [
           "tabindex",
           "string | number | boolean",
           "—",
           "Sets the tabindex option."
+        ],
+        [
+          "text",
+          "string",
+          "—",
+          "Specify content text for the component."
+        ],
+        [
+          "text-width",
+          "string | number",
+          "—",
+          "Sets the width of the text container."
         ],
         [
           "theme",
@@ -35755,6 +35965,18 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "title",
+          "string",
+          "—",
+          "Specify a title text for the component."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",
@@ -54572,6 +54794,12 @@ export const GENERATED_API_DATA = {
           "Sets the active-color option."
         ],
         [
+          "announce",
+          "string | number | boolean",
+          "—",
+          "Sets the announce option."
+        ],
+        [
           "base-color",
           "string | number | boolean",
           "—",
@@ -54582,6 +54810,12 @@ export const GENERATED_API_DATA = {
           "string | number | boolean",
           "—",
           "Sets the bg-color option."
+        ],
+        [
+          "boilerplate",
+          "boolean",
+          "—",
+          "Remove the loading animation from the skeleton."
         ],
         [
           "border",
@@ -54638,10 +54872,22 @@ export const GENERATED_API_DATA = {
           "Sets the id option."
         ],
         [
+          "lines",
+          "string | number | boolean",
+          "—",
+          "Sets the lines option."
+        ],
+        [
           "loading",
           "boolean",
           "—",
           "Applies a loading animation with a on-hover loading cursor. A value of **false** will only work when there is content in the `default` slot."
+        ],
+        [
+          "loading-text",
+          "string",
+          "—",
+          "aria-label for the element in a loading state."
         ],
         [
           "location",
@@ -54720,6 +54966,24 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "type",
+          "| (string & {}) | 'article' | 'button' | 'table' | 'image' | 'text' | 'chip' | 'divider' | 'subtitle' | 'actions' | 'table-row' | 'list-item' | 'avatar' | 'heading' | 'sentences' |",
+          "—",
+          "A string delimited list of skeleton components to create such as `type=\"text@3\"` or `type=\"card, list-item\"`. Will recursively generate a corresponding skeleton from the provided string. Also supports short-hand for multiple elements such as **article@3** and **paragraph@2** which will generate 3 _article_ skeletons and 2 _paragraph_ skeletons. Please see below for a list of available pre-defined options."
+        ],
+        [
+          "variant",
+          "string | number | boolean",
+          "—",
+          "Sets the variant option."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",
@@ -59080,6 +59344,12 @@ export const GENERATED_API_DATA = {
           "Sets the border option."
         ],
         [
+          "caption",
+          "string | number | boolean",
+          "—",
+          "Sets the caption option."
+        ],
+        [
           "class",
           "string | number | boolean",
           "—",
@@ -59090,6 +59360,18 @@ export const GENERATED_API_DATA = {
           "string",
           "—",
           "Applies specified color to the control - supports utility colors with or without `text-` prefix (for example `success`, `purple` or `text-purple`) or CSS color (`#033` or `rgba(255, 0, 0, 0.5)`). Find a list of built-in classes on the [colors page](/styles/colors#material-colors)."
+        ],
+        [
+          "complete",
+          "boolean",
+          "—",
+          "Marks step as complete."
+        ],
+        [
+          "complete-icon",
+          "| string | (new () => any) | FunctionalComponent | (string | [string, number])[]",
+          "—",
+          "Icon to display when step is marked as completed."
         ],
         [
           "density",
@@ -59104,10 +59386,40 @@ export const GENERATED_API_DATA = {
           "Removes the ability to click or target the component."
         ],
         [
+          "edit-icon",
+          "| string | (new () => any) | FunctionalComponent | (string | [string, number])[]",
+          "—",
+          "Icon to display when step is editable."
+        ],
+        [
+          "editable",
+          "boolean",
+          "—",
+          "Marks step as editable."
+        ],
+        [
           "elevation",
           "string | number | boolean",
           "—",
           "Sets the elevation option."
+        ],
+        [
+          "error",
+          "boolean",
+          "—",
+          "Puts the stepper item in a manual error state."
+        ],
+        [
+          "error-icon",
+          "| string | (new () => any) | FunctionalComponent | (string | [string, number])[]",
+          "—",
+          "Icon to display when step has an error."
+        ],
+        [
+          "focusable",
+          "string | number | boolean",
+          "—",
+          "Sets the focusable option."
         ],
         [
           "height",
@@ -59116,16 +59428,34 @@ export const GENERATED_API_DATA = {
           "Sets the height option."
         ],
         [
+          "hover",
+          "boolean | string",
+          "—",
+          "Sets the hover option."
+        ],
+        [
           "hover-elevation",
           "boolean | string",
           "—",
           "Sets the hover-elevation option."
         ],
         [
+          "icon",
+          "| string | (new () => any) | FunctionalComponent | (string | [string, number])[]",
+          "—",
+          "Apply a specific icon using the [v-icon](/components/icons/) component."
+        ],
+        [
           "id",
           "string | number | boolean",
           "—",
           "Sets the id option."
+        ],
+        [
+          "label",
+          "string | number | boolean",
+          "—",
+          "Sets the label option."
         ],
         [
           "loading",
@@ -59176,6 +59506,12 @@ export const GENERATED_API_DATA = {
           "Sets the readonly option."
         ],
         [
+          "ripple",
+          "boolean | { class: string; keys: string[] }",
+          "—",
+          "Applies the [v-ripple](/directives/ripple) directive."
+        ],
+        [
           "role",
           "string | number | boolean",
           "—",
@@ -59188,10 +59524,28 @@ export const GENERATED_API_DATA = {
           "Sets the rounded option."
         ],
         [
+          "selected-class",
+          "string",
+          "—",
+          "Configure the active CSS class applied when an item is selected."
+        ],
+        [
+          "state",
+          "string | number | boolean",
+          "—",
+          "Sets the state option."
+        ],
+        [
           "style",
           "string | number | boolean",
           "—",
           "Sets the style option."
+        ],
+        [
+          "subtitle",
+          "string",
+          "—",
+          "Specify a subtitle text for the component."
         ],
         [
           "tabindex",
@@ -59210,6 +59564,24 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "title",
+          "string",
+          "—",
+          "Specify a title text for the component."
+        ],
+        [
+          "value",
+          "any",
+          "—",
+          "The value used when the component is selected in a group. If not provided, a unique ID will be used."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",
@@ -59259,10 +59631,28 @@ export const GENERATED_API_DATA = {
           "Sets the color option."
         ],
         [
+          "continuous",
+          "string | number | boolean",
+          "—",
+          "Sets the continuous option."
+        ],
+        [
+          "crossfade",
+          "boolean",
+          "—",
+          "Enables crossfade transition."
+        ],
+        [
           "density",
           "string | number | boolean",
           "—",
           "Sets the density option."
+        ],
+        [
+          "direction",
+          "'horizontal' | 'vertical'",
+          "—",
+          "The transition direction when changing windows."
         ],
         [
           "disabled",
@@ -59307,6 +59697,12 @@ export const GENERATED_API_DATA = {
           "Sets the location option."
         ],
         [
+          "mandatory",
+          "string | number | boolean",
+          "—",
+          "Sets the mandatory option."
+        ],
+        [
           "max-height",
           "string | number | boolean",
           "—",
@@ -59331,16 +59727,34 @@ export const GENERATED_API_DATA = {
           "Sets the min-width option."
         ],
         [
+          "next-icon",
+          "string | number | boolean",
+          "—",
+          "Sets the next-icon option."
+        ],
+        [
           "position",
           "string | number | boolean",
           "—",
           "Sets the position option."
         ],
         [
+          "prev-icon",
+          "string | number | boolean",
+          "—",
+          "Sets the prev-icon option."
+        ],
+        [
           "readonly",
           "boolean | string",
           "—",
           "Sets the readonly option."
+        ],
+        [
+          "reverse",
+          "boolean",
+          "—",
+          "Reverse the normal transition direction."
         ],
         [
           "role",
@@ -59353,6 +59767,18 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the rounded option."
+        ],
+        [
+          "selected-class",
+          "string",
+          "—",
+          "Configure the active CSS class applied when an item is selected."
+        ],
+        [
+          "show-arrows",
+          "string | number | boolean",
+          "—",
+          "Sets the show-arrows option."
         ],
         [
           "style",
@@ -59377,6 +59803,30 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "touch",
+          "string | number | boolean",
+          "—",
+          "Sets the touch option."
+        ],
+        [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
+        ],
+        [
+          "vertical-arrows",
+          "boolean | 'left' | 'right'",
+          "—",
+          "Displays the navigation arrows vertically instead of horizontally."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",
@@ -59510,6 +59960,12 @@ export const GENERATED_API_DATA = {
           "Sets the readonly option."
         ],
         [
+          "reverse-transition",
+          "string | boolean",
+          "—",
+          "Sets the reverse transition."
+        ],
+        [
           "role",
           "string | number | boolean",
           "—",
@@ -59520,6 +59976,12 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the rounded option."
+        ],
+        [
+          "selected-class",
+          "string",
+          "—",
+          "Configure the active CSS class applied when an item is selected."
         ],
         [
           "style",
@@ -59544,6 +60006,24 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "transition",
+          "string | boolean",
+          "—",
+          "The transition used when the component progressing through items. Can be one of the [built in](/styles/transitions/) or custom transition."
+        ],
+        [
+          "value",
+          "any",
+          "—",
+          "The value used when the component is selected in a group. If not provided, a unique ID will be used."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",
@@ -61696,10 +62176,28 @@ export const GENERATED_API_DATA = {
           "Sets the color option."
         ],
         [
+          "continuous",
+          "string | number | boolean",
+          "—",
+          "Sets the continuous option."
+        ],
+        [
+          "crossfade",
+          "boolean",
+          "—",
+          "Enables crossfade transition."
+        ],
+        [
           "density",
           "string | number | boolean",
           "—",
           "Sets the density option."
+        ],
+        [
+          "direction",
+          "'horizontal' | 'vertical'",
+          "—",
+          "The transition direction when changing windows."
         ],
         [
           "disabled",
@@ -61744,6 +62242,12 @@ export const GENERATED_API_DATA = {
           "Sets the location option."
         ],
         [
+          "mandatory",
+          "string | number | boolean",
+          "—",
+          "Sets the mandatory option."
+        ],
+        [
           "max-height",
           "string | number | boolean",
           "—",
@@ -61768,16 +62272,34 @@ export const GENERATED_API_DATA = {
           "Sets the min-width option."
         ],
         [
+          "next-icon",
+          "string | number | boolean",
+          "—",
+          "Sets the next-icon option."
+        ],
+        [
           "position",
           "string | number | boolean",
           "—",
           "Sets the position option."
         ],
         [
+          "prev-icon",
+          "string | number | boolean",
+          "—",
+          "Sets the prev-icon option."
+        ],
+        [
           "readonly",
           "boolean | string",
           "—",
           "Sets the readonly option."
+        ],
+        [
+          "reverse",
+          "boolean",
+          "—",
+          "Reverse the normal transition direction."
         ],
         [
           "role",
@@ -61790,6 +62312,18 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the rounded option."
+        ],
+        [
+          "selected-class",
+          "string",
+          "—",
+          "Configure the active CSS class applied when an item is selected."
+        ],
+        [
+          "show-arrows",
+          "string | number | boolean",
+          "—",
+          "Sets the show-arrows option."
         ],
         [
           "style",
@@ -61814,6 +62348,30 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "touch",
+          "string | number | boolean",
+          "—",
+          "Sets the touch option."
+        ],
+        [
+          "value",
+          "string | number | boolean",
+          "—",
+          "Sets the value option."
+        ],
+        [
+          "vertical-arrows",
+          "boolean | 'left' | 'right'",
+          "—",
+          "Displays the navigation arrows vertically instead of horizontally."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",
@@ -61947,6 +62505,12 @@ export const GENERATED_API_DATA = {
           "Sets the readonly option."
         ],
         [
+          "reverse-transition",
+          "string | boolean",
+          "—",
+          "Sets the reverse transition."
+        ],
+        [
           "role",
           "string | number | boolean",
           "—",
@@ -61957,6 +62521,12 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the rounded option."
+        ],
+        [
+          "selected-class",
+          "string",
+          "—",
+          "Configure the active CSS class applied when an item is selected."
         ],
         [
           "style",
@@ -61981,6 +62551,24 @@ export const GENERATED_API_DATA = {
           "boolean | string",
           "—",
           "Sets the tile option."
+        ],
+        [
+          "transition",
+          "string | boolean",
+          "—",
+          "The transition used when the component progressing through items. Can be one of the [built in](/styles/transitions/) or custom transition."
+        ],
+        [
+          "value",
+          "any",
+          "—",
+          "The value used when the component is selected in a group. If not provided, a unique ID will be used."
+        ],
+        [
+          "w-theme",
+          "string | number | boolean",
+          "—",
+          "Sets the w-theme option."
         ],
         [
           "width",

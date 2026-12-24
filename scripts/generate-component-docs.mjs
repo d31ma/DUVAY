@@ -12,7 +12,7 @@ import { GENERATED_PAGE_INDEX as PRIOR_GENERATED_PAGE_INDEX } from '../website/s
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const componentDir = join(root, 'src/components');
-const outputFile = join(root, 'website/site/scripts/generated-api-data.js');
+const outputFile = process.argv[2] || join(root, 'website/site/scripts/generated-api-data.js');
 const pagesDir = join(root, 'website/client/pages');
 const componentsDir = join(root, 'website/client/components');
 const metadata = JSON.parse(await readFile(join(root, 'scripts/data/vuetify-attributes.json'), 'utf8'));
@@ -70,7 +70,7 @@ async function readComponents() {
   const classes = new Map();
   const tags = new Map();
   for (const file of files) {
-    const source = await readFile(join(componentDir, file), 'utf8');
+    const source = withoutTypeCasts(await readFile(join(componentDir, file), 'utf8'));
     for (const match of source.matchAll(/(?:export\s+)?class\s+(\w+)\s+extends\s+(\w+)/g)) {
       classes.set(match[1], { parent: match[2], attrs: attrsIn(classBody(source, match.index)) });
     }
@@ -106,6 +106,17 @@ async function readDataProperties() {
     for (const match of source.matchAll(/customElements\.define\(\s*'([\w-]+)'/g)) result.set(match[1], attrs);
   }
   return Object.fromEntries([...result].sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function withoutTypeCasts(source) {
+  return source
+    .replace(/\/\*\*\s*@type[\s\S]*?\*\/\s*/g, '')
+    .replace(/extends \(customElements\.get\('([\w-]+)'\)\)/g, (_, tag) => `extends ${classOfTag(tag)}`)
+    .replace(/(customElements\.define\(\s*'[\w-]+'\s*,\s*)\(+(\w+)\)+/g, '$1$2');
+}
+
+function classOfTag(tag) {
+  return tag.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join('');
 }
 
 function classBody(source, classIndex) {
