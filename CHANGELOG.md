@@ -15,6 +15,8 @@
   nine others) no longer put `w-border` on the element around it. `border` on `w-app-bar` and
   `w-navigation-drawer` now draws all four sides of that box; `floating` still removes them
   (DUVAY-99).
+- `duvay-sdk copy` names the tags that begin with the same name and that it did not copy, such as
+  `w-card-title` (DUVAY-102).
 - `w-pie-segment` draws a ring by default, reads `inner-cut`, and starts at the top. `rotate` turns
   the start and no longer changes the arc length (DUVAY-95).
 - `w-pie` without `inner-cut`, or with `inner-cut="0"`, draws a full pie. Before, it drew nothing.

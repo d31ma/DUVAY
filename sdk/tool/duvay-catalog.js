@@ -78,6 +78,47 @@ export class DuvayCatalog {
   }
 
   /**
+   * Tags an author writes next to these ones, such as <w-card-title> in a card.
+   *
+   * @param {string[]} tags
+   * @returns {string[]}
+   */
+  family(tags) {
+    return [...this.files.keys()].filter((tag) => !this.core.has(tag) && tags.some((owner) => this.#isFamily(tag, owner))).sort();
+  }
+
+  /**
+   * A tag belongs to the longest tag that its name begins with. A tag that
+   * builds on the owner is a component of its own, not a part of it.
+   *
+   * @param {string} tag
+   * @param {string} owner
+   * @returns {boolean}
+   */
+  #isFamily(tag, owner) {
+    return this.#longestOwner(tag) === owner && !this.#buildsOn(tag, owner);
+  }
+
+  /**
+   * @param {string} tag
+   * @returns {string}
+   */
+  #longestOwner(tag) {
+    const owners = [...this.files.keys()].filter((other) => tag.startsWith(`${other}-`));
+    return owners.sort((first, second) => second.length - first.length)[0] || '';
+  }
+
+  /**
+   * @param {string} tag
+   * @param {string} owner
+   * @returns {boolean}
+   */
+  #buildsOn(tag, owner) {
+    const imported = this.imports(/** @type {string} */ (this.files.get(tag))).map((entry) => ModuleImports.fileOf(entry.path));
+    return imported.includes(/** @type {string} */ (this.files.get(owner)));
+  }
+
+  /**
    * @param {string} file
    * @returns {string}
    */

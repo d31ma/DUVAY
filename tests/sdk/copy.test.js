@@ -138,3 +138,21 @@ describe('duvay-sdk copy', () => {
     expect(app.read('bundle.js').match(/class WElement\d* extends HTMLElement/g)).toHaveLength(1);
   }, 120000);
 });
+
+describe('duvay-sdk copy, the tags of the same family', () => {
+  test('names the card parts that it did not copy', () => {
+    const result = copy('w-card');
+
+    expect(result.code).toBe(0);
+    expect(result.output).toContain('Also in DuVay and not copied:');
+    expect(result.output).toContain('<w-card-subtitle> <w-card-text> <w-card-title>');
+  });
+
+  test('leaves a tag to the component with the longer name', () => {
+    expect(copy('w-app').output).not.toContain('<w-app-bar-title>');
+  });
+
+  test('names nothing for a component without such tags', () => {
+    expect(copy('w-empty').output).not.toContain('not copied');
+  });
+});
