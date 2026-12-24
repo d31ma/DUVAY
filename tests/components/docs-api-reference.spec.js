@@ -98,12 +98,22 @@ test('every attribute an element observes, its own or inherited, is documented',
   });
 
   const missing = observed.flatMap(([tag, names]) => (names ?? ['(not registered)'])
-    .filter((name) => !known.get(tag)?.has(name))
+    .filter((name) => !known.get(tag)?.has(name) && !inPluralRow(tag, name))
     .map((name) => `${tag} ${name}`));
 
   expect(observed.length).toBeGreaterThan(0);
   expect(missing).toEqual([]);
 });
+
+// One row can stand for all plural forms of a count text.
+function inPluralRow(tag, name) {
+  const [, base] = /^(.+)-(?:zero|one|two|few|many|other)$/.exec(name) ?? [];
+  const rows = Object.values(API_DATA).flat()
+    .filter((block) => block.tag === tag)
+    .flatMap((block) => block.attributes ?? []);
+  return Boolean(base) && rows.some(([names, , , text]) => names.startsWith(`${base}-zero |`)
+    || (names.startsWith('<count text>-zero |') && text.includes(base)));
+}
 
 function classBody(source, classIndex) {
   const open = source.indexOf('{', classIndex);

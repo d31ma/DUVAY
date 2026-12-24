@@ -308,18 +308,6 @@ export class AttributeDocs {
     "w-progress-linear type": "Shape of the progress bar. It wins over variant.",
   };
 
-  static plurals = ['zero', 'one', 'two', 'few', 'many', 'other'];
-
-  static countTexts = {
-    'failed-announce-text': 'Text read aloud when messages were not sent',
-    'sent-announce-text': 'Text read aloud when messages were sent',
-    'pending-text': 'Status text for changes that wait to be sent',
-    'attention-text': 'Status text for changes that need attention',
-    'queue-text': 'Status text for the send queue',
-    'sent-text': 'Status text for changes that were sent',
-    'others-sent-text': 'Status text for the other changes that were sent',
-  };
-
   static filler = new Set(['sets', 'set', 'the', 'a', 'an', 'this', 'option', 'attribute', 'property', 'value', 'of', 'for']);
 
   static repeatsName(name, description) {
@@ -328,17 +316,9 @@ export class AttributeDocs {
     return words.every((word) => AttributeDocs.filler.has(word) || inName.has(word));
   }
 
-  static plural(name) {
-    const form = AttributeDocs.plurals.find((candidate) => name.endsWith(`-${candidate}`));
-    if (!form) return undefined;
-    const base = name.slice(0, -form.length - 1);
-    const text = AttributeDocs.countTexts[base];
-    return text && `${text}, plural form "${form}". {count} is the number. Default: ${base}.`;
-  }
-
   static text(tag, name) {
     return AttributeDocs.byTag[`${tag} ${name}`] ?? AttributeDocs.byName[name]
-      ?? AttributeDocs.plural(name) ?? AttributeDocs.breakpoint(name);
+      ?? AttributeDocs.breakpoint(name);
   }
 
   static breakpoint(name) {

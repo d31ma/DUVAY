@@ -55,3 +55,12 @@ test('no attribute description shows raw Markdown marks', () => {
     .filter((row) => /\*\*|`|\]\(/.test(row[3])).map((row) => `${block.tag} ${row[0]}`));
   expect([...new Set(marked)].sort()).toEqual([]);
 });
+
+function repeatedNames(block) {
+  const names = (block.attributes ?? []).flatMap((row) => row[0].split(/\s*[/|]\s*/));
+  return names.filter((name, index) => names.indexOf(name) !== index).map((name) => `${block.tag} ${name}`);
+}
+
+test('no attribute has two rows in one reference block', () => {
+  expect([...new Set(blocks.flatMap(repeatedNames))].sort()).toEqual([]);
+});
