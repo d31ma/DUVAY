@@ -63,9 +63,7 @@ export class WDropdownMenu extends WElement {
     trigger.addEventListener('mouseenter', () => {
       if (this.openDelay > 0 || this.submenu) this._scheduleOpen(true, this.openDelay);
     });
-    this.addEventListener('mouseleave', () => {
-      if (this.closeDelay > 0 || this.submenu) this._scheduleOpen(false, this.closeDelay);
-    });
+    this._bindPointerLeave();
     trigger.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
@@ -91,8 +89,19 @@ export class WDropdownMenu extends WElement {
     this._addGlobalListeners();
   }
 
+  _bindPointerLeave() {
+    /** @type {(() => void) | undefined} */
+    this.__wPointerLeave ||= () => this._onPointerLeave();
+    this.addEventListener('mouseleave', this.__wPointerLeave);
+  }
+
+  _onPointerLeave() {
+    if (this.closeDelay > 0 || this.submenu) this._scheduleOpen(false, this.closeDelay);
+  }
+
   /** @param {boolean} open */
   _setOpen(open) {
+    this._clearTimers();
     if (this.disabled || open === this.open) return;
     this._silentSet('open', open ? '' : null);
     this._render();

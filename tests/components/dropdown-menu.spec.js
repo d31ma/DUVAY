@@ -105,3 +105,42 @@ test('w-dropdown-menu submenu opens with ArrowRight and ArrowLeft returns focus 
     'close',
   ]);
 });
+
+test('w-dropdown-menu stays closed after an outside pointerdown while a hover open is waiting', async ({ mount, page }) => {
+  const openDelay = 80;
+  await mount(`
+    <button id="outside">Outside</button>
+    <w-dropdown-menu id="menu" label="Workspace" open-delay="${openDelay}">
+      <button role="menuitem">Profile</button>
+    </w-dropdown-menu>
+  `);
+  await page.locator('#menu').evaluate((menu) => menu.setAttribute('open', ''));
+
+  await page.locator('#menu .w-dropdown-menu-trigger').dispatchEvent('mouseenter');
+  await page.locator('#outside').dispatchEvent('pointerdown');
+  await page.waitForTimeout(openDelay * 3);
+
+  await expect(page.locator('#menu')).not.toHaveAttribute('open', '');
+});
+
+test('w-dropdown-menu schedules one close for one mouseleave after several renders', async ({ mount, page }) => {
+  const closeDelay = 4321;
+  await mount(`<w-dropdown-menu id="menu" label="Workspace" close-delay="${closeDelay}"><button role="menuitem">Profile</button></w-dropdown-menu>`);
+
+  const scheduled = await page.locator('#menu').evaluate((menu, delay) => {
+    menu.setAttribute('open', '');
+    menu.setAttribute('label', 'Projects');
+    menu.setAttribute('label', 'Teams');
+    const original = window.setTimeout;
+    let count = 0;
+    window.setTimeout = (handler, wait) => {
+      count += wait === delay ? 1 : 0;
+      return original(handler, wait);
+    };
+    menu.dispatchEvent(new MouseEvent('mouseleave'));
+    window.setTimeout = original;
+    return count;
+  }, closeDelay);
+
+  expect(scheduled).toBe(1);
+});
