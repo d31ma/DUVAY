@@ -268,3 +268,30 @@ test('w-data-table-row mobile labels each cell with its column', async ({ mount,
   await expect(page.locator('#wide w-row')).not.toHaveClass(/w-data-table-row--mobile/);
   await expect(page.locator('#row [role="cell"]')).toHaveText(['Alpha', 'Rome']);
 });
+
+test('w-data-table-group-header-row draws a table row under the column headings', async ({ mount, page }) => {
+  await mount(`<div class="w-table-wrap"><div class="w-table-grid">
+    <w-data-table-headers headers="Name,Role" disable-sort></w-data-table-headers>
+    <w-data-table-group-header-row id="group">Design</w-data-table-group-header-row>
+    <w-data-table-row headers="Name,Role" item="Ada|Lead"></w-data-table-row>
+  </div></div>`);
+  const row = page.locator('#group .w-data-table-group-header-row');
+
+  await expect(row).toHaveAttribute('role', 'row');
+  await expect(row.getByRole('cell', { name: 'Design' })).toBeVisible();
+  await expect(row).toHaveCSS('border-bottom-width', '1px');
+  await expect(row).toHaveCSS('border-top-width', '1px');
+  await expect(row).toHaveCSS('font-weight', '600');
+  await expect(row).toHaveCSS('padding-left', '16px');
+  expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  const heading = await page.locator('.w-table-header').evaluate((element) => getComputedStyle(element).backgroundColor);
+  await expect(row).toHaveCSS('background-color', heading);
+});
+
+test('a group header row outside a table gets one, and a group button keeps its own padding', async ({ mount, page }) => {
+  await mount(`<w-data-table-group-header-row id="alone">Design</w-data-table-group-header-row>
+    <w-data-table-rows headers="Name,Role" group-by="Role" items="Ada|Lead"></w-data-table-rows>`);
+
+  await expect(page.locator('#alone')).toHaveAttribute('role', 'table');
+  await expect(page.locator('#root w-data-table-rows .w-data-table-group-header-row')).toHaveCSS('padding-left', '0px');
+});

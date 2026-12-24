@@ -1,10 +1,39 @@
 <doc-layout>
   <h1>Data Table Group Header Row</h1>
-  <p><code>&lt;w-data-table-group-header-row&gt;</code> is a plain box with the class <code>w-data-table-group-header-row</code>. It shows what you put in it and has no row style of its own. <code>&lt;w-data-table&gt;</code> draws its own group rows when you set <code>group-by</code>.</p>
+  <p><code>&lt;w-data-table-group-header-row&gt;</code> draws the row that names a group of rows. Put it between <code>&lt;w-data-table-row&gt;</code> elements in a <code>w-table-grid</code>. It does not work between the <code>&lt;tr&gt;</code> elements of a <code>&lt;table&gt;</code>; there, set <code>group-by</code> on <code>&lt;w-data-table&gt;</code>, which draws its own group rows.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-data-table-group-header-row">Data Table Group Header Row</div></div>
-    <div slot="wc"><w-data-table-group-header-row>Data Table Group Header Row</w-data-table-group-header-row></div>
+    <div slot="css">
+      <div class="w-table-wrap">
+        <div class="w-table-grid" role="table" style="min-width: 0">
+          <div class="w-grid-row w-table-header" role="row">
+            <div class="w-grid-col" role="columnheader">Name</div>
+            <div class="w-grid-col" role="columnheader">Role</div>
+          </div>
+          <div class="w-data-table-group-header-row" role="row"><div class="w-data-table-group-header-row__cell" role="cell">Design</div></div>
+          <div class="w-grid-row" role="row">
+            <div class="w-grid-col" role="cell">Ada</div>
+            <div class="w-grid-col" role="cell">Lead</div>
+          </div>
+          <div class="w-data-table-group-header-row" role="row"><div class="w-data-table-group-header-row__cell" role="cell">Engineering</div></div>
+          <div class="w-grid-row" role="row">
+            <div class="w-grid-col" role="cell">Grace</div>
+            <div class="w-grid-col" role="cell">Developer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div class="w-table-wrap">
+        <div class="w-table-grid" style="min-width: 0">
+          <w-data-table-headers headers="Name,Role" disable-sort="disable-sort"></w-data-table-headers>
+          <w-data-table-group-header-row>Design</w-data-table-group-header-row>
+          <w-data-table-row headers="Name,Role" item="Ada|Lead"></w-data-table-row>
+          <w-data-table-group-header-row>Engineering</w-data-table-group-header-row>
+          <w-data-table-row headers="Name,Role" item="Grace|Developer"></w-data-table-row>
+        </div>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

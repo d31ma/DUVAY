@@ -225,6 +225,22 @@
   cursor: pointer;
 }
 .w-data-table-group-btn:hover { background: var(--w-hover); }
+/* The same row drawn on its own, by <w-data-table-group-header-row> or
+   <w-data-table-rows group-by>. */
+.w-data-table-group-header-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--w-space-md) var(--w-space-lg);
+  border-block: 1px solid var(--w-border);
+  /* The line above lies on the line of the row before, when that row has one. */
+  margin-top: -1px;
+  background: var(--w-surface-container-low);
+  font-weight: var(--w-font-weight-semibold);
+}
+.w-data-table-group-header-row__cell { flex: 1 1 auto; min-width: 0; }
+.w-data-table-group-header-row:has(> .w-data-table-group-btn) { padding: 0; }
 .w-data-table-group-count { color: var(--w-text-subtle); font-weight: var(--w-font-weight-normal); }
 
 /* Unsorted columns show `sort-icon` (when given) at a lower emphasis. */

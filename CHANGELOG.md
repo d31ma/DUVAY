@@ -9,6 +9,8 @@
 
 ### Changed behaviour
 
+- `w-data-table-group-header-row` draws a table row with a band, a heading weight and a line above
+  and below. The group rows of `w-data-table-rows group-by` look the same (DUVAY-107).
 - `border` on `w-btn`, `w-icon-btn`, the text fields and `w-avatar-group` draws on the control, not
   as a box around the element (DUVAY-101).
 - `w-calendar-daily`, `-weekly`, `-monthly` and `-category` draw that view of the calendar;
