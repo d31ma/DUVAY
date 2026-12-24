@@ -3,8 +3,21 @@
   <p><code>&lt;w-slide-x-reverse-transition&gt;</code> is a wrapper that slides its child in from the left and fades it in. On the way out, the child slides back to the left and fades out. It does not move on its own. Call <code>enter()</code>, <code>leave()</code> or <code>toggle()</code> on it.</p>
 
   <h2>Example</h2>
+  <p>The button uses the <code>w-transition-toggle</code> attribute, so this example needs no script. In your own code, you can call <code>toggle()</code> on the wrapper.</p>
   <demo-compare>
-    <div slot="css"><div class="w-slide-x-reverse-transition">Slide X Reverse Transition</div></div>
-    <div slot="wc"><w-slide-x-reverse-transition>Slide X Reverse Transition</w-slide-x-reverse-transition></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);max-width:20rem;min-height:8rem">
+        <button class="w-btn w-btn-tonal" type="button" style="align-self:flex-start" w-transition-toggle="css-slide-x-reverse-transition" w-transition-name="slide-x-reverse">Show or hide</button>
+        <div class="w-slide-x-reverse-transition" id="css-slide-x-reverse-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel comes in from the left.</div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);max-width:20rem;min-height:8rem">
+        <w-btn variant="tonal" style="align-self:flex-start" w-transition-toggle="wc-slide-x-reverse-transition" w-transition-name="slide-x-reverse">Show or hide</w-btn>
+        <w-slide-x-reverse-transition>
+          <div id="wc-slide-x-reverse-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel comes in from the left.</div>
+        </w-slide-x-reverse-transition>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

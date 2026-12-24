@@ -4,7 +4,21 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-layout">Layout</div></div>
-    <div slot="wc"><w-layout>Layout</w-layout></div>
+    <div slot="css">
+      <div style="width:100%;max-width:32rem;border:1px solid var(--w-border);border-radius:var(--w-radius);overflow:hidden">
+        <div class="w-layout">
+          <div style="padding:var(--w-space-4);background:color-mix(in srgb,var(--w-primary) 18%,transparent)">Side menu</div>
+          <div style="padding:var(--w-space-4)">Main content takes the rest of the width.</div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:100%;max-width:32rem;border:1px solid var(--w-border);border-radius:var(--w-radius);overflow:hidden">
+        <w-layout>
+          <div style="padding:var(--w-space-4);background:color-mix(in srgb,var(--w-primary) 18%,transparent)">Side menu</div>
+          <div style="padding:var(--w-space-4)">Main content takes the rest of the width.</div>
+        </w-layout>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

@@ -4,7 +4,25 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-scroll-y-transition">Scroll Y Transition</div></div>
-    <div slot="wc"><w-scroll-y-transition>Scroll Y Transition</w-scroll-y-transition></div>
+    <div slot="css">
+      <div style="width:20rem;max-width:100%;min-height:12rem;display:grid;gap:var(--w-space-4);align-content:start">
+        <button class="w-btn w-btn-filled" type="button" style="justify-self:start" w-transition-toggle="scroll-y-card-css" w-transition-name="scroll-y">Show or hide</button>
+        <div id="scroll-y-card-css" class="w-card w-card-body w-scroll-y-transition" w-transition="scroll-y">
+          <strong>Saved</strong>
+          <p class="w-text-muted">This card moves up into place.</p>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:20rem;max-width:100%;min-height:12rem;display:grid;gap:var(--w-space-4);align-content:start">
+        <w-btn variant="filled" w-transition-toggle="scroll-y-card" w-transition-name="scroll-y">Show or hide</w-btn>
+        <w-scroll-y-transition>
+          <div id="scroll-y-card" class="w-card w-card-body">
+            <strong>Saved</strong>
+            <p class="w-text-muted">This card moves up into place.</p>
+          </div>
+        </w-scroll-y-transition>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

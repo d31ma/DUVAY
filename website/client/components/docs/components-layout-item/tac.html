@@ -4,7 +4,21 @@
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-layout-item">Layout Item</div></div>
-    <div slot="wc"><w-layout-item>Layout Item</w-layout-item></div>
+    <div slot="css">
+      <div style="width:100%;max-width:32rem;border:1px solid var(--w-border);border-radius:var(--w-radius);overflow:hidden">
+        <div class="w-layout">
+          <div class="w-layout-item" style="width:7rem;height:7rem"><div style="height:100%;padding:var(--w-space-4);background:color-mix(in srgb,var(--w-primary) 18%,transparent)">Size 7rem</div></div>
+          <div class="w-layout-item"><div style="padding:var(--w-space-4)">This part takes the rest of the width.</div></div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:100%;max-width:32rem;border:1px solid var(--w-border);border-radius:var(--w-radius);overflow:hidden">
+        <w-layout>
+          <w-layout-item name="side" size="7rem"><div style="height:100%;padding:var(--w-space-4);background:color-mix(in srgb,var(--w-primary) 18%,transparent)">Size 7rem</div></w-layout-item>
+          <w-layout-item name="content"><div style="padding:var(--w-space-4)">This part takes the rest of the width.</div></w-layout-item>
+        </w-layout>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>
