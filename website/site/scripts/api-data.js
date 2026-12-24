@@ -2742,3 +2742,108 @@ class DataPropertyDocs {
 }
 
 DataPropertyDocs.apply(API_DATA);
+
+/* Events and named slots that the component source has and the rows above do
+ * not. tests/sdk/api-reference.test.js fails when the two differ. */
+class SourceRowDocs {
+  static events = [
+    ['w-alert', 'update:model-value', 'false', 'Fired when the close button hides the alert.'],
+    ['w-rating', 'update:model-value', 'number', 'Fired when the rating changes.'],
+    ['w-app-bar-nav-icon w-icon-btn', 'focus', '—', 'Fired when the button gets focus.'],
+    ['w-app-bar-nav-icon w-icon-btn', 'blur', '—', 'Fired when the button loses focus.'],
+    ['w-autocomplete w-combobox w-command-palette w-date-input w-file-upload-dropzone w-mask-input', 'input', '{ name, … }', 'Fired while the value is being edited.'],
+    ['w-autocomplete w-combobox w-date-input', 'change', '{ value, name }', 'Fired when the value is committed or cleared.'],
+    ['w-command-palette', 'change', '{ value }', 'Fired when a command item is selected.'],
+    ['w-command-palette', 'update:modelValue', '{ value }', 'Fired when the palette opens or closes.'],
+    ['w-mask-input', 'change', '{ value, maskedValue, name }', 'Fired when the value is committed.'],
+    ['w-mask-input', 'update:modelValue', '{ value }', 'Fired when the model value changes.'],
+    ['w-mask-input w-field', 'clear', '{ name } or { value }', 'Fired when the value is cleared.'],
+    ['w-field', 'input', '—', 'Fired on the control when it is cleared.'],
+    ['w-color-input', 'clear', '{ value }', 'Fired when the color is cleared.'],
+    ['w-color-picker', 'update:mode', '{ mode }', 'Fired when the color mode changes.'],
+    ['w-confirm-edit', 'change', '{ value }', 'Fired together with save.'],
+    ['w-data-iterator w-data-table-headers w-data-table-row w-data-table-server w-data-table-virtual', 'update:selected', '{ selected } (a row or header also: index)', 'Fired when the selection changes.'],
+    ['w-data-iterator w-data-table-row w-data-table-server w-data-table-virtual', 'update:expanded', '{ expanded } (a row also: index)', 'Fired when a row opens or closes.'],
+    ['w-data-iterator w-data-table w-data-table-rows w-data-table-server w-data-table-virtual', 'update:opened', '{ opened }', 'Fired when a group opens or closes.'],
+    ['w-data-table-footer', 'update:options', '{ page, itemsPerPage }', 'Fired when the page or page size changes.'],
+    ['w-data-table w-data-table-footer w-data-table-server w-data-table-virtual', 'change', '{ page, itemsPerPage, … }', 'Fired with update:options.'],
+    ['w-date-picker w-date-picker-month w-date-picker-months w-date-picker-years w-date-range-picker w-month-picker', 'update:view', '{ month, year, view }', 'Fired when the shown month, year or view changes.'],
+    ['w-date-picker-controls', 'change', '{ control, viewMode }', 'Fired when a header control is used.'],
+    ['w-date-picker-controls', 'update:view-mode', '{ value, control }', 'Fired when the view mode is changed.'],
+    ['w-date-picker-month w-date-range-picker', 'change', '{ value }', 'Fired when a date is selected.'],
+    ['w-date-picker-months w-date-picker-years', 'change', '{ month, year, view }', 'Fired when a month or year is chosen.'],
+    ['w-date-range-picker w-month-picker', 'update:modelValue', '{ value }', 'Fired when the model value changes.'],
+    ['w-month-picker', 'change', '{ value, month, year }', 'Fired when a month is selected.'],
+    ['w-dialog', 'toggle', '{ open, reason }', 'Fired when the dialog opens or closes.'],
+    ['w-file-input w-file-upload w-file-upload-dropzone', 'rejected', '{ files }', 'Fired for files that fail the accept or size rules.'],
+    ['w-file-input', 'input', '{ files, value }', 'Fired after files are picked.'],
+    ['w-file-upload-dropzone', 'change', '{ files, value }', 'Fired when the file list changes.'],
+    ['w-file-upload-item', 'remove', '{ value, index, title }', 'Fired when the remove button is used.'],
+    ['w-file-upload-item', 'change', '{ value, index, title }', 'Fired when the item is used or removed.'],
+    ['w-file-upload-list w-navigation-menu w-treeview-item', 'change', '{ value, … }', 'Fired when the selected or opened item changes.'],
+    ['w-list', 'update:navigationIndex', '{ value }', 'Fired when keyboard navigation moves.'],
+    ['w-menu', 'toggle', '{ open }', 'Fired when the menu opens or closes.'],
+    ['w-menu', 'close', '{ open }', 'Fired after the menu closes.'],
+    ['w-menubar-item', 'toggle', '—', 'Fired when the item menu opens.'],
+    ['w-menubar-item', 'close', '—', 'Fired when the item menu closes.'],
+    ['w-tooltip', 'toggle', '{ open, reason }', 'Fired when the tooltip opens or closes.'],
+    ['w-tooltip', 'close', '{ open, reason }', 'Fired after the tooltip closes.'],
+    ['w-treeview-group', 'toggle', '{ open, value }', 'Fired when the group opens or closes.'],
+    ['w-progress w-progress-circular w-progress-linear', 'input', '{ value }', 'Fired when a clickable bar gets a new value.'],
+    ['w-progress w-progress-circular w-progress-linear w-time-picker-clock', 'change', '{ value }', 'Fired when the value changes.'],
+    ['w-time-picker-clock', 'input', '{ value }', 'Fired when a time part is picked.'],
+    ['w-selection-control w-checkbox-btn', 'change', '{ checked, name, value }', 'Fired when the control changes.'],
+    ['w-stepper-window w-tabs-window', 'change', '{ value }', 'Fired when the shown item changes.'],
+    ['w-time-picker-controls', 'update:view-mode', '{ viewMode }', 'Fired when the hour, minute or second view changes.'],
+    ['w-time-picker-controls', 'update:period', '{ period }', 'Fired when AM or PM is chosen.'],
+    ['w-validation', 'invalid', '{ errors }', 'Fired when validation finds errors.'],
+    ['w-video', 'timeupdate', '{ currentTime, duration, progress }', 'Fired while the video plays.'],
+    ['w-video', 'error', '{ error }', 'Fired when the video cannot load.'],
+    ['w-video-volume', 'input', '{ value }', 'Fired while the volume changes.'],
+    ['w-video-volume', 'update:modelValue', '{ value }', 'Fired when the volume changes.'],
+    ['w-empty-state', 'click:action', '{ value }', 'Fired when the built-in action button is used.'],
+  ];
+
+  static slots = [
+    ['w-alert w-chip w-card-item w-command-palette-item w-file-upload-item w-treeview-item', 'prepend', 'Content before the main content.'],
+    ['w-alert w-chip w-card-item w-command-palette-item w-file-upload-item w-treeview-item', 'append', 'Content after the main content.'],
+    ['w-alert w-card-item', 'title', 'Title content.'],
+    ['w-alert', 'text', 'Body text.'],
+    ['w-alert w-chip', 'close', 'Replaces the close glyph.'],
+    ['w-chip', 'filter', 'Replaces the filter check mark.'],
+    ['w-card-item', 'subtitle', 'Subtitle content.'],
+    ['w-avatar w-badge', 'badge', 'Content of the badge.'],
+    ['w-bottom-sheet w-dialog w-menu w-snackbar w-tooltip', 'activator', 'Control that opens it.'],
+    ['w-dialog', 'title', 'Dialog title.'],
+    ['w-data-table-virtual', 'footer', 'Table footer content.'],
+    ['w-empty w-empty-state', 'action', 'One action, when the actions slot is empty.'],
+    ['w-empty-state', 'actions', 'Action buttons.'],
+    ['w-empty-state', 'media', 'Media above the text.'],
+    ['w-empty-state', 'headline', 'Headline content.'],
+    ['w-empty-state w-expansion-panel', 'title', 'Title content.'],
+    ['w-empty-state w-expansion-panel', 'text', 'Body text.'],
+    ['w-heatmap', 'legend', 'Legend, when no legend entries are given.'],
+    ['w-mask-input', 'prepend-inner', 'Content inside the control, before the input.'],
+    ['w-mask-input', 'append-inner', 'Content inside the control, after the input.'],
+    ['w-picker', 'header', 'Header content.'],
+    ['w-table', 'top', 'Content above the table.'],
+    ['w-table', 'bottom', 'Content below the table.'],
+    ['w-toolbar', 'extension', 'Second row of the toolbar.'],
+    ['w-video', 'source', 'Video source elements.'],
+    ['w-video', 'track', 'Caption and subtitle tracks.'],
+  ];
+
+  static add(block, kind, [tags, name, ...rest]) {
+    const listed = (block[kind] || []).some((row) => row[0] === name);
+    if (tags.split(' ').includes(block.tag) && !listed) block[kind] = [...(block[kind] || []), [name, ...rest]];
+  }
+
+  static apply(apiData) {
+    for (const block of Object.values(apiData).flat()) {
+      SourceRowDocs.events.forEach((row) => SourceRowDocs.add(block, 'events', row));
+      SourceRowDocs.slots.forEach((row) => SourceRowDocs.add(block, 'slots', row));
+    }
+  }
+}
+
+SourceRowDocs.apply(API_DATA);

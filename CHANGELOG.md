@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Documentation
+
+- The API reference lists the events and named slots that were missing from it, and a test fails
+  when the reference and the component source differ (DUVAY-40).
+
 ### Changed behaviour
 
 - A disabled `w-btn`, `w-icon-btn` or `w-app-bar-nav-icon` is dimmed once, like a disabled
