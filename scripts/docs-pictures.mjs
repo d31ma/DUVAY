@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '../website/node_modules/@playwright/test/index.mjs';
 import { PageFit } from '../tests/setup/page-fit.js';
 import { DemoContent } from '../tests/setup/demo-content.js';
+import { PageSettled } from '../tests/setup/page-settled.js';
 import unwritten from './data/unwritten-examples.json';
 
 class DocsPictures {
@@ -64,7 +65,7 @@ class DocsPictures {
   async visit(page, base, route, width) {
     await page.setViewportSize({ width, height: DocsPictures.height });
     await page.goto(base + route, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(150);
+    await PageSettled.wait(page);
     const faults = await page.evaluate(`(${PageFit.faults.toString().replace(/^faults/, 'function')})()`);
     faults.push(...await DocsPictures.demoFaults(page, route));
     const full = await page.evaluate(() => document.scrollingElement.scrollHeight);
@@ -74,6 +75,8 @@ class DocsPictures {
       type: 'jpeg',
       quality: 60,
       fullPage: true,
+      /* The capture resizes the page, which can start a transition again. */
+      animations: 'disabled',
       clip: { x: 0, y: 0, width, height: Math.min(full, DocsPictures.maximumHeight) },
     });
     faults.forEach((fault) => this.report.push(`${route} @${width}: ${fault}`));
