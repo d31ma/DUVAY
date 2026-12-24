@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { API_DATA } from '../../website/site/scripts/api-data.js';
+import { AttributeDocs } from '../../website/site/scripts/attribute-docs.js';
 import { ComponentSurface } from '../setup/component-surface.js';
 
 const surface = new ComponentSurface(join(import.meta.dir, '../../src/components'));
@@ -41,4 +42,10 @@ describe('the API reference matches the component source', () => {
   test.each(['events', 'slots'])('every documented one of the %s is in the source', (kind) => {
     expect(missingFromSource(kind).filter((entry) => !fromTheBrowser.has(entry)).sort()).toEqual([]);
   });
+});
+
+test('no attribute description only repeats the attribute name', () => {
+  const empty = blocks.flatMap((block) => (block.attributes ?? [])
+    .filter(([name, , , text]) => AttributeDocs.repeatsName(name, text)).map((row) => `${block.tag} ${row[0]}`));
+  expect([...new Set(empty)].sort()).toEqual([]);
 });

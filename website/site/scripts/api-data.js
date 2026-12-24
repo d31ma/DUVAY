@@ -1,4 +1,5 @@
 import { GENERATED_API_DATA, GENERATED_DATA_PROPERTIES } from './generated-api-data.js';
+import { AttributeDocs } from './attribute-docs.js';
 
 /* DuVay docs — Web Component API reference data.
  *
@@ -2900,3 +2901,4 @@ class InheritedRowDocs {
 }
 
 InheritedRowDocs.apply(API_DATA);
+AttributeDocs.apply(API_DATA);
