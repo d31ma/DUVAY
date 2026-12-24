@@ -1,10 +1,56 @@
 <doc-layout>
   <h1>Heatmap Cell</h1>
-  <p>The standalone cell primitive accepts an <code>item</code> object property and exposes its row, column, and value through an accessible image label.</p>
+  <p>One cell of a heatmap. It takes an <code>item</code> object and reads its row, column and value to screen readers. Inside <code>&lt;w-heatmap&gt;</code> the size is set for you. A cell on its own needs <code>--w-heatmap-cell-size</code> on it or on a parent.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><span class="w-heatmap-cell" style="--w-heatmap-cell-color:var(--w-primary)"></span></div>
-    <div slot="wc"><w-heatmap-cell item='{"row":"Monday","column":"AM","value":8,"color":"#1f6f8b"}'></w-heatmap-cell></div>
+    <div slot="css">
+      <div style="display:flex;flex-wrap:wrap;gap:var(--w-space-2);--w-heatmap-cell-size:3rem">
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <span class="w-heatmap-cell" role="img" aria-label="Mon: 2" style="--w-heatmap-cell-color:#c5dde6"></span>
+          <span>Mon</span>
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <span class="w-heatmap-cell" role="img" aria-label="Tue: 4" style="--w-heatmap-cell-color:#94c0cf"></span>
+          <span>Tue</span>
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <span class="w-heatmap-cell" role="img" aria-label="Wed: 8" style="--w-heatmap-cell-color:#1f6f8b"></span>
+          <span>Wed</span>
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <span class="w-heatmap-cell" role="img" aria-label="Thu: 6" style="--w-heatmap-cell-color:#4a90a8"></span>
+          <span>Thu</span>
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <span class="w-heatmap-cell" role="img" aria-label="Fri: 3" style="--w-heatmap-cell-color:#abceda"></span>
+          <span>Fri</span>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-wrap:wrap;gap:var(--w-space-2);--w-heatmap-cell-size:3rem">
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <w-heatmap-cell item='{"row":"Mon","column":"Deploys","value":2,"color":"#c5dde6"}'></w-heatmap-cell>
+          <span>Mon</span>
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <w-heatmap-cell item='{"row":"Tue","column":"Deploys","value":4,"color":"#94c0cf"}'></w-heatmap-cell>
+          <span>Tue</span>
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <w-heatmap-cell item='{"row":"Wed","column":"Deploys","value":8,"color":"#1f6f8b"}'></w-heatmap-cell>
+          <span>Wed</span>
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <w-heatmap-cell item='{"row":"Thu","column":"Deploys","value":6,"color":"#4a90a8"}'></w-heatmap-cell>
+          <span>Thu</span>
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--w-space-1)">
+          <w-heatmap-cell item='{"row":"Fri","column":"Deploys","value":3,"color":"#abceda"}'></w-heatmap-cell>
+          <span>Fri</span>
+        </div>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

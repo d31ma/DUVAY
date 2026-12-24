@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 /* Opens every built docs page at two widths, saves a picture of each, and
- * fails when a page scrolls sideways or text overflows its box.
+ * fails when a page scrolls sideways, text overflows its box, or a component's
+ * example shows nothing or only its own name.
  *   bun run docs:pictures -- <folder outside the repo> [route filter]
  * It uses the Chromium that Playwright already has on this machine. */
 import { readdirSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -8,6 +9,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '../website/node_modules/@playwright/test/index.mjs';
 import { PageFit } from '../tests/setup/page-fit.js';
+import { DemoContent } from '../tests/setup/demo-content.js';
+import unwritten from './data/unwritten-examples.json';
 
 class DocsPictures {
   static root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -16,9 +19,13 @@ class DocsPictures {
   static workers = 4;
   static height = 844;
   static maximumHeight = 6000;
-  /* Faults of a component inside a demo, not of the docs page. They are listed
-   * and do not fail the run. Remove the line when the component is fixed. */
-  static known = [/^\/docs\/components\/data-tables\/.*: word broken in a table header/];
+  static componentRoute = /^\/docs\/components\/([^/]+)\/$/;
+  /* Listed faults do not fail the run: a component inside a demo, and pages
+   * whose example is still to be written. Remove the line or name when fixed. */
+  static known = [
+    /^\/docs\/components\/data-tables\/.*: word broken in a table header/,
+    new RegExp(`^/docs/components/(${unwritten.join('|')})/ @\\d+: example shows `),
+  ];
 
   constructor(folder, filter) {
     this.folder = folder;
@@ -60,6 +67,7 @@ class DocsPictures {
     await page.goto(base + route, { waitUntil: 'networkidle' });
     await page.waitForTimeout(150);
     const faults = await page.evaluate(`(${PageFit.faults.toString().replace(/^faults/, 'function')})()`);
+    faults.push(...await DocsPictures.demoFaults(page, route));
     const full = await page.evaluate(() => document.scrollingElement.scrollHeight);
     const name = route.replace(/^\/|\/$/g, '').replaceAll('/', '-') || 'home';
     await page.screenshot({
@@ -70,6 +78,11 @@ class DocsPictures {
       clip: { x: 0, y: 0, width, height: Math.min(full, DocsPictures.maximumHeight) },
     });
     faults.forEach((fault) => this.report.push(`${route} @${width}: ${fault}`));
+  }
+
+  static demoFaults(page, route) {
+    const component = route.match(DocsPictures.componentRoute)?.[1];
+    return component ? DemoContent.faults(page, component) : [];
   }
 
   async work(browser, base, queue) {

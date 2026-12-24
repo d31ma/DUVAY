@@ -1,10 +1,22 @@
 <doc-layout>
   <h1>Pie Segment</h1>
-  <p>A standalone radial segment for progress-like data. It exposes determinate progress semantics and shares pie color, rotation, active, reveal, and visibility options.</p>
+  <p>One ring of a pie chart that shows how far a task is. It is read by screen readers as a progress bar. The segment does not apply its <code>inner-cut</code> attribute yet, and without a cut its centre cover hides the whole ring. So set <code>--w-pie-inner-cut: 14%</code> on <code>.w-pie-segment.w-pie-chart</code> in your own CSS, as this page does. Also give <code>rotate="1"</code>: without it the arc is 90 degrees short.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><span class="w-pie-chart" style="--w-pie-fill:conic-gradient(var(--w-success) 0 42%,var(--w-surface-container-high) 42%)"></span></div>
-    <div slot="wc"><w-pie-segment value="42" color="#2e7d32" inner-cut="60"></w-pie-segment></div>
+    <div slot="css">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--w-space-4)">
+        <span class="w-pie-chart" role="img" aria-label="25%" style="--w-pie-inner-cut:14%;--w-pie-size:7rem;--w-pie-fill:conic-gradient(#1f6f8b 0 25%,var(--w-surface-container-high) 0)"><strong class="w-pie-center">25%</strong></span>
+        <span class="w-pie-chart" role="img" aria-label="60%" style="--w-pie-inner-cut:14%;--w-pie-size:7rem;--w-pie-fill:conic-gradient(#c47800 0 60%,var(--w-surface-container-high) 0)"><strong class="w-pie-center">60%</strong></span>
+        <span class="w-pie-chart" role="img" aria-label="85%" style="--w-pie-inner-cut:14%;--w-pie-size:7rem;--w-pie-fill:conic-gradient(#2e7d32 0 85%,var(--w-surface-container-high) 0)"><strong class="w-pie-center">85%</strong></span>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--w-space-4)">
+        <w-pie-segment value="25" color="#1f6f8b" rotate="1" aria-label="25%"><strong class="w-pie-center">25%</strong></w-pie-segment>
+        <w-pie-segment value="60" color="#c47800" rotate="1" aria-label="60%"><strong class="w-pie-center">60%</strong></w-pie-segment>
+        <w-pie-segment value="85" color="#2e7d32" rotate="1" aria-label="85%"><strong class="w-pie-center">85%</strong></w-pie-segment>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

@@ -1595,3 +1595,8 @@ table.api-table:not(.api-table-wrap table) {
   font-size: var(--w-font-sm);
   color: var(--w-text-subtle);
 }
+
+.w-pie-segment.w-pie-chart {
+  --w-pie-inner-cut: 14%;
+  --w-pie-size: 7rem;
+}

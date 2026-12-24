@@ -1,10 +1,25 @@
 <doc-layout>
-  <h1>Icon Btn</h1>
-  <p><code>&lt;w-icon-btn&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <h1>Icon Button</h1>
+  <p><code>&lt;w-icon-btn&gt;</code> is a square button that holds one icon. It takes every button attribute. Give it an <code>aria-label</code>, because it has no visible words.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-icon-btn">Icon Btn</div></div>
-    <div slot="wc"><w-icon-btn>Icon Btn</w-icon-btn></div>
+    <div slot="css">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--w-space-4)">
+        <button class="w-btn w-btn-text w-btn-icon w-icon-btn" type="button" aria-label="Add to favourites">&#9733;</button>
+        <button class="w-btn w-btn-tonal w-btn-icon w-icon-btn" type="button" aria-label="Like">&#9829;</button>
+        <button class="w-btn w-btn-outlined w-btn-icon w-icon-btn" type="button" aria-label="Edit">&#9998;</button>
+        <button class="w-btn w-btn-filled w-btn-icon w-icon-btn" type="button" aria-label="Add item">+</button>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--w-space-4)">
+        <w-icon-btn variant="text" icon="&#9733;" aria-label="Add to favourites"></w-icon-btn>
+        <w-icon-btn variant="tonal" icon="&#9829;" aria-label="Like"></w-icon-btn>
+        <w-icon-btn variant="outlined" icon="&#9998;" aria-label="Edit"></w-icon-btn>
+        <w-icon-btn variant="filled" icon="+" aria-label="Add item"></w-icon-btn>
+        <w-icon-btn variant="filled" size="large" icon="&#10003;" aria-label="Done"></w-icon-btn>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>
