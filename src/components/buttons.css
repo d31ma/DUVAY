@@ -146,7 +146,7 @@
 }
 
 /* `border` on the element is the button's own border. */
-:where([border]) > .w-btn {
+:where(w-btn, w-icon-btn, w-app-bar-nav-icon)[border] > .w-btn {
   border-color: var(--w-border);
 }
 

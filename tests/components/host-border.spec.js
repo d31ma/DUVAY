@@ -73,3 +73,9 @@ for (const [tag, html, control] of controls) {
     expect(await host.locator(control).first().evaluate(visibleBorder)).toBe(true);
   });
 }
+
+test('a button class inside another bordered element keeps its own border', async ({ mount, page }) => {
+  await mount('<div border><button class="w-btn" type="button">Plain</button></div>');
+
+  await expect(page.locator('#root button')).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+});
