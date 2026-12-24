@@ -564,3 +564,18 @@ test('w-calendar falls back to source keys and defaults when no accessor is a fu
   await page.locator('#calendar').evaluate((calendar) => calendar.removeAttribute('event-text-color'));
   await expect(events.nth(1)).toHaveAttribute('style', /--w-calendar-event-text:var\(--w-on-primary\)/);
 });
+
+for (const view of ['day', 'week', 'category']) {
+  test(`the first hour label of the ${view} view is not cut off`, async ({ mount, page }) => {
+    await mount(`<w-calendar type="${view}" value="2026-12-24" categories="A,B"></w-calendar>`);
+    const label = page.locator('#root .w-calendar-time-label').first();
+
+    await expect(label).toHaveText(/\d/);
+    const hidden = await label.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return element.closest('.w-calendar-schedule-scroll').getBoundingClientRect().top - range.getBoundingClientRect().top;
+    });
+    expect(hidden).toBeLessThanOrEqual(0);
+  });
+}

@@ -374,6 +374,12 @@
   transform: translateY(-0.35rem);
 }
 
+/* The other labels sit on their line. The first has no room above it. */
+.w-calendar-time-label:first-child {
+  transform: none;
+  padding-top: var(--w-space-1);
+}
+
 .w-calendar-day-column,
 .w-calendar-category-column {
   position: relative;

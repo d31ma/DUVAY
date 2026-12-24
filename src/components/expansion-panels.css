@@ -23,7 +23,12 @@
   border-radius: 0;
 }
 
-.w-accordion .w-expand:last-child {
+/* Joined panels only. A <w-expansion-panel> holds one .w-expand, so the last
+   panel is found on the element. */
+.w-accordion:not(.w-accordion--variant-default, .w-accordion--variant-popout, .w-accordion--variant-inset)
+  > .w-expand:last-child,
+.w-accordion:not(.w-accordion--variant-default, .w-accordion--variant-popout, .w-accordion--variant-inset)
+  > slot > w-expansion-panel:last-child > .w-expand {
   border-bottom: 0;
 }
 

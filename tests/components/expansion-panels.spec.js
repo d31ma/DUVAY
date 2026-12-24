@@ -159,3 +159,27 @@ test('w-expansion-panels cascades presentation attributes to its panels', async 
   await expect(page.locator('#one .w-expand')).toHaveClass(/w-expand--hide-actions/);
   await expect(page.locator('#one .w-expand-body')).toHaveAttribute('tabindex', '0');
 });
+
+const bottomBorders = (page) => page.locator('#root .w-expand').evaluateAll((panels) => panels
+  .map((panel) => parseFloat(getComputedStyle(panel).borderBottomWidth)));
+const three = '<w-expansion-panel title="One">1</w-expansion-panel><w-expansion-panel title="Two">2</w-expansion-panel><w-expansion-panel title="Three">3</w-expansion-panel>';
+
+for (const variant of ['default', 'popout', 'inset']) {
+  test(`every separate ${variant} panel has a bottom border`, async ({ mount, page }) => {
+    await mount(`<w-expansion-panels variant="${variant}">${three}</w-expansion-panels>`);
+
+    await expect.poll(() => bottomBorders(page)).toEqual([1, 1, 1]);
+  });
+}
+
+test('joined panels keep a divider between them and none under the last', async ({ mount, page }) => {
+  await mount(`<w-expansion-panels variant="accordion">${three}</w-expansion-panels>`);
+
+  await expect.poll(() => bottomBorders(page)).toEqual([1, 1, 0]);
+});
+
+test('the class form keeps the border of each separate panel', async ({ mount, page }) => {
+  await mount('<div class="w-accordion w-accordion--variant-default"><div class="w-expand">1</div><div class="w-expand">2</div></div>');
+
+  await expect.poll(() => bottomBorders(page)).toEqual([1, 1]);
+});
