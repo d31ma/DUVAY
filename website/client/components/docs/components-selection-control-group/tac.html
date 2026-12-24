@@ -1,10 +1,48 @@
 <doc-layout>
   <h1>Selection Control Group</h1>
-  <p><code>&lt;w-selection-control-group&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-selection-control-group&gt;</code> is a set of <code>&lt;w-selection-control&gt;</code> elements in a row that wraps. Set <code>type</code> and <code>name</code> once on the group, and each child gets them. Set <code>label</code> to give the group a name for screen readers. An attribute on a child wins over the group.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-selection-control-group">Selection Control Group</div></div>
-    <div slot="wc"><w-selection-control-group>Selection Control Group</w-selection-control-group></div>
+    <div slot="css">
+      <div style="width:24rem;max-width:100%;display:grid;gap:var(--w-space-4)">
+        <div>
+          <strong>Size</strong>
+          <div class="w-selection-control-group w-selection-control-group--inline" role="radiogroup" aria-label="Size">
+            <label class="w-selection-control"><input type="radio" name="size-css" value="small"><span>Small</span></label>
+            <label class="w-selection-control"><input type="radio" name="size-css" value="medium" checked="checked"><span>Medium</span></label>
+            <label class="w-selection-control"><input type="radio" name="size-css" value="large"><span>Large</span></label>
+          </div>
+        </div>
+        <div>
+          <strong>Days</strong>
+          <div class="w-selection-control-group w-selection-control-group--inline" role="group" aria-label="Days">
+            <label class="w-selection-control"><input type="checkbox" name="days-css" value="mon" checked="checked"><span>Monday</span></label>
+            <label class="w-selection-control"><input type="checkbox" name="days-css" value="wed"><span>Wednesday</span></label>
+            <label class="w-selection-control"><input type="checkbox" name="days-css" value="fri" checked="checked"><span>Friday</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:24rem;max-width:100%;display:grid;gap:var(--w-space-4)">
+        <div>
+          <strong>Size</strong>
+          <w-selection-control-group type="radio" name="size" label="Size" inline="inline">
+            <w-selection-control value="small" label="Small"></w-selection-control>
+            <w-selection-control value="medium" label="Medium" checked="checked"></w-selection-control>
+            <w-selection-control value="large" label="Large"></w-selection-control>
+          </w-selection-control-group>
+        </div>
+        <div>
+          <strong>Days</strong>
+          <w-selection-control-group type="checkbox" name="days" label="Days" inline="inline">
+            <w-selection-control value="mon" label="Monday" checked="checked"></w-selection-control>
+            <w-selection-control value="wed" label="Wednesday"></w-selection-control>
+            <w-selection-control value="fri" label="Friday" checked="checked"></w-selection-control>
+          </w-selection-control-group>
+        </div>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

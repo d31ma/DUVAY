@@ -1,10 +1,36 @@
 <doc-layout>
   <h1>List Img</h1>
-  <p><code>&lt;w-list-img&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-list-img&gt;</code> is a box for a picture in a list row. Put it in the <code>prepend</code> or <code>append</code> slot of a <code>&lt;w-list-item&gt;</code>. It centers the picture. It does not change the size of the picture, so set <code>width</code> and <code>height</code> on the image.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-list-img">List Img</div></div>
-    <div slot="wc"><w-list-img>List Img</w-list-img></div>
+    <div slot="css">
+      <div style="width:24rem;max-width:100%">
+      <div class="w-list" role="list" aria-label="Photo albums">
+        <div role="listitem"><div class="w-list-item">
+          <span class="w-list-item-prepend"><span class="w-list-img"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%2390caf9'/%3E%3Ccircle cx='35' cy='13' r='6' fill='%23ffd54f'/%3E%3Cpath d='M0 48 18 22l12 16 6-7 12 17z' fill='%23388e3c'/%3E%3C/svg%3E" alt="Green hills under a blue sky" width="48" height="48" style="border-radius:var(--w-radius)"></span></span>
+          <span class="w-list-item-content"><span class="w-list-item-title">Hill walk</span><span class="w-list-item-subtitle">12 photos</span></span>
+          <span class="w-list-item-append"></span>
+        </div></div>
+        <div role="listitem"><div class="w-list-item">
+          <span class="w-list-item-prepend"><span class="w-list-img"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23ffcc80'/%3E%3Ccircle cx='24' cy='26' r='10' fill='%23ef6c00'/%3E%3Crect y='30' width='48' height='18' fill='%2300838f'/%3E%3C/svg%3E" alt="Orange sun over the sea" width="48" height="48" style="border-radius:var(--w-radius)"></span></span>
+          <span class="w-list-item-content"><span class="w-list-item-title">Sea view</span><span class="w-list-item-subtitle">8 photos</span></span>
+          <span class="w-list-item-append"></span>
+        </div></div>
+      </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:24rem;max-width:100%">
+      <w-list aria-label="Photo albums">
+        <w-list-item title="Hill walk" subtitle="12 photos">
+          <w-list-img slot="prepend"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%2390caf9'/%3E%3Ccircle cx='35' cy='13' r='6' fill='%23ffd54f'/%3E%3Cpath d='M0 48 18 22l12 16 6-7 12 17z' fill='%23388e3c'/%3E%3C/svg%3E" alt="Green hills under a blue sky" width="48" height="48" style="border-radius:var(--w-radius)"></w-list-img>
+        </w-list-item>
+        <w-list-item title="Sea view" subtitle="8 photos">
+          <w-list-img slot="prepend"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23ffcc80'/%3E%3Ccircle cx='24' cy='26' r='10' fill='%23ef6c00'/%3E%3Crect y='30' width='48' height='18' fill='%2300838f'/%3E%3C/svg%3E" alt="Orange sun over the sea" width="48" height="48" style="border-radius:var(--w-radius)"></w-list-img>
+        </w-list-item>
+      </w-list>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

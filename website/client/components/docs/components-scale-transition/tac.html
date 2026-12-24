@@ -1,10 +1,28 @@
 <doc-layout>
   <h1>Scale Transition</h1>
-  <p><code>&lt;w-scale-transition&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-scale-transition&gt;</code> is a wrapper that makes its child grow and fade in, and shrink and fade out. Call <code>toggle()</code>, <code>enter()</code> or <code>leave()</code> on it to run the motion. It moves the first child, or every child when you add <code>group</code>. There is no motion when the user asks the system for reduced motion. A button can also show and hide the child with no script. Set <code>w-transition-toggle</code> to the id of the child and <code>w-transition-name</code> to <code>scale</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-scale-transition">Scale Transition</div></div>
-    <div slot="wc"><w-scale-transition>Scale Transition</w-scale-transition></div>
+    <div slot="css">
+      <div style="width:20rem;max-width:100%;min-height:12rem;display:grid;gap:var(--w-space-4);align-content:start">
+        <button class="w-btn w-btn-filled" type="button" style="justify-self:start" w-transition-toggle="scale-card-css" w-transition-name="scale">Show or hide</button>
+        <div id="scale-card-css" class="w-card w-card-body w-scale-transition" w-transition="scale">
+          <strong>Saved</strong>
+          <p class="w-text-muted">This card grows in and shrinks out.</p>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:20rem;max-width:100%;min-height:12rem;display:grid;gap:var(--w-space-4);align-content:start">
+        <w-btn variant="filled" w-transition-toggle="scale-card" w-transition-name="scale">Show or hide</w-btn>
+        <w-scale-transition>
+          <div id="scale-card" class="w-card w-card-body">
+            <strong>Saved</strong>
+            <p class="w-text-muted">This card grows in and shrinks out.</p>
+          </div>
+        </w-scale-transition>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

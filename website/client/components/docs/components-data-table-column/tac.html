@@ -1,10 +1,32 @@
 <doc-layout>
   <h1>Data Table Column</h1>
-  <p><code>&lt;w-data-table-column&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-data-table-column&gt;</code> holds the content of one table cell. It places its parts side by side and lines up their middles. Use it inside a <code>&lt;td&gt;</code> or a <code>&lt;th&gt;</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-data-table-column">Data Table Column</div></div>
-    <div slot="wc"><w-data-table-column>Data Table Column</w-data-table-column></div>
+    <div slot="css">
+      <div class="w-table-wrap" style="width:24rem;max-width:100%">
+        <table class="w-table">
+          <thead><tr><th>Item</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><div class="w-data-table-column"><span aria-hidden="true" style="margin-inline-end:var(--w-space-2);color:var(--w-primary)">&#9679;</span><span>Notebook</span></div></td><td>In stock</td></tr>
+            <tr><td><div class="w-data-table-column"><span aria-hidden="true" style="margin-inline-end:var(--w-space-2);color:var(--w-tertiary)">&#9679;</span><span>Desk lamp</span></div></td><td>Ordered</td></tr>
+            <tr><td><div class="w-data-table-column"><span aria-hidden="true" style="margin-inline-end:var(--w-space-2);color:var(--w-success)">&#9679;</span><span>Chair</span></div></td><td>In stock</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div slot="wc">
+      <div class="w-table-wrap" style="width:24rem;max-width:100%">
+        <table class="w-table">
+          <thead><tr><th>Item</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><w-data-table-column><span aria-hidden="true" style="margin-inline-end:var(--w-space-2);color:var(--w-primary)">&#9679;</span><span>Notebook</span></w-data-table-column></td><td>In stock</td></tr>
+            <tr><td><w-data-table-column><span aria-hidden="true" style="margin-inline-end:var(--w-space-2);color:var(--w-tertiary)">&#9679;</span><span>Desk lamp</span></w-data-table-column></td><td>Ordered</td></tr>
+            <tr><td><w-data-table-column><span aria-hidden="true" style="margin-inline-end:var(--w-space-2);color:var(--w-success)">&#9679;</span><span>Chair</span></w-data-table-column></td><td>In stock</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

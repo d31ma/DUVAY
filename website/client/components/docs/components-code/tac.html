@@ -1,10 +1,20 @@
 <doc-layout>
   <h1>Code</h1>
-  <p><code>&lt;w-code&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-code&gt;</code> is a short piece of code inside a line of text. It shows the code in a fixed-width font with a border.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-code">Code</div></div>
-    <div slot="wc"><w-code>Code</w-code></div>
+    <div slot="css">
+      <div>
+        <p>Run <code class="w-code">bun install</code> before the first build.</p>
+        <p>Set <code class="w-code">max</code> to a whole number.</p>
+      </div>
+    </div>
+    <div slot="wc">
+      <div>
+        <p>Run <w-code>bun install</w-code> before the first build.</p>
+        <p>Set <w-code>max</w-code> to a whole number.</p>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

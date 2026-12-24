@@ -1,10 +1,26 @@
 <doc-layout>
   <h1>Label</h1>
-  <p><code>&lt;w-label&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-label&gt;</code> is a short line of small text that names something. Write the words inside the element, or in <code>text</code>. It is not a native label element.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-label">Label</div></div>
-    <div slot="wc"><w-label>Label</w-label></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:24rem">
+        <span class="w-label">Delivery options</span>
+        <label style="display:flex;flex-direction:column;gap:var(--w-space-2)">
+          <span class="w-label">Project name</span>
+          <input class="w-input" type="text" value="Spring garden">
+        </label>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:24rem">
+        <w-label text="Delivery options"></w-label>
+        <label style="display:flex;flex-direction:column;gap:var(--w-space-2)">
+          <w-label>Project name</w-label>
+          <input class="w-input" type="text" value="Spring garden">
+        </label>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

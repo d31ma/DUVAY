@@ -1,10 +1,30 @@
 <doc-layout>
   <h1>Counter</h1>
-  <p><code>&lt;w-counter&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-counter&gt;</code> is a small text that shows a count, such as the number of characters typed. Set the count with <code>value</code>. Add <code>max</code> to show the count and the limit.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-counter">Counter</div></div>
-    <div slot="wc"><w-counter>Counter</w-counter></div>
+    <div slot="css">
+      <div style="display:grid;gap:var(--w-space-4);width:20rem;max-width:100%">
+        <div style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius)">
+          <div>The meeting moved to Monday.</div>
+          <div style="text-align:end"><span class="w-counter">28 / 160</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:var(--w-space-4)">
+          <span>Files selected</span><span class="w-counter">3</span>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:grid;gap:var(--w-space-4);width:20rem;max-width:100%">
+        <div style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius)">
+          <div>The meeting moved to Monday.</div>
+          <div style="text-align:end"><w-counter value="28" max="160"></w-counter></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:var(--w-space-4)">
+          <span>Files selected</span><w-counter value="3"></w-counter>
+        </div>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

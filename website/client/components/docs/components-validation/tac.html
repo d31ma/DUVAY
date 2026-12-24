@@ -1,10 +1,31 @@
 <doc-layout>
   <h1>Validation</h1>
-  <p><code>&lt;w-validation&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-validation&gt;</code> is a wrapper that adds a label and an error message to an <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code> or <code>&lt;select&gt;</code> that you put inside it. You can give the message in <code>error-messages</code>. It also checks rules such as <code>required</code>, by default when the user types.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-validation">Validation</div></div>
-    <div slot="wc"><w-validation>Validation</w-validation></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);max-width:20rem">
+        <div class="w-validation w-validation--error">
+          <label class="w-label" for="validation-email">Email</label>
+          <input class="w-input" id="validation-email" type="email" value="name@" aria-invalid="true">
+          <span class="w-validation-messages" role="alert">Enter a full email address.</span>
+        </div>
+        <div class="w-validation">
+          <label class="w-label" for="validation-city">City</label>
+          <input class="w-input" id="validation-city" type="text" value="Riverton" required="required">
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);max-width:20rem">
+        <w-validation label="Email" name="email" error-messages="Enter a full email address.">
+          <input class="w-input" type="email" value="name@" aria-label="Email">
+        </w-validation>
+        <w-validation label="City" name="city">
+          <input class="w-input" type="text" value="Riverton" required="required" aria-label="City">
+        </w-validation>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

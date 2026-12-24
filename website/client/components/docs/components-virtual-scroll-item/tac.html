@@ -1,10 +1,36 @@
 <doc-layout>
   <h1>Virtual Scroll Item</h1>
-  <p><code>&lt;w-virtual-scroll-item&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-virtual-scroll-item&gt;</code> is one row that you write yourself inside <code>&lt;w-virtual-scroll&gt;</code>. It keeps its content in the middle of the row, adds space at the sides and draws a line under it. A list of rows that you write yourself keeps all of them in the page.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-virtual-scroll-item">Virtual Scroll Item</div></div>
-    <div slot="wc"><w-virtual-scroll-item>Virtual Scroll Item</w-virtual-scroll-item></div>
+    <div slot="css">
+      <div style="max-width:20rem;border:1px solid var(--w-border);border-radius:var(--w-radius);overflow:hidden">
+        <div class="w-virtual-scroll" tabindex="0" style="max-height:12rem">
+          <div class="w-virtual-scroll-item" style="min-height:3rem">Task 1</div>
+          <div class="w-virtual-scroll-item" style="min-height:3rem">Task 2</div>
+          <div class="w-virtual-scroll-item" style="min-height:3rem">Task 3</div>
+          <div class="w-virtual-scroll-item" style="min-height:3rem">Task 4</div>
+          <div class="w-virtual-scroll-item" style="min-height:3rem">Task 5</div>
+          <div class="w-virtual-scroll-item" style="min-height:3rem">Task 6</div>
+          <div class="w-virtual-scroll-item" style="min-height:3rem">Task 7</div>
+          <div class="w-virtual-scroll-item" style="min-height:3rem">Task 8</div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="max-width:20rem;border:1px solid var(--w-border);border-radius:var(--w-radius);overflow:hidden">
+        <w-virtual-scroll height="12rem">
+          <w-virtual-scroll-item><span style="padding:var(--w-space-3) 0">Task 1</span></w-virtual-scroll-item>
+          <w-virtual-scroll-item><span style="padding:var(--w-space-3) 0">Task 2</span></w-virtual-scroll-item>
+          <w-virtual-scroll-item><span style="padding:var(--w-space-3) 0">Task 3</span></w-virtual-scroll-item>
+          <w-virtual-scroll-item><span style="padding:var(--w-space-3) 0">Task 4</span></w-virtual-scroll-item>
+          <w-virtual-scroll-item><span style="padding:var(--w-space-3) 0">Task 5</span></w-virtual-scroll-item>
+          <w-virtual-scroll-item><span style="padding:var(--w-space-3) 0">Task 6</span></w-virtual-scroll-item>
+          <w-virtual-scroll-item><span style="padding:var(--w-space-3) 0">Task 7</span></w-virtual-scroll-item>
+          <w-virtual-scroll-item><span style="padding:var(--w-space-3) 0">Task 8</span></w-virtual-scroll-item>
+        </w-virtual-scroll>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

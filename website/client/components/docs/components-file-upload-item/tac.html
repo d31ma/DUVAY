@@ -1,10 +1,28 @@
 <doc-layout>
   <h1>File Upload Item</h1>
-  <p><code>&lt;w-file-upload-item&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-file-upload-item&gt;</code> is one row in a list of files. It shows the file name, and can show the size, an icon and a remove button. Give the file as a JSON record in <code>file</code>. The remove button sends a <code>remove</code> event, and your code removes the row.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-file-upload-item">File Upload Item</div></div>
-    <div slot="wc"><w-file-upload-item>File Upload Item</w-file-upload-item></div>
+    <div slot="css">
+      <div class="w-file-upload-list" role="list" style="width:100%;max-width:28rem">
+        <div class="w-file-upload-item" role="listitem">
+          <span class="w-file-upload-item-content"><span class="w-file-upload-item-name">meeting-notes.txt</span></span>
+          <span class="w-file-upload-item-size">2 KB</span>
+          <button class="w-file-upload-item-remove" type="button" aria-label="Remove meeting-notes.txt">&times;</button>
+        </div>
+        <div class="w-file-upload-item" role="listitem">
+          <span class="w-file-upload-item-content"><span class="w-file-upload-item-name">floor-plan.pdf</span><span class="w-file-upload-item-subtitle">Uploaded today</span></span>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:100%;max-width:28rem">
+        <w-file-upload-list role="list" aria-label="Uploaded files">
+          <w-file-upload-item file='{"name":"meeting-notes.txt","size":2048,"type":"text/plain"}' show-size="show-size" clearable="clearable"></w-file-upload-item>
+          <w-file-upload-item title="floor-plan.pdf" subtitle="Uploaded today"></w-file-upload-item>
+        </w-file-upload-list>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

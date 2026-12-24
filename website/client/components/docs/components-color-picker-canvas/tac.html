@@ -1,10 +1,20 @@
 <doc-layout>
   <h1>Color Picker Canvas</h1>
-  <p><code>&lt;w-color-picker-canvas&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-color-picker-canvas&gt;</code> is the area of a color picker that shows the shades of one color. Set the color with <code>--w-color-picker-hue-color</code> and the height with <code>--w-color-picker-canvas-height</code>. It does not react to the pointer. For a working picker, use <code>&lt;w-color-picker&gt;</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-color-picker-canvas">Color Picker Canvas</div></div>
-    <div slot="wc"><w-color-picker-canvas>Color Picker Canvas</w-color-picker-canvas></div>
+    <div slot="css">
+      <div style="display:grid;gap:var(--w-space-4);width:20rem;max-width:100%">
+        <div class="w-color-picker-canvas" style="--w-color-picker-canvas-height:9rem"><span class="w-color-picker-canvas-thumb" style="left:70%;top:30%"></span></div>
+        <div class="w-color-picker-canvas" style="--w-color-picker-canvas-height:6rem;--w-color-picker-hue-color:var(--w-success)"><span class="w-color-picker-canvas-thumb" style="left:40%;top:55%"></span></div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:grid;gap:var(--w-space-4);width:20rem;max-width:100%">
+        <w-color-picker-canvas style="--w-color-picker-canvas-height:9rem"><span class="w-color-picker-canvas-thumb" style="left:70%;top:30%"></span></w-color-picker-canvas>
+        <w-color-picker-canvas style="--w-color-picker-canvas-height:6rem;--w-color-picker-hue-color:var(--w-success)"><span class="w-color-picker-canvas-thumb" style="left:40%;top:55%"></span></w-color-picker-canvas>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

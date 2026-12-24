@@ -1,10 +1,32 @@
 <doc-layout>
   <h1>Field Label</h1>
-  <p><code>&lt;w-field-label&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-field-label&gt;</code> is the small text that names a form control. It is not a native label, so connect it to the control with <code>aria-labelledby</code>. With <code>floating</code> it gets smaller and sits above its parent box. Give that box <code>position: relative</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-field-label">Field Label</div></div>
-    <div slot="wc"><w-field-label>Field Label</w-field-label></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:24rem">
+        <div class="w-field">
+          <span class="w-field-label" id="field-label-css-name">Project name</span>
+          <input class="w-input" type="text" aria-labelledby="field-label-css-name" value="Spring garden">
+        </div>
+        <div class="w-field" style="position:relative;margin-top:var(--w-space-6)">
+          <span class="w-field-label w-field-label--floating" id="field-label-css-city">City</span>
+          <input class="w-input" type="text" aria-labelledby="field-label-css-city" value="Harbor Town">
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:24rem">
+        <div class="w-field">
+          <w-field-label id="field-label-name">Project name</w-field-label>
+          <input class="w-input" type="text" aria-labelledby="field-label-name" value="Spring garden">
+        </div>
+        <div class="w-field" style="position:relative;margin-top:var(--w-space-6)">
+          <w-field-label id="field-label-city" floating="floating">City</w-field-label>
+          <input class="w-input" type="text" aria-labelledby="field-label-city" value="Harbor Town">
+        </div>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

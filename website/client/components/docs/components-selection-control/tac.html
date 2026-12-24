@@ -1,10 +1,26 @@
 <doc-layout>
   <h1>Selection Control</h1>
-  <p><code>&lt;w-selection-control&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-selection-control&gt;</code> is a checkbox or a radio button with its label. Set <code>type="radio"</code> for a radio button. The default is a checkbox. Add <code>checked</code> to turn it on. It sends a <code>change</code> event when the user changes it.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-selection-control">Selection Control</div></div>
-    <div slot="wc"><w-selection-control>Selection Control</w-selection-control></div>
+    <div slot="css">
+      <div style="width:20rem;max-width:100%;display:grid;justify-items:start;gap:var(--w-space-1)">
+        <label class="w-selection-control"><input type="checkbox" checked="checked"><span>Send me updates</span></label>
+        <label class="w-selection-control"><input type="checkbox"><span>Share my progress</span></label>
+        <label class="w-selection-control"><input type="radio" name="billing-css" value="monthly" checked="checked"><span>Pay monthly</span></label>
+        <label class="w-selection-control"><input type="radio" name="billing-css" value="yearly"><span>Pay yearly</span></label>
+        <label class="w-selection-control"><input type="checkbox" disabled="disabled"><span>Not available</span></label>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:20rem;max-width:100%;display:grid;justify-items:start;gap:var(--w-space-1)">
+        <w-selection-control label="Send me updates" checked="checked"></w-selection-control>
+        <w-selection-control label="Share my progress"></w-selection-control>
+        <w-selection-control type="radio" name="billing" value="monthly" label="Pay monthly" checked="checked"></w-selection-control>
+        <w-selection-control type="radio" name="billing" value="yearly" label="Pay yearly"></w-selection-control>
+        <w-selection-control label="Not available" disabled="disabled"></w-selection-control>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

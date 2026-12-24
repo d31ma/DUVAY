@@ -1,10 +1,26 @@
 <doc-layout>
   <h1>Treeview Item</h1>
-  <p><code>&lt;w-treeview-item&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-treeview-item&gt;</code> is one row of a tree. It shows a <code>title</code>, and it can show a <code>subtitle</code>, an icon and an active state. With <code>href</code> the row is a link. It sends a <code>change</code> event when you click it or press Enter.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-treeview-item">Treeview Item</div></div>
-    <div slot="wc"><w-treeview-item>Treeview Item</w-treeview-item></div>
+    <div slot="css">
+      <div class="w-treeview" role="tree" style="max-width:20rem">
+        <div class="w-treeview-item active" role="treeitem"><span class="w-treeview-item-prepend"><span class="w-treeview-item-icon" aria-hidden="true">☰</span></span><span class="w-treeview-item-content"><span class="w-treeview-item-title">Inbox</span></span></div>
+        <div class="w-treeview-item" role="treeitem"><span class="w-treeview-item-prepend"><span class="w-treeview-item-icon" aria-hidden="true">★</span></span><span class="w-treeview-item-content"><span class="w-treeview-item-title">Starred</span><span class="w-treeview-item-subtitle">3 files</span></span></div>
+        <div class="w-treeview-item w-treeview-item--link" role="treeitem"><span class="w-treeview-item-prepend"><span class="w-treeview-item-icon" aria-hidden="true">?</span></span><span class="w-treeview-item-content"><span class="w-treeview-item-title">Help</span></span></div>
+        <div class="w-treeview-item disabled" role="treeitem"><span class="w-treeview-item-prepend"><span class="w-treeview-item-icon" aria-hidden="true">▤</span></span><span class="w-treeview-item-content"><span class="w-treeview-item-title">Archive</span></span></div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="max-width:20rem">
+        <w-treeview>
+          <w-treeview-item title="Inbox" prepend-icon="☰" active="active"></w-treeview-item>
+          <w-treeview-item title="Starred" subtitle="3 files" prepend-icon="★"></w-treeview-item>
+          <w-treeview-item title="Help" prepend-icon="?" href="#example"></w-treeview-item>
+          <w-treeview-item title="Archive" prepend-icon="▤" disabled="disabled"></w-treeview-item>
+        </w-treeview>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

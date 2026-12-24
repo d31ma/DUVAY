@@ -1,10 +1,28 @@
 <doc-layout>
   <h1>Scroll Y Reverse Transition</h1>
-  <p><code>&lt;w-scroll-y-reverse-transition&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-scroll-y-reverse-transition&gt;</code> is a wrapper that makes its child move down into place while it fades in. The child moves back up when it leaves. Call <code>toggle()</code>, <code>enter()</code> or <code>leave()</code> on it. It moves the first child, or every child when you add <code>group</code>. A button can also show and hide the child with no script. Set <code>w-transition-toggle</code> to the id of the child and <code>w-transition-name</code> to <code>scroll-y-reverse</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-scroll-y-reverse-transition">Scroll Y Reverse Transition</div></div>
-    <div slot="wc"><w-scroll-y-reverse-transition>Scroll Y Reverse Transition</w-scroll-y-reverse-transition></div>
+    <div slot="css">
+      <div style="width:20rem;max-width:100%;min-height:12rem;display:grid;gap:var(--w-space-4);align-content:start">
+        <button class="w-btn w-btn-filled" type="button" style="justify-self:start" w-transition-toggle="scroll-y-reverse-card-css" w-transition-name="scroll-y-reverse">Show or hide</button>
+        <div id="scroll-y-reverse-card-css" class="w-card w-card-body w-scroll-y-reverse-transition" w-transition="scroll-y-reverse">
+          <strong>Saved</strong>
+          <p class="w-text-muted">This card moves down into place.</p>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="width:20rem;max-width:100%;min-height:12rem;display:grid;gap:var(--w-space-4);align-content:start">
+        <w-btn variant="filled" w-transition-toggle="scroll-y-reverse-card" w-transition-name="scroll-y-reverse">Show or hide</w-btn>
+        <w-scroll-y-reverse-transition>
+          <div id="scroll-y-reverse-card" class="w-card w-card-body">
+            <strong>Saved</strong>
+            <p class="w-text-muted">This card moves down into place.</p>
+          </div>
+        </w-scroll-y-reverse-transition>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

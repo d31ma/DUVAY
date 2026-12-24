@@ -1,10 +1,34 @@
 <doc-layout>
   <h1>Date Picker Controls</h1>
-  <p><code>&lt;w-date-picker-controls&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-date-picker-controls&gt;</code> is the control bar of a date picker. It has buttons for the month and the year, and two arrow buttons. Set the words with <code>month-text</code> and <code>year-text</code>. Each click sends a <code>change</code> event, and your code decides what to show.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-date-picker-controls">Date Picker Controls</div></div>
-    <div slot="wc"><w-date-picker-controls>Date Picker Controls</w-date-picker-controls></div>
+    <div slot="css">
+      <div style="display:grid;gap:var(--w-space-4);width:22rem;max-width:100%">
+        <div class="w-date-picker-controls w-date-picker-controls--docked">
+          <button class="w-date-picker-controls__btn w-date-picker-controls__btn--month" type="button">June<span class="w-date-picker-controls__mode" aria-hidden="true">&#9662;</span></button>
+          <button class="w-date-picker-controls__btn w-date-picker-controls__btn--year" type="button">2026<span class="w-date-picker-controls__mode" aria-hidden="true">&#9662;</span></button>
+          <span class="w-date-picker-controls__nav">
+            <button class="w-date-picker-controls__btn w-date-picker-controls__btn--prev" type="button" aria-label="Previous">&#8249;</button>
+            <button class="w-date-picker-controls__btn w-date-picker-controls__btn--next" type="button" aria-label="Next">&#8250;</button>
+          </span>
+        </div>
+        <div class="w-date-picker-controls w-date-picker-controls--modal">
+          <button class="w-date-picker-controls__btn w-date-picker-controls__btn--month" type="button">June 2026<span class="w-date-picker-controls__mode" aria-hidden="true">&#9662;</span></button>
+          <button class="w-date-picker-controls__btn w-date-picker-controls__btn--mode" type="button" aria-label="Toggle year selection"><span class="w-date-picker-controls__mode" aria-hidden="true">&#9662;</span></button>
+          <span class="w-date-picker-controls__nav">
+            <button class="w-date-picker-controls__btn w-date-picker-controls__btn--prev" type="button" aria-label="Previous">&#8249;</button>
+            <button class="w-date-picker-controls__btn w-date-picker-controls__btn--next" type="button" aria-label="Next">&#8250;</button>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:grid;gap:var(--w-space-4);width:22rem;max-width:100%">
+        <w-date-picker-controls month-text="June" year-text="2026"></w-date-picker-controls>
+        <w-date-picker-controls control-variant="modal" month-text="June" year-text="2026"></w-date-picker-controls>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

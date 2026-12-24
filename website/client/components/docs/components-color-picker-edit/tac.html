@@ -1,10 +1,26 @@
 <doc-layout>
   <h1>Color Picker Edit</h1>
-  <p><code>&lt;w-color-picker-edit&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-color-picker-edit&gt;</code> is the box for the color value field of a color picker. Put an input with the class <code>w-color-picker-input</code> inside it. Add a caption with the class <code>w-color-picker-input-label</code> if you want one.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-color-picker-edit">Color Picker Edit</div></div>
-    <div slot="wc"><w-color-picker-edit>Color Picker Edit</w-color-picker-edit></div>
+    <div slot="css">
+      <div style="display:flex;align-items:flex-start;gap:var(--w-space-3);width:18rem;max-width:100%">
+        <span class="w-color-preview" style="background:#6750a4" aria-hidden="true"></span>
+        <div class="w-color-picker-edit">
+          <input class="w-color-picker-input" type="text" value="#6750A4" aria-label="Color value">
+          <span class="w-color-picker-input-label">hex</span>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;align-items:flex-start;gap:var(--w-space-3);width:18rem;max-width:100%">
+        <span class="w-color-preview" style="background:#6750a4" aria-hidden="true"></span>
+        <w-color-picker-edit style="flex:1;min-width:0">
+          <input class="w-color-picker-input" type="text" value="#6750A4" aria-label="Color value">
+          <span class="w-color-picker-input-label">hex</span>
+        </w-color-picker-edit>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>

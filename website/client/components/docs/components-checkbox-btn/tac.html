@@ -1,10 +1,23 @@
 <doc-layout>
   <h1>Checkbox Btn</h1>
-  <p><code>&lt;w-checkbox-btn&gt;</code> is part of DuVay's Vuetify-compatible Light-DOM component set.</p>
+  <p><code>&lt;w-checkbox-btn&gt;</code> is a checkbox and its label, with no line for a hint or an error below. It takes the same attributes as <code>&lt;w-checkbox&gt;</code>. Use it in a list or a table.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-checkbox-btn">Checkbox Btn</div></div>
-    <div slot="wc"><w-checkbox-btn>Checkbox Btn</w-checkbox-btn></div>
+    <div slot="css">
+      <div style="display:grid;justify-items:start;gap:var(--w-space-3)">
+        <label class="w-checkbox w-checkbox--md w-checkbox-btn"><input class="w-checkbox-input" type="checkbox" checked><span class="w-checkbox-box" aria-hidden="true"></span><span class="w-checkbox-text"><span class="w-checkbox-label">Email updates</span></span></label>
+        <label class="w-checkbox w-checkbox--md w-checkbox-btn"><input class="w-checkbox-input" type="checkbox"><span class="w-checkbox-box" aria-hidden="true"></span><span class="w-checkbox-text"><span class="w-checkbox-label">Weekly summary</span></span></label>
+        <label class="w-checkbox w-checkbox--md w-checkbox-btn"><input class="w-checkbox-input" type="checkbox" disabled><span class="w-checkbox-box" aria-hidden="true"></span><span class="w-checkbox-text"><span class="w-checkbox-label">Archived items</span></span></label>
+      </div>
+    </div>
+    <div slot="wc">
+      <div style="display:grid;justify-items:start;gap:var(--w-space-3)">
+        <w-checkbox-btn label="Email updates" checked></w-checkbox-btn>
+        <w-checkbox-btn label="Weekly summary"></w-checkbox-btn>
+        <w-checkbox-btn label="Some items selected" indeterminate></w-checkbox-btn>
+        <w-checkbox-btn label="Archived items" disabled></w-checkbox-btn>
+      </div>
+    </div>
   </demo-compare>
 </doc-layout>
