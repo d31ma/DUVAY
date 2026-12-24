@@ -18,7 +18,11 @@
 .w-scroll-y-transition,
 .w-scroll-y-reverse-transition,
 .w-expand-transition,
-.w-expand-x-transition {
+.w-expand-x-transition,
+.w-expand-both-transition,
+.w-dialog-bottom-transition,
+.w-dialog-top-transition,
+.w-fab-transition {
   --w-motion-duration-local: var(--w-motion-duration);
   --w-motion-easing-local: var(--w-motion-ease-standard);
 }
@@ -100,6 +104,83 @@
 .w-scroll-y-reverse-transition.w-leave-to {
   opacity: 0;
   transform: translateY(calc(-1 * var(--w-motion-distance-y)));
+}
+
+.w-dialog-bottom-transition.w-enter-active,
+.w-dialog-bottom-transition.w-leave-active,
+.w-dialog-top-transition.w-enter-active,
+.w-dialog-top-transition.w-leave-active,
+.w-fab-transition.w-enter-active,
+.w-fab-transition.w-leave-active {
+  transition-property: opacity, transform;
+}
+
+.w-dialog-bottom-transition.w-enter-from,
+.w-dialog-bottom-transition.w-leave-to {
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.w-dialog-top-transition.w-enter-from,
+.w-dialog-top-transition.w-leave-to {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.w-fab-transition.w-enter-from,
+.w-fab-transition.w-leave-to {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+/* Expanding grows the box from nothing. Browsers that cannot animate to an
+   `auto` size fade it instead. */
+.w-expand-transition,
+.w-expand-x-transition,
+.w-expand-both-transition {
+  interpolate-size: allow-keywords;
+}
+
+.w-expand-transition.w-enter-active,
+.w-expand-transition.w-leave-active,
+.w-expand-x-transition.w-enter-active,
+.w-expand-x-transition.w-leave-active,
+.w-expand-both-transition.w-enter-active,
+.w-expand-both-transition.w-leave-active {
+  overflow: hidden;
+  transition-property: opacity, height, width, padding, margin, border-width;
+}
+
+.w-expand-x-transition.w-enter-active,
+.w-expand-x-transition.w-leave-active,
+.w-expand-both-transition.w-enter-active,
+.w-expand-both-transition.w-leave-active {
+  white-space: nowrap;
+}
+
+/* !important: the element's own inline size and spacing must not hold it open. */
+.w-expand-transition.w-enter-from,
+.w-expand-transition.w-leave-to,
+.w-expand-both-transition.w-enter-from,
+.w-expand-both-transition.w-leave-to {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding-block: 0 !important;
+  margin-block: 0 !important;
+  border-block-width: 0 !important;
+  opacity: 0;
+}
+
+.w-expand-x-transition.w-enter-from,
+.w-expand-x-transition.w-leave-to,
+.w-expand-both-transition.w-enter-from,
+.w-expand-both-transition.w-leave-to {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  border-inline-width: 0 !important;
+  opacity: 0;
 }
 
 .w-transition-hidden {

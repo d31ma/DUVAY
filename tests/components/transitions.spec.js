@@ -293,3 +293,39 @@ test('toggle() resolves to a flat list of elements, like enter() and leave()', a
 
   expect(resolved).toEqual(['child']);
 });
+
+// The hidden end of each motion, as computed style on the moving element.
+const MOTIONS = [
+  ['w-dialog-bottom-transition', ['opacity', 'transform']],
+  ['w-dialog-top-transition', ['opacity', 'transform']],
+  ['w-fab-transition', ['opacity', 'transform']],
+  ['w-expand-transition', ['height']],
+  ['w-expand-x-transition', ['width']],
+  ['w-expand-both-transition', ['height', 'width']],
+];
+
+for (const [name, properties] of MOTIONS) {
+  test(`${name} changes ${properties.join(' and ')} of the element it hides`, async ({ mount, page }) => {
+    await mount('<div id="box" style="width:200px;padding:8px">Saved</div>');
+
+    const [shown, hidden] = await page.locator('#box').evaluate((box, [className, names]) => {
+      const read = () => names.map((property) => getComputedStyle(box)[property]);
+      box.classList.add(className);
+      const before = read();
+      box.classList.add('w-leave-to');
+      return [before, read()];
+    }, [name, properties]);
+
+    properties.forEach((property, at) => expect(hidden[at], property).not.toBe(shown[at]));
+  });
+}
+
+test('w-expand-transition passes through heights between full and none', async ({ mount, page }) => {
+  await mount('<w-expand-transition duration="2000"><div id="box" style="height:auto">One<br>Two<br>Three<br>Four</div></w-expand-transition>');
+  const full = (await page.locator('#box').boundingBox()).height;
+
+  await page.evaluate(() => { document.querySelector('w-expand-transition').leave(); });
+
+  await expect.poll(async () => (await page.locator('#box').boundingBox())?.height ?? 0).toBeLessThan(full * 0.8);
+  expect((await page.locator('#box').boundingBox()).height).toBeGreaterThan(0);
+});
