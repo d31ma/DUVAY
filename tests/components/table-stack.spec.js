@@ -19,8 +19,8 @@ function nativeTable(responsive) {
         <table>
           <thead><tr><th>State</th><th>Owner</th><th>Coordinator</th><th>Note</th></tr></thead>
           <tbody>
-            <tr><td>running</td><td>offline-t11-tabs-windows-lane</td><td>tachyon-build</td><td>cores 2 of 12 (weight 1)</td></tr>
-            <tr><td>waiting</td><td>fylo-tier-s1</td><td>fylo</td><td>queued behind 3 jobs on the mac lane</td></tr>
+            <tr><td>running</td><td>nightly-report-for-the-north-team</td><td>report-builder</td><td>rows 2 of 12 (page 1)</td></tr>
+            <tr><td>waiting</td><td>invoice-check-s1</td><td>billing</td><td>queued behind 3 reports in the list</td></tr>
           </tbody>
         </table>
       </w-table>
