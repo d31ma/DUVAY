@@ -40,3 +40,36 @@ test('an element with no border of its own still gets w-border', async ({ mount,
 
   await expect(page.locator('#root > w-row')).toHaveClass(/\bw-border\b/);
 });
+
+// Components whose border belongs to the control inside them.
+const controls = [
+  ['w-btn', '<w-btn border>Save</w-btn>', '.w-btn'],
+  ['w-icon-btn', '<w-icon-btn border icon="+" aria-label="Add"></w-icon-btn>', '.w-btn'],
+  ['w-text-field', '<w-text-field border label="Name"></w-text-field>', '.w-text-field-control'],
+  ['w-text-field', '<w-text-field border variant="plain" label="Name"></w-text-field>', '.w-text-field-control'],
+  ['w-textarea', '<w-textarea border label="Note"></w-textarea>', '.w-text-field-control'],
+  ['w-input', '<w-input border label="Name"></w-input>', 'input'],
+  ['w-number-input', '<w-number-input border label="Count"></w-number-input>', '.w-number-input-field'],
+  ['w-select', '<w-select border label="Pick" items="a,b"></w-select>', '.w-select-wrap > :first-child'],
+  ['w-autocomplete', '<w-autocomplete border label="Pick" items="a,b"></w-autocomplete>', '.w-autocomplete-wrap'],
+  ['w-combobox', '<w-combobox border label="Pick" items="a,b"></w-combobox>', '.w-autocomplete-wrap'],
+  ['w-date-input', '<w-date-input border label="Day"></w-date-input>', 'input.w-date-input-field'],
+  ['w-avatar-group', '<w-avatar-group border><w-avatar text="AB"></w-avatar></w-avatar-group>', '.w-avatar'],
+];
+
+function visibleBorder(element) {
+  const style = getComputedStyle(element);
+  return style.borderBottomStyle !== 'none' && parseFloat(style.borderBottomWidth) > 0
+    && !/rgba\(.*, 0\)$|transparent/.test(style.borderBottomColor);
+}
+
+for (const [tag, html, control] of controls) {
+  test(`${html.split('>')[0]}> draws no box around the element`, async ({ mount, page }) => {
+    await mount(html);
+    const host = page.locator(`#root > ${tag}`);
+
+    await expect(host).not.toHaveClass(/\bw-border\b/);
+    expect(await host.evaluate(borderWidths)).toEqual([0, 0, 0, 0]);
+    expect(await host.locator(control).first().evaluate(visibleBorder)).toBe(true);
+  });
+}

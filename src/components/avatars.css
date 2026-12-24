@@ -382,3 +382,7 @@
 .w-avatar[w-initials]::before {
   content: attr(w-initials);
 }
+
+.w-avatar-group--bordered .w-avatar {
+  border: 1px solid var(--w-border);
+}

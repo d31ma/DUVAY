@@ -95,6 +95,8 @@ const TF_TRIGGERS = ['input', 'invalid-input', 'blur', 'submit'];
 let textFieldUid = 0;
 
 export class WTextField extends WElement {
+  static drawsBorder = true;
+
   static attrs = [
     'type', 'label', 'placeholder', 'value', 'name', 'variant', 'density', 'size',
     'color', 'prefix', 'suffix', 'clearable', 'counter', 'loading', 'hint',

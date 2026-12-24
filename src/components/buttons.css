@@ -145,6 +145,11 @@
   background: color-mix(in srgb, var(--w-secondary-container) 82%, black);
 }
 
+/* `border` on the element is the button's own border. */
+:where([border]) > .w-btn {
+  border-color: var(--w-border);
+}
+
 .w-btn-outlined {
   border-color: var(--w-border);
   background: transparent;

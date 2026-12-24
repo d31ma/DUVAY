@@ -7,6 +7,8 @@
 import { wParseRecords } from './utils.js';
 
 export class WAvatarGroup extends WElement {
+  static drawsBorder = true;
+
   static attrs = ['border', 'reverse', 'size', 'gap', 'hoverable', 'items', 'limit', 'overflow-text', 'vertical', 'label', 'aria-label', 'aria-labelledby'];
 
   /** @returns {unknown[]} */

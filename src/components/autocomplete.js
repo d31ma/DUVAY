@@ -89,6 +89,8 @@ const AUTOCOMPLETE_KEYS = {
 };
 
 export class WAutocomplete extends WElement {
+  static drawsBorder = true;
+
   static attrs = [
     'label', 'items', 'item-title', 'item-value', 'value',
     'placeholder', 'disabled', 'readonly', 'name', 'hint', 'error', 'size',

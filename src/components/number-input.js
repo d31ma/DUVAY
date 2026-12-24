@@ -52,6 +52,8 @@ import { wValueList } from './utils.js';
 import WIcons from '../icons.js';
 
 export class WNumberInput extends WElement {
+  static drawsBorder = true;
+
   static attrs = ['value', 'min', 'max', 'step', 'label', 'placeholder', 'hint', 'error', 'name',
     'disabled', 'readonly', 'size', 'precision', 'min-fraction-digits', 'decimal-separator',
     'grouping', 'group-separator', 'control-variant', 'inset', 'hide-input', 'reverse',

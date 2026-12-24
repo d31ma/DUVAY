@@ -102,6 +102,8 @@ const VIEW_MODES = { month: 'date', months: 'months', year: 'years' };
 const BREAKPOINTS = { xs: 0, sm: 600, md: 960, lg: 1264, xl: 1904, xxl: 2560 };
 
 export class WDateInput extends WElement {
+  static drawsBorder = true;
+
   static attrs = [
     'value', 'label', 'placeholder', 'hint', 'error', 'size',
     'disabled', 'readonly', 'name', 'min', 'max', 'format', 'mode', 'clearable',

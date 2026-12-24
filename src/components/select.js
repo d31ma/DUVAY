@@ -243,6 +243,8 @@ function wMenuTransitionClass(host) {
 
 /** @typedef {{ value: string, label: string, disabled: boolean, raw: unknown }} WSelectOption */
 class WSelect extends WElement {
+  static drawsBorder = true;
+
   static attrs = ['value', 'disabled', 'readonly', 'name', 'label', 'hint',
     'error', 'placeholder', 'size', 'multiple', 'chips', 'closable-chips', 'clearable', 'open',
     // Vuetify field surface

@@ -46,6 +46,8 @@ const INPUT_TRIGGERS = ['input', 'invalid-input', 'blur', 'submit'];
 let inputUid = 0;
 
 class WInput extends WElement {
+  static drawsBorder = true;
+
 
   static attrs = ['type', 'placeholder', 'value', 'disabled', 'readonly', 'name', 'label', 'hint', 'error', 'size',
     'required', 'pattern', 'minlength', 'maxlength', 'min', 'max', 'step',

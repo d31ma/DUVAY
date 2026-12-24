@@ -424,3 +424,8 @@ w-text-field.w-common-loading::after { content: none; }
     outline: 2px solid Highlight;
   }
 }
+
+/* `border` on the element keeps the control's border in every variant. */
+:where(w-text-field, w-textarea, w-mask-input)[border] .w-text-field-control {
+  border: 1px solid var(--w-outline);
+}

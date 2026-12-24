@@ -52,6 +52,8 @@
 import WIcons from '../icons.js';
 import { wSafeLinkUrl, wSetValue } from './utils.js';
 export class WBtn extends WElement {
+  static drawsBorder = true;
+
 
   static attrs = ['variant', 'color', 'size', 'disabled', 'href', 'loading', 'icon', 'icon-set', 'prepend-icon', 'append-icon', 'block', 'stacked', 'active', 'aria-label', 'ripple', 'text', 'value', 'flat', 'slim', 'selected-class', 'spaced',
     'aria-labelledby', 'aria-describedby', 'aria-expanded', 'aria-controls', 'aria-haspopup', 'aria-current', 'aria-pressed', 'aria-keyshortcuts',
