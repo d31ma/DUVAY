@@ -34,7 +34,13 @@ class WExpansionPanelTitle extends WElement {
     return `<svg class="w-expand-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
   }
 
+  // Inside a panel's title slot the panel already draws the button and arrow.
+  _inPanelHeader() {
+    return ['title', 'header'].includes(this.getAttribute('slot') || '') && !!this.closest('w-expansion-panel');
+  }
+
   _template() {
+    if (this._inPanelHeader()) return '<span class="w-expansion-panel-title__content"><slot></slot></span>';
     const actions = this._bool('hide-actions')
       ? ''
       : `<span class="w-expansion-panel-title__icon">${this._icon()}</span>`;
@@ -46,7 +52,8 @@ class WExpansionPanelTitle extends WElement {
 
   _events() {
     if (!this._bool('ripple')) return;
-    this._attachRipple(this._q('.w-expansion-panel-title'));
+    const button = this._q('.w-expansion-panel-title');
+    if (button) this._attachRipple(button);
   }
 }
 

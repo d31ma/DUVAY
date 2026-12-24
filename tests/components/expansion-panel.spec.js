@@ -83,7 +83,7 @@ test('w-expansion-panel-title renders icons, hides actions, and reflects panel s
     <w-expansion-panel-title id="bare" hide-actions>Bare</w-expansion-panel-title>
     <w-expansion-panel-title id="fancy" static hover focusable ripple>Fancy</w-expansion-panel-title>
     <w-expansion-panel open title="Outer">
-      <w-expansion-panel-title id="inside" expand-icon="+" collapse-icon="-" slot="title">Inside</w-expansion-panel-title>
+      <w-expansion-panel-title id="inside" expand-icon="+" collapse-icon="-">Inside</w-expansion-panel-title>
     </w-expansion-panel>
   `);
 
@@ -98,4 +98,16 @@ test('w-expansion-panel-title renders icons, hides actions, and reflects panel s
   // Nested in an open panel, the title flips to the collapse icon.
   await expect(page.locator('#inside .w-expand-chevron')).toHaveText('-');
   await expect(page.locator('#inside .w-expansion-panel-title')).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('a title and text placed in a panel add no second button or body', async ({ mount, page }) => {
+  await mount(`<w-expansion-panel open>
+    <w-expansion-panel-title slot="title">Delivery</w-expansion-panel-title>
+    <w-expansion-panel-text>Two days.</w-expansion-panel-text>
+  </w-expansion-panel>`);
+
+  await expect(page.locator('#root button')).toHaveCount(1);
+  await expect(page.locator('#root button')).toHaveText(/Delivery/);
+  await expect(page.locator('#root .w-expand-body')).toHaveCount(1);
+  await expect(page.locator('#root .w-expand-body')).toContainText('Two days.');
 });
