@@ -1,0 +1,41 @@
+import { expect, test } from '../setup/component-test.js';
+
+// `border` is an attribute of every element. A component that draws the border
+// on its own box must not get a second one around the element (`w-border`).
+
+const boxes = [
+  ['w-list', '<w-list border rounded><w-list-item title="One"></w-list-item></w-list>', '.w-list'],
+  ['w-app-bar', '<w-app-bar border title="Bar"></w-app-bar>', '.w-app-bar'],
+  ['w-card', '<w-card border title="Card">Body</w-card>', '.w-card'],
+  ['w-sheet', '<w-sheet border>Sheet</w-sheet>', '.w-card'],
+  ['w-chip', '<w-chip border>Chip</w-chip>', '.w-chip'],
+  ['w-avatar', '<w-avatar border text="AB"></w-avatar>', '.w-avatar'],
+  ['w-alert', '<w-alert border text="Note"></w-alert>', '.w-alert'],
+  ['w-footer', '<w-footer border>Foot</w-footer>', '.w-footer'],
+  ['w-list-item', '<w-list-item border title="Item"></w-list-item>', '.w-list-item'],
+  ['w-pagination', '<w-pagination border length="3"></w-pagination>', '.w-page-item'],
+  ['w-navigation-drawer', '<w-navigation-drawer border open permanent>Drawer</w-navigation-drawer>', '.w-navigation-drawer'],
+  ['w-table', '<w-table border><table><tbody><tr><td>a</td></tr></tbody></table></w-table>', '.w-table-wrap'],
+];
+
+function borderWidths(element) {
+  const style = getComputedStyle(element);
+  return ['Top', 'Right', 'Bottom', 'Left'].map((side) => (style[`border${side}Style`] === 'none' ? 0 : parseFloat(style[`border${side}Width`])));
+}
+
+for (const [tag, html, box] of boxes) {
+  test(`${tag} with border draws it once, on its own box`, async ({ mount, page }) => {
+    await mount(html);
+    const host = page.locator(`#root > ${tag}`);
+
+    await expect(host).not.toHaveClass(/\bw-border\b/);
+    expect(await host.evaluate(borderWidths)).toEqual([0, 0, 0, 0]);
+    for (const width of await host.locator(box).first().evaluate(borderWidths)) expect(width).toBeGreaterThan(0);
+  });
+}
+
+test('an element with no border of its own still gets w-border', async ({ mount, page }) => {
+  await mount('<w-row border><w-col>a</w-col></w-row>');
+
+  await expect(page.locator('#root > w-row')).toHaveClass(/\bw-border\b/);
+});

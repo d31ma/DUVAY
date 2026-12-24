@@ -20,6 +20,8 @@
  */
 
 class WPagination extends WElement {
+
+  static drawsBorder = true;
   static attrs = [
     'page',
     'length',

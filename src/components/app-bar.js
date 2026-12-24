@@ -30,6 +30,8 @@
  */
 
 export class WAppBar extends WElement {
+
+  static drawsBorder = true;
   static attrs = [
     'title', 'sticky', 'color', 'bg-color', 'density', 'flat',
     'extended', 'extension-height', 'elevation', 'image',

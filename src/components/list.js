@@ -44,6 +44,8 @@ import { wCssValue } from './utils.js';
 
 class WList extends WElement {
 
+  static drawsBorder = true;
+
   static nameAttrs = ['aria-label', 'aria-labelledby'];
 
   static attrs = [

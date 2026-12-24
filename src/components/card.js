@@ -28,6 +28,8 @@
 
 class WCard extends WElement {
 
+  static drawsBorder = true;
+
   static attrs = [
     'header',
     'footer',

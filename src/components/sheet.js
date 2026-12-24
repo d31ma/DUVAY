@@ -1,6 +1,8 @@
 /* <w-sheet> — DuVay component module */
 
 export class WSheet extends WElement {
+
+  static drawsBorder = true;
   static attrs = ['bottom', 'open'];
 
   get bottom() { return this._bool('bottom'); }

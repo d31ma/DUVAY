@@ -151,7 +151,7 @@ w-app-bar[sticky] > .w-app-bar--sticky {
 
 /* Border */
 .w-app-bar--border {
-  border-bottom-width: 1px;
+  border: 1px solid var(--w-border);
 }
 
 /* Extension area */
@@ -240,9 +240,7 @@ w-app-bar[sticky] > .w-app-bar--sticky {
 
 /* Border variant */
 .w-navigation-drawer--border {
-  border-right-width: 1px;
-  border-right-style: solid;
-  border-right-color: var(--w-border);
+  border: 1px solid var(--w-border);
 }
 
 .w-navigation-drawer--border.w-navigation-drawer--right {

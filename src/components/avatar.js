@@ -31,6 +31,8 @@
 
 class WAvatar extends WElement {
 
+  static drawsBorder = true;
+
   static attrs = [
     'src',
     'image',

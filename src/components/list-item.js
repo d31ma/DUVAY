@@ -52,6 +52,8 @@ import { wSetValue, wCssValue } from './utils.js';
 
 class WListItem extends WElement {
 
+  static drawsBorder = true;
+
   static attrs = [
     'title',
     'subtitle',
