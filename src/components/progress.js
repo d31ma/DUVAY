@@ -6,7 +6,7 @@
  *   value         - current value (0–max)
  *   model-value   - Vuetify alias for value
  *   max           - maximum value (default: 100)
- *   indeterminate - animated indeterminate state
+ *   indeterminate - animated indeterminate state; shows no percentage
  *   color         - token color (or raw CSS color) for the fill
  *   bg-color      - token color for the track
  *   tween         - animates the determinate value from 0 on render
@@ -177,9 +177,15 @@ export class WProgress extends WElement {
   _contentMarkup() {
     if (this._hasContent()) return '<div class="w-progress-content"><slot></slot></div>';
     const label = this._bool('hide-label') ? '' : this._attr('label', '');
-    const value = this._bool('hide-value') ? '' : this._formattedValue();
+    const value = this._shownValue();
     if (!label && !value) return '';
     return `<div class="w-progress-content">${label ? `<span>${this._esc(label)}</span>` : ''}${value ? `<strong>${this._esc(value)}</strong>` : ''}</div>`;
+  }
+
+  // An unknown duration has no percentage to show; a set value format still does.
+  _shownValue() {
+    const hidden = this._bool('hide-value') || (this.indeterminate && !this.valueFormat);
+    return hidden ? '' : this._formattedValue();
   }
 
   /** @returns {string | ((context: ProgressContext) => unknown)} */

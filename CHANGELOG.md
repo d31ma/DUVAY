@@ -9,6 +9,8 @@
 
 ### Changed behaviour
 
+- An indeterminate `w-progress-circular` or `w-progress-linear` shows no percentage. A `label` or a
+  set `value-format` still shows (DUVAY-98).
 - `w-pie-segment` draws a ring by default, reads `inner-cut`, and starts at the top. `rotate` turns
   the start and no longer changes the arc length (DUVAY-95).
 - `w-pie` without `inner-cut`, or with `inner-cut="0"`, draws a full pie. Before, it drew nothing.

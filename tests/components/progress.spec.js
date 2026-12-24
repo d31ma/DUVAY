@@ -235,3 +235,17 @@ test('the progress files work on their own and do not load w-file-input', async 
   await expect(page.locator('w-progress-circular .w-progress-circular')).toHaveAttribute('style', /--w-progress-color: var\(--w-success\)/);
   expect(await page.evaluate(() => Boolean(customElements.get('w-file-input')))).toBe(false);
 });
+
+for (const tag of ['w-progress-circular', 'w-progress-linear']) {
+  test(`${tag} indeterminate shows no percentage, and keeps a label and a set value format`, async ({ mount, page }) => {
+    await mount(`<${tag} id="p" indeterminate></${tag}>`);
+    await expect(page.locator('#p')).toHaveText('');
+
+    await mount(`<${tag} id="p" indeterminate label="Loading" value-format="please wait"></${tag}>`);
+    await expect(page.locator('#p')).toHaveText(/^\s*Loading\s*please wait\s*$/);
+
+    await mount(`<${tag} id="p" value="40" indeterminate></${tag}>`);
+    await page.evaluate(() => document.querySelector('#p').removeAttribute('indeterminate'));
+    await expect(page.locator('#p')).toHaveText('40%');
+  });
+}
