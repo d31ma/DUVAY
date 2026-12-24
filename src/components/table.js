@@ -27,6 +27,8 @@ import { WScrollRegion } from './scroll-region.js';
 
 class WTable extends WElement {
 
+  static drawsBorder = true;
+
   static ROW = 'w-row, .w-grid-row';
   static HEADER_ROW = 'w-row[header], .w-grid-row[header], .w-table-header';
   static CELL = 'w-col, .w-grid-col, [class*="w-grid-col-"]';

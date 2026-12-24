@@ -674,9 +674,16 @@ class WElement extends HTMLElement {
       classes.push(value && value !== 'true' ? 'rounded-' + value : 'rounded');
     }
     WElement.flagClasses.forEach(([attr, name]) => {
-      if (this.hasAttribute(attr)) classes.push(name);
+      if (this.hasAttribute(attr) && !this._drawsFlag(attr)) classes.push(name);
     });
     return classes;
+  }
+
+  // A component that puts the border on its own box takes no `w-border` on the
+  // element around it, which would be a second border.
+  /** @param {string} attr */
+  _drawsFlag(attr) {
+    return attr === 'border' && (/** @type {typeof WElement} */ (this.constructor)).drawsBorder;
   }
 
   _applySizeProps() {
@@ -706,6 +713,8 @@ class WElement extends HTMLElement {
   // Sizing attributes every component accepts; each maps to a --w-prop-<name>
   // custom property plus a `w-has-<name>` class that consumes it.
   static sizeProps = ['width', 'height', 'min-width', 'max-width', 'min-height', 'max-height'];
+
+  static drawsBorder = false;
 
   // Value attributes that become `<prefix><value>` classes.
   static classAttrs = [

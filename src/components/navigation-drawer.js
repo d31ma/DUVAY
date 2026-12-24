@@ -45,6 +45,8 @@
 const W_DRAWER_BREAKPOINTS = { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 };
 
 export class WNavigationDrawer extends WElement {
+
+  static drawsBorder = true;
   static attrs = [
     'open',
     'rail',

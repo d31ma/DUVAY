@@ -39,6 +39,8 @@ import WIcons from '../icons.js';
 
 class WAlert extends WElement {
 
+  static drawsBorder = true;
+
   static attrs = [
     'type',
     'variant',

@@ -36,6 +36,8 @@ import { wSetValue } from './utils.js';
 
 class WChip extends WElement {
 
+  static drawsBorder = true;
+
   static attrs = [
     'selected',
     'disabled',

@@ -22,6 +22,8 @@
 import { wLayoutOrder } from './layout-item.js';
 
 class WFooter extends WElement {
+
+  static drawsBorder = true;
   static attrs = [
     'color',
     'height',
