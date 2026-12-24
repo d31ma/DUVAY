@@ -1597,6 +1597,5 @@ table.api-table:not(.api-table-wrap table) {
 }
 
 .w-pie-segment.w-pie-chart {
-  --w-pie-inner-cut: 14%;
   --w-pie-size: 7rem;
 }

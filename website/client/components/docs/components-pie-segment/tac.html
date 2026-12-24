@@ -1,6 +1,6 @@
 <doc-layout>
   <h1>Pie Segment</h1>
-  <p>One ring of a pie chart that shows how far a task is. It is read by screen readers as a progress bar. The segment does not apply its <code>inner-cut</code> attribute yet, and without a cut its centre cover hides the whole ring. So set <code>--w-pie-inner-cut: 14%</code> on <code>.w-pie-segment.w-pie-chart</code> in your own CSS, as this page does. Also give <code>rotate="1"</code>: without it the arc is 90 degrees short.</p>
+  <p>One ring of a pie chart that shows how far a task is. Screen readers read it as a progress bar. Set the share with <code>value</code>, from 0 to 100, and the color with <code>color</code>. <code>inner-cut</code> sets the width of the ring, 14% by default. <code>rotate</code> turns the start of the arc, in degrees clockwise from the top, and is 0 by default.</p>
 
   <h2>Example</h2>
   <demo-compare>
@@ -13,9 +13,9 @@
     </div>
     <div slot="wc">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--w-space-4)">
-        <w-pie-segment value="25" color="#1f6f8b" rotate="1" aria-label="25%"><strong class="w-pie-center">25%</strong></w-pie-segment>
-        <w-pie-segment value="60" color="#c47800" rotate="1" aria-label="60%"><strong class="w-pie-center">60%</strong></w-pie-segment>
-        <w-pie-segment value="85" color="#2e7d32" rotate="1" aria-label="85%"><strong class="w-pie-center">85%</strong></w-pie-segment>
+        <w-pie-segment value="25" color="#1f6f8b" aria-label="25%"><strong class="w-pie-center">25%</strong></w-pie-segment>
+        <w-pie-segment value="60" color="#c47800" aria-label="60%"><strong class="w-pie-center">60%</strong></w-pie-segment>
+        <w-pie-segment value="85" color="#2e7d32" aria-label="85%"><strong class="w-pie-center">85%</strong></w-pie-segment>
       </div>
     </div>
   </demo-compare>
