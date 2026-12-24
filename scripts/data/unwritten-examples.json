@@ -1,21 +1,3 @@
 [
-  "barline",
-  "calendar-category",
-  "calendar-daily",
-  "calendar-monthly",
-  "calendar-weekly",
-  "color-picker-preview",
-  "data-table-group-header-row",
-  "dialog-bottom-transition",
-  "dialog-top-transition",
-  "expand-both-transition",
-  "expand-transition",
-  "expand-x-transition",
-  "expansion-panel-text",
-  "expansion-panel-title",
-  "fab-transition",
-  "slider-thumb",
-  "slider-track",
-  "trendline",
-  "virtual-scroll-item"
+  "data-table-group-header-row"
 ]

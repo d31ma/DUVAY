@@ -1,10 +1,11 @@
 <doc-layout>
   <h1>Calendar Category</h1>
-  <p><code>&lt;w-calendar-category&gt;</code> is a box for a calendar with one column for each category. It stacks what you put in it, with a small gap. It draws no calendar itself, so put a <code>&lt;w-calendar type="category"&gt;</code> inside.</p>
+  <p><code>&lt;w-calendar-category&gt;</code> is the category view of <code>&lt;w-calendar&gt;</code>. It takes the same attributes and properties, except <code>type</code>. Set the date with <code>value</code> and the events with <code>events</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-calendar-category">Calendar Category</div></div>
-    <div slot="wc"><w-calendar-category>Calendar Category</w-calendar-category></div>
+    <div slot="wc">
+      <w-calendar-category value="2026-03-10" categories="Room A,Room B" first-interval="9" interval-count="6" events='[{"name":"Review","start":"2026-03-10 10:00","end":"2026-03-10 11:30","category":"Room A"},{"name":"Lunch","start":"2026-03-10 12:00","end":"2026-03-10 13:00","category":"Room B"}]' style="width:100%"></w-calendar-category>
+    </div>
   </demo-compare>
 </doc-layout>

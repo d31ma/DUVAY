@@ -1,10 +1,11 @@
 <doc-layout>
   <h1>Calendar Daily</h1>
-  <p><code>&lt;w-calendar-daily&gt;</code> is a plain box with the class <code>w-calendar-daily</code>. It stacks what you put in it and draws no calendar of its own. For a day view, use <code>&lt;w-calendar type="day"&gt;</code>.</p>
+  <p><code>&lt;w-calendar-daily&gt;</code> is the one day view of <code>&lt;w-calendar&gt;</code>. It takes the same attributes and properties, except <code>type</code>. Set the date with <code>value</code> and the events with <code>events</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-calendar-daily">Calendar Daily</div></div>
-    <div slot="wc"><w-calendar-daily>Calendar Daily</w-calendar-daily></div>
+    <div slot="wc">
+      <w-calendar-daily value="2026-03-10" first-interval="9" interval-count="6" events='[{"name":"Review","start":"2026-03-10 10:00","end":"2026-03-10 11:30"},{"name":"Lunch","start":"2026-03-11 12:00","end":"2026-03-11 13:00"}]' style="width:100%"></w-calendar-daily>
+    </div>
   </demo-compare>
 </doc-layout>

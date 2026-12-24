@@ -1,10 +1,11 @@
 <doc-layout>
   <h1>Expansion Panel Title</h1>
-  <p><code>&lt;w-expansion-panel-title&gt;</code> is the header button of an expansion panel. It shows a title and an arrow. Change the arrow with <code>expand-icon</code> and <code>collapse-icon</code>, or remove it with <code>hide-actions</code>.</p>
+  <p><code>&lt;w-expansion-panel-title&gt;</code> is the header of an expansion panel. Inside a panel, put it in <code>slot=&quot;title&quot;</code>. The panel draws the button and the arrow. On its own, it is a header button with an arrow that you can change with <code>expand-icon</code> and <code>collapse-icon</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-expansion-panel-title">Expansion Panel Title</div></div>
-    <div slot="wc"><w-expansion-panel-title>Expansion Panel Title</w-expansion-panel-title></div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:28rem"><w-expansion-panel open><w-expansion-panel-title slot="title">Delivery</w-expansion-panel-title><w-expansion-panel-text>Orders arrive in two working days.</w-expansion-panel-text></w-expansion-panel><w-expansion-panel-title>A title on its own</w-expansion-panel-title></div>
+    </div>
   </demo-compare>
 </doc-layout>

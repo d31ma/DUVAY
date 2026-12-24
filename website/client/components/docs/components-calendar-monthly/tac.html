@@ -1,10 +1,11 @@
 <doc-layout>
   <h1>Calendar Monthly</h1>
-  <p><code>&lt;w-calendar-monthly&gt;</code> is a plain box with the class <code>w-calendar-monthly</code>. It stacks what you put in it and draws no calendar of its own. For a month view, use <code>&lt;w-calendar type="month"&gt;</code>.</p>
+  <p><code>&lt;w-calendar-monthly&gt;</code> is the month view of <code>&lt;w-calendar&gt;</code>. It takes the same attributes and properties, except <code>type</code>. Set the date with <code>value</code> and the events with <code>events</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-calendar-monthly">Calendar Monthly</div></div>
-    <div slot="wc"><w-calendar-monthly>Calendar Monthly</w-calendar-monthly></div>
+    <div slot="wc">
+      <w-calendar-monthly value="2026-03-10" events='[{"name":"Review","start":"2026-03-10 10:00","end":"2026-03-10 11:30"},{"name":"Lunch","start":"2026-03-11 12:00","end":"2026-03-11 13:00"}]' style="width:100%"></w-calendar-monthly>
+    </div>
   </demo-compare>
 </doc-layout>

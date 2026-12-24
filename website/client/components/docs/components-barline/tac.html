@@ -1,10 +1,11 @@
 <doc-layout>
   <h1>Barline</h1>
-  <p><code>&lt;w-barline&gt;</code> is a plain inline box with the class <code>w-barline</code>. It shows what you put in it and draws no bars of its own. For a bar chart, use <code>&lt;w-sparkline type="bar"&gt;</code>.</p>
+  <p><code>&lt;w-barline&gt;</code> is the bar chart form of <code>&lt;w-sparkline&gt;</code>. It takes the same attributes and properties, except <code>type</code>. Give the numbers in <code>values</code> and a name for screen readers in <code>label</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-barline">Barline</div></div>
-    <div slot="wc"><w-barline>Barline</w-barline></div>
+    <div slot="wc">
+      <div style="width:100%;max-width:24rem"><w-barline values="4,7,5,9,6,11,8" color="primary" label="Orders per day"></w-barline></div>
+    </div>
   </demo-compare>
 </doc-layout>

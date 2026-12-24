@@ -1,10 +1,14 @@
 <doc-layout>
   <h1>Slider Track</h1>
-  <p><code>&lt;w-slider-track&gt;</code> is a plain box with the class <code>w-slider-track</code> around your own content. It has no style of its own, so it draws no track. <code>&lt;w-slider&gt;</code> draws its own track.</p>
+  <p><code>&lt;w-slider-track&gt;</code> is the bar of a slider, drawn on its own. Set the filled share with <code>value</code>, from 0 to 100. It has no input, so use <code>&lt;w-slider&gt;</code> to choose a value.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-slider-track">Slider Track</div></div>
-    <div slot="wc"><w-slider-track>Slider Track</w-slider-track></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:24rem"><span class="w-slider-track"><span class="w-slider-track__fill" style="width:25%"></span></span><span class="w-slider-track" style="--w-slider-track-size:12px"><span class="w-slider-track__fill" style="width:70%"></span></span></div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:24rem"><w-slider-track value="25"></w-slider-track><w-slider-track value="70" style="--w-slider-track-size:12px"></w-slider-track></div>
+    </div>
   </demo-compare>
 </doc-layout>

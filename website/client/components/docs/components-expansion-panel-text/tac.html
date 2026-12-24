@@ -1,10 +1,11 @@
 <doc-layout>
   <h1>Expansion Panel Text</h1>
-  <p><code>&lt;w-expansion-panel-text&gt;</code> is the body of an expansion panel. It holds the content that you see when the panel is open.</p>
+  <p><code>&lt;w-expansion-panel-text&gt;</code> is the body of an expansion panel. Put it inside <code>&lt;w-expansion-panel&gt;</code>. It holds the content that you see when the panel is open.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-expansion-panel-text">Expansion Panel Text</div></div>
-    <div slot="wc"><w-expansion-panel-text>Expansion Panel Text</w-expansion-panel-text></div>
+    <div slot="wc">
+      <w-expansion-panels style="width:100%;max-width:28rem"><w-expansion-panel open title="Delivery"><w-expansion-panel-text>Orders arrive in two working days.</w-expansion-panel-text></w-expansion-panel><w-expansion-panel title="Returns"><w-expansion-panel-text>You can return an order within 30 days.</w-expansion-panel-text></w-expansion-panel></w-expansion-panels>
+    </div>
   </demo-compare>
 </doc-layout>

@@ -1,10 +1,14 @@
 <doc-layout>
   <h1>Dialog Bottom Transition</h1>
-  <p><code>&lt;w-dialog-bottom-transition&gt;</code> is a wrapper with no box of its own, made for dialog content. Call <code>enter()</code>, <code>leave()</code> or <code>toggle()</code> to show or hide what is inside it.</p>
+  <p><code>&lt;w-dialog-bottom-transition&gt;</code> is a wrapper with no box of its own. It moves its element in from below, as a dialog that rises. Call <code>enter()</code>, <code>leave()</code> or <code>toggle()</code> on it. While it changes, that element gets the class <code>w-dialog-bottom-transition</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-dialog-bottom-transition">Dialog Bottom Transition</div></div>
-    <div slot="wc"><w-dialog-bottom-transition>Dialog Bottom Transition</w-dialog-bottom-transition></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--w-space-4);width:100%;max-width:20rem;min-height:9rem"><button class="w-btn w-btn-tonal" type="button" style="align-self:flex-start" w-transition-toggle="css-dialog-bottom-transition" w-transition-name="w-dialog-bottom-transition">Show or hide</button><div id="css-dialog-bottom-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel comes in from below.</div></div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--w-space-4);width:100%;max-width:20rem;min-height:9rem"><w-btn variant="tonal" style="align-self:flex-start" w-transition-toggle="wc-dialog-bottom-transition" w-transition-name="w-dialog-bottom-transition">Show or hide</w-btn><w-dialog-bottom-transition><div id="wc-dialog-bottom-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel comes in from below.</div></w-dialog-bottom-transition></div>
+    </div>
   </demo-compare>
 </doc-layout>

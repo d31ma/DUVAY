@@ -1,10 +1,14 @@
 <doc-layout>
   <h1>Expand Both Transition</h1>
-  <p><code>&lt;w-expand-both-transition&gt;</code> is a wrapper with no box of its own. It shows and hides the first element inside it. Call <code>enter()</code>, <code>leave()</code> or <code>toggle()</code> on it. While it changes, that element gets the class <code>w-expand-both-transition</code>.</p>
+  <p><code>&lt;w-expand-both-transition&gt;</code> is a wrapper with no box of its own. It opens and closes the height and the width of its element. Call <code>enter()</code>, <code>leave()</code> or <code>toggle()</code> on it. While it changes, that element gets the class <code>w-expand-both-transition</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-expand-both-transition">Expand Both Transition</div></div>
-    <div slot="wc"><w-expand-both-transition>Expand Both Transition</w-expand-both-transition></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--w-space-4);width:100%;max-width:20rem;min-height:9rem"><button class="w-btn w-btn-tonal" type="button" style="align-self:flex-start" w-transition-toggle="css-expand-both-transition" w-transition-name="w-expand-both-transition">Show or hide</button><div id="css-expand-both-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel opens in both directions.</div></div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--w-space-4);width:100%;max-width:20rem;min-height:9rem"><w-btn variant="tonal" style="align-self:flex-start" w-transition-toggle="wc-expand-both-transition" w-transition-name="w-expand-both-transition">Show or hide</w-btn><w-expand-both-transition><div id="wc-expand-both-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel opens in both directions.</div></w-expand-both-transition></div>
+    </div>
   </demo-compare>
 </doc-layout>

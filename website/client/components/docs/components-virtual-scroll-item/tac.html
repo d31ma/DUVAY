@@ -1,10 +1,11 @@
 <doc-layout>
   <h1>Virtual Scroll Item</h1>
-  <p><code>&lt;w-virtual-scroll-item&gt;</code> is a plain box with the class <code>w-virtual-scroll-item</code> around one row of your own content.</p>
+  <p><code>&lt;w-virtual-scroll-item&gt;</code> is one row in a <code>&lt;w-virtual-scroll&gt;</code> that you fill by hand. With <code>items</code> on the scroll box, it makes the rows for you.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-virtual-scroll-item">Virtual Scroll Item</div></div>
-    <div slot="wc"><w-virtual-scroll-item>Virtual Scroll Item</w-virtual-scroll-item></div>
+    <div slot="wc">
+      <w-virtual-scroll height="200" style="width:100%;max-width:20rem;border:1px solid var(--w-border);border-radius:var(--w-radius)"><w-virtual-scroll-item style="padding:var(--w-space-3) var(--w-space-4)">Row 1</w-virtual-scroll-item><w-virtual-scroll-item style="padding:var(--w-space-3) var(--w-space-4)">Row 2</w-virtual-scroll-item><w-virtual-scroll-item style="padding:var(--w-space-3) var(--w-space-4)">Row 3</w-virtual-scroll-item><w-virtual-scroll-item style="padding:var(--w-space-3) var(--w-space-4)">Row 4</w-virtual-scroll-item><w-virtual-scroll-item style="padding:var(--w-space-3) var(--w-space-4)">Row 5</w-virtual-scroll-item><w-virtual-scroll-item style="padding:var(--w-space-3) var(--w-space-4)">Row 6</w-virtual-scroll-item><w-virtual-scroll-item style="padding:var(--w-space-3) var(--w-space-4)">Row 7</w-virtual-scroll-item><w-virtual-scroll-item style="padding:var(--w-space-3) var(--w-space-4)">Row 8</w-virtual-scroll-item></w-virtual-scroll>
+    </div>
   </demo-compare>
 </doc-layout>

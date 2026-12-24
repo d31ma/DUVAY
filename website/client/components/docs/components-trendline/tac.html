@@ -1,10 +1,11 @@
 <doc-layout>
   <h1>Trendline</h1>
-  <p><code>&lt;w-trendline&gt;</code> is a plain box with the class <code>w-trendline</code> around your own content. It has no style of its own and draws no line. Use <code>&lt;w-sparkline&gt;</code> to draw a trend line.</p>
+  <p><code>&lt;w-trendline&gt;</code> is the line chart form of <code>&lt;w-sparkline&gt;</code>. It takes the same attributes and properties, except <code>type</code>. Give the numbers in <code>values</code> and a name for screen readers in <code>label</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-trendline">Trendline</div></div>
-    <div slot="wc"><w-trendline>Trendline</w-trendline></div>
+    <div slot="wc">
+      <div style="width:100%;max-width:24rem"><w-trendline values="4,7,5,9,6,11,8" color="primary" smooth="6" label="Visits per day"></w-trendline></div>
+    </div>
   </demo-compare>
 </doc-layout>

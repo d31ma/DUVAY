@@ -1,10 +1,14 @@
 <doc-layout>
   <h1>Dialog Top Transition</h1>
-  <p><code>&lt;w-dialog-top-transition&gt;</code> is a wrapper with no box of its own. It shows and hides the first element inside it. Call <code>enter()</code>, <code>leave()</code> or <code>toggle()</code> on it. While it changes, that element gets the class <code>w-dialog-top-transition</code>.</p>
+  <p><code>&lt;w-dialog-top-transition&gt;</code> is a wrapper with no box of its own. It moves its element in from above, as a dialog that drops. Call <code>enter()</code>, <code>leave()</code> or <code>toggle()</code> on it. While it changes, that element gets the class <code>w-dialog-top-transition</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-dialog-top-transition">Dialog Top Transition</div></div>
-    <div slot="wc"><w-dialog-top-transition>Dialog Top Transition</w-dialog-top-transition></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--w-space-4);width:100%;max-width:20rem;min-height:9rem"><button class="w-btn w-btn-tonal" type="button" style="align-self:flex-start" w-transition-toggle="css-dialog-top-transition" w-transition-name="w-dialog-top-transition">Show or hide</button><div id="css-dialog-top-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel comes in from above.</div></div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--w-space-4);width:100%;max-width:20rem;min-height:9rem"><w-btn variant="tonal" style="align-self:flex-start" w-transition-toggle="wc-dialog-top-transition" w-transition-name="w-dialog-top-transition">Show or hide</w-btn><w-dialog-top-transition><div id="wc-dialog-top-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel comes in from above.</div></w-dialog-top-transition></div>
+    </div>
   </demo-compare>
 </doc-layout>

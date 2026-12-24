@@ -1,10 +1,14 @@
 <doc-layout>
   <h1>Color Picker Preview</h1>
-  <p><code>&lt;w-color-picker-preview&gt;</code> is a plain box with the class <code>w-color-picker-preview</code>, for the preview part of a color picker. It has no style of its own and shows only what you put in it.</p>
+  <p><code>&lt;w-color-picker-preview&gt;</code> shows one colour as a swatch, with your content beside it. Set the colour with <code>value</code>.</p>
 
   <h2>Example</h2>
   <demo-compare>
-    <div slot="css"><div class="w-color-picker-preview">Color Picker Preview</div></div>
-    <div slot="wc"><w-color-picker-preview>Color Picker Preview</w-color-picker-preview></div>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-3)"><div class="w-color-picker-preview-row"><span class="w-color-preview" style="background:#1867c0"></span>#1867C0</div><div class="w-color-picker-preview-row"><span class="w-color-preview" style="background:rgba(46, 125, 50, 0.5)"></span>Half transparent green</div></div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-3)"><w-color-picker-preview value="#1867c0">#1867C0</w-color-picker-preview><w-color-picker-preview value="rgba(46, 125, 50, 0.5)">Half transparent green</w-color-picker-preview></div>
+    </div>
   </demo-compare>
 </doc-layout>
