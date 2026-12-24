@@ -91,7 +91,7 @@ export class WDropdownMenu extends WElement {
 
   _bindPointerLeave() {
     /** @type {(() => void) | undefined} */
-    this.__wPointerLeave ||= () => this._onPointerLeave();
+    this.__wPointerLeave = this.__wPointerLeave || (() => this._onPointerLeave());
     this.addEventListener('mouseleave', this.__wPointerLeave);
   }
 

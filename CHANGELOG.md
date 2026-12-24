@@ -9,6 +9,14 @@
 
 ### Changed behaviour
 
+- `w-pie-segment` draws a ring by default, reads `inner-cut`, and starts at the top. `rotate` turns
+  the start and no longer changes the arc length (DUVAY-95).
+- `w-pie` without `inner-cut`, or with `inner-cut="0"`, draws a full pie. Before, it drew nothing.
+  Its default slices now match their values (DUVAY-95).
+- A table header word is not broken in the middle, also when the page allows that. A narrow table
+  scrolls sideways instead (DUVAY-89).
+- `w-dropdown-menu` stays closed after an outside click while a hover open is waiting, and one
+  `mouseleave` starts one close timer (DUVAY-94, DUVAY-90).
 - A disabled `w-btn`, `w-icon-btn` or `w-app-bar-nav-icon` is dimmed once, like a disabled
   `<button class="w-btn">`. Before, it was dimmed twice and looked fainter (DUVAY-81).
 - `w-number-input` is a `spinbutton`, not a text box, to assistive technology and to tests that
