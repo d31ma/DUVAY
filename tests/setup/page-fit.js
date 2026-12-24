@@ -14,6 +14,18 @@ export class PageFit {
       return false;
     };
     const hasText = (element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim());
+    const isDecoration = (node, root) => root.contains(node.parentElement.closest('[aria-hidden="true"]'));
+    const textLines = (root) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const tops = new Set();
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim() || isDecoration(node, root)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) tops.add(Math.round(rect.top));
+      }
+      return tops.size;
+    };
     for (const element of document.body.querySelectorAll('*')) {
       if (!hasText(element) || element.closest('svg') || clipped(element)) continue;
       if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
@@ -31,10 +43,7 @@ export class PageFit {
       const head = header.closest('thead');
       if (!header.checkVisibility() || (head && head.getBoundingClientRect().width <= 1)) continue;
       const text = header.textContent.trim();
-      const range = document.createRange();
-      range.selectNodeContents(header);
-      const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
-      if (!/\s/.test(text) && lines.size > 1) found.push(`word broken in a table header: "${text}"`);
+      if (!/\s/.test(text) && textLines(header) > 1) found.push(`word broken in a table header: "${text}"`);
     }
     return [...new Set(found)];
   }

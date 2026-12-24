@@ -27,3 +27,15 @@ test('the page fit check finds a table header word broken over lines', async ({ 
 
   expect(await faultsOf(page)).toContain('word broken in a table header: "Default"');
 });
+
+test('the page fit check accepts a sortable header whose button and arrow hold one whole word', async ({ page }) => {
+  await page.setContent('<table><tr><th><button style="padding:12px">Calories<span aria-hidden="true" style="font-size:24px">↑</span></button></th></tr></table>');
+
+  expect(await faultsOf(page)).toEqual([]);
+});
+
+test('the page fit check finds a broken word inside a header button', async ({ page }) => {
+  await page.setContent('<table><tr><th><button style="width:30px;overflow-wrap:anywhere">Default</button></th></tr></table>');
+
+  expect(await faultsOf(page)).toContain('word broken in a table header: "Default"');
+});
