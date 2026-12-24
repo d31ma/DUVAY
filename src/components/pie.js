@@ -29,7 +29,7 @@ export class WPie extends WElement {
   _template() {
     const entries = this._entries();
     const total = entries.reduce((sum, item) => sum + item.value, 0);
-    let cursor = Number(this._attr('rotate', '-90')) || -90;
+    let cursor = 0;
     /** @type {string[]} */
     const stops = [];
     entries.forEach((entry) => {
@@ -68,9 +68,9 @@ export class WPie extends WElement {
 
   /** @param {string[]} stops */
   _chartStyle(stops) {
-    const styles = [`--w-pie-fill:conic-gradient(from 0deg,${stops.join(',') || 'var(--w-surface-container-high) 0deg 360deg'})`];
+    const styles = [`--w-pie-fill:conic-gradient(from ${WPie.startAngle(this._attr('rotate', ''))}deg,${stops.join(',') || 'var(--w-surface-container-high) 0deg 360deg'})`];
     const size = this._size(this._attr('size', ''));
-    const cut = this._percent(this._attr('inner-cut', this._attr('gauge-cut', '')));
+    const cut = WPie.innerCut(this._attr('inner-cut', this._attr('gauge-cut', '')));
     const scale = Number(this._attr('hover-scale', ''));
     if (size) styles.push(`--w-pie-size:${size}`);
     if (cut) styles.push(`--w-pie-inner-cut:${cut}`);
@@ -80,7 +80,9 @@ export class WPie extends WElement {
   /** @param {unknown} value */
   _size(value) { const raw = String(value || '').trim(); return /^\d+(?:\.\d+)?$/.test(raw) ? `${raw}px` : /^\d+(?:\.\d+)?(?:px|rem|em)$/.test(raw) ? raw : ''; }
   /** @param {unknown} value */
-  _percent(value) { const number = Number(value); return Number.isFinite(number) && number >= 0 && number < 100 ? `${number}%` : ''; }
+  static innerCut(value) { const number = Number(value); return Number.isFinite(number) && number > 0 && number < 100 ? `${number}%` : ''; }
+  /** @param {unknown} value */
+  static startAngle(value) { const number = Number(value); return Number.isFinite(number) ? number : 0; }
   _refresh() { if (this._rendered) this._render(); }
 }
 
@@ -89,8 +91,10 @@ export class WPieSegment extends WElement {
   _template() {
     const value = Math.min(100, Math.max(0, Number(this._attr('value', '0')) || 0));
     const color = wSafeColor(this._attr('color', '')) || 'var(--w-primary)';
-    const rotate = Number(this._attr('rotate', '-90')) || -90;
-    const styles = `--w-pie-fill:conic-gradient(${color} ${rotate}deg ${rotate + value * 3.6}deg,var(--w-surface-container-high) 0);`;
+    const rotate = WPie.startAngle(this._attr('rotate', ''));
+    const cut = WPie.innerCut(this._attr('inner-cut', ''));
+    const fill = `--w-pie-fill:conic-gradient(from ${rotate}deg,${color} 0deg ${value * 3.6}deg,var(--w-surface-container-high) 0);`;
+    const styles = cut ? `${fill}--w-pie-inner-cut:${cut};` : fill;
     // role="progressbar" requires an accessible name. Fall back to the percentage
     // so a segment is never announced as an unlabelled progress bar.
     const name = this.getAttribute('aria-label') || `${value}%`;
