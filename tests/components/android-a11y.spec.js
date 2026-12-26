@@ -150,6 +150,19 @@ test.describe('Android skin', () => {
     expect(heights).toEqual([56, 60, 72]);
   });
 
+  test('the date picker title stays inside its box at 200 percent', async ({ page, mount }) => {
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    await mount('<w-date-picker value="2026-09-26"></w-date-picker>');
+    const spill = await page.locator('#root .w-date-picker-title').evaluate((title) => {
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const text = range.getBoundingClientRect();
+      const box = title.getBoundingClientRect();
+      return Math.max(box.left - text.left, text.right - box.right);
+    });
+    expect(spill).toBeLessThanOrEqual(1);
+  });
+
   test('no text is cut at 200 percent', async ({ page, mount }) => {
     test.setTimeout(180000);
     const fontSize = () => page.locator('#root button')
