@@ -23,6 +23,11 @@
 
 ### Changed behaviour
 
+- On a touch screen, buttons, fields, tabs and menu rows in the Android skin are at least
+  48 px high, and the larger sizes stay as they were. The other skins keep 44 px. At 200% text,
+  the bottom navigation label and the date picker title wrap instead of being cut. Calendar
+  days, date picker days, clock numbers and two slider tracks are still smaller than 48 px
+  (DUVAY-36).
 - `w-data-table-group-header-row` draws a table row with a band, a heading weight and a line above
   and below. The group rows of `w-data-table-rows group-by` look the same (DUVAY-107).
 - Separate expansion panels show their bottom border, joined panels keep the line between them, and

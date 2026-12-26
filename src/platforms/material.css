@@ -132,8 +132,9 @@
 }
 
 /* ── Touch floor ─────────────────────────────────────────────────────
- * Every control is at least 48px in this skin. A compact subtree restates
- * the floor, because density would otherwise lower it. */
+ * Android's smallest touch target is 48px. The token raises every control that
+ * already reads it. A compact subtree restates it, because density would
+ * otherwise lower it. */
 [w-os="android"],
 [w-os="material"],
 [w-os="android"] [w-density],
@@ -141,29 +142,69 @@
   --w-touch-min: 3rem;
 }
 
-[w-os="android"] :is(
-  .w-btn, .w-input, .w-select, .w-text-field-input, .w-chip:is(button),
-  .w-command-input, .w-command-item, .w-collapsible-trigger, .w-menubar-trigger,
-  .w-navigation-menu-item, .w-selection-control, .w-treeview-group-activator,
-  .w-tab, label:has(> .w-checkbox-input)
-),
-[w-os="material"] :is(
-  .w-btn, .w-input, .w-select, .w-text-field-input, .w-chip:is(button),
-  .w-command-input, .w-command-item, .w-collapsible-trigger, .w-menubar-trigger,
-  .w-navigation-menu-item, .w-selection-control, .w-treeview-group-activator,
-  .w-tab, label:has(> .w-checkbox-input)
-) {
-  min-height: var(--w-touch-min);
+/* Controls that do not read the token. Touch only, so a mouse layout keeps its
+ * sizes. A larger size is left out or kept with max(), so the floor never makes
+ * a control smaller. */
+@media (any-pointer: coarse) {
+  [w-os="android"] :is(
+    input.w-input:not(.w-input--xl), .w-select:not(.w-select--xl), input.w-text-field-input,
+    .w-chip:is(button), .w-collapsible-trigger, .w-menubar-trigger, .w-navigation-menu-item,
+    .w-selection-control, .w-treeview-group-activator, .w-item:is(button),
+    .w-time-picker-period button, label:has(> .w-checkbox-input)
+  ),
+  [w-os="material"] :is(
+    input.w-input:not(.w-input--xl), .w-select:not(.w-select--xl), input.w-text-field-input,
+    .w-chip:is(button), .w-collapsible-trigger, .w-menubar-trigger, .w-navigation-menu-item,
+    .w-selection-control, .w-treeview-group-activator, .w-item:is(button),
+    .w-time-picker-period button, label:has(> .w-checkbox-input)
+  ) {
+    min-height: var(--w-touch-min);
+  }
+
+  [w-os="android"] :is(
+    .w-number-input-btn, .w-date-input-icon, .w-snackbar-close, .w-calendar-nav,
+    .w-calendar-today, .w-date-picker-nav, .w-color-input-pip input[type="color"]
+  ),
+  [w-os="material"] :is(
+    .w-number-input-btn, .w-date-input-icon, .w-snackbar-close, .w-calendar-nav,
+    .w-calendar-today, .w-date-picker-nav, .w-color-input-pip input[type="color"]
+  ) {
+    min-width: var(--w-touch-min);
+    min-height: var(--w-touch-min);
+  }
+
+  /* The icon is wider now, so the text starts after it. */
+  [w-os="android"] .w-date-input-field,
+  [w-os="material"] .w-date-input-field {
+    padding-left: calc(var(--w-touch-min) + var(--w-space-2));
+  }
+
+  [w-os="android"] .w-tab:not(.w-tab--stacked, .w-tabs--stacked .w-tab),
+  [w-os="material"] .w-tab:not(.w-tab--stacked, .w-tabs--stacked .w-tab) {
+    min-height: max(var(--w-tab-size, 0px), var(--w-touch-min));
+  }
+
+  [w-os="android"] .w-command-input,
+  [w-os="material"] .w-command-input {
+    min-height: max(var(--w-command-input-min-height, 0px), var(--w-touch-min));
+  }
+
+  [w-os="android"] .w-command-item,
+  [w-os="material"] .w-command-item {
+    min-height: max(var(--w-command-item-min-height, 0px), var(--w-touch-min));
+  }
+
+  [w-os="android"] :is(.w-date-picker-title, .w-date-picker-controls__btn),
+  [w-os="material"] :is(.w-date-picker-title, .w-date-picker-controls__btn) {
+    min-height: max(var(--w-date-picker-control-height, 0px), var(--w-touch-min));
+  }
 }
 
-[w-os="android"] :is(
-  .w-btn, .w-number-input-btn, .w-date-picker-nav, .w-date-input-icon,
-  .w-snackbar-close, .w-calendar-nav, .w-calendar-today
-),
-[w-os="material"] :is(
-  .w-btn, .w-number-input-btn, .w-date-picker-nav, .w-date-input-icon,
-  .w-snackbar-close, .w-calendar-nav, .w-calendar-today
-) {
-  min-width: var(--w-touch-min);
-  min-height: var(--w-touch-min);
+/* ── Large text ──────────────────────────────────────────────────────
+ * At 200% these labels wrap instead of being cut. */
+[w-os="android"] :is(.w-bottom-nav-item__label, .w-date-picker-title),
+[w-os="material"] :is(.w-bottom-nav-item__label, .w-date-picker-title) {
+  line-height: var(--w-line-height-normal);
+  white-space: normal;
+  text-align: center;
 }
