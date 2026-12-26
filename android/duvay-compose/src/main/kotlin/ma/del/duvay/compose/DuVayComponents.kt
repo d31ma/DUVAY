@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
@@ -55,6 +58,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,6 +68,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -246,10 +251,17 @@ fun DuVayCheckbox(
     enabled: Boolean = true,
 ) {
     Row(
-        modifier = modifier.defaultMinSize(minHeight = DuVayTokens.touchMin.duvayDp),
+        modifier = modifier
+            .defaultMinSize(minHeight = DuVayTokens.touchMin.duvayDp)
+            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        M3Checkbox(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        M3Checkbox(
+            checked = checked,
+            onCheckedChange = null,
+            modifier = Modifier.minimumInteractiveComponentSize(),
+            enabled = enabled,
+        )
         Text(label)
     }
 }
@@ -267,12 +279,18 @@ fun DuVaySwitch(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = DuVayTokens.touchMin.duvayDp),
+            .defaultMinSize(minHeight = DuVayTokens.touchMin.duvayDp)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(label)
-        M3Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        M3Switch(
+            checked = checked,
+            onCheckedChange = null,
+            modifier = Modifier.minimumInteractiveComponentSize(),
+            enabled = enabled,
+        )
     }
 }
 
@@ -286,14 +304,17 @@ fun <T> DuVayRadioGroup(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
+    Column(modifier.selectableGroup()) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         options.forEach { (value, text) ->
+            val chosen = selected == value
             Row(
-                modifier = Modifier.defaultMinSize(minHeight = DuVayTokens.touchMin.duvayDp),
+                modifier = Modifier
+                    .defaultMinSize(minHeight = DuVayTokens.touchMin.duvayDp)
+                    .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelect(value) }),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(selected = selected == value, onClick = { onSelect(value) })
+                RadioButton(selected = chosen, onClick = null, modifier = Modifier.minimumInteractiveComponentSize())
                 Text(text)
             }
         }

@@ -14,6 +14,9 @@
 
 ### Fixed
 
+- Android: the label and the control of `DuVayCheckbox`, `DuVaySwitch` and each `DuVayRadioGroup`
+  option are one screen-reader node, with the label as its name and the state. A tap on the label
+  now changes the control too, and the press highlight covers the whole row (DUVAY-36).
 - Code that writes `translate` on a `w-locale-provider`, the browser's own boolean property, no
   longer replaces its `translate()` method. The write sets the `translate` attribute, as on any
   element (DUVAY-45).
