@@ -201,7 +201,7 @@ const BRAND_TOKEN = /^(size-|size-icon-|radius$|radius-|touch-min$|font-base$|fo
 
 /* The one exception: Android's smallest touch target is 48px. */
 const isPlatformTouchFloor = (skin, name, value) =>
-  skin === 'material' && name === 'touch-min' && value.startsWith('3rem');
+  skin === 'material' && name === 'touch-min' && value === '3rem';
 
 const declared = {};
 for (const skin of SKINS) {
