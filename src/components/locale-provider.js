@@ -30,6 +30,30 @@ export class WLocaleProvider extends WElement {
   }
   set messages(value) { this._setData('messages', value); }
 
+  constructor() {
+    super();
+    Object.defineProperty(this, 'translate', this._translateProperty());
+  }
+
+  // `translate` is also the browser's boolean property. A plain method would be
+  // replaced by `element.translate = false`, so writes go through a setter.
+  /** @returns {PropertyDescriptor} */
+  _translateProperty() {
+    return {
+      configurable: true,
+      get: () => this._ownTranslate ?? Object.getPrototypeOf(this).translate,
+      set: (value) => this._writeTranslate(value),
+    };
+  }
+
+  // A function replaces the method. Any other value is the browser's property,
+  // which sets the `translate` attribute.
+  /** @param {unknown} value */
+  _writeTranslate(value) {
+    if (typeof value === 'function') this._ownTranslate = value;
+    else Reflect.set(HTMLElement.prototype, 'translate', value, this);
+  }
+
   // Descendants can resolve provider-owned messages without a framework
   // runtime: `element.closest('w-locale-provider').translate('actions.save')`.
   /**

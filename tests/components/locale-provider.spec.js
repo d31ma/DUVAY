@@ -34,3 +34,31 @@ test('w-locale-provider messages use fallback-locale and return unknown keys', a
   ]);
   expect(values).toEqual(['Cancel', 'actions.missing']);
 });
+
+test('w-locale-provider translate() still works after code writes the boolean translate property', async ({ mount, page }) => {
+  await mount(`<w-locale-provider id="lp" locale="fr"
+    messages='{"fr":{"save":"Enregistrer"}}'><span class="inner">bonjour</span></w-locale-provider>`);
+  const result = await page.locator('#lp').evaluate((element) => {
+    const state = () => [element.translate('save'), element.getAttribute('translate'), element.querySelector('.inner').translate];
+    element.translate = false;
+    const off = state();
+    element.translate = true;
+    return [off, state()];
+  });
+  expect(result).toEqual([['Enregistrer', 'no', false], ['Enregistrer', 'yes', true]]);
+});
+
+test('w-locale-provider leaves the translate attribute to the browser', async ({ mount, page }) => {
+  await mount('<w-locale-provider id="lp" translate="no"><span class="inner">DuVay</span></w-locale-provider>');
+  await expect(page.locator('#lp')).toHaveAttribute('translate', 'no');
+  expect(await page.locator('#lp .inner').evaluate((element) => element.translate)).toBe(false);
+});
+
+test('w-locale-provider translate() can still be replaced by another function', async ({ mount, page }) => {
+  await mount('<w-locale-provider id="lp">bonjour</w-locale-provider>');
+  const result = await page.locator('#lp').evaluate((element) => {
+    element.translate = (path) => `own:${path}`;
+    return [element.translate('save'), element.getAttribute('translate')];
+  });
+  expect(result).toEqual(['own:save', null]);
+});

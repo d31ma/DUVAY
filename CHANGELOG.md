@@ -9,6 +9,9 @@
 
 ### Fixed
 
+- Code that writes `translate` on a `w-locale-provider`, the browser's own boolean property, no
+  longer replaces its `translate()` method. The write sets the `translate` attribute, as on any
+  element (DUVAY-45).
 - A `w-highlight` no longer breaks the components around it: `w-tooltip` wraps it, `w-table` labels
   its rows, and `w-dialog` and `w-overlay` give focus back to it. Its `matches` property hides
   `Element.matches()`, so those components call the browser's method directly (DUVAY-45).
