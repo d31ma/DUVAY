@@ -165,12 +165,12 @@
 
   [w-os="android"] :is(
     .w-number-input-btn, .w-date-input-icon, .w-snackbar-close, .w-calendar-nav,
-    .w-calendar-today, .w-date-picker-nav, .w-color-input-pip input[type="color"],
+    .w-calendar-today, .w-color-input-pip input[type="color"],
     .w-color-picker-eye-dropper, .w-calendar--day .w-calendar-day-header button
   ),
   [w-os="material"] :is(
     .w-number-input-btn, .w-date-input-icon, .w-snackbar-close, .w-calendar-nav,
-    .w-calendar-today, .w-date-picker-nav, .w-color-input-pip input[type="color"],
+    .w-calendar-today, .w-color-input-pip input[type="color"],
     .w-color-picker-eye-dropper, .w-calendar--day .w-calendar-day-header button
   ) {
     min-width: var(--w-touch-min);
@@ -203,9 +203,24 @@
     min-height: max(var(--w-date-picker-control-height, 0px), var(--w-touch-min));
   }
 
-  [w-os="android"] .w-date-picker-controls__btn,
-  [w-os="material"] .w-date-picker-controls__btn {
-    min-width: var(--w-touch-min);
+  /* The arrows share one row with the month title. Their width stays 48px when
+   * the text grows, so the title keeps its room. */
+  [w-os="android"] :is(.w-date-picker-nav, .w-date-picker-controls__btn),
+  [w-os="material"] :is(.w-date-picker-nav, .w-date-picker-controls__btn) {
+    min-width: min(var(--w-touch-min), 48px);
+    min-height: var(--w-touch-min);
+  }
+
+  /* The header columns hold the wider arrows, and the title gets the rest. */
+  [w-os="android"] .w-date-picker-header:not(.w-date-picker-header--modal),
+  [w-os="material"] .w-date-picker-header:not(.w-date-picker-header--modal) {
+    grid-template-columns: max(2rem, 48px) minmax(0, 1fr) max(2rem, 48px);
+    gap: 0;
+  }
+
+  [w-os="android"] .w-date-picker-header:not(.w-date-picker-header--modal) .w-date-picker-title,
+  [w-os="material"] .w-date-picker-header:not(.w-date-picker-header--modal) .w-date-picker-title {
+    padding-inline: 0;
   }
 }
 
