@@ -8,6 +8,7 @@
  * switch's geometry, the focus ring, scrollbars, and per-component structure.
  *
  * What it may not: colour, control size, the radius scale, and the type scale.
+ * The one exception is the touch floor: 48px, as Android asks.
  * Those are brand tokens — they are what keeps an app recognisably the same
  * product on every platform, and `bun run tokens:check` fails a skin that
  * overrides them.
@@ -128,4 +129,41 @@
 [w-os="material"] .w-sync-status__state {
   font-weight: var(--w-font-weight-medium);
   letter-spacing: 0.00714em;
+}
+
+/* ── Touch floor ─────────────────────────────────────────────────────
+ * Every control is at least 48px in this skin. A compact subtree restates
+ * the floor, because density would otherwise lower it. */
+[w-os="android"],
+[w-os="material"],
+[w-os="android"] [w-density],
+[w-os="material"] [w-density] {
+  --w-touch-min: 3rem;
+}
+
+[w-os="android"] :is(
+  .w-btn, .w-input, .w-select, .w-text-field-input, .w-chip:is(button),
+  .w-command-input, .w-command-item, .w-collapsible-trigger, .w-menubar-trigger,
+  .w-navigation-menu-item, .w-selection-control, .w-treeview-group-activator,
+  .w-tab, label:has(> .w-checkbox-input)
+),
+[w-os="material"] :is(
+  .w-btn, .w-input, .w-select, .w-text-field-input, .w-chip:is(button),
+  .w-command-input, .w-command-item, .w-collapsible-trigger, .w-menubar-trigger,
+  .w-navigation-menu-item, .w-selection-control, .w-treeview-group-activator,
+  .w-tab, label:has(> .w-checkbox-input)
+) {
+  min-height: var(--w-touch-min);
+}
+
+[w-os="android"] :is(
+  .w-btn, .w-number-input-btn, .w-date-picker-nav, .w-date-input-icon,
+  .w-snackbar-close, .w-calendar-nav, .w-calendar-today
+),
+[w-os="material"] :is(
+  .w-btn, .w-number-input-btn, .w-date-picker-nav, .w-date-input-icon,
+  .w-snackbar-close, .w-calendar-nav, .w-calendar-today
+) {
+  min-width: var(--w-touch-min);
+  min-height: var(--w-touch-min);
 }
