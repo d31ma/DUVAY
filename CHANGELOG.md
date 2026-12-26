@@ -9,6 +9,9 @@
 
 ### Fixed
 
+- Android: a screen reader reads the breadcrumbs, pagination, toolbar and number field as groups,
+  and the stepper as one item with the current step. The stars of a clickable rating have the names
+  "Rate 1 of 5" to "Rate 5 of 5" (DUVAY-36).
 - Code that writes `translate` on a `w-locale-provider`, the browser's own boolean property, no
   longer replaces its `translate()` method. The write sets the `translate` attribute, as on any
   element (DUVAY-45).
