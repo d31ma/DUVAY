@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- The Android gallery app shows all 46 components of the Compose library, grouped on separate
+  screens. Each component has its spec name as a visible label (DUVAY-36).
+
 ### Documentation
 
 - The API reference lists the events and named slots that were missing from it, and a test fails
