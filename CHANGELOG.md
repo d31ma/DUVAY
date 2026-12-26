@@ -7,6 +7,12 @@
 - The API reference lists the events and named slots that were missing from it, and a test fails
   when the reference and the component source differ (DUVAY-40).
 
+### Fixed
+
+- A `w-highlight` no longer breaks the components around it: `w-tooltip` wraps it, `w-table` labels
+  its rows, and `w-dialog` and `w-overlay` give focus back to it. Its `matches` property hides
+  `Element.matches()`, so those components call the browser's method directly (DUVAY-45).
+
 ### Changed behaviour
 
 - `w-data-table-group-header-row` draws a table row with a band, a heading weight and a line above

@@ -96,7 +96,7 @@ export class WFocusTarget {
    * @returns {boolean}
    */
   static _canTakeFocus(candidate) {
-    if (!(candidate instanceof HTMLElement) || !candidate.matches(WFocusTarget.FOCUSABLE)) return false;
-    return !candidate.matches(':disabled') && !candidate.closest('[inert]') && candidate.getClientRects().length > 0;
+    if (!(candidate instanceof HTMLElement) || !Element.prototype.matches.call(candidate, WFocusTarget.FOCUSABLE)) return false;
+    return !Element.prototype.matches.call(candidate, ':disabled') && !candidate.closest('[inert]') && candidate.getClientRects().length > 0;
   }
 }

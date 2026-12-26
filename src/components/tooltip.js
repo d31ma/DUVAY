@@ -427,7 +427,7 @@ class WTooltip extends WElement {
   _hasFocusableNodes(nodes) {
     return nodes.some((node) => {
       if (node.nodeType !== Node.ELEMENT_NODE) return false;
-      if (/** @type {Element} */ (node).matches('button, a[href], input, select, textarea, w-btn, [tabindex], [slot="activator"]')) return true;
+      if (Element.prototype.matches.call(node, 'button, a[href], input, select, textarea, w-btn, [tabindex], [slot="activator"]')) return true;
       return !!/** @type {Element} */ (node).querySelector('button, a[href], input, select, textarea, w-btn, [tabindex]');
     });
   }

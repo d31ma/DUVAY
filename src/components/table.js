@@ -204,7 +204,7 @@ class WTable extends WElement {
     const target = this._elementOf(record.target);
     if (target && target.closest(header)) return true;
     return [...record.addedNodes, ...record.removedNodes].some((node) => (
-      node.nodeType === Node.ELEMENT_NODE && (/** @type {Element} */ (node).matches(header) || !!/** @type {Element} */ (node).querySelector(header))
+      node.nodeType === Node.ELEMENT_NODE && (Element.prototype.matches.call(node, header) || !!/** @type {Element} */ (node).querySelector(header))
     ));
   }
 
@@ -288,7 +288,7 @@ class WTable extends WElement {
    */
   _gridRows(grid) {
     if (!grid) return [];
-    return this._children(grid).filter((row) => row.matches(WTable.ROW));
+    return this._children(grid).filter((row) => Element.prototype.matches.call(row, WTable.ROW));
   }
 
   /** @param {Element[]} rows */

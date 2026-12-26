@@ -337,7 +337,7 @@ export class WOverlay extends WElement {
   // that had focus is gone; its replacement takes focus instead.
   /** @param {HTMLElement | null | undefined} remembered */
   _renderedActivator(remembered) {
-    if (!remembered?.matches?.(this._activatorSel())) return null;
+    if (!(remembered instanceof Element) || !Element.prototype.matches.call(remembered, this._activatorSel())) return null;
     return this._q(this._activatorSel());
   }
 
