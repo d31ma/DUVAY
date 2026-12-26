@@ -216,5 +216,7 @@
   overflow: visible;
   line-height: var(--w-line-height-normal);
   white-space: normal;
-  text-align: center;
 }
+/* Only this label is centred; the date picker title keeps its header's choice. */
+[w-os="android"] .w-bottom-nav-item__label,
+[w-os="material"] .w-bottom-nav-item__label { text-align: center; }
