@@ -17,10 +17,11 @@
 
 ### Fixed
 
-- Android: every measured touch target is at least 48 dp. `DuVayTokens.touchMin` is now 48 in the
-  Android package only (the other native packages keep 44), each star of an interactive
-  `DuVayRating` is a 48 dp target and many stars wrap to a new line, and the `DuVayOTPField` boxes
-  narrow to fit a small screen (DUVAY-36).
+- Android: the smallest touch target is now 48 dp. `DuVayTokens.touchMin` is 48 in the Android
+  package only (the other native packages keep 44), each star of an interactive `DuVayRating` is a
+  48 dp target and many stars wrap to a new line, and the `DuVayOTPField` boxes narrow to fit a
+  small screen. One control stays smaller: the AM and PM buttons inside Material's time picker are
+  40 dp high (DUVAY-36).
 - Android: the label and the control of `DuVayCheckbox`, `DuVaySwitch` and each `DuVayRadioGroup`
   option are one screen-reader node, with the label as its name and the state. A tap on the label
   now changes the control too, and the press highlight covers the whole row (DUVAY-36).

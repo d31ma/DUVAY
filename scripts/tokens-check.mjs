@@ -311,6 +311,8 @@ const NATIVE_TOUCH_TARGETS = [
   ['apple/Sources/DuVayTokens/DuVayTokens.swift', /let touchMin: CGFloat = 44$/m],
   ['windows/DuVay.Core/DuVayTokens.cs', /const double TouchMin = 44;/],
   ['linux/src/tokens.rs', /TOUCH_MIN: f64 = 44(\.0)?;/],
+  ['windows/DuVay/Tokens.xaml', /x:Key="DuVayTouchMin">44</],
+  ['linux-avalonia/DuVay.Avalonia/Tokens.axaml', /x:Key="DuVayTouchMin">44</],
   ['android/duvay-core/src/main/kotlin/ma/del/duvay/DuVayTokens.kt', /const val touchMin: Double = 48\.0$/m],
 ];
 for (const [file, expected] of NATIVE_TOUCH_TARGETS) {

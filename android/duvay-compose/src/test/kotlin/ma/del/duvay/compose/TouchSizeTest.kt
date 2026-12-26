@@ -51,6 +51,7 @@ class TouchSizeTest {
     val paparazzi: Paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, showSystemUi = false)
 
     private val measured = linkedMapOf<String, Pair<Float, Float>>()
+    private val named = linkedSetOf<String>()
 
     @Test
     fun buttonsAndChoices() = assertTouchFloor {
@@ -99,12 +100,11 @@ class TouchSizeTest {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Test
-    fun pickersAndDrawer() = assertTouchFloor {
+    fun datePickerAndDrawer() = assertTouchFloor {
         // A fixed month in the past keeps the picture free of the "today" ring.
         Measured("datePicker") {
             DuVayDatePicker(state = rememberDatePickerState(initialDisplayedMonthMillis = 0L, yearRange = 1970..1970))
         }
-        Measured("timePicker") { DuVayTimePicker(state = rememberTimePickerState(initialHour = 9, is24Hour = false)) }
         Measured("navigationDrawer") {
             DuVayNavigationDrawer(
                 items = listOf(DuVayTabItem("home", "Home")),
@@ -115,10 +115,18 @@ class TouchSizeTest {
         }
     }
 
+    // On its own screen: below the date picker the clock would be cut off.
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun timePicker() = assertTouchFloor {
+        Measured("timePicker") { DuVayTimePicker(state = rememberTimePickerState(initialHour = 9, is24Hour = false)) }
+    }
+
     @Composable
     private fun Measured(name: String, content: @Composable () -> Unit) {
         val view = LocalView.current
         val density = LocalDensity.current.density
+        named += name
         Box(
             Modifier.onGloballyPositioned { coordinates ->
                 val owner = (view as ViewRootForTest).semanticsOwner
@@ -149,6 +157,8 @@ class TouchSizeTest {
         }
         measured.forEach { (name, size) -> println("TOUCH $name ${size.first} x ${size.second} dp") }
         assertTrue("nothing was measured", measured.isNotEmpty())
+        val unmeasured = named - measured.keys.map { it.substringBefore('#') }.toSet()
+        assertEquals("components with no measured target", emptySet<String>(), unmeasured)
         val small = measured.filterValues { (width, height) ->
             minOf(width, height) < ANDROID_TOUCH_FLOOR_DP - ROUNDING_DP
         }
