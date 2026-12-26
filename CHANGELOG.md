@@ -9,6 +9,9 @@
 
 ### Documentation
 
+- Nine component pages (barline, trendline, the four calendar views, the two expansion panel parts
+  and the virtual scroll item) now show a CSS-class example beside the web-component one, and a
+  test keeps every component page showing both (DUVAY-39).
 - The API reference lists the events and named slots that were missing from it, and a test fails
   when the reference and the component source differ (DUVAY-40).
 

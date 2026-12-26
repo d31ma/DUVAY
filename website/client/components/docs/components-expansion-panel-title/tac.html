@@ -4,6 +4,17 @@
 
   <h2>Example</h2>
   <demo-compare>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:28rem">
+        <div class="w-accordion w-expansion-panels w-accordion--variant-default" style="width:100%;max-width:28rem">
+        <div class="w-expand open">
+          <button class="w-expand-header" type="button" w-expand-toggle aria-expanded="true"><span class="w-expand-title">Delivery</span><span class="w-expansion-panel-title__icon"><svg class="w-expand-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+          <div class="w-expand-body"><div class="w-expansion-panel-text__wrapper"><p>Orders arrive in two working days.</p></div></div>
+        </div>
+      </div>
+        <button class="w-expand-header w-expansion-panel-title" type="button" aria-expanded="false"><span class="w-flex-1">A title on its own</span><span class="w-expansion-panel-title__icon"><svg class="w-expand-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+      </div>
+    </div>
     <div slot="wc">
       <div style="display:flex;flex-direction:column;gap:var(--w-space-4);width:100%;max-width:28rem"><w-expansion-panel open><w-expansion-panel-title slot="title">Delivery</w-expansion-panel-title><w-expansion-panel-text>Orders arrive in two working days.</w-expansion-panel-text></w-expansion-panel><w-expansion-panel-title>A title on its own</w-expansion-panel-title></div>
     </div>
