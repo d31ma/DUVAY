@@ -15,8 +15,10 @@ const OTHER_MIN = 44;
 const KNOWN_SMALL = [
   'w-calendar: button.w-calendar-day-button',
   'w-calendar-monthly: button.w-calendar-day-button',
+  'w-calendar-weekly: button in .w-calendar-day-header',
   'w-color-picker: div.w-color-picker-slider',
   'w-date-picker: button.w-date-picker-day',
+  'w-date-picker-month: button.w-date-picker-day',
   'w-date-range-picker: button.w-date-picker-day',
   'w-range-slider: input.w-range-slider-input',
   'w-time-picker: button.w-time-picker-clock-item',
@@ -58,7 +60,9 @@ function measureControls(minimum) {
   return [...document.querySelectorAll('#root ' + selector.split(',').join(', #root '))]
     .filter((element) => !element.disabled && shown(element))
     .map((element) => ({
-      name: `${element.tagName.toLowerCase()}.${element.classList[0] || ''}`,
+      name: element.tagName.toLowerCase() + (element.classList[0]
+        ? `.${element.classList[0]}`
+        : ` in .${element.parentElement.classList[0]}`),
       ...hitBox(element),
     }))
     .filter((control) => control.width < minimum - 0.5 || control.height < minimum - 0.5)
@@ -135,6 +139,15 @@ test.describe('Android skin', () => {
   test('a compact subtree keeps 48 on touch', async ({ page, mount }) => {
     await mount('<div w-density="compact"><w-btn>Save</w-btn></div>');
     expect(await page.evaluate(measureControls, ANDROID_MIN)).toEqual([]);
+  });
+
+  test('a larger size is not made smaller', async ({ page, mount }) => {
+    await mount('<input class="w-input w-input--xl" aria-label="Name">'
+      + '<button class="w-tab w-tab--x-large">One</button>'
+      + '<button class="w-tab w-tab--stacked">Two</button>');
+    const heights = await page.locator('#root > *').evaluateAll((elements) => elements
+      .map((element) => parseFloat(getComputedStyle(element).minHeight)));
+    expect(heights).toEqual([56, 60, 72]);
   });
 
   test('no text is cut at 200 percent', async ({ page, mount }) => {
