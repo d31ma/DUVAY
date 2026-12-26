@@ -4,6 +4,15 @@
 
   <h2>Example</h2>
   <demo-compare>
+    <div slot="css">
+      <div class="w-calendar w-calendar--day">
+        <div class="w-calendar-header"><strong class="w-calendar-title">March 10, 2026</strong></div>
+        <div class="w-calendar-schedule" style="--w-calendar-days:1">
+          <div class="w-calendar-schedule-head"><div class="w-calendar-gutter-head"></div><div class="w-calendar-day-headers"><div class="w-calendar-day-header"><span>Tue</span> <button type="button">10</button></div></div></div>
+          <div class="w-calendar-schedule-scroll"><div class="w-calendar-time-axis"><div class="w-calendar-time-label">9 AM</div><div class="w-calendar-time-label">10 AM</div><div class="w-calendar-time-label">11 AM</div><div class="w-calendar-time-label">12 PM</div><div class="w-calendar-time-label">1 PM</div><div class="w-calendar-time-label">2 PM</div></div><div class="w-calendar-day-columns"><div class="w-calendar-day-column"><div class="w-calendar-intervals"><button class="w-calendar-interval" type="button" aria-label="9 AM" style="height:3rem"></button><button class="w-calendar-interval" type="button" aria-label="10 AM" style="height:3rem"></button><button class="w-calendar-interval" type="button" aria-label="11 AM" style="height:3rem"></button><button class="w-calendar-interval" type="button" aria-label="12 PM" style="height:3rem"></button><button class="w-calendar-interval" type="button" aria-label="1 PM" style="height:3rem"></button><button class="w-calendar-interval" type="button" aria-label="2 PM" style="height:3rem"></button></div><div class="w-calendar-timed-events"><button class="w-calendar-event w-calendar-event--timed" type="button" style="top:3rem;height:4.5rem;--w-calendar-event-color:var(--w-primary);--w-calendar-event-text:var(--w-on-primary)">Review</button></div></div></div></div>
+        </div>
+      </div>
+    </div>
     <div slot="wc">
       <w-calendar-daily value="2026-03-10" first-interval="9" interval-count="6" events='[{"name":"Review","start":"2026-03-10 10:00","end":"2026-03-10 11:30"},{"name":"Lunch","start":"2026-03-11 12:00","end":"2026-03-11 13:00"}]' style="width:100%"></w-calendar-daily>
     </div>
