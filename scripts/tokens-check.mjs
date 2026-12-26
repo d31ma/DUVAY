@@ -199,6 +199,10 @@ const SKINS = ['ios', 'material', 'macos', 'fluent', 'adwaita'];
  */
 const BRAND_TOKEN = /^(size-|size-icon-|radius$|radius-|touch-min$|font-base$|font-(xs|sm|md|lg|xl|2xl|3xl)$|type-|space-|grid-gutter$|container-max$)/;
 
+/* The one exception: Android's smallest touch target is 48px. */
+const isPlatformTouchFloor = (skin, name, value) =>
+  skin === 'material' && name === 'touch-min' && value.startsWith('3rem');
+
 const declared = {};
 for (const skin of SKINS) {
   const path = join(ROOT, 'src', 'platforms', `${skin}.css`);
@@ -220,7 +224,7 @@ for (const skin of SKINS) {
         + 'or the theme contrast guarantee no longer covers them',
       );
       failures++;
-    } else if (BRAND_TOKEN.test(name)) {
+    } else if (BRAND_TOKEN.test(name) && !isPlatformTouchFloor(skin, name, value)) {
       console.error(
         `✗ [${skin}] declares brand token --w-${name}: ${value} — control size, radius and type `
         + 'are shared across skins so the product stays recognisable',
