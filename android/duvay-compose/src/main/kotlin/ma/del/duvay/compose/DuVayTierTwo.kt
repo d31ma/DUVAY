@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -180,7 +181,10 @@ fun DuVayBreadcrumbs(
     onSelect: (DuVayBreadcrumbItem) -> Unit = {},
 ) {
     Row(
-        modifier = modifier.semantics { contentDescription = "Breadcrumb" },
+        modifier = modifier.semantics(mergeDescendants = true) {
+            isTraversalGroup = true
+            contentDescription = "Breadcrumb"
+        },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DuVayTokens.space1.duvayDp),
     ) {
@@ -192,7 +196,7 @@ fun DuVayBreadcrumbs(
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.semantics { heading() },
+                    modifier = Modifier.semantics(mergeDescendants = true) { heading() },
                 )
             } else {
                 val shape = LocalDuVayLook.current.controlShape(ButtonDefaults.textShape)
@@ -221,7 +225,8 @@ fun DuVayRating(
     onValueChange: ((Int) -> Unit)? = null,
 ) {
     Row(
-        modifier = modifier.semantics {
+        modifier = modifier.semantics(mergeDescendants = true) {
+            isTraversalGroup = true
             contentDescription = "Rating"
             stateDescription = "$value of $count"
         },
@@ -231,7 +236,7 @@ fun DuVayRating(
             val filled = index <= value
             Icon(
                 imageVector = Icons.Filled.Star,
-                contentDescription = null,
+                contentDescription = if (onValueChange != null) "Rate $index of $count" else null,
                 tint = if (filled) {
                     MaterialTheme.colorScheme.tertiary
                 } else {
@@ -241,7 +246,7 @@ fun DuVayRating(
                     .size(DuVayTokens.iconGlyphSm.duvayDp)
                     .then(
                         if (onValueChange != null) {
-                            Modifier.clickable { onValueChange(index) }
+                            Modifier.clickable(role = Role.Button) { onValueChange(index) }
                         } else {
                             Modifier
                         },
@@ -260,7 +265,10 @@ fun DuVayPagination(
     onPageChange: (Int) -> Unit = {},
 ) {
     Row(
-        modifier = modifier.semantics { contentDescription = "Pagination" },
+        modifier = modifier.semantics(mergeDescendants = true) {
+            isTraversalGroup = true
+            contentDescription = "Pagination"
+        },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DuVayTokens.space2.duvayDp),
     ) {
@@ -416,7 +424,10 @@ fun DuVayToolbar(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(horizontal = DuVayTokens.space3.duvayDp)
-            .semantics { contentDescription = "Toolbar" },
+            .semantics(mergeDescendants = true) {
+                isTraversalGroup = true
+                contentDescription = "Toolbar"
+            },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DuVayTokens.space2.duvayDp),
         content = content,
@@ -441,7 +452,9 @@ fun DuVayNumberField(
     fun clamp(next: Double) = next.coerceIn(range.start, range.endInclusive)
 
     Row(
-        modifier = modifier.semantics { stateDescription = value.toString() },
+        modifier = modifier.semantics(mergeDescendants = true) {
+            isTraversalGroup = true
+        },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DuVayTokens.space2.duvayDp),
     ) {
@@ -678,7 +691,7 @@ fun DuVayStepper(
 ) {
     val safeCurrent = current.coerceIn(0, (steps.size - 1).coerceAtLeast(0))
     Row(
-        modifier = modifier.fillMaxWidth().semantics {
+        modifier = modifier.fillMaxWidth().clearAndSetSemantics {
             contentDescription = "Progress"
             stateDescription = "Step ${safeCurrent + 1} of ${steps.size}: ${steps.getOrNull(safeCurrent)?.title.orEmpty()}"
         },
