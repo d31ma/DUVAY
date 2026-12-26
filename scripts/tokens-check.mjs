@@ -305,6 +305,20 @@ const NATIVE_SKIN_KEYS = [
   'skin-switch-track-w', 'skin-switch-track-h', 'skin-switch-thumb', 'skin-switch-pad',
 ];
 const NATIVE_SKINS = ['ios', 'macos', 'material', 'fluent', 'adwaita'];
+
+/* Only the Android package carries the 48dp touch target. */
+const NATIVE_TOUCH_TARGETS = [
+  ['apple/Sources/DuVayTokens/DuVayTokens.swift', /let touchMin: CGFloat = 44$/m],
+  ['windows/DuVay.Core/DuVayTokens.cs', /const double TouchMin = 44;/],
+  ['linux/src/tokens.rs', /TOUCH_MIN: f64 = 44(\.0)?;/],
+  ['android/duvay-core/src/main/kotlin/ma/del/duvay/DuVayTokens.kt', /const val touchMin: Double = 48\.0$/m],
+];
+for (const [file, expected] of NATIVE_TOUCH_TARGETS) {
+  if (!expected.test(await readFile(join(ROOT, file), 'utf8'))) {
+    console.error(`✗ [${file}] touch target does not match ${expected}`);
+    failures++;
+  }
+}
 for (const skin of NATIVE_SKINS) {
   const doc = docs.find((d) => meta(d).target === `src/platforms/${skin}.css`);
   const names = new Set(doc ? tokenEntries(doc).map(([k]) => k) : []);

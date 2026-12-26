@@ -43,7 +43,7 @@ object DuVayTokens {
     const val spaceXl: Double = 20.0
     const val space2xl: Double = 24.0
     const val space3xl: Double = 32.0
-    const val touchMin: Double = 44.0
+    const val touchMin: Double = 48.0
     const val sizeXs: Double = 28.0
     const val sizeSm: Double = 32.0
     const val sizeMd: Double = 40.0

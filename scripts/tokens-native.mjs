@@ -278,6 +278,9 @@ const dbl = (v) => (Number.isInteger(v) ? `${v}.0` : `${v}`);
 
 /* ── Android / Kotlin ────────────────────────────────────────────────── */
 
+/** Android asks for a 48dp touch target; the other systems keep the shared value. */
+const ANDROID_DIMENSIONS = { 'touch-min': 48 };
+
 /**
  * Plain Kotlin — deliberately no Compose types.
  *
@@ -294,7 +297,7 @@ function emitKotlin({ scalars, themes, skins }) {
   L.push('object DuVayTokens {', '');
 
   L.push('    // Dimensions (dp)');
-  for (const [n, v] of scalars.dimensions) L.push(`    const val ${camel(n)}: Double = ${dbl(v)}`);
+  for (const [n, v] of scalars.dimensions) L.push(`    const val ${camel(n)}: Double = ${dbl(ANDROID_DIMENSIONS[n] ?? v)}`);
   L.push('', '    // Durations (milliseconds)');
   for (const [n, v] of scalars.durations) L.push(`    const val ${camel(n)}Ms: Int = ${Math.round(v)}`);
   L.push('', '    // Scalars');

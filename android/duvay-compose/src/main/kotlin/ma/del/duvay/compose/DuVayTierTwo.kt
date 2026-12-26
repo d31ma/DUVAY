@@ -18,6 +18,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -217,6 +221,7 @@ fun DuVayBreadcrumbs(
  * Collapsed into a single semantics node with a state description, so TalkBack
  * announces "3 of 5" rather than reading five separate stars.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DuVayRating(
     value: Int,
@@ -224,34 +229,42 @@ fun DuVayRating(
     count: Int = 5,
     onValueChange: ((Int) -> Unit)? = null,
 ) {
-    Row(
+    // A clickable star fills a whole touch target, which already keeps the
+    // glyphs apart; many stars wrap instead of leaving the screen.
+    val gap = if (onValueChange != null) 0.0 else DuVayTokens.space1
+    FlowRow(
         modifier = modifier.semantics(mergeDescendants = true) {
             isTraversalGroup = true
             contentDescription = "Rating"
             stateDescription = "$value of $count"
         },
-        horizontalArrangement = Arrangement.spacedBy(DuVayTokens.space1.duvayDp),
+        horizontalArrangement = Arrangement.spacedBy(gap.duvayDp),
     ) {
         for (index in 1..count) {
             val filled = index <= value
-            Icon(
-                imageVector = Icons.Filled.Star,
-                contentDescription = if (onValueChange != null) "Rate $index of $count" else null,
-                tint = if (filled) {
-                    MaterialTheme.colorScheme.tertiary
+            Box(
+                modifier = if (onValueChange != null) {
+                    Modifier
+                        .size(DuVayTokens.touchMin.duvayDp)
+                        .clickable(role = Role.Button) { onValueChange(index) }
+                        // Named here, not on the glyph, so TalkBack says "button" and not "image".
+                        .semantics { contentDescription = "Rate $index of $count" }
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    Modifier
                 },
-                modifier = Modifier
-                    .size(DuVayTokens.iconGlyphSm.duvayDp)
-                    .then(
-                        if (onValueChange != null) {
-                            Modifier.clickable(role = Role.Button) { onValueChange(index) }
-                        } else {
-                            Modifier
-                        },
-                    ),
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = null,
+                    tint = if (filled) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(DuVayTokens.iconGlyphSm.duvayDp),
+                )
+            }
         }
     }
 }
@@ -506,7 +519,10 @@ fun DuVayOTPField(
                     for (index in 0 until length) {
                         Box(
                             modifier = Modifier
-                                .size(DuVayTokens.touchMin.duvayDp)
+                                // Boxes narrow on a small screen; the whole field is the target.
+                                .weight(1f, fill = false)
+                                .width(DuVayTokens.touchMin.duvayDp)
+                                .heightIn(min = DuVayTokens.touchMin.duvayDp)
                                 .clip(LocalDuVayLook.current.shape(DuVayCornerRole.Medium, MaterialTheme.shapes.extraSmall))
                                 .background(MaterialTheme.colorScheme.surfaceContainer),
                             contentAlignment = Alignment.Center,
