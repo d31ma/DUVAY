@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import intros from '../../scripts/data/component-intros.json';
 
@@ -7,8 +8,13 @@ const pages = join(import.meta.dir, '../../website/client/components/docs');
 const componentPages = readdirSync(pages).filter((name) => name.startsWith('components-'));
 const otherLibrary = /[Vv]uetify|\bVue\b/;
 
+// Read while the file loads, where no test time limit counts, so a slow disk cannot fail a test.
+const sources = new Map(await Promise.all(
+  componentPages.map(async (name) => [name, await readFile(join(pages, name, 'tac.html'), 'utf8')]),
+));
+
 function page(name) {
-  return readFileSync(join(pages, name, 'tac.html'), 'utf8');
+  return sources.get(name) ?? '';
 }
 
 describe('component page intros', () => {

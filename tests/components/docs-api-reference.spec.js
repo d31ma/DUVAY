@@ -40,14 +40,22 @@ test('every component documentation route has a structured API reference', async
   });
 });
 
-test('every registered web component and declared attribute is documented', async () => {
-  const directory = projectFile('src/components/');
-  const files = (await readdir(directory)).filter((name) => name.endsWith('.js'));
+// A worker fixture with its own time limit: reading the files does not count against the test limit.
+const DISK_HANG_GUARD_MS = 900_000;
+const sourceTest = test.extend({
+  componentSources: [async ({}, use) => {
+    const directory = projectFile('src/components/');
+    const files = (await readdir(directory)).filter((name) => name.endsWith('.js'));
+    await use(await Promise.all(files.map((file) => readFile(new URL(file, directory), 'utf8'))));
+  }, { scope: 'worker', timeout: DISK_HANG_GUARD_MS }],
+});
+
+sourceTest('every registered web component and declared attribute is documented', async ({ componentSources }) => {
   const classes = new Map();
   const tags = new Map();
 
-  for (const file of files) {
-    const source = await readFile(new URL(file, directory), 'utf8');
+  expect(componentSources.length).toBeGreaterThan(0);
+  for (const source of componentSources) {
     for (const match of source.matchAll(/(?:export\s+)?class\s+(\w+)\s+extends\s+(\w+)/g)) {
       const body = classBody(source, match.index);
       const declared = /static\s+attrs\s*=\s*\[([\s\S]*?)\]/.exec(body);
