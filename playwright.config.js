@@ -12,6 +12,10 @@ import { defineConfig } from './website/node_modules/@playwright/test/index.mjs'
  * adwaita) resolve to the same rules, so testing one of each pair is enough. */
 const OS_PROJECTS = ['web', 'ios', 'android', 'macos', 'windows', 'linux'];
 
+/* The specs a skin can change the result of. `test:components` runs them in the
+ * Android skin beside `web`, so CI sees the skin without a second full run. */
+const SKIN_CHECKS = ['**/android-a11y.spec.js', '**/axe.spec.js'];
+
 export default defineConfig({
   testDir: './tests/components',
   testMatch: '**/*.spec.js',
@@ -34,9 +38,12 @@ export default defineConfig({
       height: 720,
     },
   },
-  projects: OS_PROJECTS.map((name) => ({
-    name,
-    // 'web' means "no skin", which is the absent attribute, not the string.
-    use: { duvayOs: name === 'web' ? '' : name },
-  })),
+  projects: [
+    ...OS_PROJECTS.map((name) => ({
+      name,
+      // 'web' means "no skin", which is the absent attribute, not the string.
+      use: { duvayOs: name === 'web' ? '' : name },
+    })),
+    { name: 'android-checks', testMatch: SKIN_CHECKS, use: { duvayOs: 'android' } },
+  ],
 });

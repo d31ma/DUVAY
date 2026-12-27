@@ -18,7 +18,7 @@ stylesheets; each is scoped to its own `[w-os="…"]`, so they stay inert until
 the runner sets the attribute. One page therefore serves every skin.
 
 ```bash
-bun run test:components   # the unskinned project only — fast inner loop
+bun run test:components   # the unskinned project, plus the skin checks under Android
 bun run test:skins        # all six projects
 ```
 

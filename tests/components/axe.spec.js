@@ -9,10 +9,9 @@ import { readFileSync } from 'node:fs';
  * own and scanned against WCAG 2.0/2.1/2.2 A and AA.
  *
  * This runs once per `w-os` project, which is the point — a skin must not be
- * able to introduce an accessibility defect. Skins are forbidden from declaring
- * colour or control-size tokens (`tokens:check` enforces it), so contrast and
- * target size ought to be identical in all six. This is the empirical proof of
- * that claim rather than an argument for it.
+ * able to introduce an accessibility defect. A skin can change a result: it may
+ * change fonts, switch geometry and focus rings, and the Android skin raises the
+ * smallest touch size. So a pass in one skin does not prove another.
  */
 
 const AXE = readFileSync(
