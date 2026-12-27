@@ -130,4 +130,22 @@
       </div>
     </div>
   </demo-compare>
+
+  <h2>Title element</h2>
+  <p><code>w-alert-title</code> draws the title of an alert when you compose it yourself.</p>
+  <demo-compare>
+    <div slot="css">
+      <div class="w-alert w-alert-info">
+        <div class="w-alert-body">
+          <div class="w-alert-title">Scheduled update</div>
+          <div class="w-alert-text">The service restarts tonight.</div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <w-alert type="info" text="The service restarts tonight.">
+        <w-alert-title slot="title">Scheduled update</w-alert-title>
+      </w-alert>
+    </div>
+  </demo-compare>
 </doc-layout>

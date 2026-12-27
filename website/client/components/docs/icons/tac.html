@@ -80,4 +80,25 @@
       <button class="w-btn w-btn--primary"><w-icon name="→" start></w-icon>Continue</button>
     </div>
   </demo-compare>
+
+  <h2>Icon renderers</h2>
+  <p>Use <code>w-svg-icon</code> for path data, <code>w-class-icon</code> for an icon font class, <code>w-ligature-icon</code> for a ligature font, and <code>w-component-icon</code> to wrap another element. Without an icon font, these samples show a text symbol.</p>
+  <demo-compare>
+    <div slot="css">
+      <div class="w-row ga-4">
+        <svg class="w-icon w-svg-icon" viewBox="0 0 24 24" role="img" aria-label="Star"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z"></path></svg>
+        <i class="w-icon w-class-icon" aria-hidden="true">●</i>
+        <span class="w-icon w-ligature-icon" aria-hidden="true">✓</span>
+        <span class="w-icon w-component-icon" aria-hidden="true">◆</span>
+      </div>
+    </div>
+    <div slot="wc">
+      <div class="w-row ga-4">
+        <w-svg-icon path="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z" label="Star"></w-svg-icon>
+        <w-class-icon>●</w-class-icon>
+        <w-ligature-icon name="✓"></w-ligature-icon>
+        <w-component-icon>◆</w-component-icon>
+      </div>
+    </div>
+  </demo-compare>
 </doc-layout>

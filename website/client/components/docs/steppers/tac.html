@@ -103,4 +103,25 @@
       </w-stepper>
     </div>
   </demo-compare>
+
+  <h2>Stepper item element</h2>
+  <p><code>w-stepper-item</code> is another name for <code>w-step</code>.</p>
+  <demo-compare>
+    <div slot="css">
+      <div class="w-stepper">
+        <div class="w-stepper-header">
+          <div class="w-step active"><div class="w-step-indicator">1</div><div class="w-step-connector"></div><div class="w-step-content"><div class="w-step-label">Details</div></div></div>
+          <div class="w-step"><div class="w-step-indicator">2</div><div class="w-step-connector"></div><div class="w-step-content"><div class="w-step-label">Review</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <w-stepper value="1">
+        <w-stepper-header>
+          <w-stepper-item value="1" label="Details"></w-stepper-item>
+          <w-stepper-item value="2" label="Review"></w-stepper-item>
+        </w-stepper-header>
+      </w-stepper>
+    </div>
+  </demo-compare>
 </doc-layout>

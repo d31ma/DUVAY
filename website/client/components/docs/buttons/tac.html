@@ -202,4 +202,23 @@
       </div>
     </div>
   </demo-compare>
+
+  <h2>Button group element</h2>
+  <p><code>w-btn-group</code> joins buttons. <code>variant</code> applies to each button that sets none, and <code>divided</code> draws lines between them.</p>
+  <demo-compare>
+    <div slot="css">
+      <div class="w-btn-group w-btn-group--divided">
+        <button class="w-btn w-btn-tonal">Left</button>
+        <button class="w-btn w-btn-tonal">Center</button>
+        <button class="w-btn w-btn-tonal">Right</button>
+      </div>
+    </div>
+    <div slot="wc">
+      <w-btn-group variant="tonal" divided>
+        <w-btn>Left</w-btn>
+        <w-btn>Center</w-btn>
+        <w-btn>Right</w-btn>
+      </w-btn-group>
+    </div>
+  </demo-compare>
 </doc-layout>

@@ -59,4 +59,21 @@
         items="[Frozen yogurt|159; Ice cream sandwich|237; Eclair|262; Cupcake|305; Gingerbread|356; Jelly bean|375; Lollipop|392; Honeycomb|408]"></w-data-table>
     </div>
   </demo-compare>
+
+  <h2>Standalone footer</h2>
+  <p><code>w-data-table-footer</code> draws the paging controls without a table.</p>
+  <demo-compare>
+    <div slot="css">
+      <div class="w-data-table-footer">
+        <span class="w-data-table-range">1-10 of 42</span>
+        <div class="w-data-table-pagination">
+          <button class="w-data-table-nav" type="button" aria-label="Previous page" disabled>‹</button>
+          <button class="w-data-table-nav" type="button" aria-label="Next page">›</button>
+        </div>
+      </div>
+    </div>
+    <div slot="wc">
+      <w-data-table-footer items-length="42" items-per-page="10" items-per-page-options="10,25,-1"></w-data-table-footer>
+    </div>
+  </demo-compare>
 </doc-layout>

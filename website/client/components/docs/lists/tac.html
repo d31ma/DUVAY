@@ -261,4 +261,29 @@
       <w-treeview open-all items="[Components > Buttons; Components > Inputs > Text field; Components > Inputs > Select; Layout > Grid; Layout > Utilities]"></w-treeview>
     </div>
   </demo-compare>
+
+  <h2>Subheader, title and subtitle elements</h2>
+  <p>Compose a row from <code>w-list-item-title</code> and <code>w-list-item-subtitle</code>, under a <code>w-list-subheader</code>.</p>
+  <demo-compare>
+    <div slot="css">
+      <div class="w-list w-list--two-line">
+        <div class="w-list-subheader">Recent files</div>
+        <button class="w-list-item">
+          <span class="w-list-item-content">
+            <span class="w-list-item-title">Budget summary</span>
+            <span class="w-list-item-subtitle">Edited yesterday</span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div slot="wc">
+      <w-list lines="two">
+        <w-list-subheader>Recent files</w-list-subheader>
+        <w-list-item>
+          <w-list-item-title>Budget summary</w-list-item-title>
+          <w-list-item-subtitle>Edited yesterday</w-list-item-subtitle>
+        </w-list-item>
+      </w-list>
+    </div>
+  </demo-compare>
 </doc-layout>

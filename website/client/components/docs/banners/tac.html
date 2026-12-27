@@ -40,4 +40,21 @@
       </w-banner>
     </div>
   </demo-compare>
+
+  <h2>Text and actions elements</h2>
+  <p><code>w-banner-text</code> holds the message and <code>w-banner-actions</code> holds the buttons.</p>
+  <demo-compare>
+    <div slot="css">
+      <div class="w-banner">
+        <div class="w-banner__content"><div class="w-banner-text">Your changes are saved on this device.</div></div>
+        <div class="w-banner-actions"><button class="w-btn w-btn--text">Sync now</button></div>
+      </div>
+    </div>
+    <div slot="wc">
+      <w-banner>
+        <w-banner-text slot="text">Your changes are saved on this device.</w-banner-text>
+        <w-banner-actions slot="actions"><w-btn variant="text">Sync now</w-btn></w-banner-actions>
+      </w-banner>
+    </div>
+  </demo-compare>
 </doc-layout>

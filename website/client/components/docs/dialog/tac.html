@@ -139,4 +139,15 @@
       </div>
     </div>
   </demo-compare>
+
+  <h2>Dialog transition</h2>
+  <p><code>w-dialog-transition</code> moves its element the way a dialog opens and closes.</p>
+  <demo-compare>
+    <div slot="css">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--w-space-4);width:100%;max-width:20rem;min-height:9rem"><button class="w-btn w-btn-tonal" type="button" w-transition-toggle="css-dialog-transition" w-transition-name="w-dialog-transition">Show or hide</button><div id="css-dialog-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel opens like a dialog.</div></div>
+    </div>
+    <div slot="wc">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--w-space-4);width:100%;max-width:20rem;min-height:9rem"><w-btn variant="tonal" w-transition-toggle="wc-dialog-transition" w-transition-name="w-dialog-transition">Show or hide</w-btn><w-dialog-transition><div id="wc-dialog-transition" w-transition-duration="300" style="padding:var(--w-space-4);border:1px solid var(--w-border);border-radius:var(--w-radius);background:var(--w-surface-container)">This panel opens like a dialog.</div></w-dialog-transition></div>
+    </div>
+  </demo-compare>
 </doc-layout>
