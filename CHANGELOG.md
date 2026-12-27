@@ -17,6 +17,11 @@
 
 ### Fixed
 
+- Android: `DuVaySlider`, `DuVayLinearProgress` and `DuVayCircularProgress` take an optional
+  `label`, the name a screen reader reads with the value or the busy state. A loading
+  `DuVayButton` says "Busy" and its spinner is no longer a separate item. `DuVayAvatar` is read as
+  an image with the person's name; it is hidden when it has no name or when the new `decorative`
+  parameter is set (DUVAY-36).
 - Android: the smallest touch target is now 48 dp. `DuVayTokens.touchMin` is 48 in the Android
   package only (the other native packages keep 44), each star of an interactive `DuVayRating` is a
   48 dp target and many stars wrap to a new line, and the `DuVayOTPField` boxes narrow to fit a

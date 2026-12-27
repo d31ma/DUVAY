@@ -69,8 +69,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import ma.del.duvay.DuVayTokens
@@ -81,6 +85,11 @@ import androidx.compose.material3.Slider as M3Slider
 import androidx.compose.material3.Badge as M3Badge
 
 enum class DuVayButtonVariant { Filled, Tonal, Outlined, Text }
+
+private const val BUSY_STATE = "Busy"
+
+private fun Modifier.named(name: String?): Modifier =
+    if (name == null) this else semantics { contentDescription = name }
 
 // MARK: Button
 
@@ -99,26 +108,30 @@ fun DuVayButton(
     val content: @Composable RowScope.() -> Unit = {
         if (loading) {
             CircularProgressIndicator(
-                modifier = Modifier.size(DuVayTokens.iconGlyphSm.duvayDp),
+                modifier = Modifier.clearAndSetSemantics {}.size(DuVayTokens.iconGlyphSm.duvayDp),
                 strokeWidth = 2.dpCompat(),
             )
         }
         Text(text)
     }
     val look = LocalDuVayLook.current
+    val announced = modifier.busy(loading)
     when (variant) {
         DuVayButtonVariant.Filled ->
-            M3Button(onClick, modifier, active, shape = look.controlShape(ButtonDefaults.shape), content = content)
+            M3Button(onClick, announced, active, shape = look.controlShape(ButtonDefaults.shape), content = content)
         DuVayButtonVariant.Tonal ->
-            FilledTonalButton(onClick, modifier, active, shape = look.controlShape(ButtonDefaults.filledTonalShape), content = content)
+            FilledTonalButton(onClick, announced, active, shape = look.controlShape(ButtonDefaults.filledTonalShape), content = content)
         DuVayButtonVariant.Outlined ->
-            OutlinedButton(onClick, modifier, active, shape = look.controlShape(ButtonDefaults.outlinedShape), content = content)
+            OutlinedButton(onClick, announced, active, shape = look.controlShape(ButtonDefaults.outlinedShape), content = content)
         DuVayButtonVariant.Text ->
-            TextButton(onClick, modifier, active, shape = look.controlShape(ButtonDefaults.textShape), content = content)
+            TextButton(onClick, announced, active, shape = look.controlShape(ButtonDefaults.textShape), content = content)
     }
 }
 
 private fun Int.dpCompat() = this.toDouble().duvayDp
+
+private fun Modifier.busy(loading: Boolean): Modifier =
+    if (loading) semantics { stateDescription = BUSY_STATE } else this
 
 // MARK: IconButton
 
@@ -221,12 +234,12 @@ fun DuVayBadge(text: String, modifier: Modifier = Modifier) {
 // MARK: Avatar
 
 @Composable
-fun DuVayAvatar(name: String?, modifier: Modifier = Modifier) {
+fun DuVayAvatar(name: String?, modifier: Modifier = Modifier, decorative: Boolean = false) {
     // Initials come from duvay-core so web and native agree on the algorithm —
     // the same rule the conformance suite pins.
     val initials = ma.del.duvay.DuVayValues.initials(name)
     Surface(
-        modifier = modifier.size(DuVayTokens.sizeMd.duvayDp),
+        modifier = modifier.size(DuVayTokens.sizeMd.duvayDp).avatarSemantics(name, decorative),
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primaryContainer,
     ) {
@@ -234,10 +247,19 @@ fun DuVayAvatar(name: String?, modifier: Modifier = Modifier) {
             Text(
                 text = initials,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.semantics { name?.let { contentDescription = it } },
             )
         }
     }
+}
+
+private fun Modifier.avatarSemantics(name: String?, decorative: Boolean): Modifier {
+    val spoken = name?.takeUnless { decorative || it.isBlank() }
+    return clearAndSetSemantics { spoken?.let { image(it) } }
+}
+
+private fun SemanticsPropertyReceiver.image(name: String) {
+    contentDescription = name
+    role = Role.Image
 }
 
 // MARK: Checkbox
@@ -329,8 +351,14 @@ fun DuVaySlider(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    label: String? = null,
 ) {
-    M3Slider(value = value, onValueChange = onValueChange, modifier = modifier, valueRange = valueRange)
+    M3Slider(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.named(label),
+        valueRange = valueRange,
+    )
 }
 
 // MARK: TextField
@@ -441,15 +469,15 @@ fun DuVayMenu(expanded: Boolean, items: List<DuVayMenuItem>, onDismiss: () -> Un
 // MARK: Progress
 
 @Composable
-fun DuVayLinearProgress(progress: Float? = null, modifier: Modifier = Modifier) {
-    if (progress == null) LinearProgressIndicator(modifier)
-    else LinearProgressIndicator(progress = { progress }, modifier = modifier)
+fun DuVayLinearProgress(progress: Float? = null, modifier: Modifier = Modifier, label: String? = null) {
+    if (progress == null) LinearProgressIndicator(modifier.named(label))
+    else LinearProgressIndicator(progress = { progress }, modifier = modifier.named(label))
 }
 
 @Composable
-fun DuVayCircularProgress(progress: Float? = null, modifier: Modifier = Modifier) {
-    if (progress == null) CircularProgressIndicator(modifier)
-    else CircularProgressIndicator(progress = { progress }, modifier = modifier)
+fun DuVayCircularProgress(progress: Float? = null, modifier: Modifier = Modifier, label: String? = null) {
+    if (progress == null) CircularProgressIndicator(modifier.named(label))
+    else CircularProgressIndicator(progress = { progress }, modifier = modifier.named(label))
 }
 
 // MARK: List
