@@ -49,7 +49,7 @@ const HE_DOC_SECTIONS = [
     title: 'Introduction',
     items: [
       { type: 'item', title: 'Introduction', path: '/docs/introduction', keywords: 'intro overview he zero dependency design system css web components vuetify material' },
-      { type: 'item', title: 'Roadmap', path: '/docs/roadmap', keywords: 'roadmap future coverage polish stable labs' },
+      { type: 'item', title: 'Roadmap', path: '/docs/roadmap', keywords: 'roadmap future api behavior hooks visual checks' },
     ]
   },
   {
