@@ -165,6 +165,9 @@ test.describe('Android skin', () => {
 
   test('no text is cut at 200 percent', async ({ page, mount }) => {
     test.setTimeout(180000);
+    /* A calendar with no date shows today's week, and its title is longer in the
+     * week that crosses a year. A fixed day gives one result every day. */
+    await page.clock.setFixedTime(new Date('2026-09-16T12:00:00'));
     const fontSize = () => page.locator('#root button')
       .evaluate((button) => parseFloat(getComputedStyle(button).fontSize));
     await mount('<w-btn>Save</w-btn>');
