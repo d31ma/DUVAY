@@ -10,6 +10,7 @@ export class SiteRedirects {
   /** @type {Record<string, string>} */
   static MOVED = {
     '/docs/v-model': '/docs/w-model',
+    '/docs/about/meet-tw-team': '/docs/about/meet-team',
   };
 
   static SCRIPT = `var canonical = document.querySelector('link[rel="canonical"]');

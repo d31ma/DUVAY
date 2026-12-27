@@ -306,7 +306,7 @@ const HE_DOC_SECTIONS = [
       { type: 'item', title: 'Licensing', path: '/docs/about/licensing', keywords: 'license mit licensing commercial use attribution' },
       { type: 'item', title: 'Code of conduct', path: '/docs/about/code-of-conduct', keywords: 'code of conduct community behaviour contributor covenant' },
       { type: 'item', title: 'Security disclosure', path: '/docs/about/security-disclosure', keywords: 'security disclosure vulnerability report responsible' },
-      { type: 'item', title: 'Meet the team', path: '/docs/about/meet-tw-team', keywords: 'team maintainers contributors people' },
+      { type: 'item', title: 'Meet the team', path: '/docs/about/meet-team', keywords: 'team maintainers contributors people' },
     ]
   },
 ];
