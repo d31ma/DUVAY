@@ -21,6 +21,8 @@
   added before the form had rendered got the browser's event too, so a sign-up could be sent twice.
   A listener on the inner `<form>` still gets the browser's event. Calling `preventDefault()` on the
   `<w-form>` event now stops a send to the inner form's `action` (DUVAY-152).
+- Below 600 px wide, every data table footer puts the page size on its own line, so the arrows stay
+  beside the range (DUVAY-151).
 - `<w-date-picker-header header="...">` shows its text once, and content given to it replaces that text
   (DUVAY-150).
 - `<w-btn-group divided>` draws the line between its buttons again, in both directions (DUVAY-149).
