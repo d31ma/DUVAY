@@ -276,3 +276,17 @@ test('w-btn escapes forwarded ARIA values instead of letting them close the tag'
   await expect(control).not.toHaveAttribute('onclick', /.*/);
   expect(await page.evaluate(() => window.__wPwned)).toBeUndefined();
 });
+
+for (const direction of ['horizontal', 'vertical']) {
+  test(`w-btn-group divided draws a line between ${direction} buttons`, async ({ mount, page }) => {
+    await mount(`<w-btn-group divided direction="${direction}"><w-btn>One</w-btn><w-btn>Two</w-btn></w-btn-group>`);
+    const edge = direction === 'vertical' ? 'borderTop' : 'borderInlineStart';
+    const line = (index) => page.locator('w-btn .w-btn').nth(index).evaluate((button, side) => {
+      const style = getComputedStyle(button);
+      return { width: style[`${side}Width`], clear: style[`${side}Color`] === 'rgba(0, 0, 0, 0)' };
+    }, edge);
+
+    await expect.poll(() => line(1)).toEqual({ width: '1px', clear: false });
+    expect((await line(0)).clear).toBe(true);
+  });
+}
