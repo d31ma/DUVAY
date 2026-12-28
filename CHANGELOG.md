@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- `<w-btn-group divided>` draws the line between its buttons again, in both directions (DUVAY-149).
 - Android: `DuVaySlider`, `DuVayLinearProgress` and `DuVayCircularProgress` take an optional
   `label`, the name a screen reader reads with the value or the busy state. A loading
   `DuVayButton` says "Busy" and its spinner is no longer a separate item. `DuVayAvatar` is read as
