@@ -12,8 +12,15 @@
 import { $ } from 'bun';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { androidJavaNote } from './android-java.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+
+async function javaNote() {
+  const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin', 'java') : 'java';
+  const version = await $`${java} -version`.nothrow().quiet();
+  return androidJavaNote(version.stderr.toString());
+}
 
 const PLATFORMS = [
   {
@@ -27,6 +34,7 @@ const PLATFORMS = [
     name: 'android',
     tool: 'gradle',
     cwd: 'android',
+    failureNote: javaNote,
     run: () => $`gradle :duvay-core:test --console=plain -q`.cwd(join(ROOT, 'android')).quiet(),
   },
   {
@@ -37,6 +45,7 @@ const PLATFORMS = [
     name: 'android-snapshots',
     tool: 'gradle',
     cwd: 'android',
+    failureNote: javaNote,
     requiresEnv: ['ANDROID_HOME', 'ANDROID_SDK_ROOT'],
     run: () => $`gradle :duvay-compose:verifyPaparazziDebug --console=plain -q`.cwd(join(ROOT, 'android')).quiet(),
   },
@@ -102,7 +111,7 @@ for (const platform of PLATFORMS) {
     results.push({ ...platform, status: 'passed', ms: performance.now() - started });
   } catch (err) {
     const output = [err.stdout?.toString(), err.stderr?.toString()].filter(Boolean).join('\n');
-    results.push({ ...platform, status: 'failed', ms: performance.now() - started, output });
+    results.push({ ...platform, status: 'failed', ms: performance.now() - started, output, note: await platform.failureNote?.() });
   }
 }
 
