@@ -89,6 +89,10 @@ export function localBinary(environment = process.env) {
   return resolve(path);
 }
 
+export function runtimeEnvironment(environment) {
+  return { TAC_CACHE_DIR: resolve(websiteRoot, '.cache', 'tachyon', 'runtime'), ...environment };
+}
+
 async function main(args) {
   verifyReleaseMapping();
   if (args[0] === '--verify-mapping') {
@@ -99,10 +103,7 @@ async function main(args) {
   const binary = localBinary() ?? await downloadVerifiedBinary(releaseAsset());
   const child = Bun.spawn([binary, ...args], {
     cwd: websiteRoot,
-    env: {
-      ...process.env,
-      TACHYON_CACHE_DIR: resolve(websiteRoot, '.cache', 'tachyon', 'runtime'),
-    },
+    env: runtimeEnvironment(process.env),
     stdin: 'inherit',
     stdout: 'inherit',
     stderr: 'inherit',

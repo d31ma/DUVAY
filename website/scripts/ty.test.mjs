@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { resolve } from 'node:path';
 import {
   localBinary,
   releaseAsset,
+  runtimeEnvironment,
   TACHYON_ASSETS,
   TACHYON_RELEASE,
   TACHYON_VERSION,
@@ -35,5 +37,13 @@ describe('pinned Tachyon runner', () => {
   test('uses a local binary only when DUVAY_TY names one', () => {
     expect(localBinary({})).toBeNull();
     expect(localBinary({ DUVAY_TY: '/opt/tachyon/ty' })).toBe('/opt/tachyon/ty');
+  });
+
+  test('keeps the tool cache inside the website folder, not behind a link outside the repo', () => {
+    expect(runtimeEnvironment({}).TAC_CACHE_DIR).toBe(resolve(import.meta.dir, '..', '.cache', 'tachyon', 'runtime'));
+  });
+
+  test('keeps a cache folder that the caller chose', () => {
+    expect(runtimeEnvironment({ TAC_CACHE_DIR: '/opt/cache' }).TAC_CACHE_DIR).toBe('/opt/cache');
   });
 });
