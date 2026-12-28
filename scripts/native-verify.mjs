@@ -17,9 +17,8 @@ import { androidJavaNote } from './android-java.mjs';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 async function javaNote() {
-  const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin', 'java') : 'java';
-  const version = await $`${java} -version`.nothrow().quiet();
-  return androidJavaNote(version.stderr.toString());
+  const version = await $`gradle --version`.cwd(join(ROOT, 'android')).nothrow().quiet();
+  return androidJavaNote(version.stdout.toString());
 }
 
 const PLATFORMS = [
