@@ -11,7 +11,9 @@
  *   value         - reflects validity: "true" valid, "false" invalid, absent = not validated
  *
  * Events:
- *   submit        - { valid, errors }; native submit is prevented
+ *   submit        - { valid, errors }; once per press, after listeners on the inner
+ *                   <form>. The native submit is prevented. If the inner form has
+ *                   an action, valid data is sent unless preventDefault() is called
  *   change        - { value: boolean | null } when aggregate validity changes
  *
  * Methods (call via element ref, matching v-form's exposed API):
@@ -53,7 +55,7 @@ export class WForm extends WElement {
     if (this._formBound) return;
     this._formBound = true;
 
-    this.addEventListener('submit', (event) => this._onSubmit(event));
+    this.addEventListener('submit', (event) => this._listenLastOnInnerForm(event), true);
     this.addEventListener('input', (event) => this._onFieldEvent(event, 'input'), true);
     this.addEventListener('blur', (event) => this._onFieldEvent(event, 'blur'), true);
   }
@@ -110,19 +112,31 @@ export class WForm extends WElement {
   }
 
   /** @param {Event} event */
-  _onSubmit(event) {
+  _listenLastOnInnerForm(event) {
     if (event.target === this) return;
-    event.stopImmediatePropagation();
+    /** @type {((submitted: Event) => void) | undefined} */
+    this._submitHandler ||= (submitted) => this._onSubmit(submitted);
+    this.querySelector('form')?.addEventListener('submit', this._submitHandler, { once: true });
+  }
+
+  /** @param {Event} event */
+  _onSubmit(event) {
+    event.stopPropagation();
     const result = this.validate();
-    this._emit('submit', { valid: result.valid, errors: result.errors });
+    const accepted = this._announce(result);
 
     // Like v-form: only let the browser actually submit when valid, the
     // consumer didn't preventDefault, and there's somewhere to submit to.
     const form = this.querySelector('form');
-    if (!event.defaultPrevented && result.valid && form && form.getAttribute('action')) {
+    if (accepted && !event.defaultPrevented && result.valid && form && form.getAttribute('action')) {
       form.submit();
     }
     event.preventDefault();
+  }
+
+  /** @param {{ valid: boolean, errors: FieldError[] }} detail */
+  _announce(detail) {
+    return this.dispatchEvent(new CustomEvent('submit', { detail, bubbles: true, composed: true, cancelable: true }));
   }
 
   /**

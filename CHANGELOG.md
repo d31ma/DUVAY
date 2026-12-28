@@ -17,6 +17,10 @@
 
 ### Fixed
 
+- Web: one press of a submit button now calls a `submit` listener on `<w-form>` once. A listener
+  added before the form had rendered got the browser's event too, so a sign-up could be sent twice.
+  A listener on the inner `<form>` still gets the browser's event. Calling `preventDefault()` on the
+  `<w-form>` event now stops a send to the inner form's `action` (DUVAY-152).
 - Android: `DuVaySlider`, `DuVayLinearProgress` and `DuVayCircularProgress` take an optional
   `label`, the name a screen reader reads with the value or the busy state. A loading
   `DuVayButton` says "Busy" and its spinner is no longer a separate item. `DuVayAvatar` is read as

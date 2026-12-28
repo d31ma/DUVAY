@@ -117,3 +117,66 @@ test('w-form validate-on="input" validates fields as they change, reset clears i
   await expect(page.locator('#form input')).not.toHaveAttribute('aria-invalid');
   await expect(page.locator('#form')).not.toHaveAttribute('value');
 });
+
+test('w-form calls each submit listener once per press', async ({ mount, page }) => {
+  await mount('');
+
+  const calls = await page.locator('#root').evaluate(async (root) => {
+    const press = async (attach) => {
+      const heard = [];
+      const note = (place) => (event) => heard.push(`${place} got ${event.constructor.name}`);
+      const host = document.createElement('w-form');
+      host.innerHTML = '<input name="name" value="a"><button type="submit">Go</button>';
+      attach.early?.(host, note);
+      root.replaceChildren(host);
+      await Promise.resolve();
+      attach.late?.(host, note);
+      host.querySelector('button').click();
+      return heard;
+    };
+    const onHost = (host, note) => host.addEventListener('submit', note('host'));
+    const onInner = (host, note) => host.querySelector('form').addEventListener('submit', note('inner'));
+    return {
+      hostBeforeRender: await press({ early: onHost }),
+      hostAfterRender: await press({ late: onHost }),
+      innerForm: await press({ late: onInner }),
+      both: await press({ early: onHost, late: onInner }),
+      afterRedraw: await press({ early: onHost, late: (host) => host.setAttribute('validate-on', 'submit') }),
+    };
+  });
+
+  expect(calls).toEqual({
+    hostBeforeRender: ['host got CustomEvent'],
+    hostAfterRender: ['host got CustomEvent'],
+    innerForm: ['inner got SubmitEvent'],
+    both: ['inner got SubmitEvent', 'host got CustomEvent'],
+    afterRedraw: ['host got CustomEvent'],
+  });
+});
+
+test('w-form submits to the action of its inner form unless a listener cancels', async ({ mount, page }) => {
+  await mount('');
+
+  const submitted = await page.locator('#root').evaluate(async (root) => {
+    const press = async (cancelOn) => {
+      const host = document.createElement('w-form');
+      host.innerHTML = '<input name="name" value="a"><button type="submit">Go</button>';
+      root.replaceChildren(host);
+      await Promise.resolve();
+      const form = host.querySelector('form');
+      let sent = false;
+      form.submit = () => { sent = true; };
+      form.setAttribute('action', '/sent');
+      cancelOn?.(host, form).addEventListener('submit', (event) => event.preventDefault());
+      host.querySelector('button').click();
+      return sent;
+    };
+    return {
+      noListener: await press(null),
+      hostCancels: await press((host) => host),
+      innerFormCancels: await press((host, form) => form),
+    };
+  });
+
+  expect(submitted).toEqual({ noListener: true, hostCancels: false, innerFormCancels: false });
+});
