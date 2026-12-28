@@ -543,3 +543,27 @@ test('w-date-picker sends change only for a chosen day', async ({ mount, page })
     { type: 'change', detail: { value: '2026-07-15' } },
   ]);
 });
+
+test('w-date-picker-header shows the header attribute once after a redraw or a copy', async ({ mount, page }) => {
+  await mount('<w-date-picker-header id="dph" header="Enter date"></w-date-picker-header>');
+  const content = page.locator('#dph .w-date-picker-header__content');
+  await expect(content).toHaveText('Enter date');
+
+  await page.locator('#dph').evaluate((el) => el.setAttribute('clickable', ''));
+  await expect(content).toHaveText('Enter date');
+
+  await page.locator('#dph').evaluate((el) => el.setAttribute('header', 'Pick a day'));
+  await expect(content).toHaveText('Pick a day');
+
+  await page.locator('#dph').evaluate((el) => { el.outerHTML = el.outerHTML; });
+  await expect(content).toHaveText('Pick a day');
+});
+
+test('w-date-picker-header keeps given content instead of the header attribute', async ({ mount, page }) => {
+  await mount('<w-date-picker-header id="dph" header="Enter date"><strong>June 2026</strong></w-date-picker-header>');
+  const content = page.locator('#dph .w-date-picker-header__content');
+  await expect(content).toHaveText('June 2026');
+
+  await page.locator('#dph').evaluate((el) => el.setAttribute('clickable', ''));
+  await expect(content).toHaveText('June 2026');
+});
