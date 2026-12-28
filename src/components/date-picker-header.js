@@ -13,7 +13,7 @@ export class WDatePickerHeader extends WElement {
     const transition = this.transition;
     return `<div class="w-date-picker-header${this.clickable ? ' w-date-picker-header--clickable' : ''}${this._cls({ [`w-date-picker-header--transition-${transition}`]: transition })}"${this._attrs({ 'data-transition': transition })}>
       <span class="w-date-picker-header__prepend"><slot name="prepend"></slot></span>
-      <span class="w-date-picker-header__content"><slot>${this._esc(this.header)}</slot></span>
+      <span class="w-date-picker-header__content">${this._hasAuthoredContent() ? '<slot></slot>' : this._esc(this.header)}</span>
       <span class="w-date-picker-header__append">${this.appendIcon ? `<button class="w-btn w-btn-text w-btn-icon" type="button" data-append aria-label="${this._esc(this.appendIcon)}">${this._esc(this.appendIcon)}</button>` : '<slot name="append"></slot>'}</span>
     </div>`;
   }
