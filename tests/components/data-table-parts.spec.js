@@ -295,3 +295,15 @@ test('a group header row outside a table gets one, and a group button keeps its 
   await expect(page.locator('#alone')).toHaveAttribute('role', 'table');
   await expect(page.locator('#root w-data-table-rows .w-data-table-group-header-row')).toHaveCSS('padding-left', '0px');
 });
+
+test('w-data-table-footer keeps its arrows beside the range on a narrow screen', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await mount('<div style="width:300px"><w-data-table-footer items-length="42"></w-data-table-footer></div>');
+  const middle = async (selector) => {
+    const box = await page.locator(selector).boundingBox();
+    return box.y + box.height / 2;
+  };
+
+  await expect(page.locator('.w-data-table-nav')).toHaveCount(2);
+  expect(Math.abs(await middle('.w-data-table-pagination') - await middle('.w-data-table-range'))).toBeLessThan(4);
+});
