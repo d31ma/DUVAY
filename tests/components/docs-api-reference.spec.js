@@ -92,12 +92,21 @@ sourceTest('every registered web component and declared attribute is documented'
   }
 });
 
-test('every attribute an element observes, its own or inherited, is documented', async ({ mount, page }) => {
-  const surface = new ComponentSurface(fileURLToPath(projectFile('src/components/')));
-  await mount('');
-  const observed = await page.evaluate((tags) => tags.map((tag) => (
-    [tag, customElements.get(tag)?.observedAttributes ?? null]
-  )), [...surface.tags.keys()]);
+const observedTest = test.extend({
+  observedAttributes: [async ({ browser, componentServer }, use) => {
+    const surface = new ComponentSurface(fileURLToPath(projectFile('src/components/')));
+    const page = await browser.newPage();
+    await page.goto(componentServer.url('/tests/fixtures/component-page.html'), { timeout: 0 });
+    await page.waitForFunction(() => customElements.get('w-btn') && customElements.get('w-window'), null, { timeout: 0 });
+    const observed = await page.evaluate((tags) => tags.map((tag) => (
+      [tag, customElements.get(tag)?.observedAttributes ?? null]
+    )), [...surface.tags.keys()]);
+    await page.close();
+    await use(observed);
+  }, { scope: 'worker', timeout: DISK_HANG_GUARD_MS }],
+});
+
+observedTest('every attribute an element observes, its own or inherited, is documented', async ({ observedAttributes: observed }) => {
   const known = new Map();
   Object.values(API_DATA).flat().forEach((block) => {
     const names = known.get(block.tag) ?? new Set();
