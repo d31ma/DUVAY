@@ -290,3 +290,11 @@ for (const direction of ['horizontal', 'vertical']) {
     expect((await line(0)).clear).toBe(true);
   });
 }
+
+test('w-btn-group divided keeps the side borders of outlined buttons in a vertical group', async ({ mount, page }) => {
+  await mount('<w-btn-group divided direction="vertical"><w-btn variant="outlined">One</w-btn><w-btn variant="outlined">Two</w-btn></w-btn-group>');
+  const side = (index) => page.locator('w-btn .w-btn').nth(index).evaluate((button) => getComputedStyle(button).borderInlineStartWidth);
+
+  await expect.poll(() => side(1)).toBe('1px');
+  expect(await side(0)).toBe('1px');
+});
