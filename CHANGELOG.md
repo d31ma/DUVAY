@@ -18,6 +18,8 @@
 ### Fixed
 
 - Spacing classes such as `px-0`, `pa-8` and `mx-0` now change `<w-container>` (DUVAY-153).
+- The docs site build keeps one checked copy of its pinned tool per user, so a fresh worktree no
+  longer downloads it again. `DUVAY_TOOL_DIR` names the folder (DUVAY-154).
 - Web: one press of a submit button now calls a `submit` listener on `<w-form>` once. A listener
   added before the form had rendered got the browser's event too, so a sign-up could be sent twice.
   A listener on the inner `<form>` still gets the browser's event. Calling `preventDefault()` on the

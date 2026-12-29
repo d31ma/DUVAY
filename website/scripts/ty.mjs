@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { chmod, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,8 +58,13 @@ async function sha256(path) {
   return createHash('sha256').update(await readFile(path)).digest('hex');
 }
 
-async function downloadVerifiedBinary(asset) {
-  const path = resolve(websiteRoot, '.cache', 'tachyon', `v${TACHYON_VERSION}`, asset.name);
+export function savedBinaryPath(asset, environment = process.env) {
+  const folder = environment.DUVAY_TOOL_DIR || resolve(homedir(), '.cache', 'duvay', 'tools');
+  return resolve(folder, `tachyon-${TACHYON_VERSION}`, asset.name);
+}
+
+export async function verifiedBinary(asset, environment = process.env, fetcher = fetch) {
+  const path = savedBinaryPath(asset, environment);
   try {
     if (await sha256(path) === asset.sha256) return path;
   } catch {
@@ -66,7 +72,7 @@ async function downloadVerifiedBinary(asset) {
   }
 
   await mkdir(dirname(path), { recursive: true });
-  const response = await fetch(asset.url, { redirect: 'follow' });
+  const response = await fetcher(asset.url, { redirect: 'follow' });
   if (!response.ok) throw new Error(`Tachyon download failed: ${response.status} ${response.statusText}`);
 
   const temporary = `${path}.${process.pid}.download`;
@@ -100,7 +106,7 @@ async function main(args) {
     return;
   }
 
-  const binary = localBinary() ?? await downloadVerifiedBinary(releaseAsset());
+  const binary = localBinary() ?? await verifiedBinary(releaseAsset());
   const child = Bun.spawn([binary, ...args], {
     cwd: websiteRoot,
     env: runtimeEnvironment(process.env),
