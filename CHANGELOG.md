@@ -17,6 +17,10 @@
 
 ### Fixed
 
+- SDK: one test page server now serves a whole test run. It reads each file once and answers
+  from memory, and it loads the test page once before the first test. Before, it read about 250
+  files again for every test page, so `check` was slow on a slow or network disk. A file you
+  change is read again (DUVAY-177).
 - `<w-data-table-footer>` writes its range with a dash of the same kind as `<w-data-table>`:
   "1–10 of 42". Code that reads the old text with a hyphen needs the new one (DUVAY-170).
 - With reduced motion on, a theme change reaches the whole page at once. Before, text deep in the

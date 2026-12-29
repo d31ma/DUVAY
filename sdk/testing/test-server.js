@@ -1,7 +1,7 @@
-import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { DuvaySource } from '../tool/duvay-source.js';
+import { FileCache } from './file-cache.js';
 import { TestPage } from './test-page.js';
 
 export class TestServer {
@@ -27,6 +27,8 @@ export class TestServer {
   project;
   /** @type {DuvaySource} */
   duvay;
+  /** @type {FileCache} */
+  files;
   /** @type {import('node:http').Server} */
   server;
 
@@ -34,6 +36,7 @@ export class TestServer {
   constructor(project) {
     this.project = project;
     this.duvay = new DuvaySource();
+    this.files = new FileCache();
     this.server = createServer((request, response) => this.#answer(request, response));
   }
 
@@ -75,7 +78,7 @@ export class TestServer {
    */
   async #bodyFor(path) {
     if (path === TestPage.path) return TestPage.html(this.project, this.duvay);
-    return readFile(this.#safeFile(path));
+    return this.files.read(this.#safeFile(path));
   }
 
   /**

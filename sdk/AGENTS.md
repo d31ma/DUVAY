@@ -435,6 +435,9 @@ import { test, expect } from '../../vendor/duvay/sdk/testing.js';
   `test.describe` block to test the 44 pixel size.
 - Test output appears while the tests run; `check` runs every component's
   tests.
+- One test page server runs for the whole test run. It reads each file once and
+  keeps it in memory; a file that you change is read again. The test page is
+  loaded once before the first test.
 
 To run one component's tests while you work:
 

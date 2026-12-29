@@ -1,7 +1,7 @@
 import { expect, test as base } from '@playwright/test';
 import { AccessibilityScan } from './testing/accessibility-scan.js';
+import { ComponentServer } from './testing/component-server.js';
 import { TestPage } from './testing/test-page.js';
-import { TestServer } from './testing/test-server.js';
 import { ProjectFile } from './tool/project-file.js';
 
 /** @typedef {Element & { __wRecordedEvents: import('./testing.d.ts').RecordedEvent[] }} RecordingElement */
@@ -17,8 +17,7 @@ export const test = base.extend(/** @type {Parameters<typeof base.extend>[0]} */
   }, { scope: 'worker' }],
 
   componentServer: [async ({ project }, use) => {
-    const server = new TestServer(/** @type {import('./tool/project-file.js').ProjectFile} */ (/** @type {unknown} */ (project)));
-    await server.listen();
+    const server = await ComponentServer.connect(/** @type {import('./tool/project-file.js').ProjectFile} */ (/** @type {unknown} */ (project)));
     await use(server);
     await server.close();
   }, { scope: 'worker' }],

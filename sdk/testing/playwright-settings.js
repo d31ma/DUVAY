@@ -1,8 +1,11 @@
 import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export class PlaywrightSettings {
   /** @type {number} */
   static testTimeout = 30000;
+  /** @type {number} */
+  static loadTimeout = 600000;
   /** @type {{ width: number, height: number }} */
   static viewport = { width: 1280, height: 720 };
 
@@ -15,6 +18,7 @@ export class PlaywrightSettings {
       testDir: project.folder,
       testMatch: project.entries().map((entry) => PlaywrightSettings.#testGlob(project, entry)),
       outputDir: join(project.folder, 'test-results'),
+      globalSetup: fileURLToPath(new URL('./global-setup.js', import.meta.url)),
       reporter: 'line',
       timeout: PlaywrightSettings.testTimeout,
       use: { browserName: 'chromium', viewport: PlaywrightSettings.viewport },
