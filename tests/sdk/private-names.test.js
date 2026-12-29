@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '../..');
+const diskHangGuardMs = 900_000;
+const readsAtOnce = 64;
 
 const retiredCompany = String.fromCharCode(118, 121, 99, 107, 114);
 
@@ -59,18 +61,32 @@ function kindsIn(line) {
   return hasListedWord(line) ? [...kinds, 'private host, drive, person or product name'] : kinds;
 }
 
-function findings(file) {
-  const path = join(root, file);
-  const lines = existsSync(path) ? readFileSync(path, 'utf8').split('\n') : [];
+function textOf(file) {
+  return readFile(join(root, file), 'utf8').catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return '';
+  });
+}
+
+async function findings(file) {
+  const lines = (await textOf(file)).split('\n');
   return [file, ...lines].flatMap((line, number) => kindsIn(line).map((kind) => `${file}:${number}: ${kind}`));
 }
 
+async function findingsInAll(files) {
+  const found = [];
+  for (let start = 0; start < files.length; start += readsAtOnce) {
+    found.push(await Promise.all(files.slice(start, start + readsAtOnce).map(findings)));
+  }
+  return found.flat(2);
+}
+
 describe('the public tree holds no private names', () => {
-  test('no tracked file or file name holds one', () => {
+  test('no tracked file or file name holds one', async () => {
     const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
     expect(files.length).toBeGreaterThan(0);
-    expect(files.flatMap(findings)).toEqual([]);
-  });
+    expect(await findingsInAll(files)).toEqual([]);
+  }, diskHangGuardMs);
 
   test.each([
     [retiredCompany.toUpperCase(), 'retired company name'],
