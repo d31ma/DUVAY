@@ -309,8 +309,16 @@ w-slide-y-transition {
 }
 
 /* Honour reduced-motion globally: shorten or disable every transition and
- * animation unless an individual component opts back in. */
+ * animation unless an individual component opts back in.
+ * An element with no transition of its own gets none: a transition on every
+ * property would hand inherited styles down one frame per level. */
 @media (prefers-reduced-motion: reduce) {
+  :where(*),
+  ::before,
+  ::after {
+    transition-property: none;
+  }
+
   *,
   *::before,
   *::after {

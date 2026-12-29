@@ -17,6 +17,9 @@
 
 ### Fixed
 
+- With reduced motion on, a theme change reaches the whole page at once. Before, text deep in the
+  page kept its old colour for one frame per level. An element that declares its own transition
+  still fires `transitionend` (DUVAY-168).
 - `<w-btn-group>` and `<w-btn-toggle>` join their buttons with one border, and a vertical group has
   rounded top and bottom ends (DUVAY-163).
 - Web: a capture-phase `submit` listener on `<w-form>` got two events for one press. It now gets

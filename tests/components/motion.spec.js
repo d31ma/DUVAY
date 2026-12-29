@@ -331,3 +331,41 @@ test('rotating an empty flip container does nothing', async ({ mount, page }) =>
 
   expect(errors).toEqual([]);
 });
+
+test('with reduced motion a change of an inherited style is seen at once', async ({ page, mount }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mount('<style>#deep::before { content: "x"; }</style>'
+    + '<div><div><div><div><div><div><p id="deep">Deep text</p></div></div></div></div></div></div>');
+
+  const colours = await page.evaluate(async () => {
+    const colour = () => ['', '::before']
+      .map((part) => getComputedStyle(document.querySelector('#deep'), part || null).color)
+      .join(' | ');
+    const frames = async (count) => {
+      for (let i = 0; i < count; i += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+    };
+    await frames(30);
+    const before = colour();
+    document.documentElement.setAttribute('w-theme', 'light');
+    const atOnce = colour();
+    await frames(30);
+    return { before, atOnce, settled: colour() };
+  });
+
+  expect(colours.settled).not.toBe(colours.before);
+  expect(colours.atOnce).toBe(colours.settled);
+});
+
+test('with reduced motion an element that declares a transition still reports its end', async ({ page, mount }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mount('<style>#box { transition: opacity 1s; }</style><div id="box">Box</div>');
+
+  const ended = await page.evaluate(() => new Promise((resolve) => {
+    const box = document.querySelector('#box');
+    box.addEventListener('transitionend', (event) => resolve(event.propertyName), { once: true });
+    setTimeout(() => resolve('no event'), 5000);
+    requestAnimationFrame(() => requestAnimationFrame(() => { box.style.opacity = '0.5'; }));
+  }));
+
+  expect(ended).toBe('opacity');
+});
