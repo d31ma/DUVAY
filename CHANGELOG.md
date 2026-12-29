@@ -17,6 +17,12 @@
 
 ### Fixed
 
+- Web: a capture-phase `submit` listener on `<w-form>` got two events for one press. It now gets
+  the `<w-form>` event only (DUVAY-159).
+- Web: `<w-form>` now does as a plain form does in two rare cases. A hand-made `submit` event never
+  sends the form, and one that does not bubble gets no `<w-form>` event. A listener on the inner
+  `<form>` that stops propagation keeps the press from `<w-form>`, so the browser's own send goes
+  ahead unless that listener also calls `preventDefault()` (DUVAY-160).
 - Web: one press of a submit button now calls a `submit` listener on `<w-form>` once. A listener
   added before the form had rendered got the browser's event too, so a sign-up could be sent twice.
   A listener on the inner `<form>` still gets the browser's event. Calling `preventDefault()` on the
