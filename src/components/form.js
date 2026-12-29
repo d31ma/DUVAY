@@ -36,7 +36,13 @@
 export class WForm extends WElement {
   static attrs = ['fast-fail', 'validate-on'];
 
-  get fastFail()   { return this.hasAttribute('fast-fail'); }
+  /** @type {WeakMap<EventListenerOrEventListenerObject, EventListener>} */
+  _captureListeners = new WeakMap();
+
+  /** @param {Event} submitted */
+  _submitHandler = (submitted) => this._onSubmit(submitted);
+
+  get fastFail()  { return this.hasAttribute('fast-fail'); }
   get validateOn() { return this._attr('validate-on', 'input'); }
   get isDisabled() { return this.hasAttribute('disabled'); }
   get isReadonly() { return this.hasAttribute('readonly'); }
@@ -136,8 +142,6 @@ export class WForm extends WElement {
   /** @param {Event} event */
   _listenLastOnInnerForm(event) {
     if (event.target === this) return;
-    /** @type {((submitted: Event) => void) | undefined} */
-    this._submitHandler = this._submitHandler || ((submitted) => this._onSubmit(submitted));
     this.querySelector('form')?.removeEventListener('submit', this._submitHandler);
     this.querySelector('form')?.addEventListener('submit', this._submitHandler, { once: true });
   }
@@ -159,8 +163,15 @@ export class WForm extends WElement {
    * @returns {boolean}
    */
   _isSubmitCapture(type, listener, options) {
-    const capture = typeof options === 'boolean' ? options : !!options?.capture;
-    return type === 'submit' && capture && !!listener;
+    return type === 'submit' && !!listener && this._isCapture(options);
+  }
+
+  /**
+   * @param {boolean | AddEventListenerOptions} [options]
+   * @returns {boolean}
+   */
+  _isCapture(options) {
+    return typeof options === 'boolean' ? options : !!options?.capture;
   }
 
   /**
@@ -169,8 +180,6 @@ export class WForm extends WElement {
    * @returns {EventListener}
    */
   _captureListener(listener, options) {
-    /** @type {WeakMap<EventListenerOrEventListenerObject, EventListener> | undefined} */
-    this._captureListeners = this._captureListeners || new WeakMap();
     const wrapper = this._captureListeners.get(listener) || this._skipInnerSubmit(listener, options);
     this._captureListeners.set(listener, wrapper);
     return wrapper;
@@ -182,7 +191,7 @@ export class WForm extends WElement {
    * @param {boolean | EventListenerOptions} [options]
    */
   _forgetHostListener(type, listener, options) {
-    if (this._isSubmitCapture(type, listener, options)) this._captureListeners?.delete(listener);
+    if (this._isSubmitCapture(type, listener, options)) this._captureListeners.delete(listener);
   }
 
   /**
@@ -218,7 +227,11 @@ export class WForm extends WElement {
 
   /** @param {Event} event */
   _onSubmit(event) {
-    if (!event.bubbles || event.cancelBubble) return;
+    if (event.bubbles && !event.cancelBubble) this._answerSubmit(event);
+  }
+
+  /** @param {Event} event */
+  _answerSubmit(event) {
     event.stopPropagation();
     const result = this.validate();
     const accepted = this._announce(result);
