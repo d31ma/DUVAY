@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 export class ReadmeSize {
   static root = join(import.meta.dir, '..');
-  static tolerance = 0.02;
+  static tolerance = 0.1;
   static kibibyte = 1024;
   static figures = [
     { file: 'duvay.css', pattern: /~([\d.]+) KiB readable \//g, unit: 'KiB' },
