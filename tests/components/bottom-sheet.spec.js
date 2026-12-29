@@ -1,5 +1,13 @@
 import { expect, readEvents, recordEvents, test } from '../setup/component-test.js';
 
+async function recordBounce(content) {
+  await content.evaluate((element) => {
+    new MutationObserver(() => {
+      if (element.classList.contains('w-overlay-content--bounce')) element.dataset.bounced = 'true';
+    }).observe(element, { attributeFilter: ['class'] });
+  });
+}
+
 test('w-bottom-sheet renders a scrimmed dialog surface and tracks open', async ({ mount, page }) => {
   await mount('<w-bottom-sheet id="sheet" open>Sheet body</w-bottom-sheet>');
 
@@ -62,12 +70,14 @@ test('w-bottom-sheet opens from its activator, closes on Escape, and returns foc
 
 test('w-bottom-sheet persistent keeps the sheet open on Escape and scrim clicks', async ({ mount, page }) => {
   await mount('<w-bottom-sheet id="sheet" persistent open>Body</w-bottom-sheet>');
+  const content = page.locator('#sheet .w-bottom-sheet');
+  await recordBounce(content);
 
   await page.locator('#sheet .w-overlay').evaluate((overlay) => {
     overlay.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });
   await expect(page.locator('#sheet')).toHaveAttribute('open', '');
-  await expect(page.locator('#sheet .w-bottom-sheet')).toHaveClass(/w-overlay-content--bounce/);
+  await expect(content).toHaveAttribute('data-bounced', 'true');
 
   await page.keyboard.press('Escape');
   await expect(page.locator('#sheet')).toHaveAttribute('open', '');
