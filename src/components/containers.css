@@ -5,6 +5,9 @@
 .w-container {
   width: 100%;
   max-width: var(--w-container-max);
+}
+
+:where(.w-container) {
   margin-inline: auto;
   padding-inline: var(--w-space-4);
 }
