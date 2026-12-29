@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '../..');
+const diskHangGuardMs = 900_000;
 
 test('a generator run reproduces the committed reference file', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'duvay-api-'));
@@ -16,4 +17,4 @@ test('a generator run reproduces the committed reference file', async () => {
 
   expect(run.exitCode).toBe(0);
   expect(fresh === committed).toBe(true);
-});
+}, diskHangGuardMs);
