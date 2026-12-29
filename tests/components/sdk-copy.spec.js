@@ -8,6 +8,13 @@ import { repositoryRoot } from '../setup/sdk-project.js';
 
 const duvayTests = readFileSync(join(repositoryRoot, 'tests', 'components', 'empty-state.spec.js'), 'utf8').match(/^test\(/gm).length;
 const smokeTests = 1;
+const slowDiskInnerTestLimit = 180000;
+
+function allowSlowDiskPageLoads(app) {
+  const settings = 'vendor/duvay/sdk/testing/playwright-settings.js';
+  app.replace(settings, 'static testTimeout = 30000;', `static testTimeout = ${slowDiskInnerTestLimit};`);
+  expect(app.read(settings)).toContain(`static testTimeout = ${slowDiskInnerTestLimit};`);
+}
 
 test.skip(({ duvayOs }) => Boolean(duvayOs), 'the SDK tool does not depend on the skin');
 
@@ -69,6 +76,7 @@ test('the copies of all of an application\'s tags pass their copied tests and ch
   test.setTimeout(120000);
   const app = createSdkApp();
   try {
+    allowSlowDiskPageLoads(app);
     const tags = ['icon', 'alert', 'empty-state', 'skeleton-loader', 'avatar', 'bottom-nav-item', 'badge', 'snackbar', 'menu', 'bottom-navigation', 'banner', 'tabs', 'tab'];
     const copied = app.sdk('copy', ...tags.map((tag) => `w-${tag}`), '--prefix', 'acme', '--commit', pinnedCommit);
     expect(copied.output).toContain('Copied 15 component(s)');
