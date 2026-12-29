@@ -298,3 +298,26 @@ test('w-btn-group divided keeps the side borders of outlined buttons in a vertic
   await expect.poll(() => side(1)).toBe('1px');
   expect(await side(0)).toBe('1px');
 });
+
+for (const [direction, firstCorners, lastCorners] of [
+  ['horizontal', 'TopLeft BottomLeft', 'TopRight BottomRight'],
+  ['vertical', 'TopLeft TopRight', 'BottomLeft BottomRight'],
+]) {
+  test(`w-btn-group joins ${direction} buttons with one border and ${direction} corners`, async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await mount(`<w-btn-group direction="${direction}"><w-btn variant="outlined">One</w-btn><w-btn variant="outlined">Two</w-btn><w-btn variant="outlined">Three</w-btn></w-btn-group>`);
+    const buttons = page.locator('w-btn .w-btn');
+    const corners = () => buttons.evaluateAll((all) => all.map((button) => {
+      const style = getComputedStyle(button);
+      return ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].filter((corner) => style[`border${corner}Radius`] !== '0px').join(' ');
+    }));
+    const overlaps = () => buttons.evaluateAll((all, vertical) => all.slice(1).map((button, index) => {
+      const before = all[index].getBoundingClientRect();
+      const after = button.getBoundingClientRect();
+      return Math.round(vertical ? before.bottom - after.top : before.right - after.left);
+    }), direction === 'vertical');
+
+    await expect.poll(corners).toEqual([firstCorners, '', lastCorners]);
+    await expect.poll(overlaps).toEqual([1, 1]);
+  });
+}

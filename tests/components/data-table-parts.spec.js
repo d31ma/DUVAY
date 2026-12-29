@@ -307,3 +307,21 @@ test('w-data-table-footer keeps its arrows beside the range on a narrow screen',
   await expect(page.locator('.w-data-table-nav')).toHaveCount(2);
   expect(Math.abs(await middle('.w-data-table-pagination') - await middle('.w-data-table-range'))).toBeLessThan(4);
 });
+
+for (const [name, markup] of [
+  ['w-data-table-footer', '<w-data-table-footer items-length="42"></w-data-table-footer>'],
+  ['w-data-table', '<w-data-table headers="Dessert" items="Eclair" show-first-last-page></w-data-table>'],
+]) {
+  test(`${name} footer wraps by the width of its box on a wide screen`, async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await mount(`<div id="box" style="width:300px">${markup}</div>`);
+    const apart = async (one, other) => {
+      const [first, second] = await Promise.all([page.locator(one).boundingBox(), page.locator(other).boundingBox()]);
+      return Math.abs(first.y + first.height / 2 - second.y - second.height / 2);
+    };
+
+    await expect.poll(() => apart('.w-data-table-pagination', '.w-data-table-range')).toBeLessThan(4);
+    await page.locator('#box').evaluate((box) => { box.style.width = '700px'; });
+    await expect.poll(() => apart('.w-data-table-pagination', '.w-data-table-per-page')).toBeLessThan(4);
+  });
+}
