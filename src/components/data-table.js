@@ -626,8 +626,10 @@ export class WDataTable extends WElement {
 
     return `<div class="w-data-table-footer">
       ${this._perPageHtml()}
-      ${this._rangeHtml(total, page)}
-      <div class="w-data-table-pagination">${this._navHtml(page)}</div>
+      <div class="w-data-table-paging">
+        ${this._rangeHtml(total, page)}
+        <div class="w-data-table-pagination">${this._navHtml(page)}</div>
+      </div>
     </div>`;
   }
 

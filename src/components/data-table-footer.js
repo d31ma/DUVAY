@@ -101,8 +101,8 @@ export class WDataTableFooter extends WElement {
 
   _template() {
     return `<div class="w-data-table-footer">${this._perPageHtml()}`
-      + `<span class="w-data-table-range">${this._esc(this._rangeText())}</span>`
-      + `<div class="w-data-table-pagination">${this._navHtml()}</div><slot></slot></div>`;
+      + `<div class="w-data-table-paging"><span class="w-data-table-range">${this._esc(this._rangeText())}</span>`
+      + `<div class="w-data-table-pagination">${this._navHtml()}</div></div><slot></slot></div>`;
   }
 
   _perPageHtml() {

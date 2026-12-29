@@ -45,12 +45,14 @@
         <label class="w-data-table-per-page">Rows per page
           <select class="w-select"><option>5</option><option>10</option><option>All</option></select>
         </label>
-        <span class="w-data-table-range">1–5 of 12</span>
-        <div class="w-data-table-pagination">
-          <button class="w-data-table-nav" disabled="disabled">«</button>
-          <button class="w-data-table-nav" disabled="disabled">‹</button>
-          <button class="w-data-table-nav">›</button>
-          <button class="w-data-table-nav">»</button>
+        <div class="w-data-table-paging">
+          <span class="w-data-table-range">1–5 of 12</span>
+          <div class="w-data-table-pagination">
+            <button class="w-data-table-nav" disabled="disabled">«</button>
+            <button class="w-data-table-nav" disabled="disabled">‹</button>
+            <button class="w-data-table-nav">›</button>
+            <button class="w-data-table-nav">»</button>
+          </div>
         </div>
       </div>
     </div>
@@ -65,10 +67,12 @@
   <demo-compare>
     <div slot="css">
       <div class="w-data-table-footer">
-        <span class="w-data-table-range">1-10 of 42</span>
-        <div class="w-data-table-pagination">
-          <button class="w-data-table-nav" type="button" aria-label="Previous page" disabled>‹</button>
-          <button class="w-data-table-nav" type="button" aria-label="Next page">›</button>
+        <div class="w-data-table-paging">
+          <span class="w-data-table-range">1-10 of 42</span>
+          <div class="w-data-table-pagination">
+            <button class="w-data-table-nav" type="button" aria-label="Previous page" disabled>‹</button>
+            <button class="w-data-table-nav" type="button" aria-label="Next page">›</button>
+          </div>
         </div>
       </div>
     </div>

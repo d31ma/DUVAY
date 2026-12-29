@@ -578,8 +578,13 @@ w-data-table-virtual.w-common-loading::after { content: none; }
   border-top: 1px solid var(--w-border);
 }
 
-@media (max-width: 599.98px) {
-  .w-data-table-footer .w-data-table-per-page { flex-basis: 100%; }
+.w-data-table-paging {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--w-space-3);
+  margin-inline-start: auto;
 }
 
 .w-data-table-headers,
