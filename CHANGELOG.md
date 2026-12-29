@@ -17,6 +17,8 @@
 
 ### Fixed
 
+- `<w-data-table-footer>` writes its range with a dash of the same kind as `<w-data-table>`:
+  "1–10 of 42". Code that reads the old text with a hyphen needs the new one (DUVAY-170).
 - With reduced motion on, a theme change reaches the whole page at once. Before, text deep in the
   page kept its old colour for one frame per level. An element that declares its own transition
   still fires `transitionend` (DUVAY-168).

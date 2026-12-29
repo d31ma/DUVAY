@@ -13,10 +13,10 @@ test('w-data-table-footer reports the page range and paginates', async ({ mount,
   await mount('<w-data-table-footer id="ft" items-length="95" items-per-page="10" page="1"></w-data-table-footer>');
   await recordEvents(page, '#ft', ['update:options']);
 
-  await expect(page.locator('#ft .w-data-table-range')).toHaveText('1-10 of 95');
+  await expect(page.locator('#ft .w-data-table-range')).toHaveText('1–10 of 95');
   await page.locator('#ft [data-page-action="next"]').click();
 
-  await expect(page.locator('#ft .w-data-table-range')).toHaveText('11-20 of 95');
+  await expect(page.locator('#ft .w-data-table-range')).toHaveText('11–20 of 95');
   expect(await readEvents(page, '#ft')).toEqual([
     { type: 'update:options', detail: { page: 2, itemsPerPage: 10 } },
   ]);
@@ -75,7 +75,7 @@ test('w-data-table-footer resets to page one when the page size changes', async 
 
   await page.locator('#ft [data-per-page]').selectOption('25');
 
-  await expect(page.locator('#ft .w-data-table-range')).toHaveText('1-25 of 95');
+  await expect(page.locator('#ft .w-data-table-range')).toHaveText('1–25 of 95');
   expect(await readEvents(page, '#ft')).toEqual([
     { type: 'update:options', detail: { page: 1, itemsPerPage: 25 } },
   ]);
