@@ -85,10 +85,12 @@ test('w-bottom-sheet persistent keeps the sheet open on Escape and scrim clicks'
 
 test('w-bottom-sheet no-click-animation drops the persistent bounce', async ({ mount, page }) => {
   await mount('<w-bottom-sheet id="sheet" persistent no-click-animation open>Body</w-bottom-sheet>');
+  const content = page.locator('#sheet .w-bottom-sheet');
+  await recordBounce(content);
 
   await page.keyboard.press('Escape');
   await expect(page.locator('#sheet')).toHaveAttribute('open', '');
-  await expect(page.locator('#sheet .w-bottom-sheet')).not.toHaveClass(/w-overlay-content--bounce/);
+  await expect(content).not.toHaveAttribute('data-bounced', 'true');
 });
 
 test('w-bottom-sheet closes from a scrim click when it is not persistent', async ({ mount, page }) => {
