@@ -115,7 +115,7 @@ export class WForm extends WElement {
   _listenLastOnInnerForm(event) {
     if (event.target === this) return;
     /** @type {((submitted: Event) => void) | undefined} */
-    this._submitHandler ||= (submitted) => this._onSubmit(submitted);
+    this._submitHandler = this._submitHandler || ((submitted) => this._onSubmit(submitted));
     this.querySelector('form')?.addEventListener('submit', this._submitHandler, { once: true });
   }
 
