@@ -180,3 +180,131 @@ test('w-form submits to the action of its inner form unless a listener cancels',
 
   expect(submitted).toEqual({ noListener: true, hostCancels: false, innerFormCancels: false });
 });
+
+test('w-form calls each capture-phase submit listener once per press', async ({ mount, page }) => {
+  await mount('');
+
+  const calls = await page.locator('#root').evaluate(async (root) => {
+    const press = async ({ early, late, presses = 1 }) => {
+      const heard = [];
+      const note = (place) => (event) => heard.push(`${place} got ${event.constructor.name}`);
+      const host = document.createElement('w-form');
+      host.innerHTML = '<input name="name" value="a"><button type="submit">Go</button>';
+      early?.(host, note);
+      root.replaceChildren(host);
+      await Promise.resolve();
+      late?.(host, note);
+      for (let count = 0; count < presses; count += 1) host.querySelector('button').click();
+      return heard;
+    };
+    const capture = (host, note) => host.addEventListener('submit', note('host'), true);
+    return {
+      beforeRender: await press({ early: capture }),
+      afterRender: await press({ late: capture }),
+      withInnerForm: await press({
+        early: capture,
+        late: (host, note) => host.querySelector('form').addEventListener('submit', note('inner')),
+      }),
+      listenerObject: await press({
+        late: (host, note) => host.addEventListener('submit', { handleEvent: note('object') }, { capture: true }),
+      }),
+      onceOverTwoPresses: await press({
+        early: (host, note) => host.addEventListener('submit', note('once'), { capture: true, once: true }),
+        presses: 2,
+      }),
+      removed: await press({
+        late: (host, note) => {
+          const listener = note('removed');
+          host.addEventListener('submit', listener, true);
+          host.removeEventListener('submit', listener, true);
+        },
+      }),
+    };
+  });
+
+  expect(calls).toEqual({
+    beforeRender: ['host got CustomEvent'],
+    afterRender: ['host got CustomEvent'],
+    withInnerForm: ['inner got SubmitEvent', 'host got CustomEvent'],
+    listenerObject: ['object got CustomEvent'],
+    onceOverTwoPresses: ['once got CustomEvent'],
+    removed: [],
+  });
+});
+
+test('w-form treats a hand-made submit event as a plain form does', async ({ mount, page }) => {
+  await mount('');
+
+  const calls = await page.locator('#root').evaluate(async (root) => {
+    const press = async (send) => {
+      const heard = [];
+      const note = (place) => (event) => heard.push(`${place} got ${event.constructor.name}`);
+      const host = document.createElement('w-form');
+      host.innerHTML = '<input name="name" value="a"><button type="submit">Go</button>';
+      root.replaceChildren(host);
+      await Promise.resolve();
+      const form = host.querySelector('form');
+      form.submit = () => heard.push('form sent');
+      form.setAttribute('action', '/sent');
+      host.addEventListener('submit', note('capture'), true);
+      host.addEventListener('submit', note('bubble'));
+      send(form);
+      return heard;
+    };
+    return {
+      handMade: await press((form) => form.dispatchEvent(new Event('submit', { cancelable: true }))),
+      handMadeBubbling: await press((form) => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))),
+      requested: await press((form) => form.requestSubmit()),
+    };
+  });
+
+  expect(calls).toEqual({
+    handMade: ['capture got Event'],
+    handMadeBubbling: ['capture got CustomEvent', 'bubble got CustomEvent'],
+    requested: ['capture got CustomEvent', 'bubble got CustomEvent', 'form sent'],
+  });
+});
+
+test('w-form leaves a press alone when a listener on its inner form stops it', async ({ mount, page }) => {
+  await mount('');
+
+  const results = await page.locator('#root').evaluate(async (root) => {
+    const press = async (stop) => {
+      const heard = [];
+      const note = (name) => () => heard.push(name);
+      const host = document.createElement('w-form');
+      host.innerHTML = '<input name="name" value="a"><button type="submit">Go</button>';
+      root.replaceChildren(host);
+      await Promise.resolve();
+      const form = host.querySelector('form');
+      // With method="dialog" and no dialog, a send by the browser goes nowhere.
+      form.method = 'dialog';
+      host.addEventListener('submit', note('w-form'));
+      host.addEventListener('submit', note('w-form capture'), true);
+      let stopped;
+      const stopper = (event) => {
+        stopped = event;
+        heard.push('stopper');
+        event[stop]();
+      };
+      form.addEventListener('submit', stopper);
+      form.addEventListener('submit', note('next'));
+      host.querySelector('button').click();
+      const first = { heard: heard.splice(0), prevented: stopped.defaultPrevented };
+      form.removeEventListener('submit', stopper);
+      form.addEventListener('submit', note('late'));
+      host.querySelector('button').click();
+      return { first, second: heard };
+    };
+    return {
+      stop: await press('stopPropagation'),
+      stopNow: await press('stopImmediatePropagation'),
+    };
+  });
+
+  const second = ['next', 'late', 'w-form capture', 'w-form'];
+  expect(results).toEqual({
+    stop: { first: { heard: ['stopper', 'next'], prevented: false }, second },
+    stopNow: { first: { heard: ['stopper'], prevented: false }, second },
+  });
+});

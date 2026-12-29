@@ -13,7 +13,10 @@
  * Events:
  *   submit        - { valid, errors }; once per press, after listeners on the inner
  *                   <form>. The native submit is prevented. If the inner form has
- *                   an action, valid data is sent unless preventDefault() is called
+ *                   an action, valid data is sent unless preventDefault() is called.
+ *                   As with a plain form: a listener on the inner <form> that stops
+ *                   propagation keeps the event from <w-form>, and a hand-made
+ *                   submit event never sends the form
  *   change        - { value: boolean | null } when aggregate validity changes
  *
  * Methods (call via element ref, matching v-form's exposed API):
@@ -47,6 +50,25 @@ export class WForm extends WElement {
 
   _template() { return `<form class="w-form" novalidate><slot></slot></form>`; }
 
+  /**
+   * @param {string} type
+   * @param {EventListenerOrEventListenerObject} listener
+   * @param {boolean | AddEventListenerOptions} [options]
+   */
+  addEventListener(type, listener, options) {
+    super.addEventListener(type, this._hostListener(type, listener, options), options);
+  }
+
+  /**
+   * @param {string} type
+   * @param {EventListenerOrEventListenerObject} listener
+   * @param {boolean | EventListenerOptions} [options]
+   */
+  removeEventListener(type, listener, options) {
+    super.removeEventListener(type, this._hostListener(type, listener, options), options);
+    this._forgetHostListener(type, listener, options);
+  }
+
   _events() {
     // Re-applied after every render (base calls _events() post-render).
     this._applyState();
@@ -55,7 +77,7 @@ export class WForm extends WElement {
     if (this._formBound) return;
     this._formBound = true;
 
-    this.addEventListener('submit', (event) => this._listenLastOnInnerForm(event), true);
+    super.addEventListener('submit', (event) => this._listenLastOnInnerForm(event), true);
     this.addEventListener('input', (event) => this._onFieldEvent(event, 'input'), true);
     this.addEventListener('blur', (event) => this._onFieldEvent(event, 'blur'), true);
   }
@@ -116,11 +138,87 @@ export class WForm extends WElement {
     if (event.target === this) return;
     /** @type {((submitted: Event) => void) | undefined} */
     this._submitHandler = this._submitHandler || ((submitted) => this._onSubmit(submitted));
+    this.querySelector('form')?.removeEventListener('submit', this._submitHandler);
     this.querySelector('form')?.addEventListener('submit', this._submitHandler, { once: true });
+  }
+
+  /**
+   * @param {string} type
+   * @param {EventListenerOrEventListenerObject} listener
+   * @param {boolean | AddEventListenerOptions} [options]
+   * @returns {EventListenerOrEventListenerObject}
+   */
+  _hostListener(type, listener, options) {
+    return this._isSubmitCapture(type, listener, options) ? this._captureListener(listener, options) : listener;
+  }
+
+  /**
+   * @param {string} type
+   * @param {EventListenerOrEventListenerObject} listener
+   * @param {boolean | AddEventListenerOptions} [options]
+   * @returns {boolean}
+   */
+  _isSubmitCapture(type, listener, options) {
+    const capture = typeof options === 'boolean' ? options : !!options?.capture;
+    return type === 'submit' && capture && !!listener;
+  }
+
+  /**
+   * @param {EventListenerOrEventListenerObject} listener
+   * @param {boolean | AddEventListenerOptions} [options]
+   * @returns {EventListener}
+   */
+  _captureListener(listener, options) {
+    /** @type {WeakMap<EventListenerOrEventListenerObject, EventListener> | undefined} */
+    this._captureListeners = this._captureListeners || new WeakMap();
+    const wrapper = this._captureListeners.get(listener) || this._skipInnerSubmit(listener, options);
+    this._captureListeners.set(listener, wrapper);
+    return wrapper;
+  }
+
+  /**
+   * @param {string} type
+   * @param {EventListenerOrEventListenerObject} listener
+   * @param {boolean | EventListenerOptions} [options]
+   */
+  _forgetHostListener(type, listener, options) {
+    if (this._isSubmitCapture(type, listener, options)) this._captureListeners?.delete(listener);
+  }
+
+  /**
+   * @param {EventListenerOrEventListenerObject} listener
+   * @param {boolean | AddEventListenerOptions} [options]
+   * @returns {EventListener}
+   */
+  _skipInnerSubmit(listener, options) {
+    /** @type {EventListener} */
+    const wrapper = (event) => {
+      if (this._isFromInnerForm(event)) return super.addEventListener('submit', wrapper, options);
+      return this._deliver(listener, event);
+    };
+    return wrapper;
+  }
+
+  /**
+   * @param {EventListenerOrEventListenerObject} listener
+   * @param {Event} event
+   */
+  _deliver(listener, event) {
+    if (typeof listener === 'function') listener.call(this, event);
+    else listener.handleEvent(event);
+  }
+
+  /**
+   * @param {Event} event
+   * @returns {boolean}
+   */
+  _isFromInnerForm(event) {
+    return event.bubbles && !!this.querySelector('form')?.contains(/** @type {Node} */ (event.target));
   }
 
   /** @param {Event} event */
   _onSubmit(event) {
+    if (!event.bubbles || event.cancelBubble) return;
     event.stopPropagation();
     const result = this.validate();
     const accepted = this._announce(result);
@@ -128,7 +226,7 @@ export class WForm extends WElement {
     // Like v-form: only let the browser actually submit when valid, the
     // consumer didn't preventDefault, and there's somewhere to submit to.
     const form = this.querySelector('form');
-    if (accepted && !event.defaultPrevented && result.valid && form && form.getAttribute('action')) {
+    if (accepted && event.isTrusted && !event.defaultPrevented && result.valid && form && form.getAttribute('action')) {
       form.submit();
     }
     event.preventDefault();
