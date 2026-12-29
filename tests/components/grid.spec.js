@@ -74,3 +74,21 @@ test('w-spacer renders a flex spacer', async ({ mount, page }) => {
   await mount(`<w-spacer id="s"></w-spacer>`);
   await expect(page.locator('#s .w-spacer')).toBeAttached();
 });
+
+test('spacing classes change the padding and margin of w-container', async ({ mount, page }) => {
+  await mount(`
+    <w-container id="plain" size="sm">plain</w-container>
+    <w-container id="flush" size="sm" class="px-0 mx-0">flush</w-container>
+    <w-container id="roomy" class="pa-8">roomy</w-container>`);
+
+  const plain = page.locator('#plain');
+  await expect(plain).toHaveCSS('padding-left', '16px');
+  await expect(plain).not.toHaveCSS('margin-left', '0px');
+  const flush = page.locator('#flush');
+  await expect(flush).toHaveCSS('padding-left', '0px');
+  await expect(flush).toHaveCSS('padding-right', '0px');
+  await expect(flush).toHaveCSS('margin-left', '0px');
+  const roomy = page.locator('#roomy');
+  await expect(roomy).toHaveCSS('padding-left', '32px');
+  await expect(roomy).toHaveCSS('padding-top', '32px');
+});
