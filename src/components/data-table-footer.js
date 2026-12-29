@@ -37,7 +37,7 @@ export class WDataTableFooter extends WElement {
   get itemsPerPage() { return this._number('items-per-page', 10); }
   get itemsLength() { return Math.max(0, this._number('items-length', 0)); }
   get itemsPerPageText() { return this._attr('items-per-page-text', 'Items per page:'); }
-  get pageText() { return this._attr('page-text', '{0}-{1} of {2}'); }
+  get pageText() { return this._attr('page-text', '{0}–{1} of {2}'); }
   get showCurrentPage() { return this._bool('show-current-page'); }
 
   // getAttribute() returns null when absent and Number(null) is 0, so presence
