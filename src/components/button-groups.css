@@ -69,15 +69,14 @@
 }
 
 /* Divided — a visible separator between buttons (used by w-btn-toggle). */
-.w-btn-group--divided > .w-btn:not(:first-child),
-.w-btn-group--divided > w-btn:not(:first-child) > .w-btn,
-.w-btn-group--divided > slot > w-btn:not(:first-child) > .w-btn {
+.w-btn-group--divided:not(.w-btn-group--vertical) > .w-btn:not(:first-child),
+.w-btn-group--divided:not(.w-btn-group--vertical) > w-btn:not(:first-child) > .w-btn,
+.w-btn-group--divided:not(.w-btn-group--vertical) > slot > w-btn:not(:first-child) > .w-btn {
   border-inline-start: 1px solid var(--w-border);
 }
 
 .w-btn-group--vertical.w-btn-group--divided > .w-btn:not(:first-child),
 .w-btn-group--vertical.w-btn-group--divided > w-btn:not(:first-child) > .w-btn,
 .w-btn-group--vertical.w-btn-group--divided > slot > w-btn:not(:first-child) > .w-btn {
-  border-inline-start: 0;
   border-block-start: 1px solid var(--w-border);
 }
