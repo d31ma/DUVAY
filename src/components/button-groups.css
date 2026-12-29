@@ -16,18 +16,18 @@
 }
 
 .w-btn-group > .w-btn:not(:first-child),
-.w-btn-group > w-btn:not(:first-child) > .w-btn {
+:is(.w-btn-group, .w-btn-group > slot) > w-btn:not(:first-child) > .w-btn {
   margin-left: -1px;
 }
 
 .w-btn-group > .w-btn:first-child,
-.w-btn-group > w-btn:first-child > .w-btn {
+:is(.w-btn-group, .w-btn-group > slot) > w-btn:first-child > .w-btn {
   border-start-start-radius: var(--w-radius);
   border-end-start-radius: var(--w-radius);
 }
 
 .w-btn-group > .w-btn:last-child,
-.w-btn-group > w-btn:last-child > .w-btn {
+:is(.w-btn-group, .w-btn-group > slot) > w-btn:last-child > .w-btn {
   border-start-end-radius: var(--w-radius);
   border-end-end-radius: var(--w-radius);
 }
@@ -35,9 +35,9 @@
 .w-btn-group > .w-btn:hover,
 .w-btn-group > .w-btn:focus-visible,
 .w-btn-group > .w-btn.active,
-.w-btn-group > w-btn > .w-btn:hover,
-.w-btn-group > w-btn > .w-btn:focus-visible,
-.w-btn-group > w-btn[active] > .w-btn {
+:is(.w-btn-group, .w-btn-group > slot) > w-btn > .w-btn:hover,
+:is(.w-btn-group, .w-btn-group > slot) > w-btn > .w-btn:focus-visible,
+:is(.w-btn-group, .w-btn-group > slot) > w-btn[active] > .w-btn {
   z-index: 1;
 }
 
@@ -53,30 +53,28 @@
 }
 
 .w-btn-group--vertical > .w-btn:not(:first-child),
-.w-btn-group--vertical > w-btn:not(:first-child) > .w-btn {
+:is(.w-btn-group--vertical, .w-btn-group--vertical > slot) > w-btn:not(:first-child) > .w-btn {
   margin-left: 0;
   margin-top: -1px;
 }
 
 .w-btn-group--vertical > .w-btn:first-child,
-.w-btn-group--vertical > w-btn:first-child > .w-btn {
+:is(.w-btn-group--vertical, .w-btn-group--vertical > slot) > w-btn:first-child > .w-btn {
   border-radius: var(--w-radius) var(--w-radius) 0 0;
 }
 
 .w-btn-group--vertical > .w-btn:last-child,
-.w-btn-group--vertical > w-btn:last-child > .w-btn {
+:is(.w-btn-group--vertical, .w-btn-group--vertical > slot) > w-btn:last-child > .w-btn {
   border-radius: 0 0 var(--w-radius) var(--w-radius);
 }
 
 /* Divided — a visible separator between buttons (used by w-btn-toggle). */
 .w-btn-group--divided:not(.w-btn-group--vertical) > .w-btn:not(:first-child),
-.w-btn-group--divided:not(.w-btn-group--vertical) > w-btn:not(:first-child) > .w-btn,
-.w-btn-group--divided:not(.w-btn-group--vertical) > slot > w-btn:not(:first-child) > .w-btn {
+:is(.w-btn-group--divided:not(.w-btn-group--vertical), .w-btn-group--divided:not(.w-btn-group--vertical) > slot) > w-btn:not(:first-child) > .w-btn {
   border-inline-start: 1px solid var(--w-border);
 }
 
 .w-btn-group--vertical.w-btn-group--divided > .w-btn:not(:first-child),
-.w-btn-group--vertical.w-btn-group--divided > w-btn:not(:first-child) > .w-btn,
-.w-btn-group--vertical.w-btn-group--divided > slot > w-btn:not(:first-child) > .w-btn {
+:is(.w-btn-group--vertical.w-btn-group--divided, .w-btn-group--vertical.w-btn-group--divided > slot) > w-btn:not(:first-child) > .w-btn {
   border-block-start: 1px solid var(--w-border);
 }

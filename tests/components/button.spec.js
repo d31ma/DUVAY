@@ -321,3 +321,26 @@ for (const [direction, firstCorners, lastCorners] of [
     await expect.poll(overlaps).toEqual([1, 1]);
   });
 }
+
+test('w-btn-group and w-btn-toggle leave each button its own colours', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await mount(`
+    <w-btn-group><w-btn id="plain">One</w-btn></w-btn-group>
+    <w-btn id="plain-alone">One</w-btn>
+    <w-btn-group><w-btn id="outlined" variant="outlined" color="primary">Two</w-btn></w-btn-group>
+    <w-btn id="outlined-alone" variant="outlined" color="primary">Two</w-btn>
+    <w-btn-group><w-btn id="filled" variant="filled" color="primary">Three</w-btn></w-btn-group>
+    <w-btn id="filled-alone" variant="filled" color="primary">Three</w-btn>
+    <w-btn-toggle value="a"><w-btn id="pressed" value="a">Four</w-btn></w-btn-toggle>
+    <w-btn id="pressed-alone" active>Four</w-btn>
+  `);
+  const paint = (id) => page.locator(`#${id} .w-btn`).evaluate((button) => {
+    const style = getComputedStyle(button);
+    return `${style.borderTopColor} ${style.backgroundColor} ${style.color}`;
+  });
+
+  for (const name of ['plain', 'outlined', 'filled', 'pressed']) {
+    await expect.poll(async () => await paint(name) === await paint(`${name}-alone`), { message: name }).toBe(true);
+  }
+  expect(await paint('plain')).toMatch(/^rgba\(0, 0, 0, 0\) /);
+});

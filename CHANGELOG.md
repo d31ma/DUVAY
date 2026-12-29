@@ -17,6 +17,8 @@
 
 ### Fixed
 
+- `<w-btn-group>` and `<w-btn-toggle>` join their buttons with one border, and a vertical group has
+  rounded top and bottom ends (DUVAY-163).
 - Web: one press of a submit button now calls a `submit` listener on `<w-form>` once. A listener
   added before the form had rendered got the browser's event too, so a sign-up could be sent twice.
   A listener on the inner `<form>` still gets the browser's event. Calling `preventDefault()` on the
