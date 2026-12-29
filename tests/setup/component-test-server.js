@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve } from 'node:path';
+import { FileCache } from './file-cache.js';
 
 const mimeTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],
@@ -10,6 +10,7 @@ const mimeTypes = new Map([
 ]);
 
 export async function startComponentTestServer(projectRoot) {
+  const files = new FileCache();
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url || '/', 'http://127.0.0.1');
@@ -22,7 +23,7 @@ export async function startComponentTestServer(projectRoot) {
         return;
       }
 
-      const body = await readFile(filePath);
+      const body = await files.read(filePath);
       response.writeHead(200, {
         'content-type': mimeTypes.get(extname(filePath)) || 'application/octet-stream',
       });
