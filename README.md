@@ -71,7 +71,7 @@ same design system.
 - **Web components** — Light-DOM `<w-*>` elements that render the same DuVay classes. Progressive-enhancement-friendly.
 - **Accessibility** — focus rings, keyboard nav, ARIA, reduced-motion respect, WCAG-AA contrast in default themes.
 
-Zero dependencies. Zero build step. Ships as a single CSS file (~751 KiB readable / ~569 KiB minified), a ~7.7 KiB minified behavior layer, and an optional ~10.2 KiB minified motion add-on. The web-component bundle is ~1.15 MiB readable / ~820 KiB minified.
+Zero dependencies. Zero build step. Ships as a single CSS file (~751 KiB readable / ~581 KiB minified), a ~7.7 KiB minified behavior layer, and an optional ~10.2 KiB minified motion add-on. The web-component bundle is ~1.15 MiB readable / ~820 KiB minified.
 
 DuVay also ships component-level CSS entrypoints. Import the full framework when you want everything, or import only the core layer and the components your app uses.
 
