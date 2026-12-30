@@ -493,3 +493,53 @@
     transition: none;
   }
 }
+
+/* Day numbers and arrows are drawn smaller than the touch size. On a touch
+   screen an unseen box of that size takes the touch. */
+@media (any-pointer: coarse) {
+  .w-calendar-day-button,
+  .w-calendar-nav {
+    position: relative;
+  }
+
+  .w-calendar-day-button::after,
+  .w-calendar-nav::after {
+    content: '';
+    position: absolute;
+    width: max(100%, var(--w-touch-min));
+    height: max(100%, var(--w-touch-min));
+  }
+
+  /* From the cell's left edge down to where the first event starts. */
+  .w-calendar-day-button::after {
+    top: calc(100% + var(--w-space-1) - var(--w-touch-min));
+    left: calc(-1 * var(--w-space-1));
+  }
+
+  .w-calendar-nav::after {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* Each arrow grows away from the Today button. */
+  .w-calendar-nav[data-calendar-nav="prev"]::after {
+    right: calc(var(--w-space-1) / -2);
+  }
+
+  .w-calendar-nav[data-calendar-nav="next"]::after {
+    left: calc(var(--w-space-1) / -2);
+  }
+
+  /* The sticky weekday row is drawn above the first week. The same level,
+     later in the page, puts the first week's areas above it. */
+  .w-calendar-weekdays + .w-calendar-week .w-calendar-day-button::after {
+    z-index: 4;
+  }
+
+  /* The last events of a full day stay above the area of the day below. */
+  .w-calendar-day-events > .w-calendar-event,
+  .w-calendar-day-events > .w-calendar-more {
+    position: relative;
+    z-index: 1;
+  }
+}

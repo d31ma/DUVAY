@@ -60,6 +60,11 @@ function wGridRows(items, columns) {
 }
 
 export class WDatePicker extends WElement {
+  static dayReach = 22;
+
+  static aroundDays = '.w-date-picker, .w-date-picker-month--view, .w-date-picker-body, .w-date-picker-grid, '
+    + '.w-date-picker-weekday, .w-date-picker-week, .w-date-picker-spacer';
+
   static attrs = [
     'value', 'month', 'year', 'min', 'max', 'first-day-of-week', 'show-adjacent-months',
     'mode', 'view', 'title', 'hide-header',
@@ -617,6 +622,8 @@ export class WDatePicker extends WElement {
   /* Behaviour */
 
   _events() {
+    this._q('.w-date-picker, .w-date-picker-month--view')
+      ?.addEventListener('click', (event) => this._pressDayBeside(/** @type {PointerEvent} */ (event)));
     this._q('.w-date-picker-nav--prev')?.addEventListener('click', () => this._shiftView(-1));
     this._q('.w-date-picker-nav--next')?.addEventListener('click', () => this._shiftView(1));
     this._q('.w-date-picker-title')?.addEventListener('click', () => this._onTitleClick());
@@ -637,6 +644,28 @@ export class WDatePicker extends WElement {
     this._qAll('[data-year]').forEach((button) => {
       button.addEventListener('click', () => this._selectYear(Number(button.getAttribute('data-year'))));
     });
+  }
+
+  /** @param {PointerEvent} event */
+  _pressDayBeside(event) {
+    const target = /** @type {Element} */ (event.target);
+    if (event.pointerType === 'mouse' || !target.matches(WDatePicker.aroundDays)) return;
+    this._dayNear(event.clientX, event.clientY)?.click();
+  }
+
+  /**
+   * @param {number} x
+   * @param {number} y
+   */
+  _dayNear(x, y) {
+    const days = /** @type {HTMLElement[]} */ ([...this._qAll('.w-date-picker-day')]);
+    return days
+      .map((day) => {
+        const box = day.getBoundingClientRect();
+        return { day, across: Math.abs(x - box.x - box.width / 2), down: Math.abs(y - box.y - box.height / 2) };
+      })
+      .filter(({ across, down }) => Math.max(across, down) <= WDatePicker.dayReach)
+      .sort((one, other) => Math.hypot(one.across, one.down) - Math.hypot(other.across, other.down))[0]?.day;
   }
 
   _refresh() {

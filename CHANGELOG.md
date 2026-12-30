@@ -17,6 +17,10 @@
 
 ### Fixed
 
+- On a touch screen, calendar controls take a touch over a larger area and nothing drawn changes. The
+  month arrows of the date picker and of `<w-calendar>`, and the day numbers of `<w-calendar>`, take 44
+  by 44 px (41 px high under a day that is full of events). Known limit: a date picker day takes less
+  than 44 px in height (38 px), and less than 44 px in width on phones narrower than 390 px (DUVAY-141).
 - SDK: one test page server now serves a whole test run. It reads each file once and answers
   from memory, and it loads the test page once before the first test. Before, it read about 250
   files again for every test page, so `check` was slow on a slow or network disk. A file you
