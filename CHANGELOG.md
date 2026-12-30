@@ -24,6 +24,9 @@
 - SDK: `copy` no longer writes `Attributes: none` into the spec files, without an error, when
   loading the components takes more than 30 seconds. It now waits up to 10 minutes. If the
   components still cannot be loaded, it stops with the reason and copies nothing.
+- SDK: one command reads each file of the DuVay source once and computes its checksum once.
+  `copy` read the whole source twice and most components a third time, which is slow on a
+  network disk.
 - `<w-data-table-footer>` writes its range with a dash of the same kind as `<w-data-table>`:
   "1–10 of 42". Code that reads the old text with a hyphen needs the new one (DUVAY-170).
 - With reduced motion on, a theme change reaches the whole page at once. Before, text deep in the

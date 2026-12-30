@@ -1,4 +1,3 @@
-import { Checksum } from './checksum.js';
 import { GitCheckout } from './git-checkout.js';
 import { UsageError } from './usage-error.js';
 
@@ -14,7 +13,7 @@ export class DuvayPin {
   static of(duvay, given) {
     const commit = DuvayPin.#commit(duvay, given);
     DuvayPin.#requireCommit(commit);
-    return { release: duvay.release(), commit, checksum: Checksum.ofSource(duvay.root) };
+    return { release: duvay.release(), commit, checksum: duvay.checksum() };
   }
 
   /**

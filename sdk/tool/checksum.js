@@ -25,25 +25,28 @@ export class Checksum {
    * @returns {string}
    */
   static ofFiles(paths) {
-    return Checksum.of(paths.flatMap((path) => [basename(path), '\0', Checksum.#contentOf(path), '\0']));
+    return Checksum.of(paths.flatMap((path) => [basename(path), '\0', Checksum.#contentOf(path, readFileSync), '\0']));
   }
 
   /**
    * @param {string} root
+   * @param {import('./source-files.js').SourceFiles} reader
    * @returns {string}
    */
-  static ofSource(root) {
+  static ofSource(root, reader) {
     const files = Checksum.sourceFolders.flatMap((folder) => Checksum.#filesUnder(join(root, folder)));
     const names = files.map((path) => relative(root, path).split(sep).join('/')).sort();
-    return Checksum.of(names.flatMap((name) => [name, '\0', Checksum.#contentOf(join(root, name)), '\0']));
+    const read = (/** @type {string} */ path) => reader.read(path);
+    return Checksum.of(names.flatMap((name) => [name, '\0', Checksum.#contentOf(join(root, name), read), '\0']));
   }
 
   /**
    * @param {string} path
+   * @param {(path: string) => Buffer} read
    * @returns {Buffer | string}
    */
-  static #contentOf(path) {
-    return existsSync(path) ? readFileSync(path) : '';
+  static #contentOf(path, read) {
+    return existsSync(path) ? read(path) : '';
   }
 
   /**

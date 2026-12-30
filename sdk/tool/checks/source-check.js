@@ -1,4 +1,3 @@
-import { Checksum } from '../checksum.js';
 import { GitCheckout } from '../git-checkout.js';
 import { Problem } from '../problem.js';
 
@@ -32,7 +31,7 @@ export class SourceCheck {
 
   /** @returns {Problem[]} */
   #content() {
-    const actual = Checksum.ofSource(this.context.duvay.root);
+    const actual = this.context.duvay.checksum();
     return Problem.when(actual !== this.context.project.duvay?.checksum, 'The DuVay source differs from the pinned one (someone edited it, or it was updated without "duvay-sdk pin").');
   }
 

@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ReleaseName } from '../release/release-name.mjs';
+import { Checksum } from './checksum.js';
+import { SourceFiles } from './source-files.js';
 
 export class DuvaySource {
   /** @type {RegExp} */
@@ -9,6 +11,10 @@ export class DuvaySource {
 
   /** @type {string} */
   root;
+  /** @type {SourceFiles} */
+  files = new SourceFiles();
+  /** @type {string} */
+  sum = '';
 
   /** @param {string} [root] */
   constructor(root = fileURLToPath(new URL('../../', import.meta.url))) {
@@ -59,6 +65,17 @@ export class DuvaySource {
     return JSON.parse(readFileSync(join(this.root, 'sdk', 'core-tags.json'), 'utf8'));
   }
 
+  /** @returns {string} */
+  checksum() {
+    return this.sum || this.#computeChecksum();
+  }
+
+  /** @returns {string} */
+  #computeChecksum() {
+    this.sum = Checksum.ofSource(this.root, this.files);
+    return this.sum;
+  }
+
   /** @returns {Set<string>} */
   coreSet() {
     const tags = this.coreTags();
@@ -77,7 +94,7 @@ export class DuvaySource {
    * @returns {string}
    */
   readComponent(file) {
-    return readFileSync(join(this.componentsFolder, file), 'utf8');
+    return this.files.read(join(this.componentsFolder, file)).toString('utf8');
   }
 
   /**
