@@ -6,6 +6,7 @@ test.use({ hasTouch: true });
 
 const PICKER = '<w-date-picker value="2026-12-02"></w-date-picker>';
 const DAY = '[data-date="2026-12-15"]';
+const PROBE_REACH = 30;
 
 async function recordPresses(page) {
   await page.evaluate(() => {
@@ -42,7 +43,16 @@ async function centreOf(page, selector) {
   return { ...box, midX: box.x + box.width / 2, midY: box.y + box.height / 2 };
 }
 
-/* The four points just inside, or outside, the sides of an area around a centre. */
+/* How many pixels, on a line through a centre, a touch gives to one day. */
+async function pixelsOf(page, date, centre, [stepX, stepY]) {
+  const answers = [];
+  for (let offset = -PROBE_REACH; offset <= PROBE_REACH; offset += 1) {
+    answers.push(await pressedAt(page, centre.midX + offset * stepX, centre.midY + offset * stepY));
+  }
+  return answers.filter((answer) => answer === date).length;
+}
+
+/* The four points just inside the sides of an area around a centre. */
 function edges(centre, width, height, inset) {
   return [
     [centre.midX - width / 2 + inset, centre.midY],
@@ -53,17 +63,15 @@ function edges(centre, width, height, inset) {
 }
 
 for (const [width, across] of [[320, 34], [360, 40], [375, 42], [390, 44], [1280, 44]]) {
-  test(`w-date-picker: at ${width}px a day takes a touch over ${across} by 38px`, async ({ mount, page }) => {
+  test(`w-date-picker: at ${width}px a day takes a touch over ${across} by 44px`, async ({ mount, page }) => {
     await mountRecorded(mount, page, width, PICKER);
     const day = await centreOf(page, DAY);
 
-    // A click carries a whole-pixel position, so the probes stand 1.5px from each side.
-    for (const [x, y] of edges(day, across, 38, 1.5)) {
-      expect(await pressedAt(page, x, y), `inside at ${x},${y}`).toBe('2026-12-15');
-    }
-    for (const [x, y] of edges(day, across, 38, -1.5)) {
-      expect(await pressedAt(page, x, y), `outside at ${x},${y}`).not.toBe('2026-12-15');
-    }
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+
+    // A touch exactly on the far edge of the area can add one pixel.
+    expect([across, across + 1]).toContain(await pixelsOf(page, '2026-12-15', day, [1, 0]));
+    expect([44, 45]).toContain(await pixelsOf(page, '2026-12-15', day, [0, 1]));
   });
 }
 
@@ -177,6 +185,14 @@ test('w-calendar: a full day above keeps the touches on its last event', async (
 
 test.describe('with a mouse', () => {
   test.use({ hasTouch: false });
+
+  test('the rows of a date picker keep their place', async ({ mount, page }) => {
+    await mount(PICKER);
+    const upper = await centreOf(page, '[data-date="2026-12-08"]');
+    const lower = await centreOf(page, DAY);
+
+    expect(lower.y - upper.y).toBe(38);
+  });
 
   test('a month arrow keeps its drawn size', async ({ mount, page }) => {
     await mount(PICKER);
