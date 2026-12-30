@@ -449,3 +449,11 @@
     width: calc(100% + var(--w-space-1));
   }
 }
+
+/* On a touch screen the rows stand further apart, so a day takes a touch over
+   the full touch size in height. */
+@media (pointer: coarse) {
+  .w-date-picker-grid {
+    row-gap: 0.5rem;
+  }
+}
