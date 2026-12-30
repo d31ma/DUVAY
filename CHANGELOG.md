@@ -31,6 +31,10 @@
 - SDK: one command reads each file of the DuVay source once and computes its checksum once.
   `copy` read the whole source twice and most components a third time, which is slow on a
   network disk.
+- The buttons of a vertical button group or toggle are all as wide as the widest label
+  (DUVAY-169).
+- A thin line shows between neighbouring filled buttons of a `<w-btn-group>` or
+  `<w-btn-toggle>` (DUVAY-169).
 - `<w-data-table-footer>` writes its range with a dash of the same kind as `<w-data-table>`:
   "1–10 of 42". Code that reads the old text with a hyphen needs the new one (DUVAY-170).
 - With reduced motion on, a theme change reaches the whole page at once. Before, text deep in the
