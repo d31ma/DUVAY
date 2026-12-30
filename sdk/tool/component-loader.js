@@ -6,7 +6,11 @@ export class ComponentLoader {
   /** @type {string} */
   static script = fileURLToPath(new URL('./load-components.js', import.meta.url));
   /** @type {number} */
-  static timeout = 30000;
+  static second = 1000;
+  /** @type {number} */
+  static timeout = 600 * ComponentLoader.second;
+  /** @type {string} */
+  static timedOut = 'ETIMEDOUT';
 
   /**
    * @param {string[]} files
@@ -18,7 +22,7 @@ export class ComponentLoader {
   }
 
   /**
-   * @param {{ stdout: string, stderr: string }} result
+   * @param {{ stdout: string, stderr: string, error?: Error & { code?: string } }} result
    * @param {string[]} files
    * @returns {{ tags: Record<string, string[]>, errors: Record<string, string> }}
    */
@@ -28,11 +32,33 @@ export class ComponentLoader {
   }
 
   /**
-   * @param {{ stderr: string }} result
+   * @param {{ stderr: string, error?: Error & { code?: string } }} result
    * @param {string[]} files
    * @returns {{ tags: Record<string, string[]>, errors: Record<string, string> }}
    */
   static #failure(result, files) {
-    return { tags: {}, errors: Object.fromEntries(files.map((file) => [file, String(result.stderr).trim() || 'The component loader stopped.'])) };
+    const reason = ComponentLoader.#reason(result);
+    return { tags: {}, errors: Object.fromEntries(files.map((file) => [file, reason])) };
+  }
+
+  /**
+   * @param {{ stderr: string, error?: Error & { code?: string } }} result
+   * @returns {string}
+   */
+  static #reason(result) {
+    return result.error?.code === ComponentLoader.timedOut ? ComponentLoader.#tooSlow() : ComponentLoader.#stopped(result);
+  }
+
+  /** @returns {string} */
+  static #tooSlow() {
+    return `Loading the components took more than ${ComponentLoader.timeout / ComponentLoader.second} seconds.`;
+  }
+
+  /**
+   * @param {{ stderr: string }} result
+   * @returns {string}
+   */
+  static #stopped(result) {
+    return String(result.stderr).trim() || 'The component loader stopped.';
   }
 }

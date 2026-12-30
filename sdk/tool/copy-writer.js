@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { dirname, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { Checksum } from './checksum.js';
 import { ComponentFiles } from './component-files.js';
 import { ComponentLoader } from './component-loader.js';
@@ -42,10 +42,11 @@ export class CopyWriter {
     const fresh = parts.filter((part) => !this.#copiedWith(part.tag));
     const entries = fresh.map((part) => this.#entry(part));
     this.#refuse(entries);
+    const attributes = this.#attributesOf(fresh);
     const all = [...this.project.copied, ...entries];
     this.project.data.copied = all;
     fresh.forEach((part, index) => this.#writeFiles(part, entries[index], all));
-    this.#writeSpecs(fresh, entries);
+    this.#writeSpecs(fresh, entries, attributes);
     entries.forEach((entry) => this.#seal(entry));
     return entries;
   }
@@ -104,6 +105,27 @@ export class CopyWriter {
   }
 
   /**
+   * @param {Array<{ file: string }>} parts
+   * @returns {Record<string, string[]>}
+   */
+  #attributesOf(parts) {
+    const originals = parts.map((part) => join(this.tools.duvay.componentsFolder, part.file));
+    const loaded = ComponentLoader.load([this.tools.duvay.runtimePath, ...originals]);
+    CopyWriter.#requireLoaded(loaded.errors);
+    return loaded.tags;
+  }
+
+  /**
+   * @param {Record<string, string>} errors
+   * @returns {void}
+   */
+  static #requireLoaded(errors) {
+    const files = Object.keys(errors).map((file) => basename(file)).join(', ');
+    const reasons = [...new Set(Object.values(errors))].join(' ');
+    if (files) throw new Error(`Nothing was copied, because the attributes in ${files} could not be read: ${reasons}`);
+  }
+
+  /**
    * @param {{ file: string, tag: string, needs: string[] }} part
    * @param {import('./types.js').CopiedEntry} entry
    * @param {import('./types.js').CopiedEntry[]} all
@@ -125,11 +147,11 @@ export class CopyWriter {
   /**
    * @param {Array<{ file: string }>} parts
    * @param {import('./types.js').CopiedEntry[]} entries
+   * @param {Record<string, string[]>} attributes
    * @returns {void}
    */
-  #writeSpecs(parts, entries) {
-    const loaded = ComponentLoader.load(entries.map((entry) => this.project.fileOf(entry, 'js')));
-    parts.forEach((part, index) => this.#writeSpec(part, entries[index], loaded.tags[entries[index].tag] || []));
+  #writeSpecs(parts, entries, attributes) {
+    parts.forEach((part, index) => this.#writeSpec(part, entries[index], attributes[entries[index].tag] || []));
   }
 
   /**

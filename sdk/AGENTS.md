@@ -499,7 +499,8 @@ bun vendor/duvay/sdk/duvay-sdk.js copy w-empty-state
 ```
 
 - `copy` also copies the parts it needs, its DuVay tests, and writes a spec and
-  a demo. It refuses core tags.
+  a demo. It refuses core tags. If it cannot load the components to read their
+  attributes, it stops and copies nothing.
 - Import the printed modules in your bundle, and **remove DuVay's originals**
   from it. A page can hold only one definition of a tag, so a page that loads
   all of `duvay-wc.js` cannot use the copy.
