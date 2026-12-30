@@ -364,3 +364,24 @@ test('w-btn-group gives vertical buttons the width of the widest label', async (
   await expect.poll(() => widths('toggle')).toEqual([widest, widest]);
   await expect.poll(() => widths('classes')).toEqual([widest, widest]);
 });
+
+for (const [direction, side] of [['horizontal', 'Left'], ['vertical', 'Top']]) {
+  test(`w-btn-group shows a thin line between ${direction} filled buttons`, async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await mount(`<w-btn-group direction="${direction}" variant="filled"><w-btn color="primary">One</w-btn><w-btn color="primary">Two</w-btn><w-btn color="warning" loading>Three</w-btn></w-btn-group>`);
+    const joins = () => page.locator('w-btn .w-btn').evaluateAll((all, edge) => all.slice(1).map((button, index) => {
+      const style = getComputedStyle(button);
+      const before = all[index].getBoundingClientRect();
+      const after = button.getBoundingClientRect();
+      const color = style[`border${edge}Color`];
+      return {
+        width: style[`border${edge}Width`],
+        shows: color !== style.backgroundColor && !/[,/] 0\)$/.test(color),
+        covered: Math.round(edge === 'Left' ? before.right - after.left : before.bottom - after.top),
+      };
+    }), side);
+    const line = { width: '1px', shows: true, covered: 0 };
+
+    await expect.poll(joins).toEqual([line, line]);
+  });
+}

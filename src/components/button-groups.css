@@ -88,3 +88,13 @@
 :is(.w-btn-group--vertical.w-btn-group--divided, .w-btn-group--vertical.w-btn-group--divided > slot) > w-btn:not(:first-child) > .w-btn {
   border-block-start: 1px solid var(--w-border);
 }
+
+.w-btn-group:not(.w-btn-group--divided, .w-btn-group--vertical) > slot > w-btn:has(> .w-btn-filled) + w-btn > .w-btn-filled {
+  margin-left: 0;
+  border-inline-start-color: color-mix(in srgb, var(--w-loading-color, currentColor) 40%, transparent);
+}
+
+.w-btn-group--vertical:not(.w-btn-group--divided) > slot > w-btn:has(> .w-btn-filled) + w-btn > .w-btn-filled {
+  margin-top: 0;
+  border-block-start-color: color-mix(in srgb, var(--w-loading-color, currentColor) 40%, transparent);
+}
