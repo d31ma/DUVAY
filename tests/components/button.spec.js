@@ -344,3 +344,23 @@ test('w-btn-group and w-btn-toggle leave each button its own colours', async ({ 
   }
   expect(await paint('plain')).toMatch(/^rgba\(0, 0, 0, 0\) /);
 });
+
+test('w-btn-group gives vertical buttons the width of the widest label', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const pair = '<w-btn variant="outlined">A</w-btn><w-btn variant="outlined">A much longer label</w-btn>';
+  await mount(`
+    <w-btn-group id="element" direction="vertical">${pair}<w-btn variant="outlined" href="#top">Link</w-btn></w-btn-group>
+    <w-btn-toggle id="toggle" direction="vertical" label="Choice">${pair}</w-btn-toggle>
+    <div style="display:flex;flex-direction:column">
+      <div id="classes" class="w-btn-group w-btn-group--vertical"><button class="w-btn w-btn-outlined">A</button><button class="w-btn w-btn-outlined">A much longer label</button></div>
+    </div>
+    <div><w-btn id="alone" variant="outlined">A much longer label</w-btn></div>
+  `);
+  const widths = (id) => page.locator(`#${id} .w-btn`).evaluateAll((all) => all.map((button) => Math.round(button.getBoundingClientRect().width)));
+  await expect.poll(async () => (await widths('alone')).length).toBe(1);
+  const [widest] = await widths('alone');
+
+  await expect.poll(() => widths('element')).toEqual([widest, widest, widest]);
+  await expect.poll(() => widths('toggle')).toEqual([widest, widest]);
+  await expect.poll(() => widths('classes')).toEqual([widest, widest]);
+});
