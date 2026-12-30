@@ -425,3 +425,27 @@
   width: 20rem;
   box-shadow: none;
 }
+
+/* The month arrows are drawn smaller than the touch size. On a touch screen an
+   unseen box of that size takes the touch. Days clip what they draw, so the
+   component gives them their larger area itself. */
+@media (any-pointer: coarse) {
+  .w-date-picker-nav {
+    position: relative;
+  }
+
+  .w-date-picker-nav::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--w-touch-min));
+    height: max(100%, var(--w-touch-min));
+    transform: translate(-50%, -50%);
+  }
+
+  /* Modal arrows stand one gap apart, so each area takes half of it. */
+  .w-date-picker-header__nav .w-date-picker-nav::after {
+    width: calc(100% + var(--w-space-1));
+  }
+}
