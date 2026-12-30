@@ -52,6 +52,16 @@
   flex-direction: column;
 }
 
+.w-btn-group.w-btn-group--vertical {
+  align-items: stretch;
+  width: fit-content;
+}
+
+:is(.w-btn-group--vertical, .w-btn-group--vertical > slot) > w-btn > .w-btn {
+  box-sizing: border-box;
+  width: 100%;
+}
+
 .w-btn-group--vertical > .w-btn:not(:first-child),
 :is(.w-btn-group--vertical, .w-btn-group--vertical > slot) > w-btn:not(:first-child) > .w-btn {
   margin-left: 0;
