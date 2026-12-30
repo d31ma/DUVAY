@@ -385,3 +385,17 @@ for (const [direction, side] of [['horizontal', 'Left'], ['vertical', 'Top']]) {
     await expect.poll(joins).toEqual([line, line]);
   });
 }
+
+test('w-btn-group mirrors its joins and round ends for right-to-left text', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await mount('<div dir="rtl"><w-btn-group><w-btn variant="outlined">One</w-btn><w-btn variant="outlined">Two</w-btn><w-btn variant="outlined">Three</w-btn></w-btn-group></div>');
+  const buttons = page.locator('w-btn .w-btn');
+  const corners = () => buttons.evaluateAll((all) => all.map((button) => {
+    const style = getComputedStyle(button);
+    return ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].filter((corner) => style[`border${corner}Radius`] !== '0px').join(' ');
+  }));
+  const overlaps = () => buttons.evaluateAll((all) => all.slice(1).map((button, index) => Math.round(button.getBoundingClientRect().right - all[index].getBoundingClientRect().left)));
+
+  await expect.poll(corners).toEqual(['TopRight BottomRight', '', 'TopLeft BottomLeft']);
+  await expect.poll(overlaps).toEqual([1, 1]);
+});

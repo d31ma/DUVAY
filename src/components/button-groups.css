@@ -17,7 +17,7 @@
 
 .w-btn-group > .w-btn:not(:first-child),
 :is(.w-btn-group, .w-btn-group > slot) > w-btn:not(:first-child) > .w-btn {
-  margin-left: -1px;
+  margin-inline-start: -1px;
 }
 
 .w-btn-group > .w-btn:first-child,
@@ -64,7 +64,7 @@
 
 .w-btn-group--vertical > .w-btn:not(:first-child),
 :is(.w-btn-group--vertical, .w-btn-group--vertical > slot) > w-btn:not(:first-child) > .w-btn {
-  margin-left: 0;
+  margin-inline-start: 0;
   margin-top: -1px;
 }
 
@@ -90,7 +90,7 @@
 }
 
 .w-btn-group:not(.w-btn-group--divided, .w-btn-group--vertical) > slot > w-btn:has(> .w-btn-filled) + w-btn > .w-btn-filled {
-  margin-left: 0;
+  margin-inline-start: 0;
   border-inline-start-color: color-mix(in srgb, var(--w-loading-color, currentColor) 40%, transparent);
 }
 

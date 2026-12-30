@@ -631,12 +631,18 @@ w-app-bar[sticky] > .w-app-bar--sticky {
 
 .w-btn-group w-btn:first-child .w-btn,
 .w-btn-toggle w-btn:first-child .w-btn {
-  border-radius: var(--w-radius) 0 0 var(--w-radius);
+  border-start-start-radius: var(--w-radius);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-end-start-radius: var(--w-radius);
 }
 
 .w-btn-group w-btn:last-child .w-btn,
 .w-btn-toggle w-btn:last-child .w-btn {
-  border-radius: 0 var(--w-radius) var(--w-radius) 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: var(--w-radius);
+  border-end-end-radius: var(--w-radius);
+  border-end-start-radius: 0;
 }
 
 .w-menu {
